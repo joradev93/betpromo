@@ -1,0 +1,108 @@
+# 05 — Execution plan
+
+The build, phase by phase, for an agent to execute.
+
+- **Strategy and reasoning:** `docs/04-build-plan.html`. That document explains *why* this order. This one is *what to do*.
+- **Protocol:** `AGENTS.md`. Read it before starting anything.
+- **Journal:** `PROGRESS.md`.
+- **What needs a person:** `docs/HUMAN-GATES.md`.
+
+Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the frontend is split finer here, into `S10a`–`S10e`, and the order inside it is by **data availability**, not by user journey. Mapping: `S10c` here is doc 04's `S10d` (generation screens), `S10d` here is doc 04's `S10c` (onboarding), and `S10e` (landing) is split out of it.
+
+---
+
+## Ownership
+
+| | Meaning |
+|---|---|
+| **agent** | Executable unattended. Tests derive from the specification |
+| **human** | Requires a person. The agent prepares scaffolding and stops at the gate |
+| **both** | Agent builds, a person must supply an observation or an artifact partway |
+
+---
+
+## Phase table
+
+| Phase | Name | Owner | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|
+| `S00` | Foundation and verify harness | agent | — | `pnpm verify:s00` | `done` |
+| `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `todo` |
+| `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `todo` |
+| `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `todo` |
+| `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `todo` |
+| `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `todo` |
+| `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `todo` |
+| `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
+| `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |
+| `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
+| `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `todo` |
+| `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `todo` |
+| `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
+| `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `todo` |
+| `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
+| `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `todo` |
+| `S12` | Alerts in production | agent | S05, S08, S10b | `pnpm verify:s12` | `todo` |
+| `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
+
+`pnpm verify` runs every phase whose **Status** is `done`, in table order, and stops at the first failure. It runs at the end of **every** phase, not only at the end.
+
+Status values: `todo` · `done` · `blocked`. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
+
+---
+
+## Ratified thresholds
+
+Gate **G7**. These are a proposal until a human confirms them. Once confirmed they are frozen and the agent may never change them — see `AGENTS.md` rule 2.
+
+| Phase | Threshold | Confirmed |
+|---|---|---|
+| S03 | field-level accuracy ≥ 90% | ☐ |
+| S03 | type classification accuracy ≥ 95% | ☐ |
+| S03 | `raw_text` coverage = 100% | ☐ |
+| S03 | fields populated that the source does not state = 0 | ☐ |
+| S04 | diffs on an unchanged page = 0 | ☐ |
+| S04 | diffs on one known change = exactly 1 | ☐ |
+| S04 | byte-identical output across 10 repeat runs | ☐ |
+| S07 | acquisition completeness ≥ 95% vs human count | ☐ |
+| S08 | 7 consecutive unattended nightly runs | ☐ |
+| all | e2e covers 4 states × 19 screens | ☐ |
+
+---
+
+## Stack
+
+Decided. Do not re-litigate.
+
+- **TypeScript everywhere**, pnpm workspaces monorepo
+- **Postgres** — `jsonb` carries components, `game_contribution`, `known_fingerprints`
+- **Next.js + React + Tailwind + shadcn/ui**, dark only, desktop only, min-width 1280
+- **Vitest** unit/integration/corpus · **Playwright** e2e
+- **Chrome MV3** extension
+- Model ids live in exactly one module (`CLAUDE.md` rule 9)
+
+### Workspace layout
+
+```
+apps/web            Next.js app
+apps/worker         fetcher, queue, schedule; Playwright as the last cascade tier
+apps/extension      Chrome MV3
+packages/domain     schemas, 43 types, the single models module
+packages/manifest    resource manifest format — shared by extension and worker
+packages/parser     extraction, no UI
+packages/identity    matching ladder, diff engine
+packages/compliance  templates, rule loader
+packages/alert       change → email rendering
+tools/capture       dev-only page snapshot tool. Never bundled into the product
+fixtures/           frozen corpus. expected.json is read-only for agents
+```
+
+---
+
+## Order in one line
+
+```
+S00 → S01 → [S02 human] → S03 → S04 → S05 → S06 → [S07 both] → [S08 both]
+    → S09 → S10a → S10b → S10c → S10d → S10e → S11 → S12 → S13
+```
+
+`S10a` has no dependency beyond `S00` and may be pulled earlier if a human-gated phase is blocking. It is the only phase permitted to jump the queue, and only for that reason.

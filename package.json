@@ -1,0 +1,60 @@
+{
+  "name": "betpromo",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.2.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit && pnpm -r --parallel typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "test:corpus": "vitest run --project corpus",
+    "test:e2e": "playwright test",
+    "db:up": "docker compose up -d --wait postgres",
+    "db:down": "docker compose down",
+    "db:migrate": "tsx db/cli.ts",
+    "check:browsers": "tsx scripts/check-browsers.ts",
+    "verify": "tsx scripts/verify/cli.ts",
+    "verify:s00": "tsx scripts/verify/cli.ts S00",
+    "verify:s01": "tsx scripts/verify/cli.ts S01",
+    "verify:s02": "tsx scripts/verify/cli.ts S02",
+    "verify:s03": "tsx scripts/verify/cli.ts S03",
+    "verify:s04": "tsx scripts/verify/cli.ts S04",
+    "verify:s05": "tsx scripts/verify/cli.ts S05",
+    "verify:s06": "tsx scripts/verify/cli.ts S06",
+    "verify:s07": "tsx scripts/verify/cli.ts S07",
+    "verify:s08": "tsx scripts/verify/cli.ts S08",
+    "verify:s09": "tsx scripts/verify/cli.ts S09",
+    "verify:s10a": "tsx scripts/verify/cli.ts S10a",
+    "verify:s10b": "tsx scripts/verify/cli.ts S10b",
+    "verify:s10c": "tsx scripts/verify/cli.ts S10c",
+    "verify:s10d": "tsx scripts/verify/cli.ts S10d",
+    "verify:s10e": "tsx scripts/verify/cli.ts S10e",
+    "verify:s11": "tsx scripts/verify/cli.ts S11",
+    "verify:s12": "tsx scripts/verify/cli.ts S12",
+    "verify:s13": "tsx scripts/verify/cli.ts S13"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9",
+    "@playwright/test": "1.56.1",
+    "@types/node": "^22",
+    "@types/pg": "^8",
+    "eslint": "^9",
+    "eslint-config-prettier": "^10",
+    "jiti": "^2",
+    "prettier": "^3",
+    "tsx": "^4",
+    "typescript": "~5.9",
+    "typescript-eslint": "^8",
+    "vitest": "^3.2"
+  },
+  "dependencies": {
+    "pg": "^8"
+  }
+}

@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetPromoAI — Compliance Rules</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg-base:#0A0A0B;--bg-surface:#111113;--bg-elevated:#18181B;--bg-overlay:#1F1F23;
+--bs:rgba(255,255,255,.06);--bd:rgba(255,255,255,.10);--bstr:rgba(255,255,255,.16);
+--tp:#F4F4F5;--ts:#A1A1AA;--tt:#71717A;--td:#52525B;
+--ac:#3DD68C;--ac-m:rgba(61,214,140,.12);
+--warn:#F5A524;--danger:#F43F5E;--info:#3B82F6;--violet:#A78BFA;--sky:#38BDF8;--cyan:#22D3EE;
+--mono:'JetBrains Mono',ui-monospace,monospace;}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-base);color:var(--tp);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:var(--ac);text-decoration:none} a:hover{text-decoration:underline}
+.top{position:sticky;top:0;z-index:50;height:48px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg-base);border-bottom:1px solid var(--bs)}
+.top .wm{font-weight:600;letter-spacing:-.02em;font-size:14px}
+.top .sep{color:var(--td)}.top .sub{color:var(--ts);font-size:13px}
+.legend{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.rail{position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto;border-right:1px solid var(--bs);padding:16px 0 48px}
+.rail::-webkit-scrollbar{width:6px}.rail::-webkit-scrollbar-thumb{background:var(--bg-elevated);border-radius:3px}
+.rail h4{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:0 20px;margin:16px 0 8px}
+.rail h4:first-child{margin-top:0}
+.rail a{display:flex;gap:8px;align-items:center;padding:6px 20px;color:var(--ts);font-size:13px;line-height:18px;border-left:2px solid transparent}
+.rail a:hover{background:var(--bg-elevated);color:var(--tp);text-decoration:none}
+.rail a .c{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--td)}
+.rail .div{height:1px;background:var(--bs);margin:12px 20px}
+main{padding:32px 32px 96px;min-width:0}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.025em}
+h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:16px;line-height:24px;font-weight:600}
+h4.sh{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+p{color:var(--ts)}
+.lead{font-size:14px;line-height:22px;color:var(--ts);max-width:78ch}
+.b{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:2px 6px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.b.n{background:var(--bg-elevated);border:1px solid var(--bs);color:var(--ts)}
+.b.hard{background:rgba(244,63,94,.12);color:var(--danger)}
+.b.soft{background:rgba(245,165,36,.12);color:var(--warn)}
+.b.mech{background:rgba(61,214,140,.12);color:var(--ac)}
+.b.judge{background:rgba(167,139,250,.12);color:var(--violet)}
+.b.nobs{background:rgba(113,113,122,.14);color:var(--tt)}
+.b.uk{background:rgba(56,189,248,.12);color:var(--sky)}
+.b.mt{background:rgba(34,211,238,.12);color:var(--cyan)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.warnbar{background:rgba(244,63,94,.07);border:1px solid rgba(244,63,94,.25);border-radius:6px;padding:14px 16px;margin-bottom:28px}
+.warnbar .t{font-size:13px;font-weight:600;color:var(--danger);margin-bottom:5px;display:flex;align-items:center;gap:7px}
+.warnbar p{font-size:13px;line-height:19px}
+.hero{padding:14px 0 26px;border-bottom:1px solid var(--bs);margin-bottom:26px}
+.hero h1{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:22px}
+.stat{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:12px 14px}
+.stat .k{font-size:11px;line-height:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:22px;line-height:30px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
+.stat .d{font-size:11px;line-height:15px;color:var(--tt);margin-top:1px}
+.sec{border-top:1px solid var(--bs);padding-top:26px;margin-top:36px;scroll-margin-top:60px}
+.sec:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.sdesc{font-size:13px;line-height:19px;color:var(--tt);max-width:82ch;margin-bottom:14px}
+.panel{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:16px}
+.panel+.panel{margin-top:12px}
+.panel h4.sh{margin-bottom:10px}
+.ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ul li{display:flex;gap:9px;color:var(--ts);font-size:13px;line-height:19px}
+.ul li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--td);margin-top:7px;flex:none}
+.ul.acc li::before{background:var(--ac)}
+code{font-family:var(--mono);font-size:12px;background:var(--bg-elevated);border:1px solid var(--bs);border-radius:3px;padding:1px 5px;color:var(--tp)}
+pre{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:14px;overflow-x:auto;font-family:var(--mono);font-size:12px;line-height:18px;color:var(--ts);margin-top:12px}
+pre b{color:var(--tp);font-weight:500}
+pre .g{color:var(--ac)} pre .c{color:var(--td)}
+.note{border-left:2px solid var(--warn);background:rgba(245,165,36,.05);border-radius:0 4px 4px 0;padding:10px 12px;margin-top:12px}
+.note.d{border-left-color:var(--danger);background:rgba(244,63,94,.05)}
+.note.i{border-left-color:var(--info);background:rgba(59,130,246,.05)}
+.note.a{border-left-color:var(--ac);background:rgba(61,214,140,.05)}
+.note .nt{font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;color:var(--warn)}
+.note.d .nt{color:var(--danger)}.note.i .nt{color:var(--info)}.note.a .nt{color:var(--ac)}
+.note p{font-size:13px;line-height:19px;color:var(--ts)}
+.rule{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:14px 16px;margin-bottom:10px;border-left:2px solid var(--bd)}
+.rule.h{border-left-color:var(--danger)} .rule.s{border-left-color:var(--warn)}
+.rule .rh{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:7px}
+.rule .rid{font-family:var(--mono);font-size:12px;color:var(--tp);font-weight:500}
+.rule .rt{font-size:13px;line-height:19px;color:var(--tp);margin-bottom:6px}
+.rule .rc{font-size:12px;line-height:17px;color:var(--tt);font-family:var(--mono);background:var(--bg-elevated);border-radius:3px;padding:6px 8px;margin-bottom:7px}
+.rule .rc b{color:var(--ac);font-weight:500}
+.rule .rs{font-size:11px;line-height:16px;color:var(--td);display:flex;gap:6px;flex-wrap:wrap;align-items:baseline}
+.rule .rs b{color:var(--ts);font-weight:500}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px}
+table.t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:6px 10px;background:var(--bg-surface);border-bottom:1px solid var(--bd)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--bs);color:var(--ts);vertical-align:top;line-height:18px}
+table.t tr:last-child td{border-bottom:none}
+table.t td.key{font-family:var(--mono);font-size:12px;color:var(--tp);white-space:nowrap}
+.cov{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.cc{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:12px 14px}
+.cc .ct{font-size:12px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.cc p{font-size:11.5px;line-height:16px;color:var(--tt)}
+footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var(--tt);font-size:12px;line-height:18px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="wm">BetPromoAI</span><span class="sep">/</span><span class="sub">Compliance Rules</span>
+  <div class="legend"><span class="b uk">UKGC</span><span class="b mt">MGA</span><span class="b mech">mechanical</span><span class="b judge">judgement</span><span class="b nobs">not observable</span></div>
+</div>
+
+<div class="wrap">
+<nav class="rail">
+  <h4>How it works</h4>
+  <a href="#model">Templates &amp; values</a>
+  <a href="#record">The rule record</a>
+  <a href="#kinds">Three kinds of check</a>
+  <div class="div"></div>
+  <h4>Rules</h4>
+  <a href="#ukgc">UKGC <span class="c">12</span></a>
+  <a href="#mga">MGA <span class="c">10</span></a>
+  <div class="div"></div>
+  <h4>Applying them</h4>
+  <a href="#coverage">Coverage honesty</a>
+  <a href="#internal">Operator's own rules</a>
+  <a href="#open">Open questions</a>
+  <a href="#sources">Sources</a>
+</nav>
+
+<main>
+
+<div class="warnbar">
+  <div class="t"><span class="dot" style="background:var(--danger)"></span>This is a research draft, not legal advice</div>
+  <p>Every rule below traces to a primary source, and each carries its citation and a verification status. But it was assembled from published regulator material by reading, not by a qualified compliance professional — and interpretation is where regulatory work actually lives. <strong>Before any of this ships to a customer, someone with real gambling compliance expertise must review it.</strong> Treat this as the structure and the starting corpus, and as proof the approach works — not as a finished ruleset.</p>
+</div>
+
+<div class="hero">
+  <h1>Compliance rules — UKGC &amp; MGA</h1>
+  <p class="lead">The first ruleset for BetPromoAI's compliance engine. Rules are data with citations, not model recall. Each entry names its regulator, the document and section it comes from, when it took effect, and how it is checked. The governing constraint throughout: <strong>if it can't be cited, it can't be flagged.</strong></p>
+  <div class="stats">
+    <div class="stat"><div class="k">Rules</div><div class="v">22</div><div class="d">2 jurisdictions</div></div>
+    <div class="stat"><div class="k">Mechanical</div><div class="v" style="color:var(--ac)">11</div><div class="d">no AI needed</div></div>
+    <div class="stat"><div class="k">Judgement</div><div class="v" style="color:var(--violet)">7</div><div class="d">AI, rule-constrained</div></div>
+    <div class="stat"><div class="k">Not observable</div><div class="v" style="color:var(--tt)">4</div><div class="d">can't check from a page</div></div>
+    <div class="stat"><div class="k">Templates</div><div class="v">9</div><div class="d">cover all 22</div></div>
+  </div>
+</div>
+
+<!-- model -->
+<section class="sec" id="model">
+  <div class="shead"><h2>Templates and values</h2></div>
+  <p class="sdesc">Jurisdictions regulate the same things with different numbers. So the check logic is written once as a template, and each jurisdiction supplies values plus a citation. Nine templates cover all 22 rules below, and a third jurisdiction is mostly filling in values rather than writing new code.</p>
+  <table class="t">
+    <thead><tr><th style="width:210px">Template</th><th style="width:38%">Logic</th><th>Used by</th></tr></thead>
+    <tbody>
+      <tr><td class="key">MAX_WAGERING</td><td>component.wagering_requirement &gt; limit</td><td>UKGC (10). MGA has no cap — see below.</td></tr>
+      <tr><td class="key">SINGLE_PRODUCT</td><td>promotion.verticals maps to &gt;1 regulated category</td><td>UKGC</td></tr>
+      <tr><td class="key">REQUIRED_FIELD</td><td>named field must be present and non-empty</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">PROHIBITED_PHRASE</td><td>raw_text matches a banned pattern in context</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">CONDITIONAL_FIELD</td><td>if field A present, field B must be too</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">TERMS_REACHABLE</td><td>terms_url present and resolves</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">COPY_JUDGEMENT</td><td>model evaluates copy against one supplied rule</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">TERMS_JUDGEMENT</td><td>model evaluates the linked terms against one rule</td><td>UKGC, MGA</td></tr>
+      <tr><td class="key">PLATFORM_BEHAVIOUR</td><td>not checkable from a promotions page at all</td><td>UKGC, MGA</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- record -->
+<section class="sec" id="record">
+  <div class="shead"><h2>The rule record</h2></div>
+  <p class="sdesc">What every entry carries. The three fields easiest to forget are the last three, and they are what keep the ruleset trustworthy over time.</p>
+<pre><b>id</b>                  UKGC-BON-001
+<b>jurisdiction</b>        UKGC
+<b>template</b>            MAX_WAGERING
+<b>value</b>               10
+<b>applies_to</b>          any component with a wagering_requirement
+<b>verticals</b>           all
+<b>severity</b>            hard
+
+<b>text</b>                "Wagering requirements must not exceed 10x the
+                    value of the bonus."
+
+<span class="c">── citation ──</span>
+<b>document</b>            LCCP — Social Responsibility Code Provision 5.1.1
+                    "Rewards and Bonuses"
+<b>url</b>                 gamblingcommission.gov.uk/…
+<b>effective_from</b>      <span class="g">2026-01-19</span>
+<b>verified_on</b>         <span class="g">2026-08-20</span>
+<b>verified_by</b>         <span class="g">research draft — needs compliance review</span>
+<b>status</b>              active</pre>
+  <div class="note d"><div class="nt">Why effective_from is not optional</div><p>The 10x cap did not exist before <strong>19 January 2026</strong>. A promotion scanned in December 2025 was compliant; the identical promotion in February 2026 is not. Without an effective date you will flag history wrongly, and a customer reviewing last quarter's competitor data will see breaches that were never breaches.</p></div>
+  <div class="note d"><div class="nt">A live demonstration of why verified_on matters</div><p>While researching this, a well-known industry news site stated the effective date as <strong>19 December 2025</strong>. The Gambling Commission's own site and two law firms give <strong>19 January 2026</strong>. The secondary source was simply wrong — and it was the first result. This is a one-month error in a rule that determines whether you tell a customer they are breaching their licence.</p></div>
+</section>
+
+<!-- kinds -->
+<section class="sec" id="kinds">
+  <div class="shead"><h2>Three kinds of check</h2></div>
+  <p class="sdesc">The split matters because it decides cost, reliability and what you can honestly promise.</p>
+  <div class="cov">
+    <div class="cc"><div class="ct"><span class="dot" style="background:var(--ac)"></span>Mechanical — 11</div><p>A comparison against structured fields. No model involved. Free, instant, identical every run, unit-testable. This is where most disclosure rules land — and disclosure is what regulators most often actually pursue.</p></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:var(--violet)"></span>Judgement — 7</div><p>Needs reading. The model is given <em>one specific rule</em> and asked whether this promotion breaches it. It never supplies a rule. Every result returns the rule id it was evaluating.</p></div>
+    <div class="cc"><div class="ct"><span class="dot" style="background:var(--tt)"></span>Not observable — 4</div><p>Real rules that a promotions page simply cannot reveal — what happens when a player tries to leave, whether progress is displayed in the account. Keep them in the ruleset, mark them unobservable, and never imply they passed.</p></div>
+  </div>
+  <div class="note i"><div class="nt">Keeping unobservable rules is deliberate</div><p>Dropping them would be tidier and worse. They exist, they matter, and an operator reviewing their own compliance should see that these were <em>not assessed</em> rather than assume a clean result covered them. They also become checkable later if the product ever inspects a live account rather than a public page.</p></div>
+</section>
+
+<!-- UKGC -->
+<section class="sec" id="ukgc">
+  <div class="shead"><h2>UKGC</h2><span class="b uk">12 rules</span></div>
+  <p class="sdesc">Two separate regimes apply. The <strong>LCCP</strong> is licence conditions enforced by the Gambling Commission — breaching it risks the licence. The <strong>CAP Code</strong> is advertising rules enforced by the ASA — breaching it risks ad rulings and, in practice, Commission attention. Both are cited below and both matter, but they are different bodies with different consequences.</p>
+
+  <h3 style="margin-top:18px;margin-bottom:4px">LCCP — Social Responsibility Code 5.1.1</h3>
+  <p class="sdesc">"Rewards and Bonuses". Substantially rewritten under the 2023 <em>High stakes</em> white paper reforms. <strong>In force 19 January 2026.</strong> Applies to new and existing customers, across all channels, and to free-to-play games.</p>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-BON-001</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">MAX_WAGERING</span></div>
+    <div class="rt">Wagering requirements must not exceed <strong>10x</strong> the value of the bonus. Applies to free bets, matched deposits and free spins alike.</div>
+    <div class="rc">component.wagering_requirement &gt; <b>10</b> → flag</div>
+    <div class="rs"><b>LCCP SRCP 5.1.1</b> · in force 2026-01-19 · <a href="https://www.gamblingcommission.gov.uk/licensees-and-businesses/lccp/online">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-BON-002</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">SINGLE_PRODUCT</span></div>
+    <div class="rt">An incentive must not include more than one type of gambling product — <strong>betting, casino, bingo, lottery</strong>. Applies to both the qualifying activity and the reward. "Bet £5, get 20 free spins" is prohibited.</div>
+    <div class="rc">distinct regulated categories across promotion.components &gt; <b>1</b> → flag</div>
+    <div class="rs"><b>LCCP SRCP 5.1.1(3b)</b> · in force 2026-01-19 · <a href="https://cms.law/en/gbr/legal-updates/ban-on-mixed-product-gambling-incentives-coming-into-force-soon">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">UKGC-BON-003</span><span class="b soft">soft</span><span class="b judge">judgement</span><span class="b n">TERMS_JUDGEMENT</span></div>
+    <div class="rt">Exception to 002: unrestricted bonus money the customer may freely allocate across any product is permitted. The operator must not steer or limit the choice.</div>
+    <div class="rc">if 002 fires and terms suggest free allocation → downgrade to soft, ask for review</div>
+    <div class="rs"><b>LCCP SRCP 5.1.1(3b)</b> · in force 2026-01-19 · <a href="https://cms.law/en/gbr/legal-updates/ban-on-mixed-product-gambling-incentives-coming-into-force-soon">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-BON-004</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">TERMS_JUDGEMENT</span></div>
+    <div class="rt">The value of an incentive must not change if the qualifying activity is completed early. Escalating or diminishing rewards tied to speed of play are prohibited.</div>
+    <div class="rc">terms describe value varying with completion time → flag</div>
+    <div class="rs"><b>LCCP SRCP 5.1.1</b> · in force 2026-01-19 · <a href="https://www.harrishagan.com/reminder-socially-responsible-incentives-come-into-effect-on-19-january-2026/">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-BON-005</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">COPY_JUDGEMENT</span></div>
+    <div class="rt">Travel, accommodation and similar non-monetary benefits must not be tied to a customer's level of gambling.</div>
+    <div class="rc">reward includes travel/hospitality conditioned on volume → flag</div>
+    <div class="rs"><b>LCCP SRCP 5.1.1</b> · in force 2026-01-19 · <a href="https://www.harrishagan.com/reminder-socially-responsible-incentives-come-into-effect-on-19-january-2026/">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">UKGC-BON-006</span><span class="b soft">soft</span><span class="b mech">mechanical</span><span class="b n">CONDITIONAL_FIELD</span></div>
+    <div class="rt">Where a wagering requirement is stated, what it applies to must be stated — bonus, deposit plus bonus, or winnings. 10x on the bonus and 10x on deposit-plus-bonus are materially different offers.</div>
+    <div class="rc">wagering_requirement present AND wagering_applies_to empty → flag</div>
+    <div class="rs"><b>Derived from LCCP SRCP 5.1.1 + CAP 8.17</b> · <span style="color:var(--warn)">interpretation — needs review</span></div></div>
+
+  <h3 style="margin-top:22px;margin-bottom:4px">CAP Code — advertising</h3>
+  <p class="sdesc">Enforced by the ASA, not the Gambling Commission. Section 16 covers gambling advertising; Section 8 covers promotional marketing, with rule 8.17 on significant conditions doing most of the work here.</p>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-ADV-001</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">REQUIRED_FIELD</span></div>
+    <div class="rt">Significant conditions must be stated clearly and prominently in the advertisement itself. For gambling promotions these include eligibility restrictions, deposit and wagering requirements, time limits, and minimum odds or bet types.</div>
+    <div class="rc">any of new_customers_only, wagering_requirement, expiry_days, min_odds missing where applicable → flag</div>
+    <div class="rs"><b>CAP Code rule 8.17</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-ADV-002</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">PROHIBITED_PHRASE</span></div>
+    <div class="rt">An offer must not be described as "free" if the customer must risk their own money to qualify.</div>
+    <div class="rc">raw_text contains "free" AND min_deposit present or qualifying stake required → flag</div>
+    <div class="rs"><b>CAP Code s.8 / s.16</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">UKGC-ADV-003</span><span class="b soft">soft</span><span class="b mech">mechanical</span><span class="b n">PROHIBITED_PHRASE</span></div>
+    <div class="rt">"Risk-free" should be avoided unless the customer genuinely cannot lose money.</div>
+    <div class="rc">raw_text contains "risk-free" AND refund is not full cash → flag</div>
+    <div class="rs"><b>CAP Code s.8 / s.16</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-ADV-004</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">TERMS_REACHABLE</span></div>
+    <div class="rt">Full terms must be easily accessible — typically one click away, via a clear and prominent link, not buried in footers or small print.</div>
+    <div class="rc">terms_url empty or does not resolve → flag</div>
+    <div class="rs"><b>CAP Code rule 8.17</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">UKGC-ADV-005</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">COPY_JUDGEMENT</span></div>
+    <div class="rt">Advertising must not be of strong appeal to under-18s, must not target minors, and must not encourage excessive participation or trivialise gambling.</div>
+    <div class="rc">model evaluates promotion copy against this rule only</div>
+    <div class="rs"><b>CAP Code Section 16</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">UKGC-ADV-006</span><span class="b soft">soft</span><span class="b judge">judgement</span><span class="b n">COPY_JUDGEMENT</span></div>
+    <div class="rt">Significant conditions must be communicated up front in the ad, not only in linked terms. Conditions that materially change the offer's value belong alongside the headline.</div>
+    <div class="rc">headline states a value that linked terms materially qualify → flag</div>
+    <div class="rs"><b>CAP Code rule 8.17</b> · <a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">source</a> · verified 2026-08-20</div></div>
+</section>
+
+<!-- MGA -->
+<section class="sec" id="mga">
+  <div class="shead"><h2>MGA</h2><span class="b mt">10 rules</span></div>
+  <p class="sdesc">Malta regulates promotions very differently from the UK — through <strong>fairness and transparency obligations</strong> rather than numeric limits. Two documents matter: the Player Protection Directive (Directive 2 of 2018, currently V3, January 2023) and the Commercial Communications Committee Guidelines.</p>
+
+  <div class="note d"><div class="nt">The most important finding about MGA</div><p><strong>There is no wagering requirement cap.</strong> Nothing in the Player Protection Directive or the Commercial Communications Guidelines sets a maximum multiplier. A 40x bonus that would breach UKGC-BON-001 outright is not, on its face, a numeric breach in Malta — it is assessed against the general unfairness prohibition in Article 6(1) instead. Do not copy the UK number across. This is precisely the kind of assumption a model would make and a rulebook prevents.</p></div>
+
+  <h3 style="margin-top:18px;margin-bottom:4px">Player Protection Directive — Directive 2 of 2018</h3>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-PPD-001</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">TERMS_JUDGEMENT</span></div>
+    <div class="rt">No term on which a gaming service is offered — including terms relating to promotional schemes — may be unfair under applicable consumer protection law.</div>
+    <div class="rc">model evaluates the linked terms against unfairness, this rule only</div>
+    <div class="rs"><b>Directive 2 of 2018, Art. 6(1)</b> · V3 Jan 2023 · <a href="https://www.mga.org.mt/app/uploads/Directive-2-of-2018-Player-Protection-Directive.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-PPD-002</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">TERMS_REACHABLE</span></div>
+    <div class="rt">Terms covering promotional schemes must be readily available and accessible to players at all times, including <strong>before registration</strong>, in clear, legible and intelligible language.</div>
+    <div class="rc">terms_url empty, gated behind login, or unresolvable → flag</div>
+    <div class="rs"><b>Directive 2 of 2018, Art. 6(2)</b> · V3 Jan 2023 · <a href="https://www.mga.org.mt/app/uploads/Directive-2-of-2018-Player-Protection-Directive.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">MGA-PPD-003</span><span class="b soft">soft</span><span class="b nobs">not observable</span><span class="b n">PLATFORM_BEHAVIOUR</span></div>
+    <div class="rt">Material changes to promotional terms require advance notice to players and their express acceptance before taking effect.</div>
+    <div class="rc">cannot be assessed from a public promotions page</div>
+    <div class="rs"><b>Directive 2 of 2018, Art. 6(3)</b> · V3 Jan 2023 · <a href="https://www.mga.org.mt/app/uploads/Directive-2-of-2018-Player-Protection-Directive.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <h3 style="margin-top:22px;margin-bottom:4px">Commercial Communications Committee Guidelines</h3>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-CC-001</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">REQUIRED_FIELD</span></div>
+    <div class="rt">All material information — expressly including <strong>wagering and deposit requirements</strong> — must be displayed with sufficient prominence.</div>
+    <div class="rc">wagering_requirement or min_deposit applicable but absent from the offer → flag</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-CC-002</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">COPY_JUDGEMENT</span></div>
+    <div class="rt">Offers must not be misleading and must be clear as to the extent of the commitment the consumer is required to make.</div>
+    <div class="rc">model evaluates copy against this rule only</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-CC-003</span><span class="b hard">hard</span><span class="b mech">mechanical</span><span class="b n">PROHIBITED_PHRASE</span></div>
+    <div class="rt">Commercial communications must not reference instantly available consumer credit, or any other means of providing credit to players.</div>
+    <div class="rc">raw_text references credit facilities, BNPL or similar → flag</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-CC-004</span><span class="b hard">hard</span><span class="b nobs">not observable</span><span class="b n">PLATFORM_BEHAVIOUR</span></div>
+    <div class="rt">Operators must not offer free spins, bonus credit or freebies of any kind when a player shows an intention to stop gaming.</div>
+    <div class="rc">a session-behaviour rule — invisible from a promotions page</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule h"><div class="rh"><span class="rid">MGA-CC-005</span><span class="b hard">hard</span><span class="b judge">judgement</span><span class="b n">COPY_JUDGEMENT</span></div>
+    <div class="rt">Communications must not give false or untruthful information about the chances of winning.</div>
+    <div class="rc">model evaluates copy against this rule only</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">MGA-CC-006</span><span class="b soft">soft</span><span class="b nobs">not observable</span><span class="b n">PLATFORM_BEHAVIOUR</span></div>
+    <div class="rt">Players must be able to view their progress toward fulfilling promotional requirements at all times.</div>
+    <div class="rc">an in-account feature — not visible from a promotions page</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">MGA-CC-007</span><span class="b soft">soft</span><span class="b nobs">not observable</span><span class="b n">PLATFORM_BEHAVIOUR</span></div>
+    <div class="rt">Promotional terms must be expressly agreed by players before enrolment, and remain accessible afterwards.</div>
+    <div class="rc">a registration-flow requirement</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+
+  <div class="rule s"><div class="rh"><span class="rid">MGA-CC-008</span><span class="b soft">soft</span><span class="b mech">mechanical</span><span class="b n">TERMS_REACHABLE</span></div>
+    <div class="rt">Where space or time is limited, an advertisement must carry as much material information as practical and point to full details — no more than one click away in digital communications.</div>
+    <div class="rc">short-form promo with no terms link → flag</div>
+    <div class="rs"><b>Commercial Communications Guidelines</b> · <a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">source</a> · verified 2026-08-20</div></div>
+</section>
+
+<!-- coverage -->
+<section class="sec" id="coverage">
+  <div class="shead"><h2>Coverage honesty</h2><span class="b n">product requirement</span></div>
+  <p class="sdesc">The single most important interface rule that falls out of all this.</p>
+  <div class="panel"><h4 class="sh">Silence must never read as approval</h4><ul class="ul acc">
+    <li>An operator holding <strong>UKGC + Curaçao</strong> must see Curaçao explicitly marked <em>not yet covered</em> — never a clean result implying it passed</li>
+    <li>Rules marked <strong>not observable</strong> must show as not assessed, with the reason, rather than being hidden</li>
+    <li>A promotion scanned <strong>before a rule's effective date</strong> must not be flagged against it, and the UI should say which ruleset version produced each result</li>
+    <li>Every flag shows its <strong>rule id and a working link</strong> to the regulator's document. A finding a user cannot verify in thirty seconds is a finding they will stop reading</li>
+  </ul></div>
+  <div class="note d"><div class="nt">The failure this prevents</div><p>A clean compliance screen means "we found no breaches." Without coverage labelling it silently also means "we didn't look" — and those are opposite claims presented identically. That is exactly the false confidence this whole exercise exists to remove.</p></div>
+</section>
+
+<!-- internal -->
+<section class="sec" id="internal">
+  <div class="shead"><h2>The operator's own rules — free</h2></div>
+  <p class="sdesc">The same engine, the same record format, no regulatory research required.</p>
+<pre><b>id</b>                  ACME-INT-001
+<b>jurisdiction</b>        <span class="g">internal</span>
+<b>template</b>            MAX_WAGERING
+<b>value</b>               <span class="g">35</span>
+<b>severity</b>            hard
+<b>text</b>                "We never exceed 35x wagering."
+<b>document</b>            "Acme promotional policy v3"
+<b>url</b>                 <span class="c">customer's own link</span>
+<b>verified_by</b>         <span class="g">the customer</span></pre>
+  <div class="note a"><div class="nt">Why this is worth shipping first</div><p>Zero additional build — the templates already exist. The customer supplies the values, so the authority and the responsibility are theirs, which removes your exposure entirely. And it can go live <em>before</em> a single regulatory rule is signed off by a lawyer. For a v1, "check these promotions against our own standards" may well be more useful day to day than regulatory checking, and it is certainly safer to sell.</p></div>
+</section>
+
+<!-- open -->
+<section class="sec" id="open">
+  <div class="shead"><h2>Open questions</h2></div>
+  <table class="t">
+    <thead><tr><th style="width:30%">Question</th><th>Detail</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Where does poker sit in UKGC's four categories?</strong></td><td>SRCP 5.1.1(3b) names betting, casino, bingo and lottery. Our taxonomy has poker as its own vertical. Whether poker counts as casino or as a separate category changes whether a poker-plus-casino package breaches the single-product rule. <strong>Needs confirming — do not guess.</strong></td></tr>
+      <tr><td><strong>Live casino as a category</strong></td><td>Same question. Our taxonomy separates casino and live casino; UKGC appears to treat them as one. If so, a slots-plus-live-dealer offer is fine while a slots-plus-sports offer is not. Mapping needs writing down explicitly.</td></tr>
+      <tr><td><strong>Exact SRCP 5.1.1 wording</strong></td><td>Rules here are drawn from the Commission's own guidance, the CMS and Harris Hagan summaries, and trade coverage. The verbatim consolidated LCCP text should be obtained and each rule checked word by word before launch.</td></tr>
+      <tr><td><strong>Does the 10x cap apply per component or per offer?</strong></td><td>For a package with a 35x bonus and wager-free spins, is the test applied to each component separately or to the offer as a whole? Our component model can express either — the regulation needs reading closely to decide which.</td></tr>
+      <tr><td><strong>MGA severity levels</strong></td><td>Maltese obligations are principles rather than numeric limits, so hard-versus-soft here is our judgement, not the regulator's. A compliance reviewer should set these.</td></tr>
+      <tr><td><strong>Curaçao, Gibraltar, Isle of Man, Sweden…</strong></td><td>Not covered. Add when a customer holds one — the templates already exist, so each new jurisdiction is mostly values and citations.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- sources -->
+<section class="sec" id="sources">
+  <div class="shead"><h2>Sources</h2></div>
+  <p class="sdesc">Primary sources first. Every rule above links to one of these.</p>
+  <div class="panel"><ul class="ul">
+    <li><a href="https://www.gamblingcommission.gov.uk/licensees-and-businesses/lccp/online">UK Gambling Commission — Licence conditions and codes of practice (LCCP)</a> · primary</li>
+    <li><a href="https://www.gamblingcommission.gov.uk/blog/post/socially-responsible-incentives-what-operators-need-to-know">UKGC — Socially responsible incentives: what operators need to know</a> · primary, confirms 19 Jan 2026</li>
+    <li><a href="https://www.mga.org.mt/app/uploads/Directive-2-of-2018-Player-Protection-Directive.pdf">MGA — Directive 2 of 2018, Player Protection Directive (V3, Jan 2023)</a> · primary</li>
+    <li><a href="https://www.mga.org.mt/app/uploads/Commercial-Communications-Committee-Guidelines-1.pdf">MGA — Commercial Communications Committee Guidelines</a> · primary</li>
+    <li><a href="https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html">ASA / CAP — Gambling, betting and gaming: Free bets and bonuses</a> · primary</li>
+    <li><a href="https://cms.law/en/gbr/legal-updates/ban-on-mixed-product-gambling-incentives-coming-into-force-soon">CMS — Ban on mixed-product gambling incentives coming into force</a> · law firm analysis</li>
+    <li><a href="https://www.harrishagan.com/reminder-socially-responsible-incentives-come-into-effect-on-19-january-2026/">Harris Hagan — Socially responsible incentives in effect 19 January 2026</a> · law firm analysis</li>
+    <li><a href="https://gamblingmaps.org/api">GamblingMaps.org API</a> · 41 regulators, every row carries a source URL. Free for non-commercial use — useful for jurisdiction and advertising-channel data, not promotion mechanics</li>
+    <li><a href="https://johnb.io/igaming-compliance">iGaming Regulatory Compliance Map</a> · 212 regulations across 50 jurisdictions, free, JSON export</li>
+  </ul></div>
+</section>
+
+<footer>
+  BetPromoAI — compliance ruleset · 20 August 2026 · UKGC and MGA · 22 rules, 9 templates.<br>
+  <strong style="color:var(--danger)">Research draft. Not legal advice. Requires review by a qualified gambling compliance professional before production use.</strong><br>
+  Part of the BetPromoAI V1 document set: <strong>V1 Specification</strong> (18 stages, 40 locked decisions) ·
+  <strong>Promotion Taxonomy</strong> (43 types; rules reference its field names directly) ·
+  <strong>Promotion Identity Spec</strong>.
+</footer>
+
+</main>
+</div>
+</body>
+</html>

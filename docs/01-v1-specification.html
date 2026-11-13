@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetPromoAI — V1 Specification</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg-base:#0A0A0B; --bg-surface:#111113; --bg-elevated:#18181B; --bg-overlay:#1F1F23;
+--bs:rgba(255,255,255,.06); --bd:rgba(255,255,255,.10); --bstr:rgba(255,255,255,.16);
+--tp:#F4F4F5; --ts:#A1A1AA; --tt:#71717A; --td:#52525B;
+--ac:#3DD68C; --ac-m:rgba(61,214,140,.12);
+--warn:#F5A524; --danger:#F43F5E; --info:#3B82F6; --violet:#A78BFA; --sky:#38BDF8; --cyan:#22D3EE;
+--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-base);color:var(--tp);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:50;height:48px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg-base);border-bottom:1px solid var(--bs)}
+.top .wm{font-weight:600;letter-spacing:-.02em;font-size:14px}
+.top .sep{color:var(--td)} .top .sub{color:var(--ts);font-size:13px}
+.legend{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wrap{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.rail{position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto;border-right:1px solid var(--bs);padding:16px 0 48px}
+.rail::-webkit-scrollbar{width:6px}.rail::-webkit-scrollbar-thumb{background:var(--bg-elevated);border-radius:3px}
+.rail h4{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:0 20px;margin:16px 0 8px}
+.rail h4:first-child{margin-top:0}
+.rail a{display:flex;gap:10px;align-items:baseline;padding:6px 20px;color:var(--ts);text-decoration:none;font-size:13px;line-height:18px;border-left:2px solid transparent}
+.rail a:hover{background:var(--bg-elevated);color:var(--tp)}
+.rail a.new{color:var(--ac)}
+.rail a .n{font-family:var(--mono);font-size:11px;color:var(--td);min-width:16px}
+.rail .div{height:1px;background:var(--bs);margin:12px 20px}
+main{padding:32px 32px 96px;min-width:0}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.025em}
+h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:16px;line-height:24px;font-weight:600}
+h4.sh{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+p{color:var(--ts)}
+.lead{font-size:14px;line-height:22px;color:var(--ts);max-width:78ch}
+.b{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:2px 6px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.b.n{background:var(--bg-elevated);border:1px solid var(--bs);color:var(--ts)}
+.b.v1{background:rgba(61,214,140,.12);color:var(--ac)}
+.b.v15{background:rgba(56,189,248,.12);color:var(--sky)}
+.b.v2{background:rgba(167,139,250,.12);color:var(--violet)}
+.b.v25{background:rgba(245,165,36,.12);color:var(--warn)}
+.b.v3{background:rgba(244,63,94,.12);color:var(--danger)}
+.b.na{background:rgba(113,113,122,.14);color:var(--tt)}
+.b.chg{background:rgba(61,214,140,.12);color:var(--ac);border:1px solid rgba(61,214,140,.25)}
+.b.cut{background:rgba(244,63,94,.10);color:var(--danger);text-decoration:line-through;text-decoration-thickness:1px}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.hero{padding:16px 0 32px;border-bottom:1px solid var(--bs);margin-bottom:28px}
+.hero h1{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:24px}
+.stat{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:14px 16px}
+.stat .k{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:24px;line-height:32px;font-weight:600;margin-top:6px;letter-spacing:-.02em}
+.stat .d{font-size:12px;line-height:16px;color:var(--tt);margin-top:2px}
+.dlog{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:18px 20px;margin-bottom:32px}
+.dlog h3{margin-bottom:3px}
+.dlog .sub{font-size:12px;color:var(--tt);margin-bottom:14px}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+@media(max-width:1240px){.dgrid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:900px){.dgrid{grid-template-columns:1fr}}
+.dc{background:var(--bg-elevated);border:1px solid var(--bs);border-left:2px solid var(--ac);border-radius:0 4px 4px 0;padding:9px 12px}
+.dc.cut{border-left-color:var(--danger)}
+.dc.fut{border-left-color:var(--td)}
+.dc .dt{font-size:12px;font-weight:600;margin-bottom:2px}
+.dc p{font-size:12px;line-height:17px;color:var(--tt)}
+.map{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:20px;margin-bottom:40px;overflow-x:auto}
+.track{display:flex;align-items:stretch;min-width:1120px}
+.node{flex:1;min-width:0;position:relative;padding-right:18px}
+.node:last-child{padding-right:0}
+.node .card{background:var(--bg-elevated);border:1px solid var(--bs);border-radius:4px;padding:10px;height:100%;text-decoration:none;display:block;transition:border-color .15s ease-out,background .15s ease-out}
+.node .card:hover{border-color:var(--bstr);background:var(--bg-overlay)}
+.node .num{font-family:var(--mono);font-size:11px;color:var(--td)}
+.node .ttl{font-size:13px;line-height:18px;font-weight:500;color:var(--tp);margin:3px 0 6px}
+.node .arw{position:absolute;right:4px;top:50%;transform:translateY(-50%);color:var(--td);font-size:12px}
+.stage{border-top:1px solid var(--bs);padding-top:28px;margin-top:40px;scroll-margin-top:64px}
+.shead{display:flex;align-items:flex-start;gap:14px;margin-bottom:6px}
+.snum{font-family:var(--mono);font-size:13px;color:var(--td);padding-top:5px;min-width:26px}
+.stitle{flex:1;min-width:0}
+.stitle .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spath{font-family:var(--mono);font-size:12px;color:var(--tt);margin-top:4px}
+.sbody{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;margin-top:18px;align-items:start}
+@media(max-width:1100px){.sbody{grid-template-columns:1fr}}
+.panel{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:16px}
+.panel + .panel{margin-top:12px}
+.panel h4.sh{margin-bottom:10px}
+.ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ul li{display:flex;gap:9px;color:var(--ts);font-size:13px;line-height:19px}
+.ul li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--td);margin-top:7px;flex:none}
+.ul.acc li::before{background:var(--ac)}
+.ul.sys li::before{background:var(--info)}
+code{font-family:var(--mono);font-size:12px;background:var(--bg-elevated);border:1px solid var(--bs);border-radius:3px;padding:1px 5px;color:var(--tp)}
+.note{border-left:2px solid var(--warn);background:rgba(245,165,36,.05);border-radius:0 4px 4px 0;padding:10px 12px;margin-top:12px}
+.note.d{border-left-color:var(--danger);background:rgba(244,63,94,.05)}
+.note.i{border-left-color:var(--info);background:rgba(59,130,246,.05)}
+.note.a{border-left-color:var(--ac);background:rgba(61,214,140,.05)}
+.note .nt{font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;color:var(--warn)}
+.note.d .nt{color:var(--danger)} .note.i .nt{color:var(--info)} .note.a .nt{color:var(--ac)}
+.note p{font-size:13px;line-height:19px;color:var(--ts)}
+.mock{background:var(--bg-surface);border:1px solid var(--bd);border-radius:6px;overflow:hidden}
+.mock .chrome{height:28px;background:var(--bg-elevated);border-bottom:1px solid var(--bs);display:flex;align-items:center;padding:0 10px;gap:6px}
+.mock .chrome .u{font-family:var(--mono);font-size:11px;color:var(--tt);background:var(--bg-base);border:1px solid var(--bs);border-radius:3px;padding:1px 8px;flex:1;text-align:center}
+.mock .cnv{padding:14px;background:var(--bg-base);min-height:180px}
+.mcap{font-size:12px;line-height:16px;color:var(--tt);margin-top:8px;text-align:center}
+.appshell{display:grid;grid-template-columns:64px 1fr;background:var(--bg-base);min-height:190px}
+.appside{border-right:1px solid var(--bs);padding:8px 6px;display:flex;flex-direction:column;gap:4px}
+.appside i{display:block;height:7px;border-radius:2px;background:var(--bg-elevated)}
+.appside i.on{background:var(--ac-m);border-left:2px solid var(--ac)}
+.appmain{padding:10px 12px}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--bs);font-size:12px;line-height:16px}
+.mrow:last-child{border-bottom:none}
+.mrow .g{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ts)}
+.mrow .m{font-family:var(--mono);color:var(--tt);font-size:11px}
+.mhead{display:flex;gap:8px;padding:5px 8px;font-size:10px;line-height:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);background:var(--bg-surface);border-radius:3px 3px 0 0}
+.mkpi{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.mkpi div{background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:8px}
+.mkpi .l{font-size:9px;line-height:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt)}
+.mkpi .v{font-family:var(--mono);font-size:18px;line-height:24px;font-weight:600;margin-top:2px}
+.na{color:var(--td);font-size:10px}
+.field{margin-bottom:9px}
+.field .lb{font-size:11px;line-height:15px;color:var(--ts);font-weight:500;margin-bottom:4px}
+.field .in{min-height:26px;background:var(--bg-surface);border:1px solid var(--bd);border-radius:4px;display:flex;align-items:center;padding:3px 8px;font-size:12px;color:var(--ts);gap:5px;flex-wrap:wrap}
+.field .in.ph{color:var(--td)}
+.cbx{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ts);padding:3px 0}
+.cbx i{width:12px;height:12px;border-radius:3px;border:1px solid var(--bd);flex:none;display:block}
+.cbx i.on{background:var(--ac);border-color:var(--ac);position:relative}
+.cbx i.on::after{content:'';position:absolute;left:3px;top:1px;width:3px;height:6px;border:solid #000;border-width:0 1.5px 1.5px 0;transform:rotate(45deg)}
+.radio{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ts);padding:3px 0}
+.radio i{width:12px;height:12px;border-radius:50%;border:1px solid var(--bd);flex:none;display:block}
+.radio i.on{border-color:var(--ac);border-width:3px}
+.pill{background:var(--bg-elevated);border:1px solid var(--bs);border-radius:3px;padding:1px 6px;font-size:11px;line-height:15px;color:var(--ts)}
+.pill.ac{background:var(--ac-m);border-color:transparent;color:var(--ac)}
+.pill.vi{background:rgba(167,139,250,.12);border-color:transparent;color:var(--violet)}
+.btn{display:inline-flex;align-items:center;height:26px;padding:0 12px;border-radius:4px;font-size:12px;font-weight:500;background:var(--ac);color:#000}
+.btn.g{background:transparent;color:var(--ts);border:1px solid var(--bd)}
+.prog{display:flex;gap:4px;margin-bottom:12px}
+.prog i{height:2px;flex:1;background:var(--bg-elevated);border-radius:1px}
+.prog i.on{background:var(--ac)}
+.skel{height:9px;border-radius:3px;background:var(--bg-elevated);margin-bottom:7px}
+.cot{background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:10px}
+.cot .ln{display:flex;gap:8px;align-items:flex-start;padding:3px 0;font-size:11px;line-height:16px}
+.cot .ln .ic{width:12px;flex:none;text-align:center;font-family:var(--mono);font-size:10px;padding-top:1px}
+.cot .ln .tx{flex:1;color:var(--ts)}
+.cot .ln .tm{font-family:var(--mono);font-size:10px;color:var(--td);flex:none}
+.cot .ln.done .ic{color:var(--ac)} .cot .ln.done .tx{color:var(--tt)}
+.cot .ln.now .ic{color:var(--warn)} .cot .ln.now .tx{color:var(--tp)}
+.cot .ln.wait .ic{color:var(--td)} .cot .ln.wait .tx{color:var(--td)}
+.cot .ln.skip .ic{color:var(--td)} .cot .ln.skip .tx{color:var(--td);font-style:italic}
+.branch{display:grid;gap:10px;margin-top:12px}
+.br{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:12px 14px;border-left:2px solid var(--bd)}
+.br.p1{border-left-color:var(--ac)} .br.p15{border-left-color:var(--sky)}
+.br.p2{border-left-color:var(--violet)} .br.p25{border-left-color:var(--warn)}
+.br.dead{border-left-color:var(--danger);opacity:.75}
+.br .bh{display:flex;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+.br .bt{font-size:13px;font-weight:600}
+.br p{font-size:13px;line-height:19px}
+.loop{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:18px;margin-top:14px}
+.loopgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.lp{background:var(--bg-elevated);border:1px solid var(--bs);border-radius:4px;padding:10px}
+.lp .lt{font-size:12px;font-weight:600;margin-bottom:3px}
+.lp p{font-size:12px;line-height:17px;color:var(--tt)}
+table.gaps{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px}
+table.gaps th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:6px 10px;background:var(--bg-surface);border-bottom:1px solid var(--bd)}
+table.gaps td{padding:9px 10px;border-bottom:1px solid var(--bs);color:var(--ts);vertical-align:top}
+table.gaps tr:last-child td{border-bottom:none}
+table.gaps tr.ok td{opacity:.45}
+footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var(--tt);font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="wm">BetPromoAI</span><span class="sep">/</span><span class="sub">V1 Specification</span>
+  <div class="legend"><span class="b chg">final</span><span class="b v1">everything here is V1</span></div>
+</div>
+
+<div class="wrap">
+<nav class="rail">
+  <h4>First session</h4>
+  <a href="#s0"><span class="n">00</span> Landing page</a>
+  <a href="#s1"><span class="n">01</span> Sign up / Log in</a>
+  <a href="#s2" class="new"><span class="n">02</span> Onboarding — profile</a>
+  <a href="#s3" class="new"><span class="n">03</span> Onboarding — your setup</a>
+  <a href="#s4" class="new"><span class="n">04</span> Onboarding — competitors</a>
+  <a href="#s5"><span class="n">05</span> Onboarding — extension</a>
+  <a href="#s6" class="new"><span class="n">06</span> Onboarding — review</a>
+  <div class="div"></div>
+  <h4>Getting data in</h4>
+  <a href="#s7" class="new"><span class="n">07</span> Capture</a>
+  <a href="#s8" class="new"><span class="n">08</span> Parsing &amp; compliance</a>
+  <div class="div"></div>
+  <h4>Working in the app</h4>
+  <a href="#s9" class="new"><span class="n">09</span> Dashboard</a>
+  <a href="#s10"><span class="n">10</span> Competitor detail</a>
+  <a href="#s11" class="new"><span class="n">11</span> Comparison &amp; gaps</a>
+  <a href="#s12" class="new"><span class="n">12</span> Compliance review</a>
+  <a href="#s13" class="new"><span class="n">13</span> Generate promotions</a>
+  <a href="#s14" class="new"><span class="n">14</span> Export &amp; act</a>
+  <div class="div"></div>
+  <h4>Runs without the user</h4>
+  <a href="#s15" class="new"><span class="n">15</span> Scheduled monitoring</a>
+  <a href="#s16" class="new"><span class="n">16</span> Change detected → alert</a>
+  <a href="#s17"><span class="n">17</span> Site changed → re-learn</a>
+  <div class="div"></div>
+  <a href="#daily">The daily loop</a>
+  <a href="#gaps">Open questions</a>
+</nav>
+
+<main>
+
+<div class="hero">
+  <h1>BetPromoAI — V1 specification</h1>
+  <p class="lead"><strong>This document defines V1.</strong> Every stage, decision and behaviour described here is in scope for the first release — the old phased rollout (v1 / v1.5 / v2 / v2.5 / v3) is retired, and nothing below is deferred. 40 decisions are locked and final. Three open questions remain, none of which block the plan.</p>
+  <div class="note d" style="max-width:78ch"><div class="nt">What making this all V1 means</div><p>V1 now includes the Chrome extension, server-side rule replay, scheduled monitoring, the identity and diff engine, the compliance engine, and generation with per-promotion chat. That is a substantial first release, and the critical path runs through the extension — nothing downstream works until a site can be read. Build order is a separate decision from scope; this document fixes the scope.</p></div>
+  <div class="stats">
+    <div class="stat"><div class="k">V1 stages</div><div class="v">18</div><div class="d">all in scope</div></div>
+    <div class="stat"><div class="k">Decisions locked</div><div class="v" style="color:var(--ac)">40</div><div class="d">final</div></div>
+    <div class="stat"><div class="k">Promotion types</div><div class="v">43</div><div class="d">6 verticals</div></div>
+    <div class="stat"><div class="k">Open questions</div><div class="v" style="color:var(--warn)">3</div><div class="d">none blocking</div></div>
+  </div>
+</div>
+
+<div class="dlog">
+  <h3>Decisions locked in</h3>
+  <div class="sub">20 August 2026 · 40 decisions — these are the source of truth and override the original documents.</div>
+  <div class="dgrid">
+    <div class="dc"><div class="dt">01 · Auth is minimal</div><p>Email, password, confirm password. No SSO, no social login.</p></div>
+    <div class="dc"><div class="dt">02 · Sports focus removed</div><p>Replaced by product type: sports betting, casino, live casino, poker.</p></div>
+    <div class="dc"><div class="dt">03 · Website is optional</div><p>The operator may have no site yet — that can be why they're here.</p></div>
+    <div class="dc"><div class="dt">03 · No scraping in onboarding</div><p>Too slow to make the user wait. Their own promotions run as a background job.</p></div>
+    <div class="dc"><div class="dt">03 · Documents accepted</div><p>PDF, DOCX, TXT, CSV, XLSX as an alternative source for their own lineup.</p></div>
+    <div class="dc"><div class="dt">04 · Keep "ready to scan"</div><p>Showing a competitor is instantly scannable stays. Best first impression.</p></div>
+    <div class="dc"><div class="dt">05 · Extension in onboarding</div><p>Chrome only. Not on the Web Store yet, so download plus install guide.</p></div>
+    <div class="dc"><div class="dt">06 · Review before commit</div><p>Full summary, editable via Back. "Create project and start generating" writes to the database.</p></div>
+    <div class="dc"><div class="dt">06 · Draft survives a closed tab</div><p>Held locally for <strong>3 days</strong>. File references only — never credentials or file contents.</p></div>
+    <div class="dc cut"><div class="dt">07 · Manual paste removed</div><p>This is an AI product. Users are not asked to open DevTools.</p></div>
+    <div class="dc"><div class="dt">07 · Extension required</div><p>If a site needs it and it isn't installed, the run pauses and blocks.</p></div>
+    <div class="dc"><div class="dt">07 · Transparent chain of thought</div><p>Every real operation shown as it happens. No spinner hiding the work.</p></div>
+    <div class="dc"><div class="dt">09 · 3 competitors</div><p>MVP constraint. Built as configuration, not a hardcoded number.</p></div>
+    <div class="dc"><div class="dt">Taxonomy · All verticals</div><p><strong>43 types</strong> — 15 cross-vertical, 11 sports, 10 casino, 2 live, 3 poker, 2 bingo.</p></div>
+    <div class="dc"><div class="dt">Taxonomy · Vertical is its own field</div><p>Separate from type, so one mechanic isn't duplicated per vertical.</p></div>
+    <div class="dc"><div class="dt">Taxonomy · Casino wagering fields</div><p>What wagering applies to, game contribution, wager-free flag, max win.</p></div>
+    <div class="dc"><div class="dt">07 · Product type scopes reading</div><p>A casino-only operator's competitor scan doesn't collect sports promotions at all.</p></div>
+    <div class="dc"><div class="dt">11 · Vertical-absent competitors</div><p>Shown as an empty labelled column, excluded from the gap count.</p></div>
+    <div class="dc"><div class="dt">09 · No second dashboard</div><p>The no-website operator gets the same dashboard with empty states, not a separate design.</p></div>
+    <div class="dc"><div class="dt">04 · Swapping is a hard delete</div><p>Removing a competitor removes all its data and relations. No archive.</p></div>
+    <div class="dc"><div class="dt">02 · Product-mix change warns</div><p>A persistent banner says a re-scan is needed for the new vertical. No silent re-read, no quietly wrong data.</p></div>
+    <div class="dc"><div class="dt">04 · Delete is confirmed</div><p>A dialogue naming exactly what's destroyed — promotions, changes, history since. Not a generic "are you sure?".</p></div>
+    <div class="dc"><div class="dt">08 · One promotion, many components</div><p>Each component has its own type, vertical and terms. Single-mechanic offers are just one component.</p></div>
+    <div class="dc"><div class="dt">11 · Verticals inferred from scan</div><p>Zero promotions found in a vertical on a full read means that competitor doesn't run it. Re-checked periodically.</p></div>
+    <div class="dc"><div class="dt">12 · Rules are data, not recall</div><p>22 cited rules for UKGC and MGA. If it can't be cited, it can't be flagged.</p></div>
+    <div class="dc"><div class="dt">12 · Templates over rulebooks</div><p>9 check templates + per-jurisdiction values. A new jurisdiction is values and citations, not new code.</p></div>
+    <div class="dc"><div class="dt">12 · Silence is never approval</div><p>Uncovered jurisdictions and unobservable rules are shown as not assessed.</p></div>
+    <div class="dc"><div class="dt">13 · Dashboard-first, chat per promotion</div><p>One "Generate promotions" button. Chat is attached to a single generated promotion, not the whole app.</p></div>
+    <div class="dc"><div class="dt">13 · Chat edits the structure</div><p>Conversational changes write to the promotion's components, so compliance re-runs on every edit.</p></div>
+    <div class="dc"><div class="dt">14 · Four export options</div><p>Copy and Download live. Jira and Webhook visible but disabled until integrations are built.</p></div>
+    <div class="dc"><div class="dt">15 · Extension teaches once</div><p>After the first learn, scheduled scraping replays the stored rules server-side. No extension, no user needed.</p></div>
+    <div class="dc cut"><div class="dt">Cut · Promo calendar</div><p>Removed from the product entirely.</p></div>
+    <div class="dc cut"><div class="dt">Cut · Template library</div><p>Removed from the product entirely.</p></div>
+    <div class="dc"><div class="dt">09 · Dash, never zero</div><p>Any value that depends on history shows an em-dash on first run. Zero would be a false claim.</p></div>
+    <div class="dc"><div class="dt">16 · Identity is assigned, not computed</div><p>A permanent id on first sight, carried forward by a four-tier matching ladder.</p></div>
+    <div class="dc cut"><div class="dt">16 · No return window</div><p>A vanished promotion is removed immediately. No resurrection, no zombie records.</p></div>
+    <div class="dc"><div class="dt">16 · Ambiguous matches are asked</div><p>Provisional, confirm-or-reject inline. Both answers stored as anchors — never asked twice.</p></div>
+    <div class="dc fut"><div class="dt">Later · Dynamic limit</div><p>The competitor cap will eventually vary. Subscriptions are out of scope for now.</p></div>
+  </div>
+</div>
+
+<div class="map">
+  <div class="track">
+    <div class="node"><a class="card" href="#s0"><div class="num">00</div><div class="ttl">Landing</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s1"><div class="num">01</div><div class="ttl">Sign up</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s2"><div class="num">02–06</div><div class="ttl">Onboarding</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s7"><div class="num">07</div><div class="ttl">Capture</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s8"><div class="num">08</div><div class="ttl">Parse</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s9"><div class="num">09</div><div class="ttl">Dashboard</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s11"><div class="num">10–12</div><div class="ttl">Compare &amp; comply</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s13"><div class="num">13–14</div><div class="ttl">Generate &amp; export</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s15"><div class="num">15</div><div class="ttl">Monitor</div></a><span class="arw">→</span></div>
+    <div class="node"><a class="card" href="#s16"><div class="num">16</div><div class="ttl">Alert</div></a></div>
+  </div>
+</div>
+
+<!-- 00 -->
+<section class="stage" id="s0">
+  <div class="shead"><div class="snum">00</div><div class="stitle">
+    <div class="row"><h2>Landing page</h2><span class="b v1">V1</span><span class="b n">unauthenticated</span></div>
+    <div class="spath">betpromoai.com/</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><span class="dot" style="background:var(--td)"></span><div class="u">betpromoai.com</div></div>
+        <div class="cnv">
+          <div style="text-align:center;padding:14px 0 18px">
+            <div style="font-size:18px;font-weight:600;letter-spacing:-.02em">Know what your competitors are offering.<br>Today, not last month.</div>
+            <p style="font-size:12px;margin-top:8px;max-width:46ch;margin-inline:auto">AI-powered promotion intelligence for sportsbook and casino operators.</p>
+            <div style="margin-top:14px;display:flex;gap:8px;justify-content:center"><span class="btn">Start free</span><span class="btn g">Log in</span></div>
+          </div>
+          <div class="mhead"><span style="flex:1">bet365.com</span><span style="width:70px">Welcome bonus</span><span style="width:50px">Changed</span></div>
+          <div class="mrow"><span class="g">Product screenshot / live sample table</span><span class="m">—</span></div>
+        </div></div>
+      <div class="mcap">The one place marketing aesthetics are allowed. Inside the app they're banned.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">User does</h4><ul class="ul acc">
+        <li>Reads the value proposition, sees a sample of real parsed output</li>
+        <li>Clicks <strong>Start free</strong> or <strong>Log in</strong></li></ul></div>
+      <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
+        <li>Nothing. Static page, no auth, no database call</li></ul></div>
+      <div class="note i"><div class="nt">Copy must cover both verticals</div><p>Now that casino is a first-class vertical, "betting operators" alone will make casino operators self-select out on the very first screen. Say sportsbook <em>and</em> casino explicitly.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 01 -->
+<section class="stage" id="s1">
+  <div class="shead"><div class="snum">01</div><div class="stitle">
+    <div class="row"><h2>Sign up / Log in</h2><span class="b v1">V1</span></div>
+    <div class="spath">/sign-up · /sign-in — email, password, confirm password. Nothing else.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/sign-up</div></div>
+        <div class="cnv" style="display:flex;align-items:center;justify-content:center">
+          <div style="width:230px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:14px">
+            <div style="font-size:14px;font-weight:600;margin-bottom:2px">Create your account</div>
+            <p style="font-size:11px;margin-bottom:12px">Work email recommended.</p>
+            <div class="field"><div class="lb">Email</div><div class="in ph">you@operator.com</div></div>
+            <div class="field"><div class="lb">Password</div><div class="in ph">••••••••</div></div>
+            <div class="field"><div class="lb">Confirm password</div><div class="in ph">••••••••</div></div>
+            <div style="margin-top:12px"><span class="btn" style="width:100%;justify-content:center">Create account</span></div>
+            <div style="text-align:center;font-size:11px;color:var(--tt);margin-top:10px">Already have an account? Log in</div>
+          </div>
+        </div></div>
+      <div class="mcap">Three fields. No SSO buttons, no social login, no "or continue with".</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
+        <li>Creates the account and a session</li>
+        <li>Creates an operator record holding only the email</li>
+        <li>Routes to onboarding if it hasn't been completed, otherwise to the dashboard</li></ul></div>
+      <div class="note i"><div class="nt">Two things to decide</div><p><strong>Email verification</strong> — required before entering the app, or allowed later? Requiring it adds friction at the worst moment; skipping it means unverified accounts consume scanning budget. <strong>Password reset</strong> needs an email sender configured even for the MVP, since there's no social login fallback.</p></div>
+      <div class="note"><div class="nt">Must exist in the data model</div><p>A flag recording that onboarding finished. Without it there's no way to tell a first-time user from a returning one.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="stage" id="s2">
+  <div class="shead"><div class="snum">02</div><div class="stitle">
+    <div class="row"><h2>Onboarding 1 — Operator profile</h2><span class="b v1">V1</span><span class="b chg">taxonomy resolved</span><span class="b n">step 1 of 5</span></div>
+    <div class="spath">Product type is now the most consequential field in the entire product.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/onboarding</div></div>
+        <div class="cnv" style="display:flex;justify-content:center">
+          <div style="width:280px">
+            <div class="prog"><i class="on"></i><i></i><i></i><i></i><i></i></div>
+            <div style="font-size:15px;font-weight:600;letter-spacing:-.01em">Set up your workspace</div>
+            <p style="font-size:11px;line-height:16px;margin:4px 0 12px">A few details help us tailor compliance checks and promotion suggestions to your market.</p>
+            <div class="field"><div class="lb">Company name</div><div class="in">Acme Gaming Ltd</div></div>
+            <div class="field"><div class="lb">Primary region</div><div class="in">United Kingdom</div></div>
+            <div class="field"><div class="lb">License type</div><div class="in"><span class="pill ac">UKGC</span><span class="pill ac">MGA</span><span style="color:var(--td)">+ add</span></div></div>
+            <div class="field"><div class="lb">What does your site offer?</div>
+              <div style="background:var(--bg-surface);border:1px solid var(--bd);border-radius:4px;padding:7px 9px">
+                <div class="cbx"><i class="on"></i>Sports betting</div>
+                <div class="cbx"><i class="on"></i>Casino</div>
+                <div class="cbx"><i></i>Live casino</div>
+                <div class="cbx"><i></i>Poker</div>
+                <div class="cbx"><i></i>Bingo</div>
+              </div>
+              <div style="font-size:10px;color:var(--tt);margin-top:4px">38 of 43 promotion types active for this selection.</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;margin-top:14px"><span class="btn g">Back</span><span class="btn">Continue</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">Showing the active type count makes the consequence of this choice visible.</div>
+    </div>
+    <div>
+      <div class="note a"><div class="nt">The casino gap is closed</div><p>The taxonomy now covers all verticals — <strong>43 types</strong> against the old 16. Casino gets free spins, deposit-match-plus-spins, wager-free rewards, prize drops, featured games, mystery rewards, jackpot promos, bonus-buy offers, high roller bonuses and free play. Live casino, poker and bingo are covered too. See the taxonomy document for the full catalogue.</p></div>
+      <div class="panel"><h4 class="sh">What this field now controls</h4><ul class="ul acc">
+        <li><strong>Which types are active</strong> — a sportsbook sees 26 of 43, a casino 27, both together 38. Fewer candidates means fewer misclassifications</li>
+        <li><strong>What gets read</strong> — competitor scans skip verticals the operator doesn't run, so scans are faster and cheaper</li>
+        <li><strong>What counts as a gap</strong> — a sportsbook is never told they're missing slot tournaments</li>
+        <li><strong>Which compliance rules apply</strong> — casino wagering caps differ from sports, and bonus-buy offers are restricted in several jurisdictions</li></ul></div>
+      <div class="note a"><div class="nt">Changing this later — settled</div><p>Changing the product mix in settings raises a <strong>persistent banner under the header</strong>: the new vertical has no competitor history, and a re-scan is needed for the data to be right. It stays until they run one. No silent re-read burning their scan budget, and no quietly wrong dashboard either.</p></div>
+      <div class="mock" style="margin-top:10px"><div class="cnv" style="min-height:0;padding:10px">
+        <div style="display:flex;align-items:center;gap:8px;background:rgba(245,165,36,.08);border-left:2px solid var(--warn);border-radius:0 3px 3px 0;padding:8px 10px">
+          <span class="dot" style="background:var(--warn)"></span>
+          <span style="font-size:11px;line-height:16px;color:var(--ts);flex:1">You added <strong style="color:var(--tp)">Casino</strong>. Your competitors haven't been read for casino promotions yet — comparisons will be incomplete until they are.</span>
+          <span class="btn" style="height:22px;font-size:11px">Re-scan all</span>
+          <span style="color:var(--td);font-size:12px">×</span>
+        </div></div></div>
+      <div class="mcap">Dismissible per session, but it returns until a re-scan actually runs.</div>
+      <div class="panel" style="margin-top:12px"><h4 class="sh">Rules for the banner</h4><ul class="ul acc">
+        <li>Names the vertical that was added, not a generic "settings changed"</li>
+        <li>One-click re-scan — never sends them somewhere else to find the button</li>
+        <li>Comparison views for the new vertical show the same warning inline, since that's where the incomplete data actually misleads</li>
+        <li><strong>Removing</strong> a vertical needs no banner — existing data just stops being shown</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 03 -->
+<section class="stage" id="s3">
+  <div class="shead"><div class="snum">03</div><div class="stitle">
+    <div class="row"><h2>Onboarding 2 — Your setup</h2><span class="b v1">V1</span><span class="b chg">resolved</span><span class="b n">step 2 of 5</span></div>
+    <div class="spath">Branches on whether the operator has a site at all. Nothing is read here.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/onboarding</div></div>
+        <div class="cnv" style="display:flex;justify-content:center">
+          <div style="width:280px">
+            <div class="prog"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+            <div style="font-size:15px;font-weight:600;letter-spacing:-.01em">Tell us about your site</div>
+            <p style="font-size:11px;line-height:16px;margin:4px 0 12px">All optional. If you're still planning your site, skip straight through.</p>
+            <div class="field"><div class="lb">Do you already have a website?</div>
+              <div style="background:var(--bg-surface);border:1px solid var(--bd);border-radius:4px;padding:7px 9px">
+                <div class="radio"><i class="on"></i>Yes, it's live</div>
+                <div class="radio"><i></i>Not yet — I'm planning one</div>
+              </div></div>
+            <div class="field"><div class="lb">Promotions page <span style="color:var(--td);font-weight:400">— optional</span></div><div class="in"><span class="pill">acmegaming.co.uk/promos</span></div>
+              <div style="font-size:10px;color:var(--tt);margin-top:4px">We'll check your current offers in the background.</div></div>
+            <div class="field"><div class="lb">Existing promotion documents <span style="color:var(--td);font-weight:400">— optional</span></div>
+              <div style="border:1px dashed var(--bd);border-radius:4px;padding:11px;text-align:center;font-size:11px;color:var(--td)">Drop files or browse — PDF, DOCX, TXT, CSV, XLSX</div>
+              <div style="display:flex;gap:4px;margin-top:5px;flex-wrap:wrap"><span class="pill">q3-promos.pdf</span><span class="pill">offers.csv</span></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:14px"><span class="btn g">Back</span><span class="btn">Continue</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">Three ways to tell us what you already run — or none, which is also fine.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">Why this branches</h4><ul class="ul acc">
+        <li>An operator with no site yet is a <strong>real user</strong> — building the promotion lineup is exactly why they came</li>
+        <li>An operator with a site but no promo page is also normal</li>
+        <li>Neither is blocked, and neither should feel like they're failing a form</li></ul></div>
+      <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
+        <li><strong>Nothing slow.</strong> The URL is stored and files are uploaded — no reading and no parsing while the user waits</li>
+        <li>Both become background jobs once the project is created in step 5</li></ul></div>
+      <div class="note a"><div class="nt">The no-site state is settled</div><p>Per your decision, there's <strong>no separate dashboard</strong>. The same screens are used, and any component with nothing to compare shows an empty state or zero. Much less to design, and the user grows into a fuller dashboard as they add their own promotions later.</p></div>
+      <div class="note a"><div class="nt">The upload path solves a real problem</div><p>Accepting documents means an operator whose promotions live in a spreadsheet or a terms file — which is most of them internally — still gets gap analysis, without needing their site scraped at all.</p></div>
+      <div class="note i"><div class="nt">Still worth knowing</div><p>How common is the no-site operator? If it's rare, the empty states are enough. If it's common, they may be the primary path — and that strengthens the case for chat-first in stage 13, since their whole experience is generation.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="stage" id="s4">
+  <div class="shead"><div class="snum">04</div><div class="stitle">
+    <div class="row"><h2>Onboarding 3 — Add competitors</h2><span class="b v1">V1</span><span class="b chg">resolved</span><span class="b n">step 3 of 5</span></div>
+    <div class="spath">Limit of 3 for the MVP — stored as configuration, not hardcoded.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/onboarding</div></div>
+        <div class="cnv" style="display:flex;justify-content:center">
+          <div style="width:280px">
+            <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></div>
+            <div style="font-size:15px;font-weight:600;letter-spacing:-.01em">Add competitors to monitor</div>
+            <p style="font-size:11px;line-height:16px;margin:4px 0 12px">Paste promotion page URLs. Up to three.</p>
+            <div class="field"><div class="in"><span class="pill">bet365.com</span><span style="color:var(--ac);font-size:11px;margin-left:auto">ready to scan</span></div></div>
+            <div class="field"><div class="in"><span class="pill">leovegas.com</span><span style="color:var(--tt);font-size:11px;margin-left:auto">new site</span></div></div>
+            <div class="field"><div class="in ph">https://…</div></div>
+            <div style="font-size:10px;color:var(--td);text-align:right;margin-top:-4px">2 of 3 used</div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="btn g">Skip for now</span><span class="btn">Continue</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">"Ready to scan" is the network effect made visible — kept, as you asked.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
+        <li>Resolves each URL to a domain chip as the user types</li>
+        <li>Checks whether that domain has already been learned by another customer</li>
+        <li><strong>If yes — instantly scannable, zero setup.</strong> If no, it's queued for a first learning run in stage 07</li></ul></div>
+      <div class="panel"><h4 class="sh">The limit, as decided</h4><ul class="ul acc">
+        <li><strong>3 for the MVP</strong> — a product constraint, not a paid tier. Subscriptions are out of scope for now</li>
+        <li><strong>Built as a configurable value.</strong> When the limit becomes dynamic later, that's a settings change rather than a rewrite — worth doing on day one since it costs nothing now</li>
+        <li><strong>Swapping a competitor is a hard delete</strong> — all their promotions, scan history and project relations go with them. No archive, no orphaned data</li></ul></div>
+      <div class="note a"><div class="nt">Confirmation dialogue — confirmed</div><p>Removing a competitor opens a dialogue that states exactly what's being destroyed and cannot be undone. Not a generic "are you sure?" — the specific counts, so the decision is informed.</p></div>
+      <div class="mock" style="margin-top:10px"><div class="cnv" style="min-height:0;padding:14px;display:flex;justify-content:center">
+        <div style="width:250px;background:var(--bg-overlay);border:1px solid var(--bd);border-radius:6px;padding:14px">
+          <div style="font-size:13px;font-weight:600;margin-bottom:5px">Remove casumo.com?</div>
+          <p style="font-size:11px;line-height:16px;margin-bottom:9px">This permanently deletes everything collected for this competitor. It can't be undone.</p>
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:4px 10px;margin-bottom:11px">
+            <div class="mrow" style="padding:4px 0"><span class="g">Promotions tracked</span><span class="m">11</span></div>
+            <div class="mrow" style="padding:4px 0"><span class="g">Changes recorded</span><span class="m">23</span></div>
+            <div class="mrow" style="padding:4px 0"><span class="g">History since</span><span class="m">14 Jun</span></div>
+          </div>
+          <div style="display:flex;gap:6px;justify-content:flex-end"><span class="btn g">Cancel</span><span class="btn" style="background:transparent;border:1px solid rgba(244,63,94,.4);color:var(--danger)">Remove</span></div>
+        </div></div></div>
+      <div class="mcap">Destructive button styled as destructive, and never the default focus.</div>
+      <div class="note i"><div class="nt">Shared knowledge survives</div><p>How to read that site is shared across all customers, so removing a competitor from <em>this</em> project shouldn't delete the recipe. Only the operator's own promotions, history and relations go — which also means re-adding them later works instantly, just with no history.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 -->
+<section class="stage" id="s5">
+  <div class="shead"><div class="snum">05</div><div class="stitle">
+    <div class="row"><h2>Onboarding 4 — Install the extension</h2><span class="b v1">V1</span><span class="b n">step 4 of 5</span></div>
+    <div class="spath">Chrome only. Not on the Web Store yet — download plus install guide.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/onboarding</div></div>
+        <div class="cnv" style="display:flex;justify-content:center">
+          <div style="width:280px">
+            <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <div style="font-size:15px;font-weight:600;letter-spacing:-.01em">Install the browser extension</div>
+            <p style="font-size:11px;line-height:16px;margin:4px 0 12px">Some competitor sites block automated readers. The extension reads them in your own browser, so they work like any other site.</p>
+            <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:10px;margin-bottom:9px">
+              <div class="mrow" style="padding:3px 0;border:none"><span class="m">1</span><span class="g">Download the extension</span></div>
+              <div class="mrow" style="padding:3px 0;border:none"><span class="m">2</span><span class="g">Open chrome://extensions</span></div>
+              <div class="mrow" style="padding:3px 0;border:none"><span class="m">3</span><span class="g">Turn on Developer mode</span></div>
+              <div class="mrow" style="padding:3px 0;border:none"><span class="m">4</span><span class="g">Drag the file onto the page</span></div>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px"><span class="btn">Download</span><span class="btn g">Full guide</span></div>
+            <div style="background:rgba(61,214,140,.06);border-left:2px solid var(--ac);border-radius:0 3px 3px 0;padding:7px 9px;font-size:11px;color:var(--ac);display:flex;gap:6px;align-items:center"><span class="dot" style="background:var(--ac)"></span>Extension detected — connected</div>
+            <div style="display:flex;justify-content:space-between;margin-top:12px"><span class="btn g">I'll do this later</span><span class="btn">Continue</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">Live detection is what makes this step feel finished rather than hopeful.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">Design rules for this step</h4><ul class="ul acc">
+        <li><strong>Detect it live</strong> — flip to connected the moment it's installed, no refresh</li>
+        <li><strong>Explain the benefit, not the mechanism</strong> — "some sites block automated readers" beats anything about fingerprinting</li>
+        <li><strong>Allow "later"</strong>, but say in one line that some sites won't work until it's installed</li>
+        <li>Detect a non-Chrome browser and say so plainly rather than offering a download that won't work</li></ul></div>
+      <div class="note d"><div class="nt">The riskiest step in the funnel</div><p>Developer mode plus a dragged-in file is a serious ask for a marketing lead at a licensed operator — many corporate Chrome installs disable unpacked extensions by policy, and the user cannot override it. With manual paste gone, <strong>a user who can't install has no path through the product</strong> for protected sites.</p></div>
+      <div class="panel"><h4 class="sh">Worth planning for</h4><ul class="ul acc">
+        <li>Start Web Store submission early — a store install removes this entire screen</li>
+        <li>Measure how many users get stuck here. It may be the most important number in the funnel</li>
+        <li>Decide the fallback for a blocked corporate browser: a hosted run on your side, or an honest "this site can't be monitored yet"</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<!-- 06 -->
+<section class="stage" id="s6">
+  <div class="shead"><div class="snum">06</div><div class="stitle">
+    <div class="row"><h2>Onboarding 5 — Review &amp; create</h2><span class="b v1">V1</span><span class="b chg">3-day draft</span><span class="b n">step 5 of 5</span></div>
+    <div class="spath">Everything entered, shown back. This button is what writes to the database.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">betpromoai.com/onboarding</div></div>
+        <div class="cnv" style="display:flex;justify-content:center">
+          <div style="width:280px">
+            <div class="prog"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <div style="font-size:15px;font-weight:600;letter-spacing:-.01em">Review your setup</div>
+            <p style="font-size:11px;line-height:16px;margin:4px 0 12px">Check everything before we create your project.</p>
+            <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:4px 10px">
+              <div class="mrow"><span class="g" style="color:var(--tt)">Company</span><span style="color:var(--ts)">Acme Gaming Ltd</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Region</span><span style="color:var(--ts)">United Kingdom</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Licenses</span><span style="color:var(--ts)">UKGC, MGA</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Offers</span><span style="color:var(--ts)">Sports, Casino</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Your promos</span><span style="color:var(--ts)">URL + 2 files</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Competitors</span><span style="color:var(--ts)">2 of 3</span><span style="color:var(--ac);font-size:10px">Edit</span></div>
+              <div class="mrow"><span class="g" style="color:var(--tt)">Extension</span><span style="color:var(--ac)">Connected</span><span></span></div>
+            </div>
+            <div style="margin-top:12px"><span class="btn" style="width:100%;justify-content:center">Create project and start generating</span></div>
+            <div style="text-align:center;font-size:10px;color:var(--td);margin-top:7px">Saved on this device for 3 days.</div>
+          </div>
+        </div></div>
+      <div class="mcap">Every row is editable. Nothing has touched the database yet.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">Draft rules, as decided</h4><ul class="ul acc">
+        <li><strong>Held on the device for 3 days</strong>, then discarded — an old draft referencing a forgotten competitor is worse than a clean form</li>
+        <li><strong>Stores company details, licenses, product type, URLs and file references only</strong></li>
+        <li><strong>Never credentials, never uploaded file contents</strong> — files live server-side, the draft just points at them</li>
+        <li>The database write happens on this click, once, as a single transaction</li></ul></div>
+      <div class="panel"><h4 class="sh">System does on click</h4><ul class="ul sys">
+        <li>Writes the operator profile, their own promo source, and the competitors together</li>
+        <li>Stamps onboarding as complete</li>
+        <li>Queues background jobs — the operator's own page and files first, then each competitor</li>
+        <li>Clears the local draft and routes to the dashboard</li></ul></div>
+      <div class="note a"><div class="nt">Good call on the draft</div><p>Onboarding is where you lose people. Someone who fills three steps, gets pulled into a meeting and returns to an empty form does not start again. It also lets you offer "resume setup" from the landing page.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 07 -->
+<section class="stage" id="s7">
+  <div class="shead"><div class="snum">07</div><div class="stitle">
+    <div class="row"><h2>First capture</h2><span class="b v1">V1</span><span class="b chg">vertical-scoped</span><span class="b cut">manual paste</span></div>
+    <div class="spath">Automated first, extension when needed — and it only reads the verticals you run.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/scan</div></div>
+        <div class="cnv">
+          <div style="font-size:13px;font-weight:600;margin-bottom:2px">Reading leovegas.com</div>
+          <div style="font-size:10px;color:var(--tt);margin-bottom:10px">Using your browser extension · sports and casino only</div>
+          <div class="cot">
+            <div class="ln done"><span class="ic">✓</span><span class="tx">Opened leovegas.com/promotions in a background tab</span><span class="tm">0:02</span></div>
+            <div class="ln done"><span class="ic">✓</span><span class="tx">Page loaded — 380 KB, layout looks like tabbed filters</span><span class="tm">0:05</span></div>
+            <div class="ln done"><span class="ic">✓</span><span class="tx">Found 5 tabs: Sports, Casino, Live, Poker, Bingo</span><span class="tm">0:07</span></div>
+            <div class="ln skip"><span class="ic">—</span><span class="tx">Skipped Poker and Bingo — you don't run those</span><span class="tm">0:07</span></div>
+            <div class="ln done"><span class="ic">✓</span><span class="tx">Opened Sports tab — 6 promotions visible</span><span class="tm">0:11</span></div>
+            <div class="ln done"><span class="ic">✓</span><span class="tx">Opened Casino tab — 8 promotions visible</span><span class="tm">0:15</span></div>
+            <div class="ln now"><span class="ic">●</span><span class="tx">Opening promotion 5 of 14 to read its full terms</span><span class="tm">0:19</span></div>
+            <div class="ln wait"><span class="ic">○</span><span class="tx">Extract structured data</span><span class="tm">—</span></div>
+            <div class="ln wait"><span class="ic">○</span><span class="tx">Check against UKGC and MGA rules</span><span class="tm">—</span></div>
+            <div class="ln wait"><span class="ic">○</span><span class="tx">Save what we learned for next time</span><span class="tm">—</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px"><span style="font-size:10px;color:var(--td)">Runs in the background — you can leave this page</span><span class="btn g" style="height:22px;font-size:11px">Stop</span></div>
+        </div></div>
+      <div class="mcap">Skipped verticals are shown, not hidden — the user sees why a tab wasn't read.</div>
+    </div>
+    <div>
+      <div class="branch">
+        <div class="br dead"><div class="bh"><span class="bt">Manual HTML paste</span><span class="b cut">removed</span></div>
+          <p>Cut entirely. Asking a marketing lead to open DevTools is not what an AI product does. See the risk note below.</p></div>
+        <div class="br p15"><div class="bh"><span class="bt">Path A — Automated read</span><span class="b v1">V1</span></div>
+          <p>Tried first, silently. Works on unprotected sites with no extension and no user involvement. If the page comes back blocked, empty or behind a login, it escalates rather than failing.</p></div>
+        <div class="br p2"><div class="bh"><span class="bt">Path B — Extension</span><span class="b v1">V1</span><span class="b n">blocks if missing</span></div>
+          <p>Reads the site in the user's real browser, so protected sites behave normally. Every successful action is recorded so the site can be read automatically from then on. <strong>If the extension isn't installed, the run pauses and waits.</strong></p></div>
+        <div class="br p25"><div class="bh"><span class="bt">Path C — Replay</span><span class="b v1">V1</span><span class="b n">zero user action</span></div>
+          <p>The site has been learned before, so the recorded steps replay on a schedule.</p></div>
+      </div>
+      <div class="panel"><h4 class="sh">Vertical scoping, as decided</h4><ul class="ul acc">
+        <li>Only the operator's active verticals are read — a casino-only operator's scan never opens the sports tab</li>
+        <li>Fewer tabs, fewer pages, faster scans, lower cost, and no irrelevant promotions to filter out later</li>
+        <li><strong>Show what was skipped and why.</strong> Silently reading less looks like a broken scan; "skipped Poker — you don't run it" reads as intelligence</li></ul></div>
+      <div class="panel"><h4 class="sh">The blocked state</h4><ul class="ul acc">
+        <li>Says which competitor needs the extension and why that site does</li>
+        <li>Offers the download and guide inline — never sends them back to onboarding</li>
+        <li>Detects installation and resumes on its own, from where it stopped</li>
+        <li>Competitors that don't need it keep going meanwhile</li></ul></div>
+      <div class="note d"><div class="nt">What removing paste costs you</div><p>Paste worked on <em>every</em> site and let you prove extraction accuracy before writing any scraper. Without it, <strong>v1 can't ship until the extension works</strong> — the hardest, least predictable part moves from last to first, and part of the timeline is Web Store review you don't control.</p></div>
+      <div class="note i"><div class="nt">A middle option</div><p>Keep paste as a hidden internal tool — not in the product, but available to you for building the test corpus and for support when a site defeats everything else. The user never sees it; you keep the safety net.</p></div>
+      <div class="panel"><h4 class="sh">Page patterns the reader must handle</h4><ul class="ul">
+        <li><strong>Static grid</strong> — everything visible on load. No interaction</li>
+        <li><strong>Tab filter</strong> — grouped behind sport or product tabs. Click each</li>
+        <li><strong>Modal</strong> — full detail opens in a popup. Click each card</li>
+        <li><strong>Side drawer</strong> — slides out from a panel</li>
+        <li><strong>Paginated</strong> — only N loaded, rest behind scroll or a button</li>
+        <li><strong>Client-rendered</strong> — wait for the page to finish building itself</li>
+        <li><strong>Login-gated</strong> — full detail only after sign-in. Public reading is limited</li></ul></div>
+      <div class="panel"><h4 class="sh">Protections encountered in the wild</h4><ul class="ul">
+        <li>Challenge pages that detect automated browsers by their JavaScript fingerprint</li>
+        <li>Behavioural scoring that flags bot-like sessions</li>
+        <li>Fingerprinting on canvas, WebGL, fonts, screen and timezone</li>
+        <li>Machine-learned detection watching mouse movement, scroll speed and click timing</li></ul>
+        <p style="font-size:13px;line-height:19px;margin-top:9px">This is why the extension exists — it runs in a real browser with a real fingerprint, so none of the above applies.</p></div>
+      <div class="note a"><div class="nt">Chain of thought is a real feature</div><p>Users forgive slow far more readily than opaque. It also makes support tractable — when a scan returns 4 promotions instead of 14, the log shows exactly where it stopped. Keep the language plain: "opened the Casino tab", never a CSS selector.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="stage" id="s8">
+  <div class="shead"><div class="snum">08</div><div class="stitle">
+    <div class="row"><h2>Parsing &amp; compliance</h2><span class="b v1">V1</span><span class="b chg">active subset</span></div>
+    <div class="spath">Raw page → structured promotions → compliance flags</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/scan</div></div>
+        <div class="cnv">
+          <div style="font-size:13px;font-weight:600;margin-bottom:2px">Reading your sources</div>
+          <div style="font-size:10px;color:var(--tt);margin-bottom:10px">38 promotion types active — sports and casino</div>
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:4px 10px">
+            <div class="mrow"><span class="dot" style="background:var(--ac)"></span><span class="g">acmegaming.co.uk — your promotions</span><span class="m">6</span></div>
+            <div class="mrow"><span class="dot" style="background:var(--ac)"></span><span class="g">q3-promos.pdf</span><span class="m">4</span></div>
+            <div class="mrow"><span class="dot" style="background:var(--ac)"></span><span class="g">bet365.com</span><span class="m">14</span></div>
+            <div class="mrow"><span class="dot" style="background:var(--warn)"></span><span class="g">leovegas.com</span><span class="m">reading…</span></div>
+          </div>
+          <div style="display:flex;gap:4px;margin-top:9px;flex-wrap:wrap"><span class="pill ac">8 sports</span><span class="pill vi">11 casino</span><span class="pill">5 cross-vertical</span></div>
+          <div style="margin-top:10px"><div class="skel" style="width:60%"></div><div class="skel" style="width:88%"></div></div>
+        </div></div>
+      <div class="mcap">Uploaded files and scanned pages go through the same parser and appear together.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
+        <li>Strips the page down to meaningful content — typically 90% smaller</li>
+        <li>Extracts promotions against <strong>only the active type subset</strong>, populating only what the source actually states</li>
+        <li>Tags each with its vertical</li>
+        <li>Validates every object before storing it — a percentage that arrived as text must never reach the database</li>
+        <li>Checks each promotion against the operator's licenses</li>
+        <li>Gives each a stable identity so future scans can be compared to this one</li></ul></div>
+      <div class="note a"><div class="nt">The active subset does real work here</div><p>A single-vertical operator's parser considers 26–27 types instead of 43. That's fewer chances to confuse near-neighbours — a welcome bonus with spins against a deposit-match-plus-spins, a leaderboard against a tournament — and roughly 40% smaller instructions on every page, forever.</p></div>
+      <div class="note d"><div class="nt">Three things to get right</div><p><strong>Compliance must be separate from extraction</strong> — otherwise changing one rule means re-reading every page you've ever scanned. <strong>Long pages must not truncate</strong> — a page with 20 promotions can exceed the output limit and cut off mid-result. <strong>Identity must be deterministic</strong> — stage 16 depends on it entirely.</p></div>
+      <div class="note a"><div class="nt">Multi-mechanic offers — settled</div><p><strong>One promotion, many components.</strong> Each component carries its own type, its own vertical and its own terms. A single-mechanic promotion is simply one with one component, so there's no special case to handle.</p></div>
+      <div class="mock" style="margin-top:10px"><div class="cnv" style="min-height:0;padding:12px">
+        <div style="font-size:11px;font-weight:600;margin-bottom:2px">Welcome Package</div>
+        <div style="font-size:10px;color:var(--tt);font-family:var(--mono);margin-bottom:9px">min deposit £20 · new customers · GBP · terms linked</div>
+        <div style="border-left:1px solid var(--bd);padding-left:10px;display:flex;flex-direction:column;gap:6px">
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">welcome_bonus</span><span class="pill">multi</span></div>
+            <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">100% match · max £100 · 35x on bonus</div></div>
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill vi">free_spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
+            <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">50 spins · £0.20 each · max win £100</div></div>
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">no_deposit_bonus</span><span class="pill">sports</span></div>
+            <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">£10 free bet · min odds 1.5 · 7 days</div></div>
+        </div></div></div>
+      <div class="mcap">One offer, three mechanics, two verticals, three different sets of terms.</div>
+      <div class="panel" style="margin-top:12px"><h4 class="sh">Why this is the right answer</h4><ul class="ul acc">
+        <li><strong>Terms genuinely differ per component.</strong> The bonus is 35x, the spins are wager-free. Flattening to one promotion loses that; splitting into three loses the fact they're one offer you can't take pieces of</li>
+        <li><strong>Coverage becomes precise.</strong> A competitor whose only free spins are inside a welcome package <em>does</em> offer free spins — component types count toward coverage</li>
+        <li><strong>Alerts get much sharper.</strong> "They added free spins to their welcome package" is a component appearing — far more useful than "welcome bonus changed"</li>
+        <li><strong>Verticals compose.</strong> The promotion spans sports and casino because its components do, rather than needing a guess</li></ul></div>
+      <div class="note i"><div class="nt">Which fields sit where</div><p><strong>On the promotion:</strong> name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions — anything qualifying the offer as a whole. <strong>On each component:</strong> type, vertical, wagering and what it applies to, expiry, max win, eligible games or sports, payout form — anything that can differ between the parts.</p></div>
+      <div class="note i"><div class="nt">Documents are their own problem</div><p>A 40-page terms PDF, a promotions spreadsheet and a scanned web page have almost nothing in common structurally. Same output shape, genuinely different extraction work.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="stage" id="s9">
+  <div class="shead"><div class="snum">09</div><div class="stitle">
+    <div class="row"><h2>Dashboard</h2><span class="b v1">V1</span><span class="b chg">empty states</span></div>
+    <div class="spath">/dashboard — one screen serves every operator type</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/dashboard</div></div>
+        <div class="appshell">
+          <div class="appside"><i class="on"></i><i></i><i></i><i></i><i></i><i style="margin-top:auto"></i></div>
+          <div class="appmain">
+            <div style="display:flex;align-items:center;margin-bottom:10px"><div><div style="font-size:13px;font-weight:600">Dashboard</div><div style="font-size:10px;color:var(--tt)">Sports and casino · 3 competitors</div></div><span class="btn g" style="margin-left:auto;height:22px;font-size:11px">3 of 3 used</span></div>
+            <div class="mkpi">
+              <div><div class="l">Your promos</div><div class="v">10</div></div>
+              <div><div class="l">Tracked</div><div class="v">35</div></div>
+              <div><div class="l">Your gaps</div><div class="v" style="color:var(--warn)">4</div></div>
+              <div><div class="l">Flags</div><div class="v" style="color:var(--warn)">2</div></div>
+            </div>
+            <div class="mhead"><span style="flex:1">Domain</span><span style="width:60px">Verticals</span><span style="width:46px">Last scan</span><span style="width:52px">Status</span></div>
+            <div class="mrow"><span class="g">bet365.com</span><span style="width:60px"><span class="pill ac">S</span></span><span class="m" style="width:46px">2h ago</span><span style="width:52px;display:flex;gap:4px;align-items:center"><span class="dot" style="background:var(--ac)"></span>Active</span></div>
+            <div class="mrow"><span class="g">leovegas.com</span><span style="width:60px"><span class="pill ac">S</span><span class="pill vi">C</span></span><span class="m" style="width:46px">6h ago</span><span style="width:52px;display:flex;gap:4px;align-items:center"><span class="dot" style="background:var(--ac)"></span>Active</span></div>
+            <div class="mrow"><span class="g">casumo.com</span><span style="width:60px"><span class="pill vi">C</span></span><span class="m" style="width:46px">2d ago</span><span style="width:52px;display:flex;gap:4px;align-items:center"><span class="dot" style="background:var(--warn)"></span>Stale</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">Three rows, always. A verticals column now matters — it explains the empty cells in comparison.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">The 3-limit improves this screen</h4><ul class="ul acc">
+        <li>"Competitors monitored" is always 3, so that slot is better spent on <strong>your gaps</strong> — the number they act on</li>
+        <li>Three rows is a list, not a data grid. No sorting, filtering, pagination or search to build</li>
+        <li>Adding a <strong>verticals column</strong> is what makes the comparison screen's empty columns make sense</li></ul></div>
+      <div class="note a"><div class="nt">One dashboard, as decided</div><p>The no-website operator gets this same screen. "Your promos" reads 0, "Your gaps" shows an empty state rather than a number, and the comparison view says there's nothing to compare against yet. No second design, and the screen fills in naturally as they add their own promotions.</p></div>
+      <div class="note a"><div class="nt">First run — settled</div><p>Anywhere a value depends on history, show <strong>an em-dash, never a zero</strong>. Zero is a claim — "nothing changed". A dash is the truth — "nothing to compare against yet". Applies to change counts, every delta, and the activity feed, which cannot populate until a second scan exists.</p></div>
+      <div class="mock" style="margin-top:10px"><div class="cnv" style="min-height:0;padding:12px">
+        <div class="mkpi" style="margin-bottom:8px">
+          <div><div class="l">Your promos</div><div class="v">10</div></div>
+          <div><div class="l">Tracked</div><div class="v">35</div></div>
+          <div><div class="l">Changes 7d</div><div class="v" style="color:var(--td)">—</div><div style="font-size:9px;color:var(--td);margin-top:1px">first scan</div></div>
+          <div><div class="l">Flags</div><div class="v" style="color:var(--warn)">2</div></div>
+        </div>
+        <div style="font-size:10px;color:var(--tt);padding:8px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;text-align:center">Activity appears after the next scan.</div>
+      </div></div>
+      <div class="mcap">Gaps and flags work on day one. Only change-derived values wait for a second scan.</div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 -->
+<section class="stage" id="s10">
+  <div class="shead"><div class="snum">10</div><div class="stitle">
+    <div class="row"><h2>Competitor detail</h2><span class="b v1">V1</span><span class="b na">not designed</span></div>
+    <div class="spath">/competitors/[domain]</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/competitors/leovegas.com</div></div>
+        <div class="appshell">
+          <div class="appside"><i></i><i class="on"></i><i></i><i></i><i></i></div>
+          <div class="appmain">
+            <div style="font-size:13px;font-weight:600;margin-bottom:2px">leovegas.com</div>
+            <div style="font-size:10px;color:var(--tt);margin-bottom:10px">14 promotions · sports + casino · scanned 6h ago</div>
+            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:88px">Type</span><span style="width:44px">Wagering</span><span style="width:26px"></span></div>
+            <div class="mrow"><span class="g">100% up to £100 + 50 spins</span><span style="width:88px"><span class="pill vi">Match + spins</span></span><span class="m" style="width:44px">35x</span><span style="width:26px"><span class="dot" style="background:var(--danger)"></span></span></div>
+            <div class="mrow"><span class="g">Wager-free Wednesday spins</span><span style="width:88px"><span class="pill vi">Wager-free</span></span><span class="m" style="width:44px">none</span><span style="width:26px"></span></div>
+            <div class="mrow"><span class="g">ACCA boost 5+ legs</span><span style="width:88px"><span class="pill ac">ACCA boost</span></span><span class="m" style="width:44px">—</span><span style="width:26px"></span></div>
+            <div class="mrow"><span class="g">50% cashback, Mondays</span><span style="width:88px"><span class="pill">Cashback</span></span><span class="m" style="width:44px">3x</span><span style="width:26px"></span></div>
+          </div>
+        </div></div>
+      <div class="mcap">Type badges now carry vertical colour — green sports, violet casino, neutral cross-vertical.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">User does</h4><ul class="ul acc">
+        <li>Scans one competitor's full lineup, grouped or filtered by vertical</li>
+        <li>Expands a row to see extracted fields beside the original wording</li>
+        <li>Follows the link to the competitor's real terms</li></ul></div>
+      <div class="note a"><div class="nt">Keep storing the original wording</div><p>Every extracted number should be traceable to the exact sentence it came from, in one click. With casino terms this matters even more — "35x wagering" means very different things depending on whether it applies to the bonus or to deposit plus bonus, and the user needs to see which the page actually said.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 -->
+<section class="stage" id="s11">
+  <div class="shead"><div class="snum">11</div><div class="stitle">
+    <div class="row"><h2>Comparison &amp; gap analysis</h2><span class="b v1">V1</span><span class="b chg">vertical filtering</span></div>
+    <div class="spath">/compare — the payoff screen</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/compare</div></div>
+        <div class="appshell">
+          <div class="appside"><i></i><i></i><i class="on"></i><i></i><i></i></div>
+          <div class="appmain">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><div style="font-size:13px;font-weight:600">Coverage</div><span class="pill vi">Casino</span><span class="pill">Sports</span></div>
+            <div class="mhead"><span style="flex:1">Casino types</span><span style="width:30px">You</span><span style="width:46px">casumo</span><span style="width:52px">leovegas</span><span style="width:46px">bet365</span></div>
+            <div class="mrow"><span class="g">Free spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow"><span class="g">Deposit match + spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow" style="background:rgba(245,165,36,.06)"><span class="g" style="color:var(--tp)">Wager-free reward</span><span style="width:30px;color:var(--danger)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow"><span class="g">Prize drops</span><span style="width:30px;color:var(--td)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--td)">○</span><span style="width:46px" class="na">no casino</span></div>
+            <div style="margin-top:8px;padding:7px 9px;background:rgba(245,165,36,.07);border-left:2px solid var(--warn);border-radius:0 3px 3px 0;font-size:11px;line-height:16px;color:var(--ts)">1 real gap — both casino competitors offer wager-free rewards and you don't. bet365 excluded, no casino product.</div>
+          </div>
+        </div></div>
+      <div class="mcap">"no casino" — not an empty circle, which would wrongly read as "they don't offer this".</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">Filtering rules, as decided</h4><ul class="ul acc">
+        <li>A competitor with no presence in your vertical shows a <strong>labelled empty column</strong>, never an empty circle</li>
+        <li>They're <strong>excluded from the gap count</strong>, and the summary line says so</li>
+        <li>Their promotions in that vertical were <strong>never read in the first place</strong></li>
+        <li>A dual-vertical operator gets <strong>two tables, not one blended list</strong> — mixing accumulator insurance with free spins helps nobody</li>
+        <li><strong>Component types count toward coverage.</strong> Free spins bundled inside a welcome package still mark free spins as covered — otherwise you'd report a gap that isn't one</li></ul></div>
+      <div class="note a"><div class="nt">Both blockers here are now cleared</div><p>The "You" column has a data source — stage 03's URL, uploads, or an honest "nothing yet". And gaps are vertical-aware, so a sportsbook is never told they're missing slot tournaments. The feature works, and it degrades honestly when there's nothing to compare.</p></div>
+      <div class="note"><div class="nt">How do you know a competitor has no casino?</div><p>You need this before you can label the column. Cheapest approach: infer it from the first full scan — if a complete read returns zero casino promotions, mark the vertical absent and stop looking on future runs. Re-check occasionally, since operators do launch new verticals.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 -->
+<section class="stage" id="s12">
+  <div class="shead"><div class="snum">12</div><div class="stitle">
+    <div class="row"><h2>Compliance review</h2><span class="b v1">V1</span><span class="b chg">ruleset exists</span></div>
+    <div class="spath">/compliance — 22 cited rules across UKGC and MGA</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/compliance</div></div>
+        <div class="appshell">
+          <div class="appside"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+          <div class="appmain">
+            <div style="font-size:13px;font-weight:600;margin-bottom:10px">Compliance flags · 2 need review</div>
+            <div style="background:var(--bg-surface);border:1px solid var(--bs);border-left:2px solid var(--danger);border-radius:0 4px 4px 0;padding:9px;margin-bottom:8px">
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><span class="pill" style="background:rgba(244,63,94,.12);color:var(--danger);border-color:transparent">Hard</span><span class="pill">UKGC</span><span class="pill ac">Mechanical</span></div>
+              <div style="font-size:11px;font-weight:600;margin-bottom:2px">Incentive spans two product categories</div>
+              <p style="font-size:11px;line-height:16px;color:var(--ts)">"Bet £5, get 20 free spins" combines betting and casino. Split into single-product offers.</p>
+              <div style="font-size:10px;color:var(--td);margin-top:4px;font-family:var(--mono)">UKGC-BON-002 · LCCP SRCP 5.1.1(3b) · in force 19 Jan 2026</div>
+            </div>
+            <div style="background:var(--bg-surface);border:1px solid var(--bs);border-left:2px solid var(--warn);border-radius:0 4px 4px 0;padding:9px">
+              <div style="display:flex;gap:6px;align-items:center;margin-bottom:4px"><span class="pill" style="background:rgba(245,165,36,.12);color:var(--warn);border-color:transparent">Soft</span><span class="pill">MGA</span><span class="pill ac">Mechanical</span></div>
+              <div style="font-size:11px;font-weight:600;margin-bottom:2px">Wagering stated without its basis</div>
+              <p style="font-size:11px;line-height:16px;color:var(--ts)">35x given without saying whether it applies to bonus or deposit plus bonus.</p>
+              <div style="font-size:10px;color:var(--td);margin-top:4px;font-family:var(--mono)">MGA-CC-001 · Commercial Communications Guidelines</div>
+            </div>
+            <div style="margin-top:7px;padding:6px 9px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;font-size:10px;line-height:15px;color:var(--tt);display:flex;gap:6px;align-items:center"><span class="dot" style="background:var(--td)"></span>Curaçao — rules not yet covered, not assessed</div>
+          </div>
+        </div></div>
+      <div class="mcap">Every flag names its rule and section. Uncovered jurisdictions are shown, never silently passed.</div>
+    </div>
+    <div>
+      <div class="note a"><div class="nt">No longer a gap — the first ruleset exists</div><p><strong>22 rules across UKGC and MGA</strong>, every one traced to a primary source and carrying its document, section, effective date and verification status. Rules are data, not model recall. See the compliance ruleset document for the full catalogue.</p></div>
+      <div class="panel"><h4 class="sh">How a flag is produced</h4><ul class="ul acc">
+        <li><strong>11 mechanical rules</strong> — comparisons against structured fields. No AI, free, instant, identical every run, unit-testable</li>
+        <li><strong>7 judgement rules</strong> — the model is handed <em>one specific rule</em> and asked whether this promotion breaches it. It never supplies a rule; it always returns the rule id</li>
+        <li><strong>4 not observable</strong> — real rules a promotions page cannot reveal. Kept in the set, shown as not assessed, never implied to have passed</li>
+        <li>The governing constraint: <strong>if it can't be cited, it can't be flagged</strong></li></ul></div>
+      <div class="note a"><div class="nt">The component model paid off immediately</div><p>UKGC SRCP 5.1.1(3b), in force <strong>19 January 2026</strong>, bans incentives spanning more than one product category. Decision 26 makes that a one-line mechanical check — count the distinct regulated categories across a promotion's components. You chose that model for data accuracy; it happens to make one of the newest UK requirements checkable for free.</p></div>
+      <div class="note d"><div class="nt">Two things the research settled that guessing would have got wrong</div><p><strong>The date.</strong> A well-known industry news site gave 19 December 2025. The regulator's own site and two law firms give 19 January 2026 — a one-month error in a rule that decides whether you tell a customer they are breaching their licence. <strong>MGA has no wagering cap at all.</strong> Malta regulates promotions through fairness and transparency, not numeric limits. Copying the UK's 10x across would have produced confident, cited-looking, wrong flags for every Maltese operator.</p></div>
+      <div class="note"><div class="nt">Still needs a human before launch</div><p>The ruleset was assembled by reading published regulator material, not by a compliance professional, and interpretation is where regulatory work actually lives. It also leaves real questions open — where poker sits among UKGC's four product categories, and whether the 10x cap applies per component or per offer. Both change results. Neither should be guessed.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="stage" id="s13">
+  <div class="shead"><div class="snum">13</div><div class="stitle">
+    <div class="row"><h2>Generate promotions</h2><span class="b v1">V1</span><span class="b chg">resolved</span></div>
+    <div class="spath">/generate — one button produces a set. Each promotion then has its own AI chat.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/generate</div></div>
+        <div class="appshell">
+          <div class="appside"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+          <div class="appmain">
+            <div style="display:flex;align-items:center;margin-bottom:9px"><div><div style="font-size:13px;font-weight:600">Generated promotions</div><div style="font-size:10px;color:var(--tt)">Based on 4 gaps · UKGC, MGA · sports + casino</div></div><span class="btn" style="margin-left:auto;height:22px;font-size:11px">Generate promotions</span></div>
+            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:74px">Type</span><span style="width:44px">Covers</span><span style="width:40px">Checks</span></div>
+            <div class="mrow"><span class="g">Free Spin Friday</span><span style="width:74px"><span class="pill vi">Wager-free</span></span><span class="m" style="width:44px">gap 1</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+            <div class="mrow"><span class="g">ACCA Safety Net</span><span style="width:74px"><span class="pill ac">ACCA ins.</span></span><span class="m" style="width:44px">gap 2</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+            <div class="mrow"><span class="g">Build &amp; Boost</span><span style="width:74px"><span class="pill ac">Bet builder</span></span><span class="m" style="width:44px">gap 3</span><span style="width:40px;color:var(--warn)">2/3</span></div>
+            <div class="mrow"><span class="g">Midweek Reload</span><span style="width:74px"><span class="pill">Reload</span></span><span class="m" style="width:44px">—</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+          </div>
+        </div></div>
+      <div class="mcap">One button, one place. The result is a table like everything else in the product.</div>
+    </div>
+    <div>
+      <div class="note a"><div class="nt">The contradiction is settled</div><p><strong>Dashboard-first, with chat scoped to a single promotion.</strong> Generation happens in one place from one button. Chat is not the interface to the product — it is the interface to <em>one generated promotion</em>, opened from that promotion's own page.</p></div>
+      <div class="panel"><h4 class="sh">Why this resolves it cleanly</h4><ul class="ul acc">
+        <li><strong>Neither document was wrong about its own half.</strong> The Design Brief was right that tables and density are the product. The Project Plan was right that refining a promotion is a conversation</li>
+        <li><strong>Chat always arrives with context.</strong> It is attached to a specific promotion, so there is no blank box and no need to re-explain the market, the licence or the gap</li>
+        <li><strong>Generation is a deliberate act</strong>, not something the user has to describe. One button, sensible defaults drawn from their gaps, licences and product mix</li>
+        <li><strong>The no-website operator is served too.</strong> With no gaps to fill, the same button produces a starter lineup for their market — which is exactly what they came for</li></ul></div>
+      <div class="note i"><div class="nt">What "Generate promotions" should default to</div><p>It has everything it needs without asking: the gaps from stage 11, the operator's licences and product mix from stage 02, and the competitor field values to pitch against. A settings row above the button — how many, which verticals, aggressive or conservative — covers the rest without turning it into a form.</p></div>
+    </div>
+  </div>
+
+  <div class="sbody" style="margin-top:22px">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/generate/free-spin-friday</div></div>
+        <div class="appshell">
+          <div class="appside"><i></i><i></i><i></i><i class="on"></i><i></i></div>
+          <div class="appmain" style="display:grid;grid-template-columns:1fr 150px;gap:9px;padding-right:0">
+            <div>
+              <div style="font-size:12px;font-weight:600;margin-bottom:1px">Free Spin Friday</div>
+              <div style="font-size:9px;color:var(--tt);font-family:var(--mono);margin-bottom:8px">min deposit £20 · existing customers · GBP</div>
+              <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px;margin-bottom:7px">
+                <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span class="pill vi">free_spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
+                <div style="font-size:9px;font-family:var(--mono);color:var(--tt);line-height:13px">25 spins · £0.20 · max win £100 · weekly, Friday</div></div>
+              <div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);margin-bottom:4px">Compliance</div>
+              <div class="mrow" style="padding:3px 0;border:none;font-size:10px"><span style="color:var(--ac)">✓</span><span class="g">UKGC-BON-001 — wagering within 10x</span></div>
+              <div class="mrow" style="padding:3px 0;border:none;font-size:10px"><span style="color:var(--ac)">✓</span><span class="g">UKGC-BON-002 — single product</span></div>
+              <div class="mrow" style="padding:3px 0;border:none;font-size:10px"><span style="color:var(--ac)">✓</span><span class="g">MGA-CC-001 — terms stated</span></div>
+            </div>
+            <div style="border-left:1px solid var(--bd);background:var(--bg-surface);margin:-10px -12px -10px 0;padding:9px;display:flex;flex-direction:column">
+              <div style="font-size:10px;font-weight:600;margin-bottom:7px">Discuss this promotion</div>
+              <div style="background:var(--bg-elevated);border-radius:3px;padding:5px 6px;font-size:9px;line-height:13px;color:var(--ts);margin-bottom:5px">Make it 50 spins instead</div>
+              <div style="border-left:2px solid var(--ac);padding:0 0 0 6px;font-size:9px;line-height:13px;color:var(--tt);margin-bottom:6px">Done — still wager-free and within UKGC limits. Max win now £200.</div>
+              <div style="background:var(--bg-elevated);border-radius:3px;padding:5px 6px;font-size:9px;line-height:13px;color:var(--ts);margin-bottom:5px">Why Friday?</div>
+              <div style="border-left:2px solid var(--ac);padding:0 0 0 6px;font-size:9px;line-height:13px;color:var(--tt)">Both casino competitors run weekend offers. Friday gets you in first.</div>
+              <div style="margin-top:auto;padding-top:7px"><div style="border:1px solid var(--bd);border-radius:3px;padding:4px 6px;font-size:9px;color:var(--td)">Ask or request a change…</div></div>
+            </div>
+          </div>
+        </div></div>
+      <div class="mcap">Single promotion view. Chat sits beside it, scoped to this one offer.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">What the chat can do here</h4><ul class="ul acc">
+        <li><strong>Request changes</strong> — "make it 50 spins", "move it to Saturday", "add a deposit requirement". Each edit re-runs compliance immediately</li>
+        <li><strong>Ask why</strong> — the reasoning behind a value, and which competitor data drove it</li>
+        <li><strong>Explore alternatives</strong> — "what if we went wager-free instead", without losing the original</li>
+        <li><strong>Draft the copy and terms</strong> — headline, significant terms, full T&amp;Cs</li></ul></div>
+      <div class="note a"><div class="nt">Live compliance is the point of putting chat here</div><p>Because the rules are cited data rather than model recall, every edit can be re-checked instantly and mechanically. The user asks for 40x wagering; the panel turns red on <code>UKGC-BON-001</code> before they have finished reading the reply. That is only possible because compliance is separate from generation.</p></div>
+      <div class="note"><div class="nt">One rule worth enforcing</div><p>The chat must edit the <strong>structured promotion</strong>, not produce prose describing a change. If "make it 50 spins" updates a paragraph instead of the <code>spins_count</code> field, compliance can't re-run, export produces the wrong config, and the whole model breaks. Every conversational edit writes to the components.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 -->
+<section class="stage" id="s14">
+  <div class="shead"><div class="snum">14</div><div class="stitle">
+    <div class="row"><h2>Export &amp; act</h2><span class="b v1">V1</span><span class="b chg">4 options</span></div>
+    <div class="spath">v1 is advisory — nothing is published to a live platform automatically</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/generate/free-spin-friday</div></div>
+        <div class="cnv" style="min-height:0;padding:14px;display:flex;justify-content:center">
+          <div style="width:230px;background:var(--bg-overlay);border:1px solid var(--bd);border-radius:6px;padding:12px">
+            <div style="font-size:12px;font-weight:600;margin-bottom:9px">Export</div>
+            <div style="display:flex;flex-direction:column;gap:5px">
+              <div style="display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px"><span style="color:var(--ac);font-size:11px">⧉</span><span style="font-size:11px;flex:1">Copy config</span><span style="font-size:9px;color:var(--td);font-family:var(--mono)">JSON</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px"><span style="color:var(--ac);font-size:11px">↓</span><span style="font-size:11px;flex:1">Download</span><span style="font-size:9px;color:var(--td);font-family:var(--mono)">JSON · CSV</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px;opacity:.4"><span style="font-size:11px">◫</span><span style="font-size:11px;flex:1">Open Jira ticket</span><span class="pill" style="font-size:9px">soon</span></div>
+              <div style="display:flex;align-items:center;gap:8px;background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px;opacity:.4"><span style="font-size:11px">↗</span><span style="font-size:11px;flex:1">Send webhook</span><span class="pill" style="font-size:9px">soon</span></div>
+            </div>
+          </div>
+        </div></div>
+      <div class="mcap">Two live, two visible but disabled. Shown rather than hidden — they signal where this is going.</div>
+    </div>
+    <div>
+      <div class="panel"><h4 class="sh">The four options</h4><ul class="ul acc">
+        <li><strong>Copy config</strong> — the structured promotion as JSON, straight into their own promo engine</li>
+        <li><strong>Download</strong> — JSON for a system, CSV for a spreadsheet or a leadership deck</li>
+        <li><strong>Open Jira ticket</strong> — <span class="b n">disabled</span> integrations come later</li>
+        <li><strong>Send webhook</strong> — <span class="b n">disabled</span> integrations come later</li></ul></div>
+      <div class="note i"><div class="nt">Showing disabled options is the right call</div><p>They tell the user where the product is going without promising a date, and they let you see which one people click before you build either. A "soon" label on a greyed row is honest; a hidden feature teaches you nothing.</p></div>
+      <div class="note"><div class="nt">Two details to decide</div><p><strong>What exactly gets copied</strong> — the full promotion with components and compliance results, or just the config an operator's platform would ingest? Probably both, as a small format choice. <strong>Whether a disabled option captures interest</strong> — a click that records "this user wants Jira" is free product research and costs one line.</p></div>
+      <div class="note a"><div class="nt">Right call to keep v1 advisory</div><p>Writing promotions directly into a live betting platform means real money and real regulatory exposure on day one. Earn that integration after extraction accuracy and compliance quality are proven.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 -->
+<section class="stage" id="s15">
+  <div class="shead"><div class="snum">15</div><div class="stitle">
+    <div class="row"><h2>Scheduled monitoring</h2><span class="b v1">V1</span><span class="b n">no user action</span></div>
+    <div class="spath">Nightly. The product starts working while they sleep.</div></div></div>
+  <div class="sbody">
+    <div><div class="loop"><div class="loopgrid">
+      <div class="lp"><div class="lt">Overnight</div><p>Each of the 3 competitors is queued</p></div>
+      <div class="lp"><div class="lt">Replay</div><p>Recorded steps run again, active verticals only</p></div>
+      <div class="lp"><div class="lt">Parse</div><p>Promotions re-extracted and identified</p></div>
+      <div class="lp"><div class="lt">Compare</div><p>Measured against the last run</p></div>
+    </div></div></div>
+    <div>
+      <div class="note i"><div class="nt">Three competitors makes this much easier</div><p>A fixed, small number per customer means predictable cost, simple scheduling and no queue prioritisation problems. It also means one failing site is a third of a customer's value, so retry and recovery matter more than throughput.</p></div>
+      <div class="note a"><div class="nt">The extension is a one-time teacher, not a permanent dependency</div><p>Corrected from the previous version. The extension is needed for the <strong>first</strong> read of a site — it learns the structure, records how to reach the promotions, and stores those rules against the domain. From then on scheduled scraping replays those rules <strong>server-side, with no extension and no user present</strong>. The user's browser being closed at 3am doesn't matter.</p></div>
+      <div class="note"><div class="nt">One case to keep a state for</div><p>Learned rules solve <em>structural</em> difficulty — which tabs to open, which modals to expand, when the page has finished rendering. That covers most betting promotion pages. It does not automatically solve sites whose difficulty is <em>getting in at all</em>: where a server-side request is refused before any page renders, knowing which tab to click doesn't help. Keep a status for "learned, but server-side replay is refused" so those sites run when the user is next active rather than silently going stale — and so you can measure how often it actually happens rather than assuming.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 -->
+<section class="stage" id="s16">
+  <div class="shead"><div class="snum">16</div><div class="stitle">
+    <div class="row"><h2>Change detected → alert → counter-promotion</h2><span class="b v1">V1</span><span class="b n">the payoff</span></div>
+    <div class="spath">The whole roadmap points at this moment.</div></div></div>
+  <div class="sbody">
+    <div>
+      <div class="mock"><div class="chrome"><div class="u">Email · alerts@betpromoai.com</div></div>
+        <div class="cnv">
+          <div style="font-size:13px;font-weight:600;margin-bottom:2px">Competitor update detected — leovegas.com</div>
+          <div style="font-size:10px;color:var(--tt);margin-bottom:10px">Today, 03:14</div>
+          <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:4px 10px;margin-bottom:8px">
+            <div class="mrow"><span class="pill" style="background:rgba(61,214,140,.12);color:var(--ac);border-color:transparent">New</span><span class="g">Wager-free spins — 25 spins, no playthrough</span></div>
+            <div class="mrow"><span class="pill" style="background:rgba(245,165,36,.12);color:var(--warn);border-color:transparent">Changed</span><span class="g">Welcome package — wagering 35x → 25x</span></div>
+            <div class="mrow"><span class="pill">Expired</span><span class="g">Monday cashback</span></div>
+          </div>
+          <div style="border-left:2px solid var(--ac);background:rgba(61,214,140,.05);padding:8px 10px;border-radius:0 3px 3px 0">
+            <div style="font-size:11px;font-weight:600;margin-bottom:3px">Suggested response</div>
+            <p style="font-size:11px;line-height:16px;color:var(--ts)">They've gone wager-free — your strongest counter is matching it on a smaller spin count rather than cutting wagering across the board.</p>
+          </div>
+        </div></div>
+      <div class="mcap">This email is the product. Everything before it exists to make it arrive.</div>
+    </div>
+    <div>
+      <div class="note a"><div class="nt">Identity — settled</div><p><strong>Identity is assigned once and carried forward, never recomputed.</strong> A promotion gets a permanent internal id the first time it is seen; every later scan is a <em>matching</em> problem that carries that id across. So an offer can be renamed, repriced and restructured and still be recognisably the same — because its id never depended on any of that.</p></div>
+      <div class="panel"><h4 class="sh">The matching ladder</h4><ul class="ul acc">
+        <li><strong>1 — Operator anchors.</strong> A promo-specific terms link, the card's own URL, or a bonus code. The operator's own identifier: exact, free, survives every rename</li>
+        <li><strong>2 — Structural signature.</strong> Type + vertical + normalised name, with <strong>numbers and amounts stripped</strong> — "£100 Welcome Bonus" and "Welcome Bonus up to £200" both reduce to the same thing, because the amount changing is what you're detecting</li>
+        <li><strong>3 — Similarity, on leftovers only.</strong> A small bounded model call over the handful that didn't match: "are any of these the same offer renamed?"</li>
+        <li><strong>4 — Whatever remains</strong> is genuinely new or genuinely gone</li>
+        <li><strong>Components match within a matched promotion</strong> — which is what turns "welcome package changed" into "they added wager-free spins to it"</li></ul></div>
+      <div class="note a"><div class="nt">Ambiguous matches are shown, not hidden</div><p>Middle-confidence matches default to "same, changed", are marked provisional, and carry a confirm-or-reject control inline. The answer is stored as an anchor for that competitor — <strong>and a rejection is stored too</strong>, so the same pair is never queried twice. Matching gets more accurate per customer over time. The alert never waits on an answer.</p></div>
+      <div class="note d"><div class="nt">The rule that protects immediate removal</div><p>A promotion that disappears is removed immediately — no grace period, no resurrection. But <strong>a single absence is not evidence of removal</strong>. A tab that failed to render, a partial scan or a brief block would otherwise wipe real history and fire a wave of false "expired" alerts. A failed or incomplete scan must produce <em>no</em> removals at all, and disappearance should be confirmed across two consecutive complete scans before anything is deleted.</p></div>
+      <div class="note i"><div class="nt">Alert fatigue is still the real risk</div><p>Someone who gets three emails a night about a reworded headline mutes them within a week. Compare at the field level and let users choose what matters — a wagering change is worth waking up for; a changed headline is not.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="stage" id="s17">
+  <div class="shead"><div class="snum">17</div><div class="stitle">
+    <div class="row"><h2>Site changed → re-learn</h2><span class="b v1">V1</span><span class="b n">self-healing</span></div>
+    <div class="spath">The only recurring maintenance the user ever does</div></div></div>
+  <div class="sbody">
+    <div><div class="loop"><div class="loopgrid">
+      <div class="lp"><div class="lt">Fail</div><p>The layout changed and the recorded steps no longer work</p></div>
+      <div class="lp"><div class="lt">Flag</div><p>Marked stale on the dashboard</p></div>
+      <div class="lp"><div class="lt">Prompt</div><p>A "re-learn" action appears on that row</p></div>
+      <div class="lp"><div class="lt">Heal</div><p>One extension session re-teaches it</p></div>
+    </div></div></div>
+    <div>
+      <div class="note a"><div class="nt">Good architecture, keep it</div><p>Treating a site's readability as a state — working, stale, broken, needs-your-browser — is right. Scrapers rot. A system that notices and asks for help beats one that silently returns nothing.</p></div>
+      <div class="note"><div class="nt">Now that paste is gone</div><p>Re-learning always requires the extension. A user without it has a permanently stale competitor and no way to fix it — which, at a hard limit of 3, is a third of their product. Same risk as stage 05, but it compounds over time rather than only at signup.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- daily -->
+<section class="stage" id="daily">
+  <div class="shead"><div class="snum">—</div><div class="stitle">
+    <div class="row"><h2>The daily loop</h2><span class="b n">what retention looks like</span></div>
+    <div class="spath">Stages 00–14 happen once. This is every day after.</div></div></div>
+  <div class="loop"><div class="loopgrid" style="grid-template-columns:repeat(5,1fr)">
+    <div class="lp"><div class="lt">Overnight — system</div><p>Three competitors re-read, active verticals only, changes found</p></div>
+    <div class="lp"><div class="lt">Overnight — system</div><p>A counter-promotion drafted for each meaningful change</p></div>
+    <div class="lp"><div class="lt">Morning — user</div><p>Reads the alert email on the way in, skims what moved</p></div>
+    <div class="lp"><div class="lt">09:00 — user</div><p>Opens the dashboard, reviews the draft, adjusts it</p></div>
+    <div class="lp"><div class="lt">09:10 — user</div><p>Copies it into their own system. Done for the day</p></div>
+  </div>
+  <p style="margin-top:14px;font-size:13px;line-height:19px">A morning a week of manual competitor checking becomes a ten-minute review. That's the pitch — and it depends entirely on stages 15 and 16, which are the <em>last</em> things built. Everything before then is setup for a value proposition the user doesn't feel yet.</p>
+  </div>
+</section>
+
+<!-- gaps -->
+<section class="stage" id="gaps">
+  <div class="shead"><div class="snum">—</div><div class="stitle">
+    <div class="row"><h2>Open questions</h2></div>
+    <div class="spath">What still needs deciding before the plan can be rewritten. Faded rows are resolved.</div></div></div>
+  <table class="gaps">
+    <thead><tr><th style="width:28%">Question</th><th style="width:12%">Stage</th><th>Why it matters</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Compliance rules need a human reviewer</strong></td><td>12</td><td>22 cited rules now exist for UKGC and MGA, but they were assembled by reading regulator material, not by a compliance professional. Open within them: where poker sits in UKGC's four product categories, and whether the 10x cap applies per component or per offer.</td></tr>
+      <tr><td><strong>Extension install is the only path</strong></td><td>05, 07, 17</td><td>Corporate Chrome policy blocks unpacked extensions outright. Such a user has no way through the product for protected sites, and it delays v1 until the extension works.</td></tr>
+      <tr><td><strong>Document parsing is its own problem</strong></td><td>03, 08</td><td>A 40-page terms PDF and a promotions CSV need genuinely different extraction from a web page.</td></tr>
+      <tr class="ok"><td>Casino promotion types don't exist</td><td>02</td><td><strong>Resolved</strong> — taxonomy expanded to 43 types across 6 verticals.</td></tr>
+      <tr class="ok"><td>Product type doesn't filter comparison</td><td>07, 11</td><td><strong>Resolved</strong> — active subset scopes parsing, reading and gap counting.</td></tr>
+      <tr class="ok"><td>No-website operator needs a second dashboard</td><td>03, 09</td><td><strong>Resolved</strong> — same dashboard, empty states.</td></tr>
+      <tr class="ok"><td>Is 3 a plan limit or a constraint?</td><td>04</td><td><strong>Resolved</strong> — MVP constraint, built as configuration. Swap is a hard delete.</td></tr>
+      <tr class="ok"><td>Draft expiry and contents</td><td>06</td><td><strong>Resolved</strong> — 3 days, file references only, no credentials.</td></tr>
+      <tr class="ok"><td>Operator's own promotions never collected</td><td>03</td><td><strong>Resolved</strong> — optional URL, document upload, or an explicit "no site yet".</td></tr>
+      <tr class="ok"><td>Users asked to open DevTools and copy HTML</td><td>07</td><td><strong>Resolved</strong> — removed entirely.</td></tr>
+      <tr class="ok"><td>Multi-mechanic promotions</td><td>08, 11</td><td><strong>Resolved</strong> — one promotion with components, each carrying its own type, vertical and terms.</td></tr>
+      <tr class="ok"><td>Detecting a competitor's verticals</td><td>07, 11</td><td><strong>Resolved</strong> — inferred from the first full scan, re-checked periodically.</td></tr>
+      <tr class="ok"><td>Changing product mix after setup</td><td>02</td><td><strong>Resolved</strong> — persistent banner prompting a re-scan.</td></tr>
+      <tr class="ok"><td>Chat-first or dashboard-first</td><td>13</td><td><strong>Resolved</strong> — dashboard-first; chat scoped to a single generated promotion.</td></tr>
+      <tr class="ok"><td>Overnight monitoring needs the browser open</td><td>15</td><td><strong>Resolved</strong> — the extension teaches once, then rules replay server-side.</td></tr>
+      <tr class="ok"><td>Promo calendar and template library orphaned</td><td>—</td><td><strong>Cut</strong> — both removed from the product.</td></tr>
+      <tr class="ok"><td>Promotion identity across scans</td><td>08, 16</td><td><strong>Resolved</strong> — assigned once, carried forward by a four-tier matching ladder. Components matched within.</td></tr>
+      <tr class="ok"><td>"First run, no history" state</td><td>09</td><td><strong>Resolved</strong> — em-dash anywhere a value depends on history.</td></tr>
+    </tbody>
+  </table>
+  <div class="note d" style="margin-top:16px"><div class="nt">The one that should shape the plan rewrite</div><p>Removing manual paste moved the hardest, least predictable problem — reading protected sites in someone else's browser — from last to first. Nothing works until the extension does, and part of that timeline sits with Chrome Web Store review rather than with you. Worth deciding deliberately whether v1 targets <em>readable</em> competitors first and treats protected sites as a fast follow, or whether the extension genuinely is the v1 milestone.</p></div>
+</section>
+
+<footer>
+  BetPromoAI — V1 specification · 25 August 2026 · 40 decisions locked and final · 18 stages, all in V1 scope.<br>
+  Companion documents: Promotion Taxonomy · Compliance Rules (UKGC &amp; MGA) · Promotion Identity Spec.<br>
+  Colours, type scale, radii and spacing follow the Design Brief tokens. Green sidebar items changed this pass.
+</footer>
+
+</main>
+</div>
+</body>
+</html>

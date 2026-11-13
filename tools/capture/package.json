@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/capture",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Dev-only page snapshot tool. Never bundled into the product. Filled in S01.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

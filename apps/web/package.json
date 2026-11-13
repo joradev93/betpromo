@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Next.js app. Filled from S10a.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

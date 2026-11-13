@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/domain",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Schemas, the 43 promotion types, and the single models module.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

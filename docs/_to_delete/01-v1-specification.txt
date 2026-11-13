@@ -1,0 +1,1289 @@
+BetPromoAI — V1 Specification
+
+ BetPromoAI/V1 Specification
+ finaleverything here is V1
+
+### First session
+
+ 00 Landing page
+ 01 Sign up / Log in
+ 02 Onboarding — profile
+ 03 Onboarding — your setup
+ 04 Onboarding — competitors
+ 05 Onboarding — extension
+ 06 Onboarding — review
+
+### Getting data in
+
+ 07 Capture
+ 08 Parsing & compliance
+
+### Working in the app
+
+ 09 Dashboard
+ 10 Competitor detail
+ 11 Comparison & gaps
+ 12 Compliance review
+ 13 Generate promotions
+ 14 Export & act
+
+### Runs without the user
+
+ 15 Scheduled monitoring
+ 16 Change detected → alert
+ 17 Site changed → re-learn
+
+ The daily loop
+ Open questions
+
+### BetPromoAI — V1 specification
+
+ This document defines V1. Every stage, decision and behaviour described here is in scope for the first release — the old phased rollout (v1 / v1.5 / v2 / v2.5 / v3) is retired, and nothing below is deferred. 40 decisions are locked and final. Three open questions remain, none of which block the plan.
+
+ What making this all V1 means
+V1 now includes the Chrome extension, server-side rule replay, scheduled monitoring, the identity and diff engine, the compliance engine, and generation with per-promotion chat. That is a substantial first release, and the critical path runs through the extension — nothing downstream works until a site can be read. Build order is a separate decision from scope; this document fixes the scope.
+
+ V1 stages
+18
+all in scope
+
+ Decisions locked
+40
+final
+
+ Promotion types
+43
+6 verticals
+
+ Open questions
+3
+none blocking
+
+### Decisions locked in
+
+ 20 August 2026 · 40 decisions — these are the source of truth and override the original documents.
+
+ 01 · Auth is minimal
+Email, password, confirm password. No SSO, no social login.
+
+ 02 · Sports focus removed
+Replaced by product type: sports betting, casino, live casino, poker.
+
+ 03 · Website is optional
+The operator may have no site yet — that can be why they're here.
+
+ 03 · No scraping in onboarding
+Too slow to make the user wait. Their own promotions run as a background job.
+
+ 03 · Documents accepted
+PDF, DOCX, TXT, CSV, XLSX as an alternative source for their own lineup.
+
+ 04 · Keep "ready to scan"
+Showing a competitor is instantly scannable stays. Best first impression.
+
+ 05 · Extension in onboarding
+Chrome only. Not on the Web Store yet, so download plus install guide.
+
+ 06 · Review before commit
+Full summary, editable via Back. "Create project and start generating" writes to the database.
+
+ 06 · Draft survives a closed tab
+Held locally for 3 days. File references only — never credentials or file contents.
+
+ 07 · Manual paste removed
+This is an AI product. Users are not asked to open DevTools.
+
+ 07 · Extension required
+If a site needs it and it isn't installed, the run pauses and blocks.
+
+ 07 · Transparent chain of thought
+Every real operation shown as it happens. No spinner hiding the work.
+
+ 09 · 3 competitors
+MVP constraint. Built as configuration, not a hardcoded number.
+
+ Taxonomy · All verticals
+43 types — 15 cross-vertical, 11 sports, 10 casino, 2 live, 3 poker, 2 bingo.
+
+ Taxonomy · Vertical is its own field
+Separate from type, so one mechanic isn't duplicated per vertical.
+
+ Taxonomy · Casino wagering fields
+What wagering applies to, game contribution, wager-free flag, max win.
+
+ 07 · Product type scopes reading
+A casino-only operator's competitor scan doesn't collect sports promotions at all.
+
+ 11 · Vertical-absent competitors
+Shown as an empty labelled column, excluded from the gap count.
+
+ 09 · No second dashboard
+The no-website operator gets the same dashboard with empty states, not a separate design.
+
+ 04 · Swapping is a hard delete
+Removing a competitor removes all its data and relations. No archive.
+
+ 02 · Product-mix change warns
+A persistent banner says a re-scan is needed for the new vertical. No silent re-read, no quietly wrong data.
+
+ 04 · Delete is confirmed
+A dialogue naming exactly what's destroyed — promotions, changes, history since. Not a generic "are you sure?".
+
+ 08 · One promotion, many components
+Each component has its own type, vertical and terms. Single-mechanic offers are just one component.
+
+ 11 · Verticals inferred from scan
+Zero promotions found in a vertical on a full read means that competitor doesn't run it. Re-checked periodically.
+
+ 12 · Rules are data, not recall
+22 cited rules for UKGC and MGA. If it can't be cited, it can't be flagged.
+
+ 12 · Templates over rulebooks
+9 check templates + per-jurisdiction values. A new jurisdiction is values and citations, not new code.
+
+ 12 · Silence is never approval
+Uncovered jurisdictions and unobservable rules are shown as not assessed.
+
+ 13 · Dashboard-first, chat per promotion
+One "Generate promotions" button. Chat is attached to a single generated promotion, not the whole app.
+
+ 13 · Chat edits the structure
+Conversational changes write to the promotion's components, so compliance re-runs on every edit.
+
+ 14 · Four export options
+Copy and Download live. Jira and Webhook visible but disabled until integrations are built.
+
+ 15 · Extension teaches once
+After the first learn, scheduled scraping replays the stored rules server-side. No extension, no user needed.
+
+ Cut · Promo calendar
+Removed from the product entirely.
+
+ Cut · Template library
+Removed from the product entirely.
+
+ 09 · Dash, never zero
+Any value that depends on history shows an em-dash on first run. Zero would be a false claim.
+
+ 16 · Identity is assigned, not computed
+A permanent id on first sight, carried forward by a four-tier matching ladder.
+
+ 16 · No return window
+A vanished promotion is removed immediately. No resurrection, no zombie records.
+
+ 16 · Ambiguous matches are asked
+Provisional, confirm-or-reject inline. Both answers stored as anchors — never asked twice.
+
+ Later · Dynamic limit
+The competitor cap will eventually vary. Subscriptions are out of scope for now.
+
+ 00
+Landing
+→
+
+ 01
+Sign up
+→
+
+ 02–06
+Onboarding
+→
+
+ 07
+Capture
+→
+
+ 08
+Parse
+→
+
+ 09
+Dashboard
+→
+
+ 10–12
+Compare & comply
+→
+
+ 13–14
+Generate & export
+→
+
+ 15
+Monitor
+→
+
+ 16
+Alert
+
+ 00
+
+### Landing page
+V1unauthenticated
+
+ betpromoai.com/
+
+ betpromoai.com
+
+ Know what your competitors are offering.
+Today, not last month.
+
+ AI-powered promotion intelligence for sportsbook and casino operators.
+
+ Start freeLog in
+
+ bet365.comWelcome bonusChanged
+
+ Product screenshot / live sample table—
+
+ The one place marketing aesthetics are allowed. Inside the app they're banned.
+
+### User does
+
+ Reads the value proposition, sees a sample of real parsed output
+
+ Clicks Start free or Log in
+
+### System does
+
+ Nothing. Static page, no auth, no database call
+
+ Copy must cover both verticals
+Now that casino is a first-class vertical, "betting operators" alone will make casino operators self-select out on the very first screen. Say sportsbook and casino explicitly.
+
+ 01
+
+### Sign up / Log in
+V1
+
+ /sign-up · /sign-in — email, password, confirm password. Nothing else.
+
+ betpromoai.com/sign-up
+
+ Create your account
+
+ Work email recommended.
+
+ Email
+you@operator.com
+
+ Password
+••••••••
+
+ Confirm password
+••••••••
+
+ Create account
+
+ Already have an account? Log in
+
+ Three fields. No SSO buttons, no social login, no "or continue with".
+
+### System does
+
+ Creates the account and a session
+
+ Creates an operator record holding only the email
+
+ Routes to onboarding if it hasn't been completed, otherwise to the dashboard
+
+ Two things to decide
+Email verification — required before entering the app, or allowed later? Requiring it adds friction at the worst moment; skipping it means unverified accounts consume scanning budget. Password reset needs an email sender configured even for the MVP, since there's no social login fallback.
+
+ Must exist in the data model
+A flag recording that onboarding finished. Without it there's no way to tell a first-time user from a returning one.
+
+ 02
+
+### Onboarding 1 — Operator profile
+V1taxonomy resolvedstep 1 of 5
+
+ Product type is now the most consequential field in the entire product.
+
+ betpromoai.com/onboarding
+
+ Set up your workspace
+
+ A few details help us tailor compliance checks and promotion suggestions to your market.
+
+ Company name
+Acme Gaming Ltd
+
+ Primary region
+United Kingdom
+
+ License type
+UKGCMGA+ add
+
+ What does your site offer?
+
+ Sports betting
+
+ Casino
+
+ Live casino
+
+ Poker
+
+ Bingo
+
+ 38 of 43 promotion types active for this selection.
+
+ BackContinue
+
+ Showing the active type count makes the consequence of this choice visible.
+
+ The casino gap is closed
+The taxonomy now covers all verticals — 43 types against the old 16. Casino gets free spins, deposit-match-plus-spins, wager-free rewards, prize drops, featured games, mystery rewards, jackpot promos, bonus-buy offers, high roller bonuses and free play. Live casino, poker and bingo are covered too. See the taxonomy document for the full catalogue.
+
+### What this field now controls
+
+ Which types are active — a sportsbook sees 26 of 43, a casino 27, both together 38. Fewer candidates means fewer misclassifications
+
+ What gets read — competitor scans skip verticals the operator doesn't run, so scans are faster and cheaper
+
+ What counts as a gap — a sportsbook is never told they're missing slot tournaments
+
+ Which compliance rules apply — casino wagering caps differ from sports, and bonus-buy offers are restricted in several jurisdictions
+
+ Changing this later — settled
+Changing the product mix in settings raises a persistent banner under the header: the new vertical has no competitor history, and a re-scan is needed for the data to be right. It stays until they run one. No silent re-read burning their scan budget, and no quietly wrong dashboard either.
+
+ You added Casino. Your competitors haven't been read for casino promotions yet — comparisons will be incomplete until they are.
+ Re-scan all
+ ×
+
+ Dismissible per session, but it returns until a re-scan actually runs.
+
+### Rules for the banner
+
+ Names the vertical that was added, not a generic "settings changed"
+
+ One-click re-scan — never sends them somewhere else to find the button
+
+ Comparison views for the new vertical show the same warning inline, since that's where the incomplete data actually misleads
+
+ Removing a vertical needs no banner — existing data just stops being shown
+
+ 03
+
+### Onboarding 2 — Your setup
+V1resolvedstep 2 of 5
+
+ Branches on whether the operator has a site at all. Nothing is read here.
+
+ betpromoai.com/onboarding
+
+ Tell us about your site
+
+ All optional. If you're still planning your site, skip straight through.
+
+ Do you already have a website?
+
+ Yes, it's live
+
+ Not yet — I'm planning one
+
+ Promotions page — optional
+acmegaming.co.uk/promos
+
+ We'll check your current offers in the background.
+
+ Existing promotion documents — optional
+
+ Drop files or browse — PDF, DOCX, TXT, CSV, XLSX
+
+ q3-promos.pdfoffers.csv
+
+ BackContinue
+
+ Three ways to tell us what you already run — or none, which is also fine.
+
+### Why this branches
+
+ An operator with no site yet is a real user — building the promotion lineup is exactly why they came
+
+ An operator with a site but no promo page is also normal
+
+ Neither is blocked, and neither should feel like they're failing a form
+
+### System does
+
+ Nothing slow. The URL is stored and files are uploaded — no reading and no parsing while the user waits
+
+ Both become background jobs once the project is created in step 5
+
+ The no-site state is settled
+Per your decision, there's no separate dashboard. The same screens are used, and any component with nothing to compare shows an empty state or zero. Much less to design, and the user grows into a fuller dashboard as they add their own promotions later.
+
+ The upload path solves a real problem
+Accepting documents means an operator whose promotions live in a spreadsheet or a terms file — which is most of them internally — still gets gap analysis, without needing their site scraped at all.
+
+ Still worth knowing
+How common is the no-site operator? If it's rare, the empty states are enough. If it's common, they may be the primary path — and that strengthens the case for chat-first in stage 13, since their whole experience is generation.
+
+ 04
+
+### Onboarding 3 — Add competitors
+V1resolvedstep 3 of 5
+
+ Limit of 3 for the MVP — stored as configuration, not hardcoded.
+
+ betpromoai.com/onboarding
+
+ Add competitors to monitor
+
+ Paste promotion page URLs. Up to three.
+
+ bet365.comready to scan
+
+ leovegas.comnew site
+
+ https://…
+
+ 2 of 3 used
+
+ Skip for nowContinue
+
+ "Ready to scan" is the network effect made visible — kept, as you asked.
+
+### System does
+
+ Resolves each URL to a domain chip as the user types
+
+ Checks whether that domain has already been learned by another customer
+
+ If yes — instantly scannable, zero setup. If no, it's queued for a first learning run in stage 07
+
+### The limit, as decided
+
+ 3 for the MVP — a product constraint, not a paid tier. Subscriptions are out of scope for now
+
+ Built as a configurable value. When the limit becomes dynamic later, that's a settings change rather than a rewrite — worth doing on day one since it costs nothing now
+
+ Swapping a competitor is a hard delete — all their promotions, scan history and project relations go with them. No archive, no orphaned data
+
+ Confirmation dialogue — confirmed
+Removing a competitor opens a dialogue that states exactly what's being destroyed and cannot be undone. Not a generic "are you sure?" — the specific counts, so the decision is informed.
+
+ Remove casumo.com?
+
+ This permanently deletes everything collected for this competitor. It can't be undone.
+
+ Promotions tracked11
+
+ Changes recorded23
+
+ History since14 Jun
+
+ CancelRemove
+
+ Destructive button styled as destructive, and never the default focus.
+
+ Shared knowledge survives
+How to read that site is shared across all customers, so removing a competitor from this project shouldn't delete the recipe. Only the operator's own promotions, history and relations go — which also means re-adding them later works instantly, just with no history.
+
+ 05
+
+### Onboarding 4 — Install the extension
+V1step 4 of 5
+
+ Chrome only. Not on the Web Store yet — download plus install guide.
+
+ betpromoai.com/onboarding
+
+ Install the browser extension
+
+ Some competitor sites block automated readers. The extension reads them in your own browser, so they work like any other site.
+
+ 1Download the extension
+
+ 2Open chrome://extensions
+
+ 3Turn on Developer mode
+
+ 4Drag the file onto the page
+
+ DownloadFull guide
+
+ Extension detected — connected
+
+ I'll do this laterContinue
+
+ Live detection is what makes this step feel finished rather than hopeful.
+
+### Design rules for this step
+
+ Detect it live — flip to connected the moment it's installed, no refresh
+
+ Explain the benefit, not the mechanism — "some sites block automated readers" beats anything about fingerprinting
+
+ Allow "later", but say in one line that some sites won't work until it's installed
+
+ Detect a non-Chrome browser and say so plainly rather than offering a download that won't work
+
+ The riskiest step in the funnel
+Developer mode plus a dragged-in file is a serious ask for a marketing lead at a licensed operator — many corporate Chrome installs disable unpacked extensions by policy, and the user cannot override it. With manual paste gone, a user who can't install has no path through the product for protected sites.
+
+### Worth planning for
+
+ Start Web Store submission early — a store install removes this entire screen
+
+ Measure how many users get stuck here. It may be the most important number in the funnel
+
+ Decide the fallback for a blocked corporate browser: a hosted run on your side, or an honest "this site can't be monitored yet"
+
+ 06
+
+### Onboarding 5 — Review & create
+V13-day draftstep 5 of 5
+
+ Everything entered, shown back. This button is what writes to the database.
+
+ betpromoai.com/onboarding
+
+ Review your setup
+
+ Check everything before we create your project.
+
+ CompanyAcme Gaming LtdEdit
+
+ RegionUnited KingdomEdit
+
+ LicensesUKGC, MGAEdit
+
+ OffersSports, CasinoEdit
+
+ Your promosURL + 2 filesEdit
+
+ Competitors2 of 3Edit
+
+ ExtensionConnected
+
+ Create project and start generating
+
+ Saved on this device for 3 days.
+
+ Every row is editable. Nothing has touched the database yet.
+
+### Draft rules, as decided
+
+ Held on the device for 3 days, then discarded — an old draft referencing a forgotten competitor is worse than a clean form
+
+ Stores company details, licenses, product type, URLs and file references only
+
+ Never credentials, never uploaded file contents — files live server-side, the draft just points at them
+
+ The database write happens on this click, once, as a single transaction
+
+### System does on click
+
+ Writes the operator profile, their own promo source, and the competitors together
+
+ Stamps onboarding as complete
+
+ Queues background jobs — the operator's own page and files first, then each competitor
+
+ Clears the local draft and routes to the dashboard
+
+ Good call on the draft
+Onboarding is where you lose people. Someone who fills three steps, gets pulled into a meeting and returns to an empty form does not start again. It also lets you offer "resume setup" from the landing page.
+
+ 07
+
+### First capture
+V1vertical-scopedmanual paste
+
+ Automated first, extension when needed — and it only reads the verticals you run.
+
+ app.betpromoai.com/scan
+
+ Reading leovegas.com
+
+ Using your browser extension · sports and casino only
+
+ ✓Opened leovegas.com/promotions in a background tab0:02
+
+ ✓Page loaded — 380 KB, layout looks like tabbed filters0:05
+
+ ✓Found 5 tabs: Sports, Casino, Live, Poker, Bingo0:07
+
+ —Skipped Poker and Bingo — you don't run those0:07
+
+ ✓Opened Sports tab — 6 promotions visible0:11
+
+ ✓Opened Casino tab — 8 promotions visible0:15
+
+ ●Opening promotion 5 of 14 to read its full terms0:19
+
+ ○Extract structured data—
+
+ ○Check against UKGC and MGA rules—
+
+ ○Save what we learned for next time—
+
+ Runs in the background — you can leave this pageStop
+
+ Skipped verticals are shown, not hidden — the user sees why a tab wasn't read.
+
+ Manual HTML pasteremoved
+
+ Cut entirely. Asking a marketing lead to open DevTools is not what an AI product does. See the risk note below.
+
+ Path A — Automated readV1
+
+ Tried first, silently. Works on unprotected sites with no extension and no user involvement. If the page comes back blocked, empty or behind a login, it escalates rather than failing.
+
+ Path B — ExtensionV1blocks if missing
+
+ Reads the site in the user's real browser, so protected sites behave normally. Every successful action is recorded so the site can be read automatically from then on. If the extension isn't installed, the run pauses and waits.
+
+ Path C — ReplayV1zero user action
+
+ The site has been learned before, so the recorded steps replay on a schedule.
+
+### Vertical scoping, as decided
+
+ Only the operator's active verticals are read — a casino-only operator's scan never opens the sports tab
+
+ Fewer tabs, fewer pages, faster scans, lower cost, and no irrelevant promotions to filter out later
+
+ Show what was skipped and why. Silently reading less looks like a broken scan; "skipped Poker — you don't run it" reads as intelligence
+
+### The blocked state
+
+ Says which competitor needs the extension and why that site does
+
+ Offers the download and guide inline — never sends them back to onboarding
+
+ Detects installation and resumes on its own, from where it stopped
+
+ Competitors that don't need it keep going meanwhile
+
+ What removing paste costs you
+Paste worked on every site and let you prove extraction accuracy before writing any scraper. Without it, v1 can't ship until the extension works — the hardest, least predictable part moves from last to first, and part of the timeline is Web Store review you don't control.
+
+ A middle option
+Keep paste as a hidden internal tool — not in the product, but available to you for building the test corpus and for support when a site defeats everything else. The user never sees it; you keep the safety net.
+
+### Page patterns the reader must handle
+
+ Static grid — everything visible on load. No interaction
+
+ Tab filter — grouped behind sport or product tabs. Click each
+
+ Modal — full detail opens in a popup. Click each card
+
+ Side drawer — slides out from a panel
+
+ Paginated — only N loaded, rest behind scroll or a button
+
+ Client-rendered — wait for the page to finish building itself
+
+ Login-gated — full detail only after sign-in. Public reading is limited
+
+### Protections encountered in the wild
+
+ Challenge pages that detect automated browsers by their JavaScript fingerprint
+
+ Behavioural scoring that flags bot-like sessions
+
+ Fingerprinting on canvas, WebGL, fonts, screen and timezone
+
+ Machine-learned detection watching mouse movement, scroll speed and click timing
+
+ This is why the extension exists — it runs in a real browser with a real fingerprint, so none of the above applies.
+
+ Chain of thought is a real feature
+Users forgive slow far more readily than opaque. It also makes support tractable — when a scan returns 4 promotions instead of 14, the log shows exactly where it stopped. Keep the language plain: "opened the Casino tab", never a CSS selector.
+
+ 08
+
+### Parsing & compliance
+V1active subset
+
+ Raw page → structured promotions → compliance flags
+
+ app.betpromoai.com/scan
+
+ Reading your sources
+
+ 38 promotion types active — sports and casino
+
+ acmegaming.co.uk — your promotions6
+
+ q3-promos.pdf4
+
+ bet365.com14
+
+ leovegas.comreading…
+
+ 8 sports11 casino5 cross-vertical
+
+ Uploaded files and scanned pages go through the same parser and appear together.
+
+### System does
+
+ Strips the page down to meaningful content — typically 90% smaller
+
+ Extracts promotions against only the active type subset, populating only what the source actually states
+
+ Tags each with its vertical
+
+ Validates every object before storing it — a percentage that arrived as text must never reach the database
+
+ Checks each promotion against the operator's licenses
+
+ Gives each a stable identity so future scans can be compared to this one
+
+ The active subset does real work here
+A single-vertical operator's parser considers 26–27 types instead of 43. That's fewer chances to confuse near-neighbours — a welcome bonus with spins against a deposit-match-plus-spins, a leaderboard against a tournament — and roughly 40% smaller instructions on every page, forever.
+
+ Three things to get right
+Compliance must be separate from extraction — otherwise changing one rule means re-reading every page you've ever scanned. Long pages must not truncate — a page with 20 promotions can exceed the output limit and cut off mid-result. Identity must be deterministic — stage 16 depends on it entirely.
+
+ Multi-mechanic offers — settled
+One promotion, many components. Each component carries its own type, its own vertical and its own terms. A single-mechanic promotion is simply one with one component, so there's no special case to handle.
+
+ Welcome Package
+
+ min deposit £20 · new customers · GBP · terms linked
+
+ welcome_bonusmulti
+
+ 100% match · max £100 · 35x on bonus
+
+ free_spinscasinowager-free
+
+ 50 spins · £0.20 each · max win £100
+
+ no_deposit_bonussports
+
+ £10 free bet · min odds 1.5 · 7 days
+
+ One offer, three mechanics, two verticals, three different sets of terms.
+
+### Why this is the right answer
+
+ Terms genuinely differ per component. The bonus is 35x, the spins are wager-free. Flattening to one promotion loses that; splitting into three loses the fact they're one offer you can't take pieces of
+
+ Coverage becomes precise. A competitor whose only free spins are inside a welcome package does offer free spins — component types count toward coverage
+
+ Alerts get much sharper. "They added free spins to their welcome package" is a component appearing — far more useful than "welcome bonus changed"
+
+ Verticals compose. The promotion spans sports and casino because its components do, rather than needing a guess
+
+ Which fields sit where
+On the promotion: name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions — anything qualifying the offer as a whole. On each component: type, vertical, wagering and what it applies to, expiry, max win, eligible games or sports, payout form — anything that can differ between the parts.
+
+ Documents are their own problem
+A 40-page terms PDF, a promotions spreadsheet and a scanned web page have almost nothing in common structurally. Same output shape, genuinely different extraction work.
+
+ 09
+
+### Dashboard
+V1empty states
+
+ /dashboard — one screen serves every operator type
+
+ app.betpromoai.com/dashboard
+
+ Dashboard
+Sports and casino · 3 competitors
+
+3 of 3 used
+
+ Your promos
+10
+
+ Tracked
+35
+
+ Your gaps
+4
+
+ Flags
+2
+
+ DomainVerticalsLast scanStatus
+
+ bet365.comS2h agoActive
+
+ leovegas.comSC6h agoActive
+
+ casumo.comC2d agoStale
+
+ Three rows, always. A verticals column now matters — it explains the empty cells in comparison.
+
+### The 3-limit improves this screen
+
+ "Competitors monitored" is always 3, so that slot is better spent on your gaps — the number they act on
+
+ Three rows is a list, not a data grid. No sorting, filtering, pagination or search to build
+
+ Adding a verticals column is what makes the comparison screen's empty columns make sense
+
+ One dashboard, as decided
+The no-website operator gets this same screen. "Your promos" reads 0, "Your gaps" shows an empty state rather than a number, and the comparison view says there's nothing to compare against yet. No second design, and the screen fills in naturally as they add their own promotions.
+
+ First run — settled
+Anywhere a value depends on history, show an em-dash, never a zero. Zero is a claim — "nothing changed". A dash is the truth — "nothing to compare against yet". Applies to change counts, every delta, and the activity feed, which cannot populate until a second scan exists.
+
+ Your promos
+10
+
+ Tracked
+35
+
+ Changes 7d
+—
+first scan
+
+ Flags
+2
+
+ Activity appears after the next scan.
+
+ Gaps and flags work on day one. Only change-derived values wait for a second scan.
+
+ 10
+
+### Competitor detail
+V1not designed
+
+ /competitors/[domain]
+
+ app.betpromoai.com/competitors/leovegas.com
+
+ leovegas.com
+
+ 14 promotions · sports + casino · scanned 6h ago
+
+ PromotionTypeWagering
+
+ 100% up to £100 + 50 spinsMatch + spins35x
+
+ Wager-free Wednesday spinsWager-freenone
+
+ ACCA boost 5+ legsACCA boost—
+
+ 50% cashback, MondaysCashback3x
+
+ Type badges now carry vertical colour — green sports, violet casino, neutral cross-vertical.
+
+### User does
+
+ Scans one competitor's full lineup, grouped or filtered by vertical
+
+ Expands a row to see extracted fields beside the original wording
+
+ Follows the link to the competitor's real terms
+
+ Keep storing the original wording
+Every extracted number should be traceable to the exact sentence it came from, in one click. With casino terms this matters even more — "35x wagering" means very different things depending on whether it applies to the bonus or to deposit plus bonus, and the user needs to see which the page actually said.
+
+ 11
+
+### Comparison & gap analysis
+V1vertical filtering
+
+ /compare — the payoff screen
+
+ app.betpromoai.com/compare
+
+ Coverage
+CasinoSports
+
+ Casino typesYoucasumoleovegasbet365
+
+ Free spins●●●no casino
+
+ Deposit match + spins●●●no casino
+
+ Wager-free reward○●●no casino
+
+ Prize drops○●○no casino
+
+ 1 real gap — both casino competitors offer wager-free rewards and you don't. bet365 excluded, no casino product.
+
+ "no casino" — not an empty circle, which would wrongly read as "they don't offer this".
+
+### Filtering rules, as decided
+
+ A competitor with no presence in your vertical shows a labelled empty column, never an empty circle
+
+ They're excluded from the gap count, and the summary line says so
+
+ Their promotions in that vertical were never read in the first place
+
+ A dual-vertical operator gets two tables, not one blended list — mixing accumulator insurance with free spins helps nobody
+
+ Component types count toward coverage. Free spins bundled inside a welcome package still mark free spins as covered — otherwise you'd report a gap that isn't one
+
+ Both blockers here are now cleared
+The "You" column has a data source — stage 03's URL, uploads, or an honest "nothing yet". And gaps are vertical-aware, so a sportsbook is never told they're missing slot tournaments. The feature works, and it degrades honestly when there's nothing to compare.
+
+ How do you know a competitor has no casino?
+You need this before you can label the column. Cheapest approach: infer it from the first full scan — if a complete read returns zero casino promotions, mark the vertical absent and stop looking on future runs. Re-check occasionally, since operators do launch new verticals.
+
+ 12
+
+### Compliance review
+V1ruleset exists
+
+ /compliance — 22 cited rules across UKGC and MGA
+
+ app.betpromoai.com/compliance
+
+ Compliance flags · 2 need review
+
+ HardUKGCMechanical
+
+ Incentive spans two product categories
+
+ "Bet £5, get 20 free spins" combines betting and casino. Split into single-product offers.
+
+ UKGC-BON-002 · LCCP SRCP 5.1.1(3b) · in force 19 Jan 2026
+
+ SoftMGAMechanical
+
+ Wagering stated without its basis
+
+ 35x given without saying whether it applies to bonus or deposit plus bonus.
+
+ MGA-CC-001 · Commercial Communications Guidelines
+
+ Curaçao — rules not yet covered, not assessed
+
+ Every flag names its rule and section. Uncovered jurisdictions are shown, never silently passed.
+
+ No longer a gap — the first ruleset exists
+22 rules across UKGC and MGA, every one traced to a primary source and carrying its document, section, effective date and verification status. Rules are data, not model recall. See the compliance ruleset document for the full catalogue.
+
+### How a flag is produced
+
+ 11 mechanical rules — comparisons against structured fields. No AI, free, instant, identical every run, unit-testable
+
+ 7 judgement rules — the model is handed one specific rule and asked whether this promotion breaches it. It never supplies a rule; it always returns the rule id
+
+ 4 not observable — real rules a promotions page cannot reveal. Kept in the set, shown as not assessed, never implied to have passed
+
+ The governing constraint: if it can't be cited, it can't be flagged
+
+ The component model paid off immediately
+UKGC SRCP 5.1.1(3b), in force 19 January 2026, bans incentives spanning more than one product category. Decision 26 makes that a one-line mechanical check — count the distinct regulated categories across a promotion's components. You chose that model for data accuracy; it happens to make one of the newest UK requirements checkable for free.
+
+ Two things the research settled that guessing would have got wrong
+The date. A well-known industry news site gave 19 December 2025. The regulator's own site and two law firms give 19 January 2026 — a one-month error in a rule that decides whether you tell a customer they are breaching their licence. MGA has no wagering cap at all. Malta regulates promotions through fairness and transparency, not numeric limits. Copying the UK's 10x across would have produced confident, cited-looking, wrong flags for every Maltese operator.
+
+ Still needs a human before launch
+The ruleset was assembled by reading published regulator material, not by a compliance professional, and interpretation is where regulatory work actually lives. It also leaves real questions open — where poker sits among UKGC's four product categories, and whether the 10x cap applies per component or per offer. Both change results. Neither should be guessed.
+
+ 13
+
+### Generate promotions
+V1resolved
+
+ /generate — one button produces a set. Each promotion then has its own AI chat.
+
+ app.betpromoai.com/generate
+
+ Generated promotions
+Based on 4 gaps · UKGC, MGA · sports + casino
+
+Generate promotions
+
+ PromotionTypeCoversChecks
+
+ Free Spin FridayWager-freegap 13/3
+
+ ACCA Safety NetACCA ins.gap 23/3
+
+ Build & BoostBet buildergap 32/3
+
+ Midweek ReloadReload—3/3
+
+ One button, one place. The result is a table like everything else in the product.
+
+ The contradiction is settled
+Dashboard-first, with chat scoped to a single promotion. Generation happens in one place from one button. Chat is not the interface to the product — it is the interface to one generated promotion, opened from that promotion's own page.
+
+### Why this resolves it cleanly
+
+ Neither document was wrong about its own half. The Design Brief was right that tables and density are the product. The Project Plan was right that refining a promotion is a conversation
+
+ Chat always arrives with context. It is attached to a specific promotion, so there is no blank box and no need to re-explain the market, the licence or the gap
+
+ Generation is a deliberate act, not something the user has to describe. One button, sensible defaults drawn from their gaps, licences and product mix
+
+ The no-website operator is served too. With no gaps to fill, the same button produces a starter lineup for their market — which is exactly what they came for
+
+ What "Generate promotions" should default to
+It has everything it needs without asking: the gaps from stage 11, the operator's licences and product mix from stage 02, and the competitor field values to pitch against. A settings row above the button — how many, which verticals, aggressive or conservative — covers the rest without turning it into a form.
+
+ app.betpromoai.com/generate/free-spin-friday
+
+ Free Spin Friday
+
+ min deposit £20 · existing customers · GBP
+
+ free_spinscasinowager-free
+
+ 25 spins · £0.20 · max win £100 · weekly, Friday
+
+ Compliance
+
+ ✓UKGC-BON-001 — wagering within 10x
+
+ ✓UKGC-BON-002 — single product
+
+ ✓MGA-CC-001 — terms stated
+
+ Discuss this promotion
+
+ Make it 50 spins instead
+
+ Done — still wager-free and within UKGC limits. Max win now £200.
+
+ Why Friday?
+
+ Both casino competitors run weekend offers. Friday gets you in first.
+
+ Ask or request a change…
+
+ Single promotion view. Chat sits beside it, scoped to this one offer.
+
+### What the chat can do here
+
+ Request changes — "make it 50 spins", "move it to Saturday", "add a deposit requirement". Each edit re-runs compliance immediately
+
+ Ask why — the reasoning behind a value, and which competitor data drove it
+
+ Explore alternatives — "what if we went wager-free instead", without losing the original
+
+ Draft the copy and terms — headline, significant terms, full T&Cs
+
+ Live compliance is the point of putting chat here
+Because the rules are cited data rather than model recall, every edit can be re-checked instantly and mechanically. The user asks for 40x wagering; the panel turns red on UKGC-BON-001 before they have finished reading the reply. That is only possible because compliance is separate from generation.
+
+ One rule worth enforcing
+The chat must edit the structured promotion, not produce prose describing a change. If "make it 50 spins" updates a paragraph instead of the spins_count field, compliance can't re-run, export produces the wrong config, and the whole model breaks. Every conversational edit writes to the components.
+
+ 14
+
+### Export & act
+V14 options
+
+ v1 is advisory — nothing is published to a live platform automatically
+
+ app.betpromoai.com/generate/free-spin-friday
+
+ Export
+
+ ⧉Copy configJSON
+
+ ↓DownloadJSON · CSV
+
+ ◫Open Jira ticketsoon
+
+ ↗Send webhooksoon
+
+ Two live, two visible but disabled. Shown rather than hidden — they signal where this is going.
+
+### The four options
+
+ Copy config — the structured promotion as JSON, straight into their own promo engine
+
+ Download — JSON for a system, CSV for a spreadsheet or a leadership deck
+
+ Open Jira ticket — disabled integrations come later
+
+ Send webhook — disabled integrations come later
+
+ Showing disabled options is the right call
+They tell the user where the product is going without promising a date, and they let you see which one people click before you build either. A "soon" label on a greyed row is honest; a hidden feature teaches you nothing.
+
+ Two details to decide
+What exactly gets copied — the full promotion with components and compliance results, or just the config an operator's platform would ingest? Probably both, as a small format choice. Whether a disabled option captures interest — a click that records "this user wants Jira" is free product research and costs one line.
+
+ Right call to keep v1 advisory
+Writing promotions directly into a live betting platform means real money and real regulatory exposure on day one. Earn that integration after extraction accuracy and compliance quality are proven.
+
+ 15
+
+### Scheduled monitoring
+V1no user action
+
+ Nightly. The product starts working while they sleep.
+
+ Overnight
+Each of the 3 competitors is queued
+
+ Replay
+Recorded steps run again, active verticals only
+
+ Parse
+Promotions re-extracted and identified
+
+ Compare
+Measured against the last run
+
+ Three competitors makes this much easier
+A fixed, small number per customer means predictable cost, simple scheduling and no queue prioritisation problems. It also means one failing site is a third of a customer's value, so retry and recovery matter more than throughput.
+
+ The extension is a one-time teacher, not a permanent dependency
+Corrected from the previous version. The extension is needed for the first read of a site — it learns the structure, records how to reach the promotions, and stores those rules against the domain. From then on scheduled scraping replays those rules server-side, with no extension and no user present. The user's browser being closed at 3am doesn't matter.
+
+ One case to keep a state for
+Learned rules solve structural difficulty — which tabs to open, which modals to expand, when the page has finished rendering. That covers most betting promotion pages. It does not automatically solve sites whose difficulty is getting in at all: where a server-side request is refused before any page renders, knowing which tab to click doesn't help. Keep a status for "learned, but server-side replay is refused" so those sites run when the user is next active rather than silently going stale — and so you can measure how often it actually happens rather than assuming.
+
+ 16
+
+### Change detected → alert → counter-promotion
+V1the payoff
+
+ The whole roadmap points at this moment.
+
+ Email · alerts@betpromoai.com
+
+ Competitor update detected — leovegas.com
+
+ Today, 03:14
+
+ NewWager-free spins — 25 spins, no playthrough
+
+ ChangedWelcome package — wagering 35x → 25x
+
+ ExpiredMonday cashback
+
+ Suggested response
+
+ They've gone wager-free — your strongest counter is matching it on a smaller spin count rather than cutting wagering across the board.
+
+ This email is the product. Everything before it exists to make it arrive.
+
+ Identity — settled
+Identity is assigned once and carried forward, never recomputed. A promotion gets a permanent internal id the first time it is seen; every later scan is a matching problem that carries that id across. So an offer can be renamed, repriced and restructured and still be recognisably the same — because its id never depended on any of that.
+
+### The matching ladder
+
+ 1 — Operator anchors. A promo-specific terms link, the card's own URL, or a bonus code. The operator's own identifier: exact, free, survives every rename
+
+ 2 — Structural signature. Type + vertical + normalised name, with numbers and amounts stripped — "£100 Welcome Bonus" and "Welcome Bonus up to £200" both reduce to the same thing, because the amount changing is what you're detecting
+
+ 3 — Similarity, on leftovers only. A small bounded model call over the handful that didn't match: "are any of these the same offer renamed?"
+
+ 4 — Whatever remains is genuinely new or genuinely gone
+
+ Components match within a matched promotion — which is what turns "welcome package changed" into "they added wager-free spins to it"
+
+ Ambiguous matches are shown, not hidden
+Middle-confidence matches default to "same, changed", are marked provisional, and carry a confirm-or-reject control inline. The answer is stored as an anchor for that competitor — and a rejection is stored too, so the same pair is never queried twice. Matching gets more accurate per customer over time. The alert never waits on an answer.
+
+ The rule that protects immediate removal
+A promotion that disappears is removed immediately — no grace period, no resurrection. But a single absence is not evidence of removal. A tab that failed to render, a partial scan or a brief block would otherwise wipe real history and fire a wave of false "expired" alerts. A failed or incomplete scan must produce no removals at all, and disappearance should be confirmed across two consecutive complete scans before anything is deleted.
+
+ Alert fatigue is still the real risk
+Someone who gets three emails a night about a reworded headline mutes them within a week. Compare at the field level and let users choose what matters — a wagering change is worth waking up for; a changed headline is not.
+
+ 17
+
+### Site changed → re-learn
+V1self-healing
+
+ The only recurring maintenance the user ever does
+
+ Fail
+The layout changed and the recorded steps no longer work
+
+ Flag
+Marked stale on the dashboard
+
+ Prompt
+A "re-learn" action appears on that row
+
+ Heal
+One extension session re-teaches it
+
+ Good architecture, keep it
+Treating a site's readability as a state — working, stale, broken, needs-your-browser — is right. Scrapers rot. A system that notices and asks for help beats one that silently returns nothing.
+
+ Now that paste is gone
+Re-learning always requires the extension. A user without it has a permanently stale competitor and no way to fix it — which, at a hard limit of 3, is a third of their product. Same risk as stage 05, but it compounds over time rather than only at signup.
+
+ —
+
+### The daily loop
+what retention looks like
+
+ Stages 00–14 happen once. This is every day after.
+
+ Overnight — system
+Three competitors re-read, active verticals only, changes found
+
+ Overnight — system
+A counter-promotion drafted for each meaningful change
+
+ Morning — user
+Reads the alert email on the way in, skims what moved
+
+ 09:00 — user
+Opens the dashboard, reviews the draft, adjusts it
+
+ 09:10 — user
+Copies it into their own system. Done for the day
+
+ A morning a week of manual competitor checking becomes a ten-minute review. That's the pitch — and it depends entirely on stages 15 and 16, which are the last things built. Everything before then is setup for a value proposition the user doesn't feel yet.
+
+ —
+
+### Open questions
+
+ What still needs deciding before the plan can be rewritten. Faded rows are resolved.
+
+ Question | Stage | Why it matters | 
+
+ Compliance rules need a human reviewer | 12 | 22 cited rules now exist for UKGC and MGA, but they were assembled by reading regulator material, not by a compliance professional. Open within them: where poker sits in UKGC's four product categories, and whether the 10x cap applies per component or per offer. | 
+
+ Extension install is the only path | 05, 07, 17 | Corporate Chrome policy blocks unpacked extensions outright. Such a user has no way through the product for protected sites, and it delays v1 until the extension works. | 
+
+ Document parsing is its own problem | 03, 08 | A 40-page terms PDF and a promotions CSV need genuinely different extraction from a web page. | 
+
+ Casino promotion types don't exist | 02 | Resolved — taxonomy expanded to 43 types across 6 verticals. | 
+
+ Product type doesn't filter comparison | 07, 11 | Resolved — active subset scopes parsing, reading and gap counting. | 
+
+ No-website operator needs a second dashboard | 03, 09 | Resolved — same dashboard, empty states. | 
+
+ Is 3 a plan limit or a constraint? | 04 | Resolved — MVP constraint, built as configuration. Swap is a hard delete. | 
+
+ Draft expiry and contents | 06 | Resolved — 3 days, file references only, no credentials. | 
+
+ Operator's own promotions never collected | 03 | Resolved — optional URL, document upload, or an explicit "no site yet". | 
+
+ Users asked to open DevTools and copy HTML | 07 | Resolved — removed entirely. | 
+
+ Multi-mechanic promotions | 08, 11 | Resolved — one promotion with components, each carrying its own type, vertical and terms. | 
+
+ Detecting a competitor's verticals | 07, 11 | Resolved — inferred from the first full scan, re-checked periodically. | 
+
+ Changing product mix after setup | 02 | Resolved — persistent banner prompting a re-scan. | 
+
+ Chat-first or dashboard-first | 13 | Resolved — dashboard-first; chat scoped to a single generated promotion. | 
+
+ Overnight monitoring needs the browser open | 15 | Resolved — the extension teaches once, then rules replay server-side. | 
+
+ Promo calendar and template library orphaned | — | Cut — both removed from the product. | 
+
+ Promotion identity across scans | 08, 16 | Resolved — assigned once, carried forward by a four-tier matching ladder. Components matched within. | 
+
+ "First run, no history" state | 09 | Resolved — em-dash anywhere a value depends on history. | 
+
+ The one that should shape the plan rewrite
+Removing manual paste moved the hardest, least predictable problem — reading protected sites in someone else's browser — from last to first. Nothing works until the extension does, and part of that timeline sits with Chrome Web Store review rather than with you. Worth deciding deliberately whether v1 targets readable competitors first and treats protected sites as a fast follow, or whether the extension genuinely is the v1 milestone.
+
+ BetPromoAI — V1 specification · 25 August 2026 · 40 decisions locked and final · 18 stages, all in V1 scope.
+
+ Companion documents: Promotion Taxonomy · Compliance Rules (UKGC & MGA) · Promotion Identity Spec.
+
+ Colours, type scale, radii and spacing follow the Design Brief tokens. Green sidebar items changed this pass.

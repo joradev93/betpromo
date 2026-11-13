@@ -1,0 +1,386 @@
+BetPromoAI — Promotion Taxonomy
+
+ BetPromoAI/Promotion Taxonomy
+
+ CrossSportsCasinoLivePokerBingo
+
+### Structure
+
+ What changed
+ Shape of a promotion
+ Common fields
+
+### Type catalogue
+
+ Cross-vertical 15
+ Sports betting 11
+ Casino 10
+ Live casino 2
+ Poker 3
+ Bingo 2
+
+### How it's used
+
+ Active subset
+ Comparison filtering
+ Risks
+ Compliance link
+
+### Promotion taxonomy
+
+ The complete catalogue of promotion mechanics across every vertical an operator might run. Replaces the old 16-type list, which covered sports betting only. Three structural changes make this work: a promotion is one offer with many components, each component carries its own vertical alongside its type, and the operator's product mix decides which slice of the taxonomy is active — for parsing, for comparison, and for what gets read in the first place.
+
+ Total types
+43
+was 16
+
+ New
+27
+mostly casino
+
+ Verticals
+6
+incl. cross
+
+ Sportsbook only
+26
+active types
+
+ Casino only
+27
+active types
+
+### What changed
+
+ Three problems with the old taxonomy, and what fixes each.
+
+### 1 — It was sportsbook only
+
+ All 16 types were sports betting mechanics. A casino operator could add their product type in onboarding and the parser would then read their competitors and find almost nothing — no free spins, no tournaments, no prize drops, no wager-free offers. The product would silently return near-empty results and look broken. Fixed by adding 27 types across casino, live casino, poker and bingo.
+
+### 2 — Vertical was baked into the type
+
+ Cashback on sports losses and cashback on live casino losses are the same mechanic in different places. The old design forced a choice between one ambiguous type or two near-duplicates. Fixed by making vertical a separate field — so 15 mechanics work across every vertical instead of being duplicated per vertical, and adding a new vertical later doesn't multiply the type list.
+
+### 3 — Casino wagering rules had nowhere to live
+
+ Casino bonuses turn on details the old common fields couldn't express: whether wagering applies to the bonus, the deposit, or the winnings; how much each game type contributes toward it; whether a bonus is wager-free at all. Without these, two casino bonuses look identical when one is far better than the other. Fixed by adding them to the common fields.
+
+### Shape of a promotion
+
+ A promotion is one marketing offer made of one or more components. Each component carries its own type, its own vertical and its own terms. Most promotions have exactly one component, so there is no special case — a simple cashback offer is just a promotion with a single component.
+
+ Level | Holds | Notes | 
+
+ promotion | The offer as a whole | Name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions. Anything qualifying the offer you can't take pieces of. | 
+
+ promotion.verticals | Union of its components | Derived, not guessed. A package with a sports free bet and casino spins spans both. | 
+
+ component.type | The mechanic | One of the 43 below. Decides which type-specific fields apply. | 
+
+ component.vertical | Where that part applies | sports · casino · live_casino · poker · bingo · virtuals | 
+
+ component terms | What can differ per part | Wagering and what it applies to, expiry, max win, game contribution, eligible games or sports, payout form. | 
+
+ component fields | Mechanic specifics | Spin count, minimum accumulator legs, boost percentage, and so on. | 
+
+ Welcome Package — 100% up to £100 + 50 spins + £10 free bet
+
+ promotion level · min deposit £20 · new customers only · GBP · terms linked
+
+ welcome_bonusmulti
+
+ match 100% · max_bonus 100 · wagering 35x on bonus
+
+ free_spinscasinowager-free
+
+ spins 50 · value 0.20 · wagering none · max_win 100
+
+ no_deposit_bonussports
+
+ free_bet 10 · min_odds 1.5 · expiry 7d
+
+ Why components rather than three separate promotions
+The terms genuinely differ between parts — the bonus is 35x, the spins are wager-free. Flattening it into one promotion loses that. Splitting it into three loses the fact that it is one offer you cannot take pieces of. Components keep both, and they make coverage precise: a competitor whose only free spins sit inside a welcome package does offer free spins.
+
+ Rule carried over from the old work — keep it
+Populate only what the source actually states. Never infer, never estimate, never fill a gap with zero. A casino bonus that doesn't mention game contribution must leave that field empty, not claim 100%. And always store the original wording the promotion was read from, so every extracted number stays traceable to its source sentence.
+
+### Common fields
+valid on any type
+
+ Green marks the fields added for casino support. These are what make two superficially identical bonuses comparable. Fields that qualify the offer as a whole — minimum deposit, currency, new-customers-only, country restrictions, terms link — sit on the promotion. Everything that can differ between parts of a package — wagering, expiry, max win, game contribution, eligible games, payout form — sits on the component.
+
+ Field | Type | Meaning | 
+
+ name | text | Promotion title as shown on the page. | 
+
+ raw_text | text | Verbatim source wording. Audit trail for every extracted value. | 
+
+ currency | ISO code | GBP, EUR, USD. | 
+
+ min_deposit | number | Minimum qualifying deposit. | 
+
+ wagering_requirement | number | Playthrough multiplier. 3 means 3x. | 
+
+ wagering_applies_to new | enum | bonus · deposit_and_bonus · winnings · none. 35x on bonus and 35x on deposit-plus-bonus are wildly different offers. Without this the number alone is misleading. | 
+
+ game_contribution new | map | How much each game type counts toward wagering — slots 100%, table games 10%, live 5%. Standard in casino terms, meaningless in sports. | 
+
+ is_wager_free new | boolean | No playthrough at all. The single strongest competitive signal in casino promotions right now. | 
+
+ max_win new | number | Cap on winnings from the bonus. Common on free spins and no-deposit offers. | 
+
+ min_odds | number | Minimum decimal odds to qualify. Sports only. | 
+
+ expiry_days | number | How long the offer or bonus stays valid. | 
+
+ new_customers_only new | boolean | Acquisition offer versus a retention offer. Changes what it competes with. | 
+
+ eligible_sports | list | Sports the offer covers. | 
+
+ eligible_games new | list | Specific games or providers a casino offer is restricted to. | 
+
+ recurrence | enum | daily · weekly · monthly · one_time. | 
+
+ recurrence_day | text | For weekly offers — "monday". | 
+
+ payout_form new | enum | cash · bonus · free_bet · free_spins · physical. Cash and bonus are not the same reward. | 
+
+ country_restrictions new | list | Where the offer is or isn't available. Feeds compliance. | 
+
+ terms_url | url | Link to the full terms. | 
+
+### Cross-vertical
+15 types
+
+ Mechanics that work in any vertical. The vertical field says where a given instance applies. These are always active regardless of the operator's product mix.
+
+ Type | Type-specific fields | Notes | 
+
+ welcome_bonus kept | match_percent, max_bonus, deposits_covered | Deposit match on signup. deposits_covered handles "100% first, 50% second, 25% third". | 
+
+ no_deposit_bonus kept | reward_amount or spins_count, reward_form | Reward without depositing. Can be cash, bonus, free bet or spins — hence payout_form. | 
+
+ reload_bonus kept | match_percent, max_bonus, frequency | Recurring deposit match for existing customers. Renamed from deposit_match_percent for consistency with welcome bonus. | 
+
+ cashback kept | cashback_percent, max_amount, basis, settlement_period | basis is net_loss, deposit or stake — three very different offers often described the same way. | 
+
+ refer_a_friend kept | referrer_reward, referee_reward, conditions, max_referrals | — | 
+
+ loyalty_vip kept | points_system, tiers, rewards, earn_rate | Structural rather than numeric. Compare on tier count and earn rate. | 
+
+ leaderboard kept | scoring_mechanic, prize_pool, duration_days, places_paid | Ranked by activity. No entry, no elimination. | 
+
+ tournament new | format, prize_pool, entry_cost, duration_days, places_paid | Distinct from a leaderboard: has entry and a defined format. Covers slot tournaments and poker events alike. | 
+
+ prize_draw kept | entry_mechanic, prize, draw_date, winners_count | Raffle. Prize is often physical — a car, a trip, a console. | 
+
+ missions_challenges new | tasks, reward, duration_days, progress_visible | Complete a set of objectives for a reward. Heavily used for retention across both verticals. | 
+
+ calendar_promo new | calendar_type, duration_days, reward_pattern | Advent calendars, daily-reward calendars. Seasonal and highly visible. | 
+
+ payment_method_bonus new | method, bonus_value, bonus_form | Extra for depositing via a specific method — crypto, an e-wallet, a local scheme. | 
+
+ happy_hour new | time_window, boost_type, boost_value, days_active | Time-windowed boost. Common in emerging markets. | 
+
+ birthday_bonus new | reward, conditions, tier_dependent | Small but near-universal. Its absence is a real gap. | 
+
+ event_promotion kept | linked_event, mechanic, duration_days | Tied to a named event. In casino this means a provider network event, not a match. | 
+
+### Sports betting
+11 types
+
+ Mechanics that only exist where there are odds and events. Inactive for a casino-only operator.
+
+ Type | Type-specific fields | Notes | 
+
+ boosted_odds kept | boosted_odds, original_odds, sport, event, selection, max_stake | Enhanced price on a specific selection. Usually short-lived. | 
+
+ acca_boost kept | min_legs, boost_percent, min_odds_per_leg, max_payout, boost_ladder | boost_ladder covers "5% at 4 legs, 10% at 5, 25% at 8". | 
+
+ acca_insurance kept | min_legs, refund_type, legs_lost_covered, max_refund | Money back if one leg lets you down. | 
+
+ risk_free_bet kept | max_stake_covered, refund_type, refund_expiry_days | First bet refunded if it loses. | 
+
+ money_back_special new | trigger_condition, refund_type, max_refund, sport | Market-specific refund — "money back if it's a bore draw", "refund if your player is subbed". Very common and not covered before. | 
+
+ early_payout kept | trigger_condition, sport, markets | Paid out early when a condition is met — a two-goal lead. | 
+
+ bet_builder_boost kept | min_selections, boost_percent, max_payout | Boost on same-game multiples. | 
+
+ live_bet_bonus kept | in_play_condition, bonus_type, sport | Triggered by something happening during play. | 
+
+ best_odds_guaranteed new | markets, applies_from, max_stake | Standard in UK racing. Its absence against competitors who offer it is a meaningful gap. | 
+
+ free_bet_club new | qualifying_stake, free_bet_amount, qualifying_period, frequency | "Stake £25 a week, get a £5 free bet." A recurring retention structure, not a one-off free bet. | 
+
+ profit_boost_token new | boost_percent, max_stake, token_count, expiry_days | Tokens applied to a bet of the user's choosing. Different from boosted odds, which the operator picks. | 
+
+### Casino
+10 typesall new
+
+ None of these existed in the old taxonomy. This is the gap that would have made the product look broken for a casino operator.
+
+ Type | Type-specific fields | Notes | 
+
+ free_spins | spins_count, spin_value, eligible_games, deposit_required, spins_per_day | The single most common casino promotion. spins_per_day covers "100 spins, 20 a day for 5 days" — a much weaker offer than 100 at once. | 
+
+ deposit_match_spins | match_percent, max_bonus, spins_count, spin_value | The standard casino welcome package. Distinct from a plain welcome bonus because the spins carry their own terms. | 
+
+ wager_free_reward | reward_form, reward_value, spins_count | No playthrough at all. Currently the strongest differentiator in casino marketing — worth its own type so it's never lost inside a generic bonus. | 
+
+ featured_game | game_name, mechanic, boost_value, duration_days | Game of the week or day — boosted rewards on one title. Usually a provider co-promotion. | 
+
+ prize_drops | drop_mechanic, prize_pool, qualifying_stake, duration_days, eligible_games | Random or timed prizes while playing. Often a provider network campaign running across many operators at once. | 
+
+ jackpot_promo | jackpot_type, seed_amount, qualifying_condition, must_drop_by | Must-drop-by jackpots are time-bound and directly comparable. | 
+
+ mystery_reward | mechanic, trigger, reward_range | Wheel spins, mystery boxes, scratch cards. Reward is a range, not a value. | 
+
+ bonus_buy_offer | game_name, mechanic, discount_percent | Feature-buy discounts. Restricted or banned in several jurisdictions — a useful compliance signal on its own. | 
+
+ high_roller_bonus | min_deposit, match_percent, max_bonus, dedicated_support | Separate from a normal reload because the qualifying threshold is the point. | 
+
+ free_play | play_value, time_limit, keep_winnings_cap | House money for a fixed window. Different mechanic from spins or bonus funds. | 
+
+### Live casino
+2 typesnew
+
+ Most live casino promotions are cross-vertical mechanics with vertical: live_casino. Only two mechanics are genuinely specific.
+
+ Type | Type-specific fields | Notes | 
+
+ game_show_promo | game_name, mechanic, prize, schedule | Tied to live game shows — Crazy Time, Monopoly Live and similar. Scheduled rather than always-on. | 
+
+ live_table_promo | table_type, mechanic, prize, qualifying_hand | Lucky-card and hand-based rewards at live blackjack, roulette and baccarat tables. | 
+
+ Why so few
+Live casino cashback is cashback with vertical: live_casino. A live dealer leaderboard is leaderboard with the same vertical. This is exactly what the vertical field buys — no duplicated types, and a sportsbook-and-live operator gets the right ones automatically.
+
+### Poker
+3 typesnew
+
+ Only relevant if you support poker operators. Everything else poker uses — tournaments, leaderboards, missions — is already cross-vertical.
+
+ Type | Type-specific fields | Notes | 
+
+ rakeback | rakeback_percent, payout_frequency, tier_dependent | The defining poker retention mechanic. No equivalent in sports or casino. | 
+
+ freeroll | prize_pool, entry_condition, schedule, seats_available | Free-entry tournament with a real prize pool. | 
+
+ bad_beat_jackpot | qualifying_hand, jackpot_share, current_value | Payout for losing with a very strong hand. | 
+
+### Bingo
+2 typesnew
+
+ Included for completeness. Skip entirely unless a customer runs bingo.
+
+ Type | Type-specific fields | Notes | 
+
+ free_bingo_tickets | tickets_count, room, schedule, ticket_value | — | 
+
+ bingo_room_promo | room, mechanic, prize, schedule | Room-specific jackpots and guaranteed games. | 
+
+### The active subset
+this is the key idea
+
+ 43 types is a lot to ask a model to classify into accurately. It doesn't have to. The operator's product mix, captured in onboarding, decides which types are active — and an inactive type is never looked for, never extracted, and never compared.
+
+ Sportsbook only
+26 / 43
+15 cross-vertical + 11 sports. Casino, live, poker and bingo types never enter the picture.
+
+ Casino only
+27 / 43
+15 cross-vertical + 10 casino + 2 live. No sports types, so accumulator and odds mechanics are never mislabelled.
+
+ Both
+38 / 43
+Everything except poker and bingo. The comparison view splits by vertical so the two don't blur together.
+
+### What this buys you
+
+ Better accuracy. Fewer candidate types means fewer misclassifications. A casino operator's parser never has to decide whether something might be an accumulator insurance offer.
+
+ Lower cost. The instructions sent with every page shrink by roughly 40%, on every read, forever.
+
+ Less reading. Per your decision — a casino-only operator's competitor scan doesn't collect sports promotions at all. Fewer tabs opened, fewer pages read, faster scans.
+
+ Honest comparison. A sportsbook operator is never told they have a "gap" because a competitor runs slot tournaments.
+
+ One consequence to accept deliberately
+If an operator adds casino six months in, their competitors' casino promotions were never collected — so there's no history to compare against and the first casino report has no baseline. Either re-read everything from scratch when the product mix changes, or tell the user plainly that history starts now. It needs to be a decision, not a surprise.
+
+### Comparison filtering
+
+ Your decision: when a competitor doesn't operate in the operator's vertical, show that column empty rather than counting it as a gap.
+
+ app.betpromoai.com/compare
+
+ Casino coverage
+
+ You run casino only — sports promotions are hidden
+
+ TypeYoucasumoleovegasbet365
+
+ Free spins●●●no casino
+
+ Deposit match + spins●●●no casino
+
+ Wager-free reward○●●no casino
+
+ Prize drops○●○no casino
+
+ 1 real gap — both casino competitors offer wager-free rewards and you don't. bet365 excluded, no casino product.
+
+### Rules this implies
+
+ A competitor with no presence in your vertical shows "no casino", not an empty circle — an empty circle reads as "they don't offer this", which is wrong and misleading
+
+ Such a competitor is excluded from the gap count entirely, and the summary says so
+
+ Their sports promotions are never read in the first place, so the scan is cheaper and faster
+
+ A dual-vertical operator gets two comparison views, not one blended table — mixing accumulator insurance and free spins in one list helps nobody
+
+ Detecting a competitor's verticals
+You need to know bet365 has no casino for this operator's purposes before you can label the column. Cheapest approach: infer it from what the first scan actually finds — if a full read of their promotions page returns zero casino promotions, mark the vertical absent and stop looking on future runs. Re-check occasionally, since operators do launch new verticals.
+
+### Risks worth naming
+
+### 1 — More types means more ways to be wrong
+
+ Going from 16 to 43 types raises the chance of misclassification, and near-neighbours are the danger: a welcome bonus that includes spins versus deposit_match_spins; a leaderboard versus a tournament; a free bet versus a risk-free bet. The active subset helps a lot, but the real defence is a test corpus — real competitor pages with the correct answer written down — so you can measure classification accuracy instead of hoping. Build it before the parser, not after.
+
+### 2 — Component boundaries need judgement decided, with a caveat
+
+ The model is settled — one promotion, many components. What remains is where one component ends and the next begins. "100% up to £100 plus 50 spins" is clearly two. "50 spins a day for five days" is one component with a rate, not five. "Deposit £20 for 20 spins or £50 for 60" is one component with tiers, not two. Write these cases into the extraction instructions and put them in the test corpus, or the same offer will split differently on different runs and every re-read will look like a change.
+
+### 3 — This list will need extending
+
+ "All possible types" is a moving target — the industry invents mechanics constantly, and prize drops and wager-free spins barely existed a few years ago. Plan for an other type that captures the wording and flags it for review, so a novel promotion is visibly unclassified rather than forced into the nearest wrong box. A steady stream of other results is also the signal telling you what to add next.
+
+### What this feeds
+compliance
+
+ The field names defined here are what makes the compliance engine work mechanically rather than by judgement. Three examples from the UKGC and MGA ruleset:
+
+ Rule | Check | Field it depends on | 
+
+ UKGC-BON-001 | wagering_requirement > 10 | Wagering as a number, not free text | 
+
+ UKGC-BON-002 | distinct product categories across components > 1 | The component model. Without it this rule is uncheckable | 
+
+ MGA-CC-001 | wagering present AND wagering_applies_to empty | The casino field added in this taxonomy | 
+
+ The taxonomy is what makes compliance cheap
+Eleven of the twenty-two rules are pure comparisons against fields defined on this page — no model, no cost, identical every run, testable. Every field added here for accuracy turned out to also make a real regulatory requirement mechanically checkable. That is not a coincidence: regulators mostly require operators to state things clearly, and stating things clearly is exactly what a structured schema captures.
+
+ BetPromoAI — promotion taxonomy · 20 August 2026 · replaces the sports-only 16-type list.
+
+ 43 types across 6 verticals, modelled as one promotion with many components. Green badges mark what's new. Field names are proposals, not final.
+
+ Part of the BetPromoAI V1 document set: V1 Specification (18 stages, 40 locked decisions) ·
+ Compliance Rules (22 cited rules for UKGC & MGA, referencing the field names defined here) ·
+ Promotion Identity Spec (how these promotions are matched across scans).

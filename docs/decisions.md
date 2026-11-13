@@ -1,0 +1,185 @@
+# BetPromoAI — Locked decisions
+
+**40 decisions, final.** These override every earlier document. Full context and screen
+mockups are in `01-v1-specification.html`.
+
+**Everything listed here is V1.** There is no phased rollout.
+
+---
+
+## The 40
+
+| # | Area | Decision |
+|---|---|---|
+| 1 | Auth | Email, password, confirm password only. No SSO, no social login. |
+| 2 | Profile | **Sports focus removed.** Replaced with product type — multi-checkbox: sports betting / casino / live casino / poker / bingo. |
+| 3 | Setup | The operator **may not have a website yet**. Promotions page URL is optional. |
+| 4 | Setup | **No scraping during onboarding.** Own promotions run as a background job after project creation. |
+| 5 | Setup | Accept **uploaded documents** — PDF, DOCX, TXT, CSV, XLSX. |
+| 6 | Competitors | Keep the **"ready to scan"** state when a domain was already learned by another customer. |
+| 7 | Extension | Onboarding step. Chrome only, download + install guide. Not on the Web Store. |
+| 8 | Review | Full editable summary of everything entered. |
+| 9 | Review | CTA **"Create project and start generating"** — this click writes to the database. Nothing persists server-side before it. |
+| 10 | Review | **Onboarding draft held in local storage.** |
+| 11 | Capture | **Manual HTML paste removed entirely.** |
+| 12 | Capture | **Extension required, not optional.** If a site needs it and it isn't installed, the run pauses and blocks. |
+| 13 | Capture | **Transparent chain of thought** — every real operation in plain language, including skipped steps with reasons. |
+| 14 | Dashboard | **Hard limit of 3 competitors.** |
+| 15 | Taxonomy | **43 types** — 15 cross-vertical, 11 sports, 10 casino, 2 live casino, 3 poker, 2 bingo. |
+| 16 | Taxonomy | **`vertical` is a separate field** from `type`. |
+| 17 | Taxonomy | **Casino common fields:** `wagering_applies_to`, `game_contribution`, `is_wager_free`, `max_win`, `eligible_games`, `payout_form`, `new_customers_only`, `country_restrictions`. |
+| 18 | Capture/Compare | **Product type scopes everything.** Promotions outside the operator's verticals are **not read at all**. |
+| 19 | Compare | A competitor absent from the operator's vertical shows an **empty labelled column** ("no casino"), excluded from the gap count. Never an empty circle. |
+| 20 | Dashboard | **No separate dashboard for the no-website operator.** Same screens, empty states. |
+| 21 | Competitors | 3 is an **MVP constraint, not a plan tier**. Build the limit as a **configurable value**. |
+| 22 | Competitors | **Swapping a competitor is a hard delete.** No archive. |
+| 23 | Review | **Draft expires after 3 days.** File *references* only — never credentials or file contents. |
+| 24 | Profile | **Changing product mix raises a persistent banner** prompting a re-scan, one-click action, stays until run. |
+| 25 | Competitors | **Removing a competitor requires a confirmation dialogue** naming exactly what is destroyed — promotions, changes, history start date. |
+| 26 | Parsing | **A promotion is one offer with many components**, each with its own `type`, `vertical` and terms. |
+| 27 | Capture/Compare | **A competitor's verticals are inferred from the first full scan**, re-checked periodically. |
+| 28 | Compliance | **Rules are cited data, not model recall.** **If it can't be cited, it can't be flagged.** |
+| 29 | Compliance | **Templates over rulebooks.** 9 templates + per-jurisdiction values cover all 22 rules. |
+| 30 | Compliance | **Silence is never approval.** Uncovered jurisdictions and unobservable rules show as *not assessed*. |
+| 31 | Generate | **Dashboard-first, chat scoped to one promotion.** One "Generate promotions" button; chat lives on each generated promotion's page. |
+| 32 | Generate | **Conversational edits write to the structured promotion**, never to prose — which is what lets compliance re-run on every edit. |
+| 33 | Export | **Four options.** Copy and Download live; **Jira and Webhook visible but disabled** with a `soon` badge. |
+| 34 | Monitoring | **The extension teaches a site once.** After the first learn, stored rules replay **server-side, no extension, no user present**. |
+| 35 | — | **Promo calendar assistant cut.** |
+| 36 | — | **Template library cut.** |
+| 37 | Dashboard | **Em-dash, never zero**, anywhere a value depends on history. Zero is a claim; a dash is the truth. |
+| 38 | Identity | **Assigned once and carried forward, never recomputed.** Four-tier matching ladder. Components matched within. |
+| 39 | Alerts | **No return window** — a vanished promotion is removed immediately. **But a single absence is not evidence of removal**: failed/incomplete scans produce no removals, and disappearance is confirmed across two consecutive complete scans. |
+| 40 | Alerts | **Ambiguous matches surfaced, not hidden.** Default "same, changed", provisional, confirm-or-reject inline. Both confirmation *and rejection* stored as anchors. The alert never waits on an answer. |
+
+---
+
+## The component model (decision 26)
+
+**Promotion level** — qualifies the offer as a whole: `name`, `raw_text`, `terms_url`,
+`min_deposit`, `currency`, `new_customers_only`, `country_restrictions`. Plus `verticals[]`,
+**derived** from components.
+
+**Component level** — anything that can differ between parts: `type`, `vertical`,
+`wagering_requirement`, `wagering_applies_to`, `is_wager_free`, `expiry_days`, `max_win`,
+`game_contribution`, `eligible_games`, `eligible_sports`, `payout_form`, plus type-specific fields.
+
+**Worked example** — "Welcome Package: 100% up to £100 + 50 spins + £10 free bet",
+min deposit £20, new customers, GBP:
+
+| Component | Type | Vertical | Terms |
+|---|---|---|---|
+| 1 | `welcome_bonus` | multi | 100% match, max £100, **35x on bonus** |
+| 2 | `free_spins` | casino | 50 spins @ £0.20, **wager-free**, max win £100 |
+| 3 | `no_deposit_bonus` | sports | £10 free bet, min odds 1.5, 7-day expiry |
+
+Why this shape: terms genuinely differ per component; coverage becomes precise (free spins
+inside a package still count as offering free spins); alerts get sharper; verticals compose.
+
+**It made a live UK rule checkable for free** — UKGC SRCP 5.1.1(3b) bans incentives spanning
+more than one product category, which is a one-line count over `promotion.components`.
+
+### Open — component boundaries
+
+- "100% up to £100 plus 50 spins" → **two** components
+- "50 spins a day for five days" → **one** component with a rate, not five
+- "Deposit £20 for 20 spins or £50 for 60" → **one** component with tiers, not two
+
+Write these into the extraction instructions and the test corpus, or the same offer splits
+differently on different runs and every re-read looks like a change.
+
+---
+
+## The generation model (decisions 31–32)
+
+**One place to generate.** A single button, no prompt required — it already has the gaps, the
+licences, the product mix, and competitor field values to pitch against. A settings row
+(how many, which verticals, aggressive or conservative) covers the rest without becoming a
+form. The result is a table.
+
+**One chat per promotion.** Each generated promotion has its own page with chat beside it,
+scoped to that offer: request changes, ask why a value was chosen, explore alternatives,
+draft copy and terms.
+
+Neither original document was wrong about its own half — tables *are* the product, and
+refining a promotion *is* a conversation. Scoping resolves it without picking a loser.
+
+**Live compliance is the point of putting chat here.** Because rules are cited data, every
+edit re-runs the checks instantly and mechanically. Only works because compliance is separate
+from generation, and because decision 32 keeps edits structured.
+
+---
+
+## Monitoring architecture (decision 34)
+
+The extension is a **one-time teacher**. It learns the structure, stores the rules against
+the domain, and scheduled scraping replays them server-side — no extension, no user present.
+
+**One case still needs a state.** Learned rules solve *structural* difficulty — which tabs to
+open, which modals to expand, when rendering finished. They do not automatically solve sites
+whose difficulty is *getting in at all*. Keep a status for "learned, but server-side replay
+refused" so those run when the user is next active rather than silently going stale — and so
+the frequency can be measured rather than assumed.
+
+---
+
+## Cut from the product
+
+| Feature | Note |
+|---|---|
+| Promo calendar assistant | Needed a fixtures data source competitor scanning never provides. |
+| Template library | Removed entirely. |
+| Promotion return window | No resurrection of vanished promotions. |
+
+`calendar_promo` and `featured_game` remain as **promotion types** — competitors run them and
+they must be readable. Only the product features are cut.
+
+---
+
+## Noted for later
+
+- **Subscription plans.** The competitor limit becomes dynamic. Build it as configuration now.
+- **Integrations.** Jira and webhook disabled. Consider recording clicks as demand signal.
+
+---
+
+## Open questions
+
+1. **Compliance rules need a human reviewer.** Cited, but assembled by reading regulator
+   material rather than by a professional. Open within them: where poker sits in UKGC's four
+   product categories; whether live casino is separate; whether the 10x cap applies per
+   component or per offer; MGA severity levels; verbatim LCCP text.
+2. **Component boundary rules.** Model decided, split rules not.
+3. **Document parsing.** PDF and CSV need different extraction from HTML.
+
+Small: whether email verification is required before entering the app.
+
+---
+
+## Standing risk — decision 11
+
+Removing manual paste moved the hardest, least predictable problem to first. Decision 34
+softens it — the extension is needed once per site, not forever — but:
+
+- **V1 cannot ship until the extension works.**
+- **Corporate Chrome policy** commonly disables unpacked extensions outright.
+- **Web Store review time is outside your control.**
+- Re-learning after a site redesign still needs the extension. At a limit of 3 competitors, a
+  user who cannot install one eventually loses a third of their product.
+
+*Middle option: keep paste as an internal-only tool for building the test corpus and for
+support when a site defeats everything else.*
+
+## Standing risk — decision 15
+
+43 types raises misclassification risk between near-neighbours (welcome bonus with spins vs
+`deposit_match_spins`; leaderboard vs tournament; free bet vs risk-free bet).
+
+Defences: the active subset (decision 18) cuts candidates to 26–27 for a single-vertical
+operator; and a **test corpus** is the only way to measure accuracy rather than hope for it.
+
+**The same corpus proves three things** — extraction accuracy, classification accuracy, and
+identity stability. **Build it before the parser.**
+
+Plan for an `other` type that captures the wording and flags it for review. A stream of
+`other` results tells you what to add next.

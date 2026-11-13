@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.next/
+coverage/
+*.tsbuildinfo
+
+# Playwright output
+test-results/
+playwright-report/
+blob-report/
+
+# Local environment
+.env
+.env.*
+!.env.example
+
+.DS_Store

@@ -1,0 +1,10 @@
+# The specification and journal are prose maintained by hand; locked spec files must not be rewritten.
+docs/
+*.md
+*.html
+
+# Ground truth and captured pages are frozen.
+fixtures/
+
+pnpm-lock.yaml
+.idea/

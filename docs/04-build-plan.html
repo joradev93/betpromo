@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetPromoAI — План сборки</title>
+<style>
+:root{
+--bg-base:#0A0A0B; --bg-surface:#111113; --bg-elevated:#18181B; --bg-overlay:#1F1F23;
+--border-subtle:rgba(255,255,255,0.06); --border-default:rgba(255,255,255,0.10); --border-strong:rgba(255,255,255,0.16);
+--text-primary:#F4F4F5; --text-secondary:#A1A1AA; --text-tertiary:#71717A; --text-disabled:#52525B;
+--accent:#3DD68C; --accent-hover:#34C478; --accent-muted:rgba(61,214,140,0.12);
+--success:#3DD68C; --warning:#F5A524; --danger:#F43F5E; --info:#3B82F6;
+--v-sports:#3DD68C; --v-casino:#A78BFA; --v-live:#22D3EE; --v-poker:#F5A524; --v-bingo:#F43F5E;
+--radius-sm:4px; --radius-md:6px; --radius-lg:8px;
+--ui:Inter,"Inter Variable",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--mono:"JetBrains Mono","Geist Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg-base)}
+body{background:var(--bg-base);color:var(--text-primary);font-family:var(--ui);font-size:14px;line-height:20px;font-weight:400;-webkit-font-smoothing:antialiased;padding:0 0 80px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 32px}
+a{color:var(--accent);text-decoration:none;border-bottom:1px solid rgba(61,214,140,0.3)}
+a:hover{color:var(--accent-hover)}
+code,.mono{font-family:var(--mono);font-size:13px;line-height:18px}
+
+/* header */
+header{border-bottom:1px solid var(--border-subtle);background:var(--bg-surface);padding:28px 0 24px;margin-bottom:32px}
+.eyebrow{font-size:12px;line-height:16px;color:var(--text-tertiary);font-family:var(--mono);margin-bottom:10px}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-0.02em;margin-bottom:8px}
+.sub{font-size:14px;color:var(--text-secondary);max-width:760px}
+.kpis{display:flex;gap:0;margin-top:24px;border:1px solid var(--border-subtle);border-radius:var(--radius-md);overflow:hidden}
+.kpi{flex:1;padding:14px 16px;border-right:1px solid var(--border-subtle);background:var(--bg-base)}
+.kpi:last-child{border-right:none}
+.kpi .k{font-size:12px;line-height:16px;color:var(--text-tertiary);text-transform:uppercase;letter-spacing:0.06em;margin-bottom:6px}
+.kpi .v{font-size:16px;line-height:24px;font-weight:600}
+.kpi .v.mono{font-family:var(--mono);font-size:14px}
+
+h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-0.01em;margin:48px 0 6px}
+h2:first-of-type{margin-top:0}
+h3{font-size:16px;line-height:24px;font-weight:600;margin:0 0 4px}
+.lede{font-size:13px;line-height:18px;color:var(--text-tertiary);margin-bottom:20px;max-width:820px}
+
+/* generic card */
+.card{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:20px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+
+/* badges */
+.badge{display:inline-block;border-radius:var(--radius-sm);padding:2px 6px;font-size:12px;line-height:16px;font-weight:500;font-family:var(--ui)}
+.b-neutral{background:var(--bg-elevated);color:var(--text-secondary);border:1px solid var(--border-subtle)}
+.b-accent{background:var(--accent-muted);color:var(--accent)}
+.b-warn{background:rgba(245,165,36,0.12);color:var(--warning)}
+.b-danger{background:rgba(244,63,94,0.12);color:var(--danger)}
+.b-info{background:rgba(59,130,246,0.12);color:var(--info)}
+.dot{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:6px;vertical-align:middle}
+
+/* amendments */
+.amend{background:var(--bg-surface);border:1px solid var(--border-subtle);border-left:2px solid var(--warning);border-radius:var(--radius-md);padding:16px 18px;margin-bottom:10px}
+.amend .t{font-size:14px;font-weight:600;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+.amend .n{font-family:var(--mono);font-size:12px;color:var(--warning)}
+.amend p{font-size:13px;line-height:19px;color:var(--text-secondary);margin-bottom:6px}
+.amend p:last-child{margin-bottom:0}
+.amend .was{font-family:var(--mono);font-size:12px;line-height:17px;color:var(--text-tertiary);background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:8px 10px;margin-top:8px}
+
+/* svg panel */
+.panel{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:20px;overflow-x:auto}
+.legend{display:flex;gap:20px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.legend span{display:flex;align-items:center;gap:7px}
+.swatch{width:12px;height:12px;border-radius:2px;display:inline-block}
+.line{width:20px;height:2px;display:inline-block}
+
+/* matrix */
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{background:var(--bg-surface);text-align:left;font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary);font-weight:500;padding:10px 10px;border-bottom:1px solid var(--border-default);white-space:nowrap}
+td{padding:11px 10px;border-bottom:1px solid var(--border-subtle);vertical-align:top;color:var(--text-secondary)}
+tr:hover td{background:var(--bg-elevated)}
+td.part{color:var(--text-primary);font-weight:500;white-space:nowrap}
+.chip{display:inline-block;font-family:var(--mono);font-size:12px;line-height:16px;padding:1px 5px;border-radius:var(--radius-sm);background:var(--bg-elevated);border:1px solid var(--border-subtle);color:var(--text-secondary);margin-right:4px}
+.chip.cp{background:var(--accent-muted);border-color:rgba(61,214,140,0.3);color:var(--accent)}
+
+/* stages */
+.stage{background:var(--bg-surface);border:1px solid var(--border-subtle);border-radius:var(--radius-md);padding:18px 20px;margin-bottom:10px}
+.stage.cp{border-left:2px solid var(--accent)}
+.stage.amendment{border-left:2px solid var(--warning)}
+.st-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.st-id{font-family:var(--mono);font-size:13px;color:var(--text-tertiary);min-width:38px}
+.st-title{font-size:16px;line-height:24px;font-weight:600}
+.st-meta{margin-left:auto;display:flex;gap:6px;align-items:center}
+.st-body{display:grid;grid-template-columns:1.15fr 1fr;gap:20px}
+.st-label{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:0.06em;color:var(--text-tertiary);margin-bottom:7px}
+.st-body ul{list-style:none;font-size:13px;line-height:19px;color:var(--text-secondary)}
+.st-body li{padding-left:14px;position:relative;margin-bottom:4px}
+.st-body li:before{content:"";position:absolute;left:0;top:8px;width:4px;height:1px;background:var(--text-disabled)}
+.proof{background:var(--bg-base);border:1px solid var(--border-subtle);border-radius:var(--radius-sm);padding:11px 12px;font-family:var(--mono);font-size:12px;line-height:18px;color:var(--text-secondary)}
+.proof b{color:var(--text-primary);font-weight:500}
+.deps{margin-top:12px;padding-top:11px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:16px;color:var(--text-tertiary)}
+.note{margin-top:11px;font-size:12px;line-height:18px;color:var(--text-tertiary);border-left:2px solid var(--border-default);padding-left:11px}
+.note.kill{border-left-color:var(--danger);color:var(--text-secondary)}
+
+/* open questions */
+.q{border:1px solid var(--border-subtle);border-radius:var(--radius-md);background:var(--bg-surface);padding:14px 16px;margin-bottom:8px}
+.q .qt{font-size:13px;font-weight:600;margin-bottom:5px}
+.q .qa{font-size:13px;line-height:19px;color:var(--text-secondary)}
+.q .qa em{color:var(--text-tertiary);font-style:normal;font-family:var(--mono);font-size:12px}
+
+/* assumption */
+.asm{display:grid;grid-template-columns:auto 1fr;gap:14px;padding:13px 16px;border:1px solid var(--border-subtle);border-left:2px solid var(--info);border-radius:var(--radius-md);background:var(--bg-surface);margin-bottom:8px}
+.asm .num{font-family:var(--mono);font-size:12px;color:var(--info);padding-top:1px}
+.asm .txt{font-size:13px;line-height:19px;color:var(--text-secondary)}
+.asm .txt b{color:var(--text-primary);font-weight:600}
+
+footer{margin-top:56px;padding-top:20px;border-top:1px solid var(--border-subtle);font-size:12px;line-height:18px;color:var(--text-disabled)}
+
+@media (max-width:1100px){.st-body{grid-template-columns:1fr}.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+<div class="wrap">
+<div class="eyebrow">BetPromoAI / План сборки · документ 04 · 25 августа 2026</div>
+<h1>План сборки V1</h1>
+<p class="sub">Спецификация зафиксирована и не оспаривается. Здесь — порядок работ, выведенный из риска, а не из пользовательского пути. 15 стадий, у каждой один тест выхода. Ничего не отгружается наполовину: «фаза» здесь означает внутреннюю стадию сборки, а не срез продукта.</p>
+<div class="kpis">
+<div class="kpi"><div class="k">Ресурс</div><div class="v">Один, последовательно</div></div>
+<div class="kpi"><div class="k">Стек</div><div class="v mono">TypeScript · Postgres</div></div>
+<div class="kpi"><div class="k">Комплаенс на запуске</div><div class="v">Свои правила</div></div>
+<div class="kpi"><div class="k">Стадий</div><div class="v">15</div></div>
+<div class="kpi"><div class="k">Стадий с высоким риском</div><div class="v">4</div></div>
+</div>
+</div>
+</header>
+
+<div class="wrap">
+
+<!-- ===================== ПОПРАВКИ ===================== -->
+<h2>Пять поправок к заявленному порядку</h2>
+<p class="lede">Порядок из CLAUDE.md — корпус → извлечение → идентичность → расширение → продукт — принят как основа. Ниже то, что я в нём меняю, и почему. Каждая поправка либо добавляет измерение, либо переносит работу туда, где она отвечает на вопрос раньше.</p>
+
+<div class="amend">
+<div class="t"><span class="n">П1</span> Вопрос не «прочитает ли расширение», а «можно ли перезабрать без него»</div>
+<p>«Расширение читает один тяжёлый сайт» доказывает первое чтение. Ночной продукт держится не на этом, а на том, можно ли <b>перезабрать те же данные с сервера без браузера</b>. И это не «да/нет» на сайт, а классификация <b>по каждому ресурсу</b>: страница списка промо и страница каждого промо, каждая — SSR, endpoint или только-браузер.</p>
+<p>Расширение при первом визите ведёт разведку: находит страницу списка, вытаскивает URL каждого промо, слушает сеть, определяет уровень каскада. Дальше сервер просто перезапрашивает известные URL — <b>15 HTTP-запросов на конкурента за ночь вместо флота Playwright</b>. Побочный выигрыш: у ответа есть счётчик, поэтому тихий частичный прочит перестаёт быть возможным.</p>
+<p>Зонд <span class="chip">S2</span> меряет распределение на пяти реальных сайтах. Ключевое число — доля <b>страниц списка</b>, забираемых с сервера: элементы перезабираются почти всегда, а «появилось новое промо» видно только из списка.</p>
+<div class="was">было: расширение записывает клики → сервер повторяет их в headless-браузере<br>стало: расширение ведёт разведку один раз → сервер перезапрашивает известные URL (SSR-HTML или endpoint), браузер остаётся только последним уровнем каскада</div>
+</div>
+
+<div class="amend">
+<div class="t"><span class="n">П2</span> Зелёный корпус фикстур уживается со сломанным продуктом</div>
+<p>Корпус — замороженный HTML, он меряет <b>разбор</b>. Он ничего не говорит про <b>съём</b>: получил ридер 14 промо со страницы или 4. Точность извлечения 96% при ридере, молча пропустившем вкладку Casino, — это уверенно неверный gap-анализ.</p>
+<p>Добавлена вторая метрика — <b>полнота съёма</b>: найдено промо при живом чтении против человеческого подсчёта того, что на странице реально есть. Мерится в <span class="chip">S7</span> и <span class="chip">S8</span>, а не в корпусе.</p>
+</div>
+
+<div class="amend">
+<div class="t"><span class="n">П3</span> Корпус — два артефакта, а не один</div>
+<p>Замороженные снапшоты (детерминированные, офлайн, в git — регрессионный набор для извлечения, классификации и идентичности) и живой список целей (3–5 реальных сайтов, минимум два защищённых — полигон для съёма и реплея). Смешать их значит получить либо недетерминированные тесты, либо корпус, которым нельзя померить П2.</p>
+</div>
+
+<div class="amend">
+<div class="t"><span class="n">П4</span> Письмо-алерт — это продукт, и оно стоит последним</div>
+<p>Спецификация сама называет алерт-фатигу главным риском, а это продуктовое суждение, которое невозможно оценить по спеке — только прочитав настоящие алерты. После <span class="chip">S4</span> всё необходимое уже есть: возьми фикстуру, внеси одно изменение, отрендери письмо в файл.</p>
+<p><b>Это не дополнительная работа — это та же работа, перенесённая туда, где она отвечает на вопрос.</b> Стадия <span class="chip">S5</span> ставит главный артефакт продукта перед глазами примерно на 40% сборки вместо 95%, без приложения, без авторизации, без планировщика.</p>
+</div>
+
+<div class="amend">
+<div class="t"><span class="n">П5</span> «Никто не ждёт» верно про код и неверно про два календарных пункта</div>
+<p>Комплаенс-ревьюер и Chrome Web Store имеют лид-тайм вне твоего контроля. Оба стартуют на нулевом дне, до первой строчки кода. Это не демо, это управление ожиданием.</p>
+<p>Третий пункт, которого нет ни в одном документе: у лицензированного оператора IT почти наверняка на managed Chrome, а <code>ExtensionInstallForcelist</code> принимает ID расширения плюс самохостящийся update URL — без Web Store и без developer mode. Это превращает «пользователь заблокирован навсегда» в «отправьте страницу своему IT» и снимает главный риск стадии&nbsp;05.</p>
+</div>
+
+<!-- ===================== ГРАФ ===================== -->
+<h2>Граф зависимостей</h2>
+<p class="lede">Стрелка означает «не может начаться раньше». Подсвеченная цепь — путь доказательства: она определяет, <b>как рано ты узнаешь, работает ли это</b>. Для одного разработчика классический критический путь не имеет смысла (всё на нём), поэтому подсвечено то, что определяет момент получения ответа, а не дату релиза.</p>
+
+<div class="panel">
+<svg viewBox="0 0 1180 580" width="100%" style="min-width:1000px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Граф зависимостей стадий сборки">
+<defs>
+<marker id="a-cp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#3DD68C"/></marker>
+<marker id="a-n" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+<path d="M 0 0 L 10 5 L 0 10 z" fill="#52525B"/></marker>
+</defs>
+
+<!-- S0 band -->
+<rect x="8" y="60" width="72" height="460" rx="6" fill="#18181B" stroke="rgba(255,255,255,0.10)"/>
+<text x="44" y="270" fill="#F4F4F5" font-family="JetBrains Mono, ui-monospace, monospace" font-size="13" text-anchor="middle">S0</text>
+<text x="44" y="292" fill="#71717A" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">фундамент</text>
+<text x="44" y="308" fill="#71717A" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">+ внешние</text>
+
+<!-- edges: non-critical first (background) -->
+<g fill="none" stroke="#3F3F46" stroke-width="1.25" marker-end="url(#a-n)" opacity="0.85">
+<path d="M 386 272 C 420 272, 424 306, 458 306"/>            <!-- S3->S6 -->
+<path d="M 386 278 C 420 300, 424 490, 458 496"/>            <!-- S3->S11 -->
+<path d="M 386 284 C 470 300, 500 344, 608 346"/>            <!-- S3->S9 -->
+<path d="M 536 312 C 570 320, 574 340, 608 342"/>            <!-- S6->S9 -->
+<path d="M 536 300 C 620 296, 680 292, 758 292"/>            <!-- S6->S10b -->
+<path d="M 536 318 C 640 400, 780 440, 908 444"/>            <!-- S6->S10d -->
+<path d="M 536 176 C 620 200, 680 264, 758 286"/>            <!-- S4->S10b -->
+<path d="M 536 406 C 600 406, 660 330, 758 296"/>            <!-- S10a->S10b -->
+<path d="M 536 412 C 640 420, 760 336, 908 330"/>            <!-- S10a->S10c -->
+<path d="M 536 418 C 640 440, 780 444, 908 440"/>            <!-- S10a->S10d -->
+<path d="M 686 348 C 760 350, 830 440, 908 448"/>            <!-- S9->S10d -->
+<path d="M 686 96 C 760 100, 830 300, 908 322"/>             <!-- S7->S10c -->
+<path d="M 836 140 C 866 160, 878 306, 906 324"/>            <!-- S8->S10c -->
+<path d="M 836 296 C 866 290, 878 216, 906 204"/>            <!-- S10b->S12 -->
+<path d="M 986 330 C 1010 326, 1016 296, 1036 290"/>         <!-- S10c->S13 -->
+<path d="M 986 444 C 1012 440, 1018 300, 1036 294"/>         <!-- S10d->S13 -->
+<path d="M 536 502 C 700 540, 900 320, 1036 298"/>           <!-- S11->S13 -->
+</g>
+
+<!-- critical path edges -->
+<g fill="none" stroke="#3DD68C" stroke-width="1.75" marker-end="url(#a-cp)">
+<path d="M 80 268 C 100 268, 82 266, 104 266"/>
+<path d="M 236 258 C 268 258, 272 100, 306 100"/>            <!-- S1->S2 -->
+<path d="M 236 266 C 268 266, 272 266, 306 266"/>            <!-- S1->S3 -->
+<path d="M 386 260 C 420 260, 424 176, 458 176"/>            <!-- S3->S4 -->
+<path d="M 386 94 C 470 92, 540 90, 606 90"/>                <!-- S2->S7 -->
+<path d="M 386 106 C 480 118, 660 122, 756 128"/>            <!-- S2->S8 -->
+<path d="M 536 182 C 570 190, 574 200, 608 202"/>            <!-- S4->S5 -->
+<path d="M 536 170 C 620 156, 680 136, 756 134"/>            <!-- S4->S8 -->
+<path d="M 686 92 C 716 96, 726 124, 756 128"/>              <!-- S7->S8 -->
+<path d="M 686 204 C 760 204, 830 198, 906 196"/>            <!-- S5->S12 -->
+<path d="M 836 134 C 866 138, 878 182, 906 190"/>            <!-- S8->S12 -->
+<path d="M 986 196 C 1010 200, 1016 272, 1036 280"/>         <!-- S12->S13 -->
+</g>
+
+<!-- nodes -->
+<g font-family="Inter, sans-serif">
+<!-- node:S1 -->
+<rect x="104" y="244" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="114" y="262" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S1</text>
+<text x="114" y="278" fill="#F4F4F5" font-size="12">корпус фикстур</text>
+<!-- node:S2 -->
+<rect x="306" y="78" width="132" height="44" rx="6" fill="#18181B" stroke="#F43F5E" stroke-width="1.25"/>
+<text x="316" y="96" fill="#F43F5E" font-family="JetBrains Mono, monospace" font-size="11">S2 · зонд</text>
+<text x="316" y="112" fill="#F4F4F5" font-size="11">разведка, каскад</text>
+<!-- node:S3 -->
+<rect x="306" y="244" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="316" y="262" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S3</text>
+<text x="316" y="278" fill="#F4F4F5" font-size="11">парсер и таксономия</text>
+<!-- node:S4 -->
+<rect x="458" y="154" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="468" y="172" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S4</text>
+<text x="468" y="188" fill="#F4F4F5" font-size="11">идентичность, диффы</text>
+<!-- node:S6 -->
+<rect x="458" y="284" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="468" y="302" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S6</text>
+<text x="468" y="318" fill="#A1A1AA" font-size="11">комплаенс-движок</text>
+<!-- node:S10a -->
+<rect x="458" y="384" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="468" y="402" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S10a</text>
+<text x="468" y="418" fill="#A1A1AA" font-size="11">каркас и честность</text>
+<!-- node:S11 -->
+<rect x="458" y="474" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="468" y="492" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S11</text>
+<text x="468" y="508" fill="#A1A1AA" font-size="11">парсинг документов</text>
+<!-- node:S7 -->
+<rect x="606" y="68" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="616" y="86" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S7</text>
+<text x="616" y="102" fill="#F4F4F5" font-size="12">расширение</text>
+<!-- node:S5 -->
+<rect x="608" y="180" width="132" height="44" rx="6" fill="#18181B" stroke="#F5A524" stroke-width="1.25"/>
+<text x="618" y="198" fill="#F5A524" font-family="JetBrains Mono, monospace" font-size="11">S5 · перенос</text>
+<text x="618" y="214" fill="#F4F4F5" font-size="12">письмо-алерт</text>
+<!-- node:S9 -->
+<rect x="608" y="324" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="618" y="342" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S9</text>
+<text x="618" y="358" fill="#A1A1AA" font-size="11">генерация и чат</text>
+<!-- node:S8 -->
+<rect x="756" y="112" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="766" y="130" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S8</text>
+<text x="766" y="146" fill="#F4F4F5" font-size="11">дозабор, расписание</text>
+<!-- node:S10b -->
+<rect x="756" y="270" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="766" y="288" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S10b</text>
+<text x="766" y="304" fill="#A1A1AA" font-size="11">экраны чтения</text>
+<!-- node:S12 -->
+<rect x="906" y="174" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="916" y="192" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S12</text>
+<text x="916" y="208" fill="#F4F4F5" font-size="12">алерты в проде</text>
+<!-- node:S10c -->
+<rect x="906" y="308" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="916" y="326" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S10c</text>
+<text x="916" y="342" fill="#A1A1AA" font-size="11">онбординг и захват</text>
+<!-- node:S10d -->
+<rect x="906" y="422" width="132" height="44" rx="6" fill="#111113" stroke="rgba(255,255,255,0.16)"/>
+<text x="916" y="440" fill="#71717A" font-family="JetBrains Mono, monospace" font-size="11">S10d</text>
+<text x="916" y="456" fill="#A1A1AA" font-size="11">генерация, экспорт</text>
+<!-- node:S13 -->
+<rect x="1036" y="258" width="132" height="44" rx="6" fill="#18181B" stroke="#3DD68C" stroke-width="1.25"/>
+<text x="1046" y="276" fill="#3DD68C" font-family="JetBrains Mono, monospace" font-size="11">S13</text>
+<text x="1046" y="292" fill="#F4F4F5" font-size="12">гейт запуска</text>
+</g>
+</svg>
+
+<div class="legend">
+<span><span class="line" style="background:#3DD68C"></span> путь доказательства</span>
+<span><span class="line" style="background:#3F3F46"></span> прочие зависимости</span>
+<span><span class="swatch" style="background:#18181B;border:1px solid #F43F5E"></span> вставленный зонд (П1)</span>
+<span><span class="swatch" style="background:#18181B;border:1px solid #F5A524"></span> перенесённая работа (П4)</span>
+<span><span class="swatch" style="background:#111113;border:1px solid rgba(255,255,255,0.16)"></span> вне пути доказательства — обязательно для V1, но не отвечает ни на один открытый вопрос</span>
+</div>
+</div>
+
+<!-- ===================== РИСК ===================== -->
+<h2>Где концентрируется риск</h2>
+<p class="lede">По оси — порядок сборки. Высота и цвет — насколько вероятно, что стадия не сойдётся с первого раза и потребует смены архитектуры, а не доработки. Видно главное: риск сидит компактным блоком в первой половине, и зонд <span class="chip">S2</span> дотягивается до самой дальней его части. S8 опустился с высокого до среднего, когда воспроизведение браузерной сессии сменилось перезапросом известных URL.</p>
+
+<div class="panel">
+<svg viewBox="0 0 1180 250" width="100%" style="min-width:900px" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Профиль риска по последовательности сборки">
+<line x1="0" y1="196" x2="1180" y2="196" stroke="rgba(255,255,255,0.10)" stroke-width="1"/>
+<g font-family="JetBrains Mono, monospace" font-size="11">
+<!-- bars: x, w=58, gap 12 -->
+<!-- S0 low -->
+<rect x="10" y="166" width="58" height="30" rx="3" fill="#27272A"/><text x="39" y="214" fill="#52525B" text-anchor="middle">S0</text>
+<!-- S1 med -->
+<rect x="80" y="116" width="58" height="80" rx="3" fill="rgba(245,165,36,0.78)"/><text x="109" y="214" fill="#A1A1AA" text-anchor="middle">S1</text>
+<!-- S2 high -->
+<rect x="150" y="56" width="58" height="140" rx="3" fill="#F43F5E"/><text x="179" y="214" fill="#F4F4F5" text-anchor="middle">S2</text>
+
+<!-- S3 high -->
+<rect x="220" y="56" width="58" height="140" rx="3" fill="#F43F5E"/><text x="249" y="214" fill="#F4F4F5" text-anchor="middle">S3</text>
+<!-- S4 high -->
+<rect x="290" y="66" width="58" height="130" rx="3" fill="#F43F5E"/><text x="319" y="214" fill="#F4F4F5" text-anchor="middle">S4</text>
+<!-- S5 med -->
+<rect x="360" y="116" width="58" height="80" rx="3" fill="rgba(245,165,36,0.78)"/><text x="389" y="214" fill="#A1A1AA" text-anchor="middle">S5</text>
+<!-- S6 low-med -->
+<rect x="430" y="146" width="58" height="50" rx="3" fill="rgba(245,165,36,0.45)"/><text x="459" y="214" fill="#A1A1AA" text-anchor="middle">S6</text>
+<!-- S7 high -->
+<rect x="500" y="46" width="58" height="150" rx="3" fill="#F43F5E"/><text x="529" y="214" fill="#F4F4F5" text-anchor="middle">S7</text>
+<!-- S8 high -->
+<rect x="570" y="116" width="58" height="80" rx="3" fill="rgba(245,165,36,0.78)"/><text x="599" y="214" fill="#A1A1AA" text-anchor="middle">S8</text>
+<!-- S9 med -->
+<rect x="640" y="146" width="58" height="50" rx="3" fill="rgba(245,165,36,0.45)"/><text x="669" y="214" fill="#A1A1AA" text-anchor="middle">S9</text>
+<!-- S10a low -->
+<rect x="710" y="171" width="58" height="25" rx="3" fill="#27272A"/><text x="739" y="214" fill="#52525B" text-anchor="middle">S10a</text>
+<rect x="780" y="171" width="58" height="25" rx="3" fill="#27272A"/><text x="809" y="214" fill="#52525B" text-anchor="middle">S10b</text>
+<rect x="850" y="146" width="58" height="50" rx="3" fill="rgba(245,165,36,0.45)"/><text x="879" y="214" fill="#A1A1AA" text-anchor="middle">S10c</text>
+<rect x="920" y="171" width="58" height="25" rx="3" fill="#27272A"/><text x="949" y="214" fill="#52525B" text-anchor="middle">S10d</text>
+<rect x="990" y="146" width="58" height="50" rx="3" fill="rgba(245,165,36,0.45)"/><text x="1019" y="214" fill="#A1A1AA" text-anchor="middle">S11</text>
+<rect x="1060" y="146" width="58" height="50" rx="3" fill="rgba(245,165,36,0.45)"/><text x="1089" y="214" fill="#A1A1AA" text-anchor="middle">S12</text>
+<rect x="1130" y="176" width="40" height="20" rx="3" fill="#27272A"/><text x="1150" y="214" fill="#52525B" text-anchor="middle">S13</text>
+</g>
+<!-- bracket over risk block -->
+<path d="M 150 32 L 150 24 L 558 24 L 558 32" fill="none" stroke="#F43F5E" stroke-width="1" opacity="0.5"/>
+<text x="354" y="18" fill="#F43F5E" font-family="Inter, sans-serif" font-size="11" text-anchor="middle">весь неснятый риск проекта живёт здесь</text>
+<text x="10" y="240" fill="#52525B" font-family="Inter, sans-serif" font-size="11">Высокий = «может потребовать другой архитектуры»&nbsp;&nbsp;·&nbsp;&nbsp;Средний = «может потребовать заметно больше времени»&nbsp;&nbsp;·&nbsp;&nbsp;Низкий = «известная работа»</text>
+</svg>
+</div>
+
+<!-- ===================== МАТРИЦА ===================== -->
+<h2>Части системы и их стадии</h2>
+<p class="lede">Тот же план, прочитанный по частям, а не по времени. Зелёная фишка — стадия на пути доказательства.</p>
+
+<div class="panel" style="padding:0">
+<table>
+<thead><tr><th style="width:210px">Часть системы</th><th style="width:290px">Стадии, по порядку</th><th>Что в ней доказывается и когда она закрыта</th></tr></thead>
+<tbody>
+<tr><td class="part">Фундамент</td><td><span class="chip cp">S0</span><span class="chip cp">S1</span></td><td>Модель домена, корпус фикстур, харнесс оценки. Закрыта, когда прогон по корпусу выдаёт числа, а не мнение.</td></tr>
+<tr><td class="part">Таксономия и парсер</td><td><span class="chip cp">S3</span><span class="chip">S11</span></td><td>Точность извлечения и классификации по 43 типам, включая документы. Закрыта на пороге точности, а не на «выглядит правильно».</td></tr>
+<tr><td class="part">Идентичность и диффы</td><td><span class="chip cp">S4</span></td><td>Ноль диффов на неизменённой странице, ровно один — на одном внесённом изменении, детерминизм между прогонами.</td></tr>
+<tr><td class="part">Расширение</td><td><span class="chip cp">S2</span><span class="chip cp">S7</span><span class="chip">S10c</span></td><td>Разведка сайта один раз, манифест ресурсов, правило извлечения item-URL, установка у пользователя включая корпоративный путь.</td></tr>
+<tr><td class="part">Серверный дозабор</td><td><span class="chip cp">S2</span><span class="chip cp">S8</span></td><td>Каскад SSR → endpoint → браузер. Семь ночей без пользователя и без единого запуска браузера на SSR- и endpoint-ресурсах.</td></tr>
+<tr><td class="part">Комплаенс</td><td><span class="chip">S6</span><span class="chip">S10b</span><span class="chip">S13</span></td><td>Шаблоны, правила как данные, невозможность флага без цитаты. Свои правила живые, UKGC/MGA тёмные до подписи.</td></tr>
+<tr><td class="part">Генерация и чат</td><td><span class="chip">S9</span><span class="chip">S10d</span></td><td>Правки чата пишут в структуру, а не в прозу, и комплаенс пересчитывается на каждой правке.</td></tr>
+<tr><td class="part">Онбординг</td><td><span class="chip">S10a</span><span class="chip">S10c</span></td><td>Черновик переживает закрытую вкладку, ничего не пишется в БД до одной кнопки, цепочка рассуждений показывает пропуски.</td></tr>
+<tr><td class="part">Дашборд и анализ</td><td><span class="chip">S10a</span><span class="chip">S10b</span></td><td>Все четыре состояния каждого экрана и все конвенции честности из §7a как компоненты, а не как договорённость.</td></tr>
+<tr><td class="part">Алерты</td><td><span class="chip cp">S5</span><span class="chip cp">S12</span></td><td>Письмо, которое ты прочитал и с которым согласился — сначала headless, потом на реальных ночных прогонах.</td></tr>
+</tbody>
+</table>
+</div>
+
+<!-- ===================== СТАДИИ ===================== -->
+<h2>Стадии</h2>
+<p class="lede">Размеры: <b>S</b> — несколько вечеров · <b>M</b> — несколько выходных · <b>L</b> — несколько недель вечеров и выходных. Дат нет намеренно: половина этого плана — недоказанная работа, а дата на недоказанной работе это фикция. Числовые пороги ниже — предложение; поправь любое, но пусть у каждой стадии останется число.</p>
+
+<!-- S0 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S0</span><span class="st-title">Фундамент и внешние зависимости</span>
+<span class="st-meta"><span class="badge b-neutral">S</span><span class="badge b-neutral"><span class="dot" style="background:#52525B"></span>низкий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Монорепо pnpm: <code>apps/web</code>, <code>apps/worker</code>, <code>apps/extension</code>, <code>packages/domain</code>, <code>packages/parser</code>, <code>packages/identity</code>, <code>packages/compliance</code>, <code>packages/manifest</code>, <code>tools/capture</code></li>
+<li>Postgres, миграции с нуля, CI</li>
+<li>Единственный модуль с id моделей — правило 9 из CLAUDE.md как тест, а не как договорённость</li>
+<li><b>Не код:</b> три запроса комплаенс-ревьюерам со сроками; аккаунт разработчика Chrome Web Store; черновик обоснования разрешений расширения</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> <code>pnpm test</code> зелёный на пустом наборе<br><b>·</b> <code>pnpm db:migrate</code> проходит с нуля<br><b>·</b> grep-тест падает, если id модели встречается вне <code>packages/domain/models.ts</code><br><b>·</b> аккаунт CWS существует<br><b>·</b> ≥1 ответ ревьюера с названным сроком</div>
+</div>
+</div>
+<div class="deps">Зависит от: —</div>
+</div>
+
+<!-- S1 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S1</span><span class="st-title">Модель домена, харнесс съёма, корпус фикстур</span>
+<span class="st-meta"><span class="badge b-neutral">L</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li><code>ParsedPromotion</code> и <code>PromotionRecord</code> — 43 типа, 6 вертикалей, разделение промо/компонент, общие и типовые поля, Zod-схемы</li>
+<li>Валидация, отбрасывающая текст там, где ожидается число — «процент, пришедший строкой, не должен доехать до базы»</li>
+<li><code>tools/capture</code> — dev-only букмарклет и CLI, кладёт <code>fixtures/&lt;domain&gt;-&lt;date&gt;/{page.html, meta.json}</code>. Не входит в продукт, решение&nbsp;11 не нарушено</li>
+<li>Корпус: 12–15 страниц, ≥5 операторов, все 6 вертикалей, все 7 паттернов страниц, ≥3 защищённых сайта</li>
+<li><code>expected.json</code> на каждую фикстуру — руками. Это самая дорогая человеческая работа в проекте</li>
+<li>Свод правил границ компонентов, выведенный из корпуса и утверждённый тобой</li>
+<li>Харнесс оценки: точность по полям, точность по типам, матрица путаницы по типам</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> харнесс прогоняется от начала до конца по корпусу и печатает таблицу счёта — <b>0% здесь это успех</b>, проверяется харнесс, а не парсер<br><b>·</b> у каждой фикстуры схемно-валидный <code>expected.json</code><br><b>·</b> свод границ покрывает все три случая из спеки плюс каждый неоднозначный случай, найденный в корпусе<br><b>·</b> прогон тестов не ходит в сеть</div>
+</div>
+</div>
+<div class="note">Риск здесь трудозатратный, а не технический: разметка руками медленная. Если корпус тормозит план — режь количество операторов, не количество вертикалей: пропущенная вертикаль это дыра в измерении, пропущенный оператор — просто меньше выборка.</div>
+<div class="deps">Зависит от: <span class="chip">S0</span></div>
+</div>
+
+<!-- S2 -->
+<div class="stage cp amendment" style="border-left-color:#F43F5E">
+<div class="st-head"><span class="st-id">S2</span><span class="st-title">Зонд: каскад забора данных</span>
+<span class="st-meta"><span class="badge b-info">поправка П1</span><span class="badge b-neutral">S</span><span class="badge b-danger"><span class="dot" style="background:#F43F5E"></span>высокий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Разведка по 5 реальным сайтам конкурентов: DevTools плюс одноразовое расширение</li>
+<li>Два уровня на каждом сайте: <b>страница списка</b> промо и <b>страница отдельного промо</b></li>
+<li>На каждый уровень — вердикт каскада: <b>SSR</b> (забирается сырым HTTP), <b>endpoint</b> (JSON с бэкенда), <b>только-браузер</b></li>
+<li>Проверка найденных эндпоинтов: реплеятся ли голым запросом с сервера или требуют подписи, куки либо короткоживущего токена</li>
+<li>Ничего переиспользуемого. Это измерение, а не фундамент</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> таблица <b>5 сайтов × 2 уровня × вердикт</b> заполнена<br><b>·</b> на ≥3 сайтах сервер забирает страницы отдельных промо <b>без браузера</b><br><b>·</b> <b>доля страниц списка, забираемых с сервера, зафиксирована числом</b> — это число решает, возможен ли ночной прогон вообще<br><b>·</b> запросы разнесены по времени, а не пущены одной серией — иначе меряется рейт-лимит, а не читаемость</div>
+</div>
+</div>
+<div class="note">Каскад здесь <b>провизорный</b>. Пять сайтов — выборка, а не истина, и перечислить заранее все сценарии нельзя. Задача зонда не спроектировать каскад окончательно, а получить распределение, на котором его вообще осмысленно проектировать. Правила уточняются после первых реальных сайтов и ещё раз после первых клиентов.</div>
+<div class="note kill"><b>Что решает результат.</b> Если страницы списка почти нигде не забираются с сервера — ночной прогон упирается в браузер, и решение об этом принимается <b>тогда, по числу</b>, а не сейчас, по предположению. Стоимость знания — несколько вечеров.</div>
+<div class="deps">Зависит от: <span class="chip">S1</span> (нужен список реальных целей)</div>
+</div>
+
+<!-- S3 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S3</span><span class="st-title">Парсер и таксономия: точность извлечения</span>
+<span class="st-meta"><span class="badge b-neutral">L</span><span class="badge b-danger"><span class="dot" style="background:#F43F5E"></span>высокий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Сжатие страницы до осмысленного содержимого, цель ~90%</li>
+<li>Активное подмножество типов: 26 только спорт / 27 только казино / 38 оба / 43 все</li>
+<li>Структурированный вывод, валидация до записи, <code>raw_text</code> на каждом промо, тип <code>other</code> с сохранённой формулировкой</li>
+<li>Чанкинг длинных страниц: 20 промо не должны обрезаться на середине</li>
+<li>Правила границ компонентов из S1, закодированные в инструкции извлечения</li>
+<li>Никакого UI вообще</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> точность по полям <b>≥90%</b><br><b>·</b> точность по типам <b>≥95%</b><br><b>·</b> <b>ноль</b> заполненных полей, которых источник не утверждает — любой лишний ключ против <code>expected</code> это провал<br><b>·</b> <code>raw_text</code> покрытие 100%<br><b>·</b> ноль обрезаний на самой длинной фикстуре<br><b>·</b> активное подмножество даёт точность <b>выше</b>, чем полные 43 — иначе аргумент из документа таксономии не доказан</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S1</span></div>
+</div>
+
+<!-- S4 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S4</span><span class="st-title">Идентичность и диффы: стабильность</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-danger"><span class="dot" style="background:#F43F5E"></span>высокий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Четырёхуровневая лестница: якоря оператора → структурная сигнатура (числа и суммы вырезаны) → ограниченный вызов модели только на остатках → остальное</li>
+<li><code>known_fingerprints</code>, <code>known_names</code>, <code>rejected_matches</code>, <code>status: active | pending_removal</code></li>
+<li>Матчинг компонентов внутри сматченного промо</li>
+<li>Защита удаления: неполный скан не производит удалений; исчезновение подтверждается двумя подряд полными сканами</li>
+<li>Дифф на уровне полей</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> одна и та же фикстура дважды → <b>0 диффов</b>, на каждой странице корпуса<br><b>·</b> 10 мутаций с одним внесённым изменением → <b>ровно 1 дифф</b> ожидаемой формы в каждом случае<br><b>·</b> 10 повторных прогонов → побайтово одинаковый вывод<br><b>·</b> смоделированный неполный скан → <b>0 удалений</b><br><b>·</b> отсутствие один раз → <code>pending_removal</code>; два раза → удалено</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S3</span></div>
+</div>
+
+<!-- S5 -->
+<div class="stage cp amendment">
+<div class="st-head"><span class="st-id">S5</span><span class="st-title">Письмо-алерт, headless</span>
+<span class="st-meta"><span class="badge b-info">поправка П4</span><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>риск суждения</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Рендерер письма из стадии 16: новое / изменено / истекло, пилюли типов, блок предложенного ответа</li>
+<li>Минимальный черновик контр-промо на каждое значимое изменение</li>
+<li>Политика значимости на уровне полей: что вообще заслуживает письма</li>
+<li>Ни приложения, ни авторизации, ни планировщика</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> фикстура A и мутация A′ → письмо, отрендеренное в файл, <b>для 10 сценариев</b><br><b>·</b> ты прочитал все 10 и согласился с каждым<br><b>·</b> переписанный заголовок <b>не</b> даёт алерта<br><b>·</b> изменение вейджера даёт ровно один</div>
+</div>
+</div>
+<div class="note">Это не дополнительная работа: тот же рендерер нужен в S12. Здесь он стоит потому, что алерт-фатига названа в спеке главным риском, а оценить её можно только прочитав настоящие письма. На этой стадии главный артефакт продукта существует примерно на 40% сборки.</div>
+<div class="deps">Зависит от: <span class="chip">S4</span></div>
+</div>
+
+<!-- S6 -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S6</span><span class="st-title">Комплаенс-движок и свой свод правил</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>внешняя зависимость</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>9 шаблонов проверок как код</li>
+<li>Формат записи правила с <code>effective_from</code>, <code>verified_on</code>, <code>verified_by</code>, <code>status</code></li>
+<li>Загрузчик правил — правила это файлы данных, не код</li>
+<li>Таблица маппинга категорий по юрисдикциям (покер, live casino — заглушки, дающие <code>not_assessed</code>)</li>
+<li><code>MAX_WAGERING</code> с параметром <code>scope: component | offer</code></li>
+<li><b>Свой свод</b> — <code>jurisdiction: internal</code>. Это то, что уходит в релиз</li>
+<li>22 правила UKGC/MGA загружены как данные со <code>status: pending</code> — тёмные до подписи ревьюера</li>
+<li>Модель покрытия: not assessed и непокрытые юрисдикции</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> 11 механических правил покрыты юнит-тестами против промо из корпуса с руками написанными ожидаемыми флагами<br><b>·</b> <b>флаг без id правила и разрешающейся цитаты роняет сборку</b><br><b>·</b> промо с датой раньше <code>effective_from</code> не флагается этим правилом никогда<br><b>·</b> промо, затрагивающее покер, даёт <code>not_assessed</code> по UKGC-BON-002, а не флаг<br><b>·</b> расхождение по <code>scope</code> даёт <code>not_assessed</code>, а не более строгое прочтение<br><b>·</b> юрисдикция вне свода отображается как непокрытая</div>
+</div>
+</div>
+<div class="note">Юрист не может заблокировать запуск: движок и свой свод самодостаточны. Цена решения — экран комплаенса на запуске показывает «UKGC — not yet covered». Это честно по §7a и это ослабляет питч. Осознанный размен.</div>
+<div class="deps">Зависит от: <span class="chip">S3</span></div>
+</div>
+
+<!-- S7 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S7</span><span class="st-title">Расширение: разведка сайта и манифест ресурсов</span>
+<span class="st-meta"><span class="badge b-neutral">L</span><span class="badge b-danger"><span class="dot" style="background:#F43F5E"></span>высокий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Полноценное MV3-расширение</li>
+<li><b>Разведка при первом визите:</b> найти страницу списка промо, вытащить URL каждого промо, прослушать сеть, классифицировать каждый уровень по каскаду</li>
+<li>Семь паттернов страниц — но теперь только чтобы <b>добраться</b> до списка и до элементов, а не чтобы читать их каждый раз</li>
+<li><b>Манифест ресурсов</b> в <code>packages/manifest</code>: на каждый ресурс url, уровень каскада, как забрать, правило извлечения. Один формат, потребляемый и расширением, и сервером</li>
+<li><b>Правило извлечения item-URL из страницы списка — правило, а не список.</b> Иначе навсегда мониторятся только промо, существовавшие в день разведки</li>
+<li>Навигация с учётом активных вертикалей, живая детекция установки, корпоративный путь через <code>ExtensionInstallForcelist</code></li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> с чистого профиля расширение строит манифест для 3 сайтов<br><b>·</b> <b>сервер по этому манифесту забирает те же промо без браузера</b> и сходится по числу с тем, что видело расширение<br><b>·</b> полнота съёма <b>≥95%</b> против человеческого подсчёта<br><b>·</b> правило извлечения item-URL находит промо, <b>добавленное на страницу после разведки</b><br><b>·</b> у формата манифеста ровно одна реализация — проверяется графом импортов</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S2</span> <span class="chip">S3</span></div>
+</div>
+
+<!-- S8 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S8</span><span class="st-title">Серверный дозабор и расписание</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Фетчер по манифесту: SSR-ресурс — сырой HTTP, endpoint — запрос к API, <b>браузер только последним уровнем каскада, а не по умолчанию</b></li>
+<li>Понижение вердикта: ресурс, отказавший на своём уровне, спускается ниже и помечается</li>
+<li>Очередь и ночное расписание, запросы разнесены по времени</li>
+<li>Перечитывание <b>страницы списка</b> — единственный способ увидеть новое промо</li>
+<li>Классификация скана: полный или неполный, от неё право на удаления</li>
+<li>Состояния ресурса: работает / устарел / нужен браузер, и запрос на переразведку</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> 3 конкурента забираются ночью без пользователя <b>7 ночей подряд</b><br><b>·</b> ресурсы уровней SSR и endpoint забраны <b>без единого запуска браузера</b><br><b>·</b> промо, добавленное на страницу списка, появляется в следующем ночном прогоне<br><b>·</b> отказ одного ресурса понижает его вердикт и <b>не роняет весь скан</b><br><b>·</b> намеренно сломанный манифест помечает ресурс устаревшим и даёт <b>0 удалений</b></div>
+</div>
+</div>
+<div class="note">Риск упал с высокого до среднего: перезапрос известного URL — предсказуемая работа, в отличие от воспроизведения браузерной сессии против антибот-защиты. Playwright остаётся, но как хвост каскада, а не как основной путь.</div>
+<div class="deps">Зависит от: <span class="chip">S2</span> <span class="chip">S7</span> <span class="chip">S4</span></div>
+</div>
+
+<!-- S9 -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S9</span><span class="st-title">Генерация и чат на промо</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Генерация из дыр, лицензий, продуктового микса и значений полей конкурентов — без промпта от пользователя</li>
+<li>Строка настроек: сколько, какие вертикали, агрессивно или консервативно</li>
+<li>Таблица результата, страница отдельного промо, чат сбоку, ограниченный этим офером</li>
+<li>Правки чата пишут в структурированные компоненты, никогда в прозу</li>
+<li>Пересчёт комплаенса на каждой правке</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> каждая правка чата даёт схемно-валидный патч промо — <b>единственный путь записи у обработчика чата структурный</b>, проверяется тестом<br><b>·</b> комплаенс пересчитывается и панель меняет состояние в пределах одного рендера ответа<br><b>·</b> запрос 40x вейджера красит ACME-INT-001 (35x) в красное<br><b>·</b> при включённом своде UKGC — красит и UKGC-BON-001</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S6</span> <span class="chip">S3</span></div>
+</div>
+
+<!-- S10a -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S10a</span><span class="st-title">Каркас приложения и примитивы честности</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-neutral"><span class="dot" style="background:#52525B"></span>низкий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Next.js, токены из §5, конфиг shadcn, сайдбар / топбар / слот баннера, командная палитра, скелетоны</li>
+<li>Конвенции §7a как переиспользуемые компоненты, а не как договорённость: <code>HistoricValue</code> (тире плюс подпись), <code>NotAssessedRow</code>, <code>ProvisionalMatch</code>, <code>AbsentVertical</code>, <code>DestructiveConfirm</code>, <code>SoonBadge</code></li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> тест <b>роняет сборку</b>, если числовой ноль отрендерен в слоте, зависящем от истории<br><b>·</b> у каждой конвенции §7a ровно один компонент-реализация<br><b>·</b> аудит конфига: ни одной тени, ни одного backdrop-blur, ни одного радиуса больше 8px</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S0</span></div>
+</div>
+
+<!-- S10b -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S10b</span><span class="st-title">Экраны чтения: дашборд, конкурент, сравнение, комплаенс</span>
+<span class="st-meta"><span class="badge b-neutral">L</span><span class="badge b-neutral"><span class="dot" style="background:#52525B"></span>низкий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Четыре экрана, у каждого четыре состояния: обычное, загрузка, пусто, первый прогон без истории</li>
+<li>Колонка вертикалей на дашборде — она объясняет пустые колонки в сравнении</li>
+<li>Матрица покрытия по вертикалям, ячейки «no casino», подсчёт дыр</li>
+<li>Карточки флагов с id правила и ссылкой на цитату, строки not assessed</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> дашборд первого прогона рендерит тире с подписями и <b>ни одной цифры</b> в слотах истории<br><b>·</b> конкурент без казино даёт «no casino», исключён из подсчёта дыр, и строка сводки это проговаривает<br><b>·</b> непокрытая юрисдикция даёт строку not assessed, а не отсутствие строки<br><b>·</b> типы компонентов засчитываются в покрытие — фриспины внутри велкам-пакета закрывают фриспины</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S10a</span> <span class="chip">S4</span> <span class="chip">S6</span></div>
+</div>
+
+<!-- S10c -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S10c</span><span class="st-title">Онбординг, авторизация, экран захвата</span>
+<span class="st-meta"><span class="badge b-neutral">L</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Лендинг, регистрация, пять шагов онбординга, экран ревью</li>
+<li>Черновик в local storage: 3 дня, только ссылки на файлы</li>
+<li>Создание проекта одной транзакцией по одной кнопке</li>
+<li>Цепочка рассуждений при захвате, блокирующее состояние «нужно расширение» с автовозобновлением</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> черновик переживает закрытую вкладку, истекает на третьи сутки, и <b>не содержит ни учётных данных, ни содержимого файлов</b> — проверяется на сохранённом объекте<br><b>·</b> до нажатия кнопки на сервере не создано ничего; создание — одна транзакция<br><b>·</b> цепочка рассуждений показывает пропущенные шаги с причиной и <b>не содержит ни одного CSS-селектора</b><br><b>·</b> блокирующее состояние возобновляется с места остановки после установки</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S10a</span> <span class="chip">S7</span> <span class="chip">S8</span></div>
+</div>
+
+<!-- S10d -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S10d</span><span class="st-title">Генерация, экспорт, настройки</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-neutral"><span class="dot" style="background:#52525B"></span>низкий риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Экран генерации, страница одного промо с чатом, диалог экспорта</li>
+<li>Copy и Download живые; Jira и Webhook видимые, отключённые, с бейджем soon и записью клика как сигнала спроса</li>
+<li>Настройки: продуктовый микс (поднимает баннер), удаление конкурента (диалог с числами), редактор своих правил комплаенса</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> смена продуктового микса поднимает баннер, и он переживает навигацию до тех пор, пока пересканирование не выполнено<br><b>·</b> удаление конкурента называет точные числа и дату начала истории<br><b>·</b> отключённые опции экспорта рендерятся на 40% прозрачности с бейджем soon и пишут клик</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S10a</span> <span class="chip">S9</span> <span class="chip">S6</span></div>
+</div>
+
+<!-- S11 -->
+<div class="stage">
+<div class="st-head"><span class="st-id">S11</span><span class="st-title">Парсинг документов</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Сначала CSV и XLSX — структурные и дешёвые</li>
+<li>Затем PDF, DOCX, TXT — та же форма вывода, принципиально другая работа по извлечению</li>
+<li>Загрузки попадают в тот же конвейер разбора и в тот же экран прогресса</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> таблица промо и 40-страничный PDF с условиями оба дают схемно-валидные промо<br><b>·</b> <code>raw_text</code> прослеживается до исходного фрагмента в обоих случаях<br><b>·</b> измерено против руками написанных <code>expected</code>, добавленных в корпус</div>
+</div>
+</div>
+<div class="note">Полностью вне пути доказательства. Стоит поздно намеренно: единственное, на что влияет — колонка «You» и путь оператора без сайта. Порядок CSV/XLSX перед PDF/DOCX — моё допущение, см. ниже.</div>
+<div class="deps">Зависит от: <span class="chip">S3</span></div>
+</div>
+
+<!-- S12 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S12</span><span class="st-title">Алерты в проде</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-warn"><span class="dot" style="background:#F5A524"></span>средний риск</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Планировщик подключён к реальным диффам, рендерер из S5 подключён к реальным изменениям</li>
+<li>Доставка почты: отправитель, доставляемость, настройки уведомлений</li>
+<li>Неоднозначные матчи: провизорно, подтвердить или отклонить прямо на элементе изменения</li>
+<li>Хранение и подтверждения, и отказа как якорей</li>
+<li>Устаревшие сайты и переобучение на дашборде</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> настоящий ночной прогон по 3 конкурентам даёт одно доставленное письмо с верными наборами новое / изменено / истекло<br><b>·</b> неоднозначный матч рендерится провизорным с инлайновым подтвердить/отклонить<br><b>·</b> отказ сохранён, и та же пара <b>больше никогда не запрашивается</b><br><b>·</b> письмо уходит, не дожидаясь ответа</div>
+</div>
+</div>
+<div class="deps">Зависит от: <span class="chip">S5</span> <span class="chip">S8</span> <span class="chip">S10b</span></div>
+</div>
+
+<!-- S13 -->
+<div class="stage cp">
+<div class="st-head"><span class="st-id">S13</span><span class="st-title">Гейт запуска</span>
+<span class="st-meta"><span class="badge b-neutral">M</span><span class="badge b-neutral"><span class="dot" style="background:#52525B"></span>—</span></span></div>
+<div class="st-body">
+<div>
+<div class="st-label">Что строится</div>
+<ul>
+<li>Ничего нового. Только проверка</li>
+<li>Аудит честности по всем 19 экранам против §7a</li>
+<li>Позиция по комплаенсу подтверждена: свой свод живой, UKGC/MGA тёмные</li>
+<li>Путь дистрибуции расширения описан для корпоративного IT</li>
+</ul>
+</div>
+<div>
+<div class="st-label">Доказано, когда</div>
+<div class="proof"><b>·</b> набор по корпусу зелёный<br><b>·</b> полнота съёма на живых целях в пороге<br><b>·</b> семь ночей реплея без пользователя<br><b>·</b> ни одного флага без цитаты<br><b>·</b> ни одного нуля там, где нужно тире<br><b>·</b> ни одной зелёной галки там, где ничего не проверялось<br><b>·</b> статус листинга CWS известен и не блокирует</div>
+</div>
+</div>
+<div class="deps">Зависит от: всего</div>
+</div>
+
+<!-- ===================== ОТКРЫТЫЕ ВОПРОСЫ ===================== -->
+<h2>Открытые вопросы — как план их поглощает</h2>
+<p class="lede">Ни один из них не блокирует сборку. Каждый превращён в данные или в состояние <code>not_assessed</code>, чтобы ответ позже стоил одну строку, а не переписывание.</p>
+
+<div class="grid2">
+<div class="q"><div class="qt">Где покер среди четырёх категорий UKGC</div><div class="qa">Таблица маппинга категорий по юрисдикциям, данные не код. До ответа промо, затрагивающее покер, даёт <code>not_assessed</code> по <code>UKGC-BON-002</code> с указанием причины. <em>ответ = одна строка в файле</em></div></div>
+
+<div class="q"><div class="qt">Кэп 10x — на компонент или на офер</div><div class="qa">Шаблон получает <code>scope: component | offer</code>. До ответа считаются оба; при расхождении — <code>not_assessed</code>. <b>Намеренно не более строгое прочтение:</b> флаг по строгому сказал бы клиенту, что он нарушает лицензию, когда он, возможно, не нарушает. <em>ровно то, что §7a запрещает</em></div></div>
+
+<div class="q"><div class="qt">Live casino как отдельная категория UKGC</div><div class="qa">Та же таблица маппинга, то же поведение до ответа.</div></div>
+
+<div class="q"><div class="qt">Уровни severity у MGA</div><div class="qa">Формат записи уже несёт <code>severity</code>. Правила MGA грузятся с незаполненным полем и рендерятся без категории — выдумывать hard/soft хуже, чем показать отсутствие.</div></div>
+
+<div class="q"><div class="qt">Границы компонентов</div><div class="qa">Не регуляторика, а продуктовое суждение — и единственная вещь, из-за которой идентичные страницы будут диффиться по-разному. Свод пишется в <span class="chip">S1</span>, потому что там же он и проверяется, и утверждается тобой до начала <span class="chip">S3</span>.</div></div>
+
+<div class="q"><div class="qt">Верификация email</div><div class="qa">Не обязательна, верификация асинхронная с настойчивым напоминанием. Дёшево откатить, поэтому взято по умолчанию, а не вынесено в вопрос.</div></div>
+</div>
+
+<!-- ===================== ДОПУЩЕНИЯ ===================== -->
+<h2>Допущения, которые нужно подтвердить</h2>
+<p class="lede">Четыре пункта, на которые ответа ещё нет. Я взял значение по умолчанию, чтобы план не стоял, но каждое из них меняет работу — поэтому они здесь, а не спрятаны в тексте.</p>
+
+<div class="asm"><div class="num">Д1</div><div class="txt"><b>Результат скана — пер-проектный, рецепт чтения — общий.</b> Решение&nbsp;6 явно шарит рецепт между клиентами. Вертикальное скоупирование из решения&nbsp;18 подразумевает, что сам результат общим быть не может: чтение bet365 для казино-оператора нельзя переиспользовать для спортсбук-оператора. Это фундамент модели данных, и это моя догадка, а не твоё решение.</div></div>
+
+<div class="asm"><div class="num">Д2</div><div class="txt"><b>Внутри V1 сначала CSV и XLSX, потом PDF и DOCX.</b> Оба в V1, отгружается всё вместе. Порядок внутри стадии выбран по цене извлечения, а не по ценности.</div></div>
+
+<div class="asm"><div class="num">Д3</div><div class="txt"><b>Chrome Web Store — параллельный трек, а не гейт релиза.</b> V1 несут dev-mode и корпоративный <code>ExtensionInstallForcelist</code>. Учти при планировании: у аккаунта разработчика лимит по умолчанию два расширения, так что итерировать одноразовыми листингами не получится.</div></div>
+
+<div class="asm"><div class="num">Д4</div><div class="txt"><b>Относительные размеры вместо дат.</b> S — несколько вечеров, M — несколько выходных, L — несколько недель вечеров и выходных. Если нужны календарные даты, их можно посчитать после <span class="chip">S2</span> и <span class="chip">S3</span> — до них любая дата это угадывание.</div></div>
+
+<!-- ===================== СТЕК ===================== -->
+<h2>Стек — почему так</h2>
+
+<div class="grid2">
+<div class="card">
+<h3>Один язык на всё</h3>
+<p style="font-size:13px;line-height:19px;color:var(--text-secondary);margin-top:6px">Расширение <b>строит</b> манифест ресурсов, сервер по нему <b>забирает</b> данные. Это один формат, и у него должна быть одна реализация. Два языка означают две реализации манифеста, и они разъедутся — не сразу, а на третьем паттерне страницы, тихо, и обнаружится это ночным прогоном, который вернул четыре промо вместо четырнадцати.</p>
+<p style="font-size:13px;line-height:19px;color:var(--text-secondary);margin-top:8px">Отсюда <code>packages/manifest</code> как отдельный пакет и тест на графе импортов в <span class="chip">S7</span>.</p>
+</div>
+<div class="card">
+<h3>Postgres, а не MySQL</h3>
+<p style="font-size:13px;line-height:19px;color:var(--text-secondary);margin-top:6px">Три центральные структуры документо-образные: <code>components[]</code> с полями, зависящими от типа; <code>game_contribution</code> как карта; <code>known_fingerprints</code> и <code>known_names</code> как растущие множества, по которым нужен поиск на каждом матче. В <code>jsonb</code> с GIN это индекс; в MySQL это работа на стороне приложения в самом горячем месте движка идентичности.</p>
+<p style="font-size:13px;line-height:19px;color:var(--text-secondary);margin-top:8px">Отвергнуто: Laravel и MySQL — играет на твой рабочий стек, но headless-воркеры всё равно уезжают в отдельный Node-сервис, и формат рецепта раздваивается.</p>
+</div>
+</div>
+
+<div class="card" style="margin-top:12px">
+<h3>Раскладка</h3>
+<p style="font-size:13px;line-height:19px;color:var(--text-secondary);margin-top:6px">
+<code>apps/web</code> Next.js и React, зафиксировано дизайн-брифом через shadcn и next/font ·
+<code>apps/worker</code> фетчер по манифесту, очередь, Playwright последним уровнем каскада ·
+<code>apps/extension</code> MV3 ·
+<code>packages/domain</code> схемы, 43 типа, единственное место с id моделей ·
+<code>packages/manifest</code> манифест ресурсов, общий между расширением и воркером ·
+<code>packages/parser</code>, <code>packages/identity</code>, <code>packages/compliance</code> — чистые, без UI, тестируются корпусом ·
+<code>tools/capture</code> dev-only, не собирается в продакшн-бандл
+</p>
+</div>
+
+<footer>
+BetPromoAI · план сборки, документ 04 · 25 августа 2026 · спецификация не оспаривается, оспаривается только порядок<br>
+Сопутствующие документы: 01 V1 Specification · 02 Promotion Taxonomy · 03 Compliance Rules · decisions.md · promotion-identity.md · design-brief.md<br>
+Свод комплаенса остаётся исследовательским черновиком и требует проверки квалифицированным специалистом до продакшена.
+</footer>
+
+</div>
+</body>
+</html>

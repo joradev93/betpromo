@@ -1,0 +1,131 @@
+import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import pg from 'pg';
+import { afterAll, afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { MIGRATIONS_DIR, databaseUrl } from './config.ts';
+import { loadMigrations, migrate } from './migrate.ts';
+
+const TEST_DB = 'betpromo_s00_migrations';
+
+function urlFor(database: string): string {
+  const url = new URL(databaseUrl());
+  url.pathname = `/${database}`;
+  return url.toString();
+}
+
+async function withAdmin<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
+  const admin = new pg.Client({ connectionString: databaseUrl() });
+  await admin.connect();
+  try {
+    return await fn(admin);
+  } finally {
+    await admin.end();
+  }
+}
+
+async function recreateTestDatabase(): Promise<void> {
+  await withAdmin(async (admin) => {
+    await admin.query(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`);
+    await admin.query(`CREATE DATABASE ${TEST_DB}`);
+  });
+}
+
+async function userTables(client: pg.Client): Promise<string[]> {
+  const { rows } = await client.query<{ table_name: string }>(
+    `SELECT table_name FROM information_schema.tables
+     WHERE table_schema NOT IN ('pg_catalog', 'information_schema')
+     ORDER BY table_name`,
+  );
+  return rows.map((r) => r.table_name);
+}
+
+describe('database migrations', () => {
+  let client: pg.Client;
+
+  beforeEach(async () => {
+    await recreateTestDatabase();
+    client = new pg.Client({ connectionString: urlFor(TEST_DB) });
+    await client.connect();
+  });
+
+  afterEach(async () => {
+    await client.end();
+  });
+
+  afterAll(async () => {
+    await withAdmin((admin) => admin.query(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`));
+  });
+
+  it('runs every migration on an empty database', async () => {
+    expect(await userTables(client)).toEqual([]);
+
+    const expected = loadMigrations(MIGRATIONS_DIR).map((m) => m.name);
+    expect(expected.length).toBeGreaterThan(0);
+
+    const result = await migrate(client, MIGRATIONS_DIR);
+
+    expect(result.applied).toEqual(expected);
+    expect(result.alreadyApplied).toEqual([]);
+
+    const { rows } = await client.query<{ name: string }>(
+      'SELECT name FROM schema_migrations ORDER BY name',
+    );
+    expect(rows.map((r) => r.name)).toEqual(expected);
+  });
+
+  it('is idempotent: a second run applies nothing and changes nothing', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+    const tablesAfterFirst = await userTables(client);
+    const { rows: historyAfterFirst } = await client.query(
+      'SELECT name, checksum, applied_at FROM schema_migrations ORDER BY name',
+    );
+
+    const second = await migrate(client, MIGRATIONS_DIR);
+
+    expect(second.applied).toEqual([]);
+    expect(second.alreadyApplied).toEqual(loadMigrations(MIGRATIONS_DIR).map((m) => m.name));
+    expect(await userTables(client)).toEqual(tablesAfterFirst);
+    const { rows: historyAfterSecond } = await client.query(
+      'SELECT name, checksum, applied_at FROM schema_migrations ORDER BY name',
+    );
+    expect(historyAfterSecond).toEqual(historyAfterFirst);
+  });
+
+  describe('with a scratch migrations directory', () => {
+    let dir: string;
+
+    beforeEach(() => {
+      dir = mkdtempSync(join(tmpdir(), 'betpromo-migrations-'));
+    });
+
+    afterEach(() => {
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+    it('refuses to continue when an applied migration was edited', async () => {
+      writeFileSync(join(dir, '0001_a.sql'), 'CREATE TABLE a (id int);');
+      await migrate(client, dir);
+
+      writeFileSync(join(dir, '0001_a.sql'), 'CREATE TABLE a (id bigint);');
+
+      await expect(migrate(client, dir)).rejects.toThrow(/was changed after it was applied/);
+    });
+
+    it('rolls back a failing migration and records nothing for it', async () => {
+      writeFileSync(join(dir, '0001_ok.sql'), 'CREATE TABLE ok (id int);');
+      writeFileSync(
+        join(dir, '0002_broken.sql'),
+        'CREATE TABLE half (id int); SELECT * FROM missing_table;',
+      );
+
+      await expect(migrate(client, dir)).rejects.toThrow(/0002_broken\.sql failed/);
+
+      const { rows } = await client.query<{ name: string }>(
+        'SELECT name FROM schema_migrations ORDER BY name',
+      );
+      expect(rows.map((r) => r.name)).toEqual(['0001_ok.sql']);
+      expect(await userTables(client)).toEqual(['ok', 'schema_migrations']);
+    });
+  });
+});

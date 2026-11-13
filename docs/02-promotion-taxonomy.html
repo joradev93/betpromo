@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BetPromoAI — Promotion Taxonomy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg-base:#0A0A0B; --bg-surface:#111113; --bg-elevated:#18181B; --bg-overlay:#1F1F23;
+--bs:rgba(255,255,255,.06); --bd:rgba(255,255,255,.10); --bstr:rgba(255,255,255,.16);
+--tp:#F4F4F5; --ts:#A1A1AA; --tt:#71717A; --td:#52525B;
+--ac:#3DD68C; --ac-m:rgba(61,214,140,.12);
+--warn:#F5A524; --danger:#F43F5E; --info:#3B82F6; --violet:#A78BFA; --sky:#38BDF8; --cyan:#22D3EE;
+--mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:var(--bg-base);color:var(--tp);font-family:Inter,system-ui,sans-serif;font-size:14px;line-height:20px;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.top{position:sticky;top:0;z-index:50;height:48px;display:flex;align-items:center;gap:16px;padding:0 20px;background:var(--bg-base);border-bottom:1px solid var(--bs)}
+.top .wm{font-weight:600;letter-spacing:-.02em;font-size:14px}
+.top .sep{color:var(--td)} .top .sub{color:var(--ts);font-size:13px}
+.legend{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.wrap{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1440px;margin:0 auto}
+.rail{position:sticky;top:48px;height:calc(100vh - 48px);overflow-y:auto;border-right:1px solid var(--bs);padding:16px 0 48px}
+.rail::-webkit-scrollbar{width:6px}.rail::-webkit-scrollbar-thumb{background:var(--bg-elevated);border-radius:3px}
+.rail h4{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:0 20px;margin:16px 0 8px}
+.rail h4:first-child{margin-top:0}
+.rail a{display:flex;gap:8px;align-items:center;padding:6px 20px;color:var(--ts);text-decoration:none;font-size:13px;line-height:18px;border-left:2px solid transparent}
+.rail a:hover{background:var(--bg-elevated);color:var(--tp)}
+.rail a .c{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--td)}
+.rail .div{height:1px;background:var(--bs);margin:12px 20px}
+main{padding:32px 32px 96px;min-width:0}
+h1{font-size:32px;line-height:40px;font-weight:600;letter-spacing:-.025em}
+h2{font-size:20px;line-height:28px;font-weight:600;letter-spacing:-.02em}
+h3{font-size:16px;line-height:24px;font-weight:600}
+h4.sh{font-size:12px;line-height:16px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+p{color:var(--ts)}
+.lead{font-size:14px;line-height:22px;color:var(--ts);max-width:78ch}
+.b{display:inline-flex;align-items:center;gap:5px;border-radius:4px;padding:2px 6px;font-size:12px;line-height:16px;font-weight:500;white-space:nowrap}
+.b.n{background:var(--bg-elevated);border:1px solid var(--bs);color:var(--ts)}
+.b.new{background:rgba(61,214,140,.12);color:var(--ac)}
+.b.kept{background:rgba(113,113,122,.14);color:var(--tt)}
+.b.cross{background:rgba(244,244,245,.08);color:var(--ts)}
+.b.sport{background:rgba(61,214,140,.12);color:var(--ac)}
+.b.casino{background:rgba(167,139,250,.12);color:var(--violet)}
+.b.live{background:rgba(34,211,238,.12);color:var(--cyan)}
+.b.poker{background:rgba(245,165,36,.12);color:var(--warn)}
+.b.bingo{background:rgba(244,63,94,.12);color:var(--danger)}
+.dot{width:6px;height:6px;border-radius:50%;display:inline-block;flex:none}
+.hero{padding:16px 0 28px;border-bottom:1px solid var(--bs);margin-bottom:28px}
+.hero h1{margin-bottom:10px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:24px}
+.stat{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:12px 14px}
+.stat .k{font-size:11px;line-height:15px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500}
+.stat .v{font-family:var(--mono);font-size:22px;line-height:30px;font-weight:600;margin-top:4px;letter-spacing:-.02em}
+.stat .d{font-size:11px;line-height:15px;color:var(--tt);margin-top:1px}
+.sec{border-top:1px solid var(--bs);padding-top:26px;margin-top:36px;scroll-margin-top:60px}
+.sec:first-of-type{border-top:none;margin-top:0;padding-top:0}
+.shead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:5px}
+.sdesc{font-size:13px;line-height:19px;color:var(--tt);max-width:80ch;margin-bottom:14px}
+.panel{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:16px}
+.panel + .panel{margin-top:12px}
+.panel h4.sh{margin-bottom:10px}
+.ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+.ul li{display:flex;gap:9px;color:var(--ts);font-size:13px;line-height:19px}
+.ul li::before{content:'';width:4px;height:4px;border-radius:50%;background:var(--td);margin-top:7px;flex:none}
+.ul.acc li::before{background:var(--ac)}
+code{font-family:var(--mono);font-size:12px;background:var(--bg-elevated);border:1px solid var(--bs);border-radius:3px;padding:1px 5px;color:var(--tp)}
+.note{border-left:2px solid var(--warn);background:rgba(245,165,36,.05);border-radius:0 4px 4px 0;padding:10px 12px;margin-top:12px}
+.note.d{border-left-color:var(--danger);background:rgba(244,63,94,.05)}
+.note.i{border-left-color:var(--info);background:rgba(59,130,246,.05)}
+.note.a{border-left-color:var(--ac);background:rgba(61,214,140,.05)}
+.note .nt{font-size:12px;line-height:16px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;color:var(--warn)}
+.note.d .nt{color:var(--danger)} .note.i .nt{color:var(--info)} .note.a .nt{color:var(--ac)}
+.note p{font-size:13px;line-height:19px;color:var(--ts)}
+table.t{width:100%;border-collapse:collapse;font-size:13px;margin-top:4px}
+table.t th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);font-weight:500;padding:6px 10px;background:var(--bg-surface);border-bottom:1px solid var(--bd)}
+table.t td{padding:9px 10px;border-bottom:1px solid var(--bs);color:var(--ts);vertical-align:top;line-height:18px}
+table.t tr:last-child td{border-bottom:none}
+table.t tr:hover td{background:var(--bg-elevated)}
+table.t td.key{font-family:var(--mono);font-size:12px;color:var(--tp);white-space:nowrap}
+table.t td.f{font-family:var(--mono);font-size:11.5px;color:var(--ts);line-height:17px}
+table.t td.f b{color:var(--tp);font-weight:500}
+.req{color:var(--ac)}
+/* filter demo */
+.fdemo{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+.fc{background:var(--bg-surface);border:1px solid var(--bs);border-radius:6px;padding:12px 14px}
+.fc .ft{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fc .fn{font-family:var(--mono);font-size:20px;font-weight:600;line-height:26px}
+.fc p{font-size:11.5px;line-height:16px;color:var(--tt);margin-top:4px}
+.bar{display:flex;height:5px;border-radius:3px;overflow:hidden;margin-top:9px;background:var(--bg-elevated)}
+.bar i{display:block;height:100%}
+/* matrix */
+.mock{background:var(--bg-surface);border:1px solid var(--bd);border-radius:6px;overflow:hidden;margin-top:12px}
+.mock .chrome{height:26px;background:var(--bg-elevated);border-bottom:1px solid var(--bs);display:flex;align-items:center;padding:0 10px}
+.mock .chrome .u{font-family:var(--mono);font-size:11px;color:var(--tt);background:var(--bg-base);border:1px solid var(--bs);border-radius:3px;padding:1px 8px;flex:1;text-align:center}
+.mock .cnv{padding:12px;background:var(--bg-base)}
+.mrow{display:flex;align-items:center;gap:8px;padding:6px 8px;border-bottom:1px solid var(--bs);font-size:12px;line-height:16px}
+.mrow:last-child{border-bottom:none}
+.mrow .g{flex:1;min-width:0;color:var(--ts)}
+.mhead{display:flex;gap:8px;padding:5px 8px;font-size:10px;line-height:14px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);background:var(--bg-surface);border-radius:3px 3px 0 0}
+.na{color:var(--td);font-size:10px;font-style:normal}
+footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var(--tt);font-size:12px}
+</style>
+</head>
+<body>
+
+<div class="top">
+  <span class="wm">BetPromoAI</span><span class="sep">/</span><span class="sub">Promotion Taxonomy</span>
+  <div class="legend">
+    <span class="b cross">Cross</span><span class="b sport">Sports</span><span class="b casino">Casino</span><span class="b live">Live</span><span class="b poker">Poker</span><span class="b bingo">Bingo</span>
+  </div>
+</div>
+
+<div class="wrap">
+<nav class="rail">
+  <h4>Structure</h4>
+  <a href="#why">What changed</a>
+  <a href="#shape">Shape of a promotion</a>
+  <a href="#common">Common fields</a>
+  <div class="div"></div>
+  <h4>Type catalogue</h4>
+  <a href="#cross">Cross-vertical <span class="c">15</span></a>
+  <a href="#sports">Sports betting <span class="c">11</span></a>
+  <a href="#casino">Casino <span class="c">10</span></a>
+  <a href="#livecasino">Live casino <span class="c">2</span></a>
+  <a href="#poker">Poker <span class="c">3</span></a>
+  <a href="#bingo">Bingo <span class="c">2</span></a>
+  <div class="div"></div>
+  <h4>How it's used</h4>
+  <a href="#active">Active subset</a>
+  <a href="#compare">Comparison filtering</a>
+  <a href="#risks">Risks</a>
+  <a href="#compliance">Compliance link</a>
+</nav>
+
+<main>
+
+<div class="hero">
+  <h1>Promotion taxonomy</h1>
+  <p class="lead">The complete catalogue of promotion mechanics across every vertical an operator might run. Replaces the old 16-type list, which covered sports betting only. Three structural changes make this work: a promotion is <strong>one offer with many components</strong>, each component carries its own <strong>vertical</strong> alongside its type, and the operator's product mix decides which slice of the taxonomy is active — for parsing, for comparison, and for what gets read in the first place.</p>
+  <div class="stats">
+    <div class="stat"><div class="k">Total types</div><div class="v">43</div><div class="d">was 16</div></div>
+    <div class="stat"><div class="k">New</div><div class="v" style="color:var(--ac)">27</div><div class="d">mostly casino</div></div>
+    <div class="stat"><div class="k">Verticals</div><div class="v">6</div><div class="d">incl. cross</div></div>
+    <div class="stat"><div class="k">Sportsbook only</div><div class="v">26</div><div class="d">active types</div></div>
+    <div class="stat"><div class="k">Casino only</div><div class="v">27</div><div class="d">active types</div></div>
+  </div>
+</div>
+
+<!-- why -->
+<section class="sec" id="why">
+  <div class="shead"><h2>What changed</h2></div>
+  <p class="sdesc">Three problems with the old taxonomy, and what fixes each.</p>
+  <div class="panel"><h4 class="sh">1 — It was sportsbook only</h4>
+    <p style="font-size:13px;line-height:19px">All 16 types were sports betting mechanics. A casino operator could add their product type in onboarding and the parser would then read their competitors and find almost nothing — no free spins, no tournaments, no prize drops, no wager-free offers. The product would silently return near-empty results and look broken. <strong>Fixed by adding 27 types across casino, live casino, poker and bingo.</strong></p></div>
+  <div class="panel"><h4 class="sh">2 — Vertical was baked into the type</h4>
+    <p style="font-size:13px;line-height:19px">Cashback on sports losses and cashback on live casino losses are the same mechanic in different places. The old design forced a choice between one ambiguous type or two near-duplicates. <strong>Fixed by making <code>vertical</code> a separate field</strong> — so 15 mechanics work across every vertical instead of being duplicated per vertical, and adding a new vertical later doesn't multiply the type list.</p></div>
+  <div class="panel"><h4 class="sh">3 — Casino wagering rules had nowhere to live</h4>
+    <p style="font-size:13px;line-height:19px">Casino bonuses turn on details the old common fields couldn't express: whether wagering applies to the bonus, the deposit, or the winnings; how much each game type contributes toward it; whether a bonus is wager-free at all. Without these, two casino bonuses look identical when one is far better than the other. <strong>Fixed by adding them to the common fields.</strong></p></div>
+</section>
+
+<!-- shape -->
+<section class="sec" id="shape">
+  <div class="shead"><h2>Shape of a promotion</h2></div>
+  <p class="sdesc">A promotion is <strong>one marketing offer made of one or more components</strong>. Each component carries its own type, its own vertical and its own terms. Most promotions have exactly one component, so there is no special case — a simple cashback offer is just a promotion with a single component.</p>
+  <table class="t">
+    <thead><tr><th style="width:150px">Level</th><th style="width:210px">Holds</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">promotion</td><td>The offer as a whole</td><td>Name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions. Anything qualifying the offer you can't take pieces of.</td></tr>
+      <tr><td class="key">promotion.verticals</td><td>Union of its components</td><td>Derived, not guessed. A package with a sports free bet and casino spins spans both.</td></tr>
+      <tr><td class="key">component.type</td><td>The mechanic</td><td>One of the 43 below. Decides which type-specific fields apply.</td></tr>
+      <tr><td class="key">component.vertical</td><td>Where that part applies</td><td><code>sports</code> · <code>casino</code> · <code>live_casino</code> · <code>poker</code> · <code>bingo</code> · <code>virtuals</code></td></tr>
+      <tr><td class="key">component terms</td><td>What can differ per part</td><td>Wagering and what it applies to, expiry, max win, game contribution, eligible games or sports, payout form.</td></tr>
+      <tr><td class="key">component fields</td><td>Mechanic specifics</td><td>Spin count, minimum accumulator legs, boost percentage, and so on.</td></tr>
+    </tbody>
+  </table>
+  <div class="mock" style="margin-top:14px"><div class="cnv">
+    <div style="font-size:12px;font-weight:600;margin-bottom:2px">Welcome Package — 100% up to £100 + 50 spins + £10 free bet</div>
+    <div style="font-size:10px;color:var(--tt);font-family:var(--mono);margin-bottom:10px">promotion level · min deposit £20 · new customers only · GBP · terms linked</div>
+    <div style="border-left:1px solid var(--bd);padding-left:12px;display:flex;flex-direction:column;gap:7px">
+      <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:8px 10px">
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px"><span class="b sport">welcome_bonus</span><span class="b n">multi</span></div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--tt);line-height:15px">match 100% · max_bonus 100 · wagering 35x on <b style="color:var(--ts)">bonus</b></div></div>
+      <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:8px 10px">
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px"><span class="b casino">free_spins</span><span class="b n">casino</span><span class="b new">wager-free</span></div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--tt);line-height:15px">spins 50 · value 0.20 · wagering <b style="color:var(--ac)">none</b> · max_win 100</div></div>
+      <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:8px 10px">
+        <div style="display:flex;gap:5px;align-items:center;margin-bottom:4px"><span class="b sport">no_deposit_bonus</span><span class="b n">sports</span></div>
+        <div style="font-size:11px;font-family:var(--mono);color:var(--tt);line-height:15px">free_bet 10 · min_odds 1.5 · expiry 7d</div></div>
+    </div></div></div>
+  <div class="note a"><div class="nt">Why components rather than three separate promotions</div><p>The terms genuinely differ between parts — the bonus is 35x, the spins are wager-free. Flattening it into one promotion loses that. Splitting it into three loses the fact that it is one offer you cannot take pieces of. Components keep both, and they make coverage precise: a competitor whose only free spins sit inside a welcome package <em>does</em> offer free spins.</p></div>
+  <div class="note a"><div class="nt">Rule carried over from the old work — keep it</div><p>Populate only what the source actually states. Never infer, never estimate, never fill a gap with zero. A casino bonus that doesn't mention game contribution must leave that field empty, not claim 100%. And always store the original wording the promotion was read from, so every extracted number stays traceable to its source sentence.</p></div>
+</section>
+
+<!-- common -->
+<section class="sec" id="common">
+  <div class="shead"><h2>Common fields</h2><span class="b n">valid on any type</span></div>
+  <p class="sdesc">Green marks the fields added for casino support. These are what make two superficially identical bonuses comparable. Fields that qualify the offer as a whole — minimum deposit, currency, new-customers-only, country restrictions, terms link — sit on the <strong>promotion</strong>. Everything that can differ between parts of a package — wagering, expiry, max win, game contribution, eligible games, payout form — sits on the <strong>component</strong>.</p>
+  <table class="t">
+    <thead><tr><th style="width:210px">Field</th><th style="width:120px">Type</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td class="key">name</td><td>text</td><td>Promotion title as shown on the page.</td></tr>
+      <tr><td class="key">raw_text</td><td>text</td><td>Verbatim source wording. Audit trail for every extracted value.</td></tr>
+      <tr><td class="key">currency</td><td>ISO code</td><td>GBP, EUR, USD.</td></tr>
+      <tr><td class="key">min_deposit</td><td>number</td><td>Minimum qualifying deposit.</td></tr>
+      <tr><td class="key">wagering_requirement</td><td>number</td><td>Playthrough multiplier. 3 means 3x.</td></tr>
+      <tr><td class="key">wagering_applies_to <span class="b new">new</span></td><td>enum</td><td><code>bonus</code> · <code>deposit_and_bonus</code> · <code>winnings</code> · <code>none</code>. 35x on bonus and 35x on deposit-plus-bonus are wildly different offers. Without this the number alone is misleading.</td></tr>
+      <tr><td class="key">game_contribution <span class="b new">new</span></td><td>map</td><td>How much each game type counts toward wagering — slots 100%, table games 10%, live 5%. Standard in casino terms, meaningless in sports.</td></tr>
+      <tr><td class="key">is_wager_free <span class="b new">new</span></td><td>boolean</td><td>No playthrough at all. The single strongest competitive signal in casino promotions right now.</td></tr>
+      <tr><td class="key">max_win <span class="b new">new</span></td><td>number</td><td>Cap on winnings from the bonus. Common on free spins and no-deposit offers.</td></tr>
+      <tr><td class="key">min_odds</td><td>number</td><td>Minimum decimal odds to qualify. Sports only.</td></tr>
+      <tr><td class="key">expiry_days</td><td>number</td><td>How long the offer or bonus stays valid.</td></tr>
+      <tr><td class="key">new_customers_only <span class="b new">new</span></td><td>boolean</td><td>Acquisition offer versus a retention offer. Changes what it competes with.</td></tr>
+      <tr><td class="key">eligible_sports</td><td>list</td><td>Sports the offer covers.</td></tr>
+      <tr><td class="key">eligible_games <span class="b new">new</span></td><td>list</td><td>Specific games or providers a casino offer is restricted to.</td></tr>
+      <tr><td class="key">recurrence</td><td>enum</td><td><code>daily</code> · <code>weekly</code> · <code>monthly</code> · <code>one_time</code>.</td></tr>
+      <tr><td class="key">recurrence_day</td><td>text</td><td>For weekly offers — "monday".</td></tr>
+      <tr><td class="key">payout_form <span class="b new">new</span></td><td>enum</td><td><code>cash</code> · <code>bonus</code> · <code>free_bet</code> · <code>free_spins</code> · <code>physical</code>. Cash and bonus are not the same reward.</td></tr>
+      <tr><td class="key">country_restrictions <span class="b new">new</span></td><td>list</td><td>Where the offer is or isn't available. Feeds compliance.</td></tr>
+      <tr><td class="key">terms_url</td><td>url</td><td>Link to the full terms.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- cross -->
+<section class="sec" id="cross">
+  <div class="shead"><h2>Cross-vertical</h2><span class="b cross">15 types</span></div>
+  <p class="sdesc">Mechanics that work in any vertical. The <code>vertical</code> field says where a given instance applies. These are always active regardless of the operator's product mix.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">welcome_bonus <span class="b kept">kept</span></td><td class="f"><b class="req">match_percent</b>, <b class="req">max_bonus</b>, deposits_covered</td><td>Deposit match on signup. <code>deposits_covered</code> handles "100% first, 50% second, 25% third".</td></tr>
+      <tr><td class="key">no_deposit_bonus <span class="b kept">kept</span></td><td class="f"><b class="req">reward_amount</b> or <b class="req">spins_count</b>, reward_form</td><td>Reward without depositing. Can be cash, bonus, free bet or spins — hence <code>payout_form</code>.</td></tr>
+      <tr><td class="key">reload_bonus <span class="b kept">kept</span></td><td class="f"><b class="req">match_percent</b>, <b class="req">max_bonus</b>, frequency</td><td>Recurring deposit match for existing customers. Renamed from <code>deposit_match_percent</code> for consistency with welcome bonus.</td></tr>
+      <tr><td class="key">cashback <span class="b kept">kept</span></td><td class="f"><b class="req">cashback_percent</b>, <b class="req">max_amount</b>, basis, settlement_period</td><td><code>basis</code> is <code>net_loss</code>, <code>deposit</code> or <code>stake</code> — three very different offers often described the same way.</td></tr>
+      <tr><td class="key">refer_a_friend <span class="b kept">kept</span></td><td class="f"><b class="req">referrer_reward</b>, <b class="req">referee_reward</b>, conditions, max_referrals</td><td>—</td></tr>
+      <tr><td class="key">loyalty_vip <span class="b kept">kept</span></td><td class="f">points_system, tiers, rewards, earn_rate</td><td>Structural rather than numeric. Compare on tier count and earn rate.</td></tr>
+      <tr><td class="key">leaderboard <span class="b kept">kept</span></td><td class="f"><b class="req">scoring_mechanic</b>, prize_pool, duration_days, places_paid</td><td>Ranked by activity. No entry, no elimination.</td></tr>
+      <tr><td class="key">tournament <span class="b new">new</span></td><td class="f"><b class="req">format</b>, prize_pool, entry_cost, duration_days, places_paid</td><td>Distinct from a leaderboard: has entry and a defined format. Covers slot tournaments and poker events alike.</td></tr>
+      <tr><td class="key">prize_draw <span class="b kept">kept</span></td><td class="f"><b class="req">entry_mechanic</b>, <b class="req">prize</b>, draw_date, winners_count</td><td>Raffle. Prize is often physical — a car, a trip, a console.</td></tr>
+      <tr><td class="key">missions_challenges <span class="b new">new</span></td><td class="f"><b class="req">tasks</b>, <b class="req">reward</b>, duration_days, progress_visible</td><td>Complete a set of objectives for a reward. Heavily used for retention across both verticals.</td></tr>
+      <tr><td class="key">calendar_promo <span class="b new">new</span></td><td class="f"><b class="req">calendar_type</b>, <b class="req">duration_days</b>, reward_pattern</td><td>Advent calendars, daily-reward calendars. Seasonal and highly visible.</td></tr>
+      <tr><td class="key">payment_method_bonus <span class="b new">new</span></td><td class="f"><b class="req">method</b>, <b class="req">bonus_value</b>, bonus_form</td><td>Extra for depositing via a specific method — crypto, an e-wallet, a local scheme.</td></tr>
+      <tr><td class="key">happy_hour <span class="b new">new</span></td><td class="f"><b class="req">time_window</b>, <b class="req">boost_type</b>, boost_value, days_active</td><td>Time-windowed boost. Common in emerging markets.</td></tr>
+      <tr><td class="key">birthday_bonus <span class="b new">new</span></td><td class="f"><b class="req">reward</b>, conditions, tier_dependent</td><td>Small but near-universal. Its absence is a real gap.</td></tr>
+      <tr><td class="key">event_promotion <span class="b kept">kept</span></td><td class="f"><b class="req">linked_event</b>, <b class="req">mechanic</b>, duration_days</td><td>Tied to a named event. In casino this means a provider network event, not a match.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- sports -->
+<section class="sec" id="sports">
+  <div class="shead"><h2>Sports betting</h2><span class="b sport">11 types</span></div>
+  <p class="sdesc">Mechanics that only exist where there are odds and events. Inactive for a casino-only operator.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">boosted_odds <span class="b kept">kept</span></td><td class="f"><b class="req">boosted_odds</b>, original_odds, sport, event, selection, max_stake</td><td>Enhanced price on a specific selection. Usually short-lived.</td></tr>
+      <tr><td class="key">acca_boost <span class="b kept">kept</span></td><td class="f"><b class="req">min_legs</b>, <b class="req">boost_percent</b>, min_odds_per_leg, max_payout, boost_ladder</td><td><code>boost_ladder</code> covers "5% at 4 legs, 10% at 5, 25% at 8".</td></tr>
+      <tr><td class="key">acca_insurance <span class="b kept">kept</span></td><td class="f"><b class="req">min_legs</b>, <b class="req">refund_type</b>, legs_lost_covered, max_refund</td><td>Money back if one leg lets you down.</td></tr>
+      <tr><td class="key">risk_free_bet <span class="b kept">kept</span></td><td class="f"><b class="req">max_stake_covered</b>, <b class="req">refund_type</b>, refund_expiry_days</td><td>First bet refunded if it loses.</td></tr>
+      <tr><td class="key">money_back_special <span class="b new">new</span></td><td class="f"><b class="req">trigger_condition</b>, <b class="req">refund_type</b>, max_refund, sport</td><td>Market-specific refund — "money back if it's a bore draw", "refund if your player is subbed". Very common and not covered before.</td></tr>
+      <tr><td class="key">early_payout <span class="b kept">kept</span></td><td class="f"><b class="req">trigger_condition</b>, sport, markets</td><td>Paid out early when a condition is met — a two-goal lead.</td></tr>
+      <tr><td class="key">bet_builder_boost <span class="b kept">kept</span></td><td class="f"><b class="req">min_selections</b>, <b class="req">boost_percent</b>, max_payout</td><td>Boost on same-game multiples.</td></tr>
+      <tr><td class="key">live_bet_bonus <span class="b kept">kept</span></td><td class="f"><b class="req">in_play_condition</b>, <b class="req">bonus_type</b>, sport</td><td>Triggered by something happening during play.</td></tr>
+      <tr><td class="key">best_odds_guaranteed <span class="b new">new</span></td><td class="f"><b class="req">markets</b>, applies_from, max_stake</td><td>Standard in UK racing. Its absence against competitors who offer it is a meaningful gap.</td></tr>
+      <tr><td class="key">free_bet_club <span class="b new">new</span></td><td class="f"><b class="req">qualifying_stake</b>, <b class="req">free_bet_amount</b>, qualifying_period, frequency</td><td>"Stake £25 a week, get a £5 free bet." A recurring retention structure, not a one-off free bet.</td></tr>
+      <tr><td class="key">profit_boost_token <span class="b new">new</span></td><td class="f"><b class="req">boost_percent</b>, max_stake, token_count, expiry_days</td><td>Tokens applied to a bet of the user's choosing. Different from boosted odds, which the operator picks.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- casino -->
+<section class="sec" id="casino">
+  <div class="shead"><h2>Casino</h2><span class="b casino">10 types</span><span class="b new">all new</span></div>
+  <p class="sdesc">None of these existed in the old taxonomy. This is the gap that would have made the product look broken for a casino operator.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">free_spins</td><td class="f"><b class="req">spins_count</b>, spin_value, eligible_games, deposit_required, spins_per_day</td><td>The single most common casino promotion. <code>spins_per_day</code> covers "100 spins, 20 a day for 5 days" — a much weaker offer than 100 at once.</td></tr>
+      <tr><td class="key">deposit_match_spins</td><td class="f"><b class="req">match_percent</b>, <b class="req">max_bonus</b>, <b class="req">spins_count</b>, spin_value</td><td>The standard casino welcome package. Distinct from a plain welcome bonus because the spins carry their own terms.</td></tr>
+      <tr><td class="key">wager_free_reward</td><td class="f"><b class="req">reward_form</b>, <b class="req">reward_value</b>, spins_count</td><td>No playthrough at all. Currently the strongest differentiator in casino marketing — worth its own type so it's never lost inside a generic bonus.</td></tr>
+      <tr><td class="key">featured_game</td><td class="f"><b class="req">game_name</b>, <b class="req">mechanic</b>, boost_value, duration_days</td><td>Game of the week or day — boosted rewards on one title. Usually a provider co-promotion.</td></tr>
+      <tr><td class="key">prize_drops</td><td class="f"><b class="req">drop_mechanic</b>, prize_pool, qualifying_stake, duration_days, eligible_games</td><td>Random or timed prizes while playing. Often a provider network campaign running across many operators at once.</td></tr>
+      <tr><td class="key">jackpot_promo</td><td class="f"><b class="req">jackpot_type</b>, seed_amount, qualifying_condition, must_drop_by</td><td>Must-drop-by jackpots are time-bound and directly comparable.</td></tr>
+      <tr><td class="key">mystery_reward</td><td class="f"><b class="req">mechanic</b>, <b class="req">trigger</b>, reward_range</td><td>Wheel spins, mystery boxes, scratch cards. Reward is a range, not a value.</td></tr>
+      <tr><td class="key">bonus_buy_offer</td><td class="f"><b class="req">game_name</b>, <b class="req">mechanic</b>, discount_percent</td><td>Feature-buy discounts. Restricted or banned in several jurisdictions — a useful compliance signal on its own.</td></tr>
+      <tr><td class="key">high_roller_bonus</td><td class="f"><b class="req">min_deposit</b>, <b class="req">match_percent</b>, max_bonus, dedicated_support</td><td>Separate from a normal reload because the qualifying threshold is the point.</td></tr>
+      <tr><td class="key">free_play</td><td class="f"><b class="req">play_value</b>, time_limit, keep_winnings_cap</td><td>House money for a fixed window. Different mechanic from spins or bonus funds.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- live -->
+<section class="sec" id="livecasino">
+  <div class="shead"><h2>Live casino</h2><span class="b live">2 types</span><span class="b new">new</span></div>
+  <p class="sdesc">Most live casino promotions are cross-vertical mechanics with <code>vertical: live_casino</code>. Only two mechanics are genuinely specific.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">game_show_promo</td><td class="f"><b class="req">game_name</b>, <b class="req">mechanic</b>, prize, schedule</td><td>Tied to live game shows — Crazy Time, Monopoly Live and similar. Scheduled rather than always-on.</td></tr>
+      <tr><td class="key">live_table_promo</td><td class="f"><b class="req">table_type</b>, <b class="req">mechanic</b>, prize, qualifying_hand</td><td>Lucky-card and hand-based rewards at live blackjack, roulette and baccarat tables.</td></tr>
+    </tbody>
+  </table>
+  <div class="note i"><div class="nt">Why so few</div><p>Live casino cashback is <code>cashback</code> with <code>vertical: live_casino</code>. A live dealer leaderboard is <code>leaderboard</code> with the same vertical. This is exactly what the vertical field buys — no duplicated types, and a sportsbook-and-live operator gets the right ones automatically.</p></div>
+</section>
+
+<!-- poker -->
+<section class="sec" id="poker">
+  <div class="shead"><h2>Poker</h2><span class="b poker">3 types</span><span class="b new">new</span></div>
+  <p class="sdesc">Only relevant if you support poker operators. Everything else poker uses — tournaments, leaderboards, missions — is already cross-vertical.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">rakeback</td><td class="f"><b class="req">rakeback_percent</b>, payout_frequency, tier_dependent</td><td>The defining poker retention mechanic. No equivalent in sports or casino.</td></tr>
+      <tr><td class="key">freeroll</td><td class="f"><b class="req">prize_pool</b>, <b class="req">entry_condition</b>, schedule, seats_available</td><td>Free-entry tournament with a real prize pool.</td></tr>
+      <tr><td class="key">bad_beat_jackpot</td><td class="f"><b class="req">qualifying_hand</b>, jackpot_share, current_value</td><td>Payout for losing with a very strong hand.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- bingo -->
+<section class="sec" id="bingo">
+  <div class="shead"><h2>Bingo</h2><span class="b bingo">2 types</span><span class="b new">new</span></div>
+  <p class="sdesc">Included for completeness. Skip entirely unless a customer runs bingo.</p>
+  <table class="t">
+    <thead><tr><th style="width:200px">Type</th><th style="width:44%">Type-specific fields</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="key">free_bingo_tickets</td><td class="f"><b class="req">tickets_count</b>, room, schedule, ticket_value</td><td>—</td></tr>
+      <tr><td class="key">bingo_room_promo</td><td class="f"><b class="req">room</b>, <b class="req">mechanic</b>, prize, schedule</td><td>Room-specific jackpots and guaranteed games.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- active -->
+<section class="sec" id="active">
+  <div class="shead"><h2>The active subset</h2><span class="b new">this is the key idea</span></div>
+  <p class="sdesc">43 types is a lot to ask a model to classify into accurately. It doesn't have to. The operator's product mix, captured in onboarding, decides which types are active — and an inactive type is never looked for, never extracted, and never compared.</p>
+  <div class="fdemo">
+    <div class="fc"><div class="ft"><span class="dot" style="background:var(--ac)"></span>Sportsbook only</div><div class="fn">26<span style="font-size:12px;color:var(--tt);font-weight:400"> / 43</span></div><p>15 cross-vertical + 11 sports. Casino, live, poker and bingo types never enter the picture.</p><div class="bar"><i style="background:var(--ts);width:35%"></i><i style="background:var(--ac);width:25%"></i></div></div>
+    <div class="fc"><div class="ft"><span class="dot" style="background:var(--violet)"></span>Casino only</div><div class="fn">27<span style="font-size:12px;color:var(--tt);font-weight:400"> / 43</span></div><p>15 cross-vertical + 10 casino + 2 live. No sports types, so accumulator and odds mechanics are never mislabelled.</p><div class="bar"><i style="background:var(--ts);width:35%"></i><i style="background:var(--violet);width:23%"></i><i style="background:var(--cyan);width:5%"></i></div></div>
+    <div class="fc"><div class="ft"><span class="dot" style="background:var(--sky)"></span>Both</div><div class="fn">38<span style="font-size:12px;color:var(--tt);font-weight:400"> / 43</span></div><p>Everything except poker and bingo. The comparison view splits by vertical so the two don't blur together.</p><div class="bar"><i style="background:var(--ts);width:35%"></i><i style="background:var(--ac);width:25%"></i><i style="background:var(--violet);width:23%"></i><i style="background:var(--cyan);width:5%"></i></div></div>
+  </div>
+  <div class="panel" style="margin-top:14px"><h4 class="sh">What this buys you</h4><ul class="ul acc">
+    <li><strong>Better accuracy.</strong> Fewer candidate types means fewer misclassifications. A casino operator's parser never has to decide whether something might be an accumulator insurance offer.</li>
+    <li><strong>Lower cost.</strong> The instructions sent with every page shrink by roughly 40%, on every read, forever.</li>
+    <li><strong>Less reading.</strong> Per your decision — a casino-only operator's competitor scan doesn't collect sports promotions at all. Fewer tabs opened, fewer pages read, faster scans.</li>
+    <li><strong>Honest comparison.</strong> A sportsbook operator is never told they have a "gap" because a competitor runs slot tournaments.</li>
+  </ul></div>
+  <div class="note d"><div class="nt">One consequence to accept deliberately</div><p>If an operator adds casino six months in, their competitors' casino promotions were never collected — so there's no history to compare against and the first casino report has no baseline. Either re-read everything from scratch when the product mix changes, or tell the user plainly that history starts now. It needs to be a decision, not a surprise.</p></div>
+</section>
+
+<!-- compare -->
+<section class="sec" id="compare">
+  <div class="shead"><h2>Comparison filtering</h2></div>
+  <p class="sdesc">Your decision: when a competitor doesn't operate in the operator's vertical, show that column empty rather than counting it as a gap.</p>
+  <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/compare</div></div>
+    <div class="cnv">
+      <div style="font-size:12px;font-weight:600;margin-bottom:2px">Casino coverage</div>
+      <div style="font-size:10px;color:var(--tt);margin-bottom:9px">You run casino only — sports promotions are hidden</div>
+      <div class="mhead"><span style="flex:1">Type</span><span style="width:34px">You</span><span style="width:44px">casumo</span><span style="width:44px">leovegas</span><span style="width:44px">bet365</span></div>
+      <div class="mrow"><span class="g">Free spins</span><span style="width:34px;color:var(--ac)">●</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px" class="na">no casino</span></div>
+      <div class="mrow"><span class="g">Deposit match + spins</span><span style="width:34px;color:var(--ac)">●</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px" class="na">no casino</span></div>
+      <div class="mrow" style="background:rgba(245,165,36,.06)"><span class="g" style="color:var(--tp)">Wager-free reward</span><span style="width:34px;color:var(--danger)">○</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px" class="na">no casino</span></div>
+      <div class="mrow"><span class="g">Prize drops</span><span style="width:34px;color:var(--td)">○</span><span style="width:44px;color:var(--ac)">●</span><span style="width:44px;color:var(--td)">○</span><span style="width:44px" class="na">no casino</span></div>
+      <div style="margin-top:8px;padding:7px 9px;background:rgba(245,165,36,.07);border-left:2px solid var(--warn);border-radius:0 3px 3px 0;font-size:11px;line-height:16px;color:var(--ts)">1 real gap — both casino competitors offer wager-free rewards and you don't. bet365 excluded, no casino product.</div>
+    </div></div>
+  <div class="panel" style="margin-top:12px"><h4 class="sh">Rules this implies</h4><ul class="ul acc">
+    <li>A competitor with no presence in your vertical shows <strong>"no casino"</strong>, not an empty circle — an empty circle reads as "they don't offer this", which is wrong and misleading</li>
+    <li>Such a competitor is <strong>excluded from the gap count entirely</strong>, and the summary says so</li>
+    <li>Their sports promotions are <strong>never read in the first place</strong>, so the scan is cheaper and faster</li>
+    <li>A dual-vertical operator gets <strong>two comparison views</strong>, not one blended table — mixing accumulator insurance and free spins in one list helps nobody</li>
+  </ul></div>
+  <div class="note"><div class="nt">Detecting a competitor's verticals</div><p>You need to know bet365 has no casino <em>for this operator's purposes</em> before you can label the column. Cheapest approach: infer it from what the first scan actually finds — if a full read of their promotions page returns zero casino promotions, mark the vertical absent and stop looking on future runs. Re-check occasionally, since operators do launch new verticals.</p></div>
+</section>
+
+<!-- risks -->
+<section class="sec" id="risks">
+  <div class="shead"><h2>Risks worth naming</h2></div>
+  <div class="panel"><h4 class="sh">1 — More types means more ways to be wrong</h4>
+    <p style="font-size:13px;line-height:19px">Going from 16 to 43 types raises the chance of misclassification, and near-neighbours are the danger: a welcome bonus that includes spins versus <code>deposit_match_spins</code>; a leaderboard versus a tournament; a free bet versus a risk-free bet. The active subset helps a lot, but the real defence is a test corpus — real competitor pages with the correct answer written down — so you can measure classification accuracy instead of hoping. Build it before the parser, not after.</p></div>
+  <div class="panel"><h4 class="sh">2 — Component boundaries need judgement <span class="b new">decided, with a caveat</span></h4>
+    <p style="font-size:13px;line-height:19px">The model is settled — one promotion, many components. What remains is where one component ends and the next begins. "100% up to £100 plus 50 spins" is clearly two. "50 spins a day for five days" is one component with a rate, not five. "Deposit £20 for 20 spins or £50 for 60" is one component with tiers, not two. Write these cases into the extraction instructions and put them in the test corpus, or the same offer will split differently on different runs and every re-read will look like a change.</p></div>
+  <div class="panel"><h4 class="sh">3 — This list will need extending</h4>
+    <p style="font-size:13px;line-height:19px">"All possible types" is a moving target — the industry invents mechanics constantly, and prize drops and wager-free spins barely existed a few years ago. Plan for an <code>other</code> type that captures the wording and flags it for review, so a novel promotion is visibly unclassified rather than forced into the nearest wrong box. A steady stream of <code>other</code> results is also the signal telling you what to add next.</p></div>
+</section>
+
+<section class="sec" id="compliance">
+  <div class="shead"><h2>What this feeds</h2><span class="b new">compliance</span></div>
+  <p class="sdesc">The field names defined here are what makes the compliance engine work mechanically rather than by judgement. Three examples from the UKGC and MGA ruleset:</p>
+  <table class="t">
+    <thead><tr><th style="width:190px">Rule</th><th style="width:44%">Check</th><th>Field it depends on</th></tr></thead>
+    <tbody>
+      <tr><td class="key">UKGC-BON-001</td><td class="f">wagering_requirement &gt; <b>10</b></td><td>Wagering as a number, not free text</td></tr>
+      <tr><td class="key">UKGC-BON-002</td><td class="f">distinct product categories across components &gt; <b>1</b></td><td><b>The component model.</b> Without it this rule is uncheckable</td></tr>
+      <tr><td class="key">MGA-CC-001</td><td class="f">wagering present AND <b>wagering_applies_to</b> empty</td><td>The casino field added in this taxonomy</td></tr>
+    </tbody>
+  </table>
+  <div class="note a"><div class="nt">The taxonomy is what makes compliance cheap</div><p>Eleven of the twenty-two rules are pure comparisons against fields defined on this page — no model, no cost, identical every run, testable. Every field added here for accuracy turned out to also make a real regulatory requirement mechanically checkable. That is not a coincidence: regulators mostly require operators to <em>state things clearly</em>, and stating things clearly is exactly what a structured schema captures.</p></div>
+</section>
+
+<footer>
+  BetPromoAI — promotion taxonomy · 20 August 2026 · replaces the sports-only 16-type list.<br>
+  43 types across 6 verticals, modelled as one promotion with many components. Green badges mark what's new. Field names are proposals, not final.<br>
+  Part of the BetPromoAI V1 document set: <strong>V1 Specification</strong> (18 stages, 40 locked decisions) ·
+  <strong>Compliance Rules</strong> (22 cited rules for UKGC &amp; MGA, referencing the field names defined here) ·
+  <strong>Promotion Identity Spec</strong> (how these promotions are matched across scans).
+</footer>
+
+</main>
+</div>
+</body>
+</html>

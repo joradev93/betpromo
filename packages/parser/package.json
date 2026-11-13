@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/parser",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Extraction, no UI. Filled in S03.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/alert",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Change to email rendering. Filled in S05.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

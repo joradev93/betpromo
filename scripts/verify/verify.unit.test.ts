@@ -1,0 +1,131 @@
+import { describe, expect, it } from 'vitest';
+import { parsePhaseTable, phasesToVerify, readPlan } from './plan.ts';
+import { allPassed, formatSummary, runPhases } from './run.ts';
+import type { Step } from './steps.ts';
+import { PHASE_STEPS } from './steps.ts';
+
+const TABLE = `
+# Plan
+
+| Phase | Name | Owner | Depends on | Acceptance | Status |
+|---|---|---|---|---|---|
+| \`S00\` | Foundation | agent | — | \`pnpm verify:s00\` | \`done\` |
+| \`S01\` | Domain | both | S00 | \`pnpm verify:s01\` | \`done\` |
+| \`S02\` | Probe | human | S01 | \`pnpm verify:s02\` | \`blocked\` |
+| \`S10a\` | Design | agent | S00 | \`pnpm verify:s10a\` | \`todo\` |
+
+Text after the table.
+`;
+
+const step = (label: string): Step => ({ label, command: ['true'] });
+
+describe('parsePhaseTable', () => {
+  it('reads id, name and status in table order', () => {
+    expect(parsePhaseTable(TABLE)).toEqual([
+      { id: 'S00', name: 'Foundation', status: 'done' },
+      { id: 'S01', name: 'Domain', status: 'done' },
+      { id: 'S02', name: 'Probe', status: 'blocked' },
+      { id: 'S10a', name: 'Design', status: 'todo' },
+    ]);
+  });
+
+  it('rejects an unknown status rather than guessing', () => {
+    expect(() => parsePhaseTable(TABLE.replace('`blocked`', '`finished`'))).toThrow(
+      /unknown status "finished"/,
+    );
+  });
+
+  it('rejects a table with no Status column', () => {
+    const noStatus = TABLE.replace(' Status |', ' Notes |');
+    expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
+  });
+
+  it('parses the real execution plan with all 18 phases', () => {
+    const ids = readPlan().map((p) => p.id);
+    expect(ids).toEqual([
+      'S00',
+      'S01',
+      'S02',
+      'S03',
+      'S04',
+      'S05',
+      'S06',
+      'S07',
+      'S08',
+      'S09',
+      'S10a',
+      'S10b',
+      'S10c',
+      'S10d',
+      'S10e',
+      'S11',
+      'S12',
+      'S13',
+    ]);
+  });
+});
+
+describe('phasesToVerify', () => {
+  it('selects only done phases, keeping table order', () => {
+    expect(phasesToVerify(parsePhaseTable(TABLE)).map((p) => p.id)).toEqual(['S00', 'S01']);
+  });
+});
+
+describe('runPhases', () => {
+  const phases = parsePhaseTable(TABLE);
+
+  it('passes when every step of every phase passes', () => {
+    const results = runPhases(
+      phases.slice(0, 2),
+      () => [step('a'), step('b')],
+      () => true,
+    );
+    expect(results.map((r) => r.outcome)).toEqual(['pass', 'pass']);
+    expect(allPassed(results)).toBe(true);
+  });
+
+  it('stops at the first failure and marks later phases not run', () => {
+    const ran: string[] = [];
+    const results = runPhases(
+      phases,
+      (id) => [step(`${id}-1`), step(`${id}-2`)],
+      (s) => {
+        ran.push(s.label);
+        return s.label !== 'S01-1';
+      },
+    );
+
+    expect(results.map((r) => r.outcome)).toEqual(['pass', 'fail', 'not run', 'not run']);
+    expect(ran).toEqual(['S00-1', 'S00-2', 'S01-1']);
+    expect(allPassed(results)).toBe(false);
+  });
+
+  it('fails a phase that has no acceptance steps instead of passing it', () => {
+    const results = runPhases(
+      phases.slice(0, 1),
+      () => undefined,
+      () => true,
+    );
+    expect(results[0]).toMatchObject({ outcome: 'fail' });
+  });
+
+  it('defines acceptance steps for S00', () => {
+    expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
+  });
+});
+
+describe('formatSummary', () => {
+  it('prints one line per phase and an overall result', () => {
+    const phases = parsePhaseTable(TABLE).slice(0, 2);
+    const results = runPhases(
+      phases,
+      () => [step('x')],
+      (s) => s.label !== 'x',
+    );
+    const text = formatSummary(results);
+
+    expect(text).toContain('S00    FAIL');
+    expect(text).toContain('S01    NOT RUN');
+    expect(text).toContain('result: FAIL');
+  });
+});

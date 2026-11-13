@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/manifest",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Resource manifest format shared by extension and worker. Filled in S07.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/extension",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Chrome MV3 extension. Filled in S07.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

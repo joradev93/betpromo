@@ -1,0 +1,13 @@
+{
+  "name": "@betpromo/worker",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Fetcher, queue and schedule. Filled in S08.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}
