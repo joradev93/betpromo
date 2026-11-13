@@ -32,6 +32,12 @@ export {
   parsePromotion,
   parsedPromotionInputSchema,
 } from './schema.ts';
-export type { Component, OtherComponent, ParsedPromotion, TypedComponent } from './schema.ts';
+export type {
+  Component,
+  Level,
+  OtherComponent,
+  ParsedPromotion,
+  TypedComponent,
+} from './schema.ts';
 
 export type { PromotionRecord } from './record.ts';

@@ -39,7 +39,8 @@ the scorecard counts the misreading as correct. Until a domain expert has review
 - **Text fields** (`trigger_condition`, `scoring_mechanic`, `room`, …) are exact phrases from the page.
 - **Currency** only when stated by code (`USD`) or an unambiguous symbol (€ → EUR, £ → GBP,
   ֏ or Դ → AMD). A bare `$` is not enough.
-- A value given as a range, "from X" or per-tier goes in no single-value field.
+- A value given as a range or "from X" goes in no single-value field. Per-level values go in
+  `levels` when the type has a field for them (G2, `docs/component-boundaries.md` 3.1).
 - Unclear mechanic → `other` with the wording. Title-only card with no stated vertical → `multi`.
 - Esports is part of the sportsbook → `sports`.
 - **"Up to N" money** goes in the matching `max_*` field. **"Up to N%"** goes in no single-percent
@@ -52,6 +53,19 @@ the scorecard counts the misreading as correct. Until a domain expert has review
 - `raw_text` excludes image lines, tool markers and button labels (CLAIM BONUS, PLAY NOW, …).
 - **`min_stake` / `max_stake`** (added 2026-11-13, `docs/taxonomy-changes.md`) hold a stated single
   bet limit. Cumulative requirements ("wager a min. of €10 per day", "spend £5") stay in `raw_text`.
+- **G2 rules** (ratified 2026-11-13, `docs/component-boundaries.md` section 3), applied to the
+  corpus after ratification:
+  - `levels` for tiers inside one component; `choice_group` (`"A"`, `"B"`, …) for "one of" between
+    components.
+  - `duration_days` = days counted from the start of the promotion; `expiry_days` = days counted
+    from crediting. Hours count only when divisible by 24.
+  - Vertical from what the page shows (wording, heading, section or tab, URL path), never from
+    knowledge about the operator; no signal → `multi`.
+  - `starts_on` / `ends_on` only from a stated period; a date without a year gets one only when a
+    stated weekday or the same promotion's dated text proves it.
+  - Drafting rule (AI, not part of the G2 ratification): a numeric date whose day/month order is
+    ambiguous ("04.11.2024", "6/10/2027") is filled only when another date on the same page proves
+    the order ("11/15/2026" can only be month/day).
 
 ### Drafting log — judgement calls per fixture
 
@@ -82,10 +96,30 @@ the scorecard counts the misreading as correct. Until a domain expert has review
 | promos.www.adjarabet.am-…-13-2 | Two leaderboards (top 20 each), Grand Bonus Draw, weekly iPhone draws, daily free tries (`mystery_reward`). Missions that earn draw tickets are treated as conditions, not components. |
 | promos.www.adjarabet.am-…-13-3 | "MAXX": one multiplier leaderboard, top 10, 6 days. The daily/grand leaderboard text in the HTML is a hidden old template and is ignored. |
 
+### G2 update — 2026-11-13
+
+After G2 was ratified, the corpus was re-checked against `docs/component-boundaries.md` section 3.
+
+| Fixture | Change |
+|---|---|
+| meccabingo.com-…-13-4, meccabingo.com-…-13 (Welcome Offer) | `choice_group: "A"` on the bingo bonus and the free spins ("… or 50 Free Spins"). The club voucher has no label: it comes with either choice. |
+| totogaming.am-…-13-3 | `levels`: Բրոնզ 2%, Արծաթ 4%, Ոսկի 6%, Պլատին 8%, VIP 10% (level names as on the page). `ends_on` 2026-12-31. |
+| vbet.com-…-13-3 | Unchanged: the free bet percent per level (50/75/100%) has no field on `acca_insurance`, so `levels` cannot hold it. |
+| vbet.com-…-13-4 | Unchanged: "rate = number of active days" is a formula with two examples, not a list of levels. Start "04.11.2024" left out: day/month order not provable on the page. |
+| promos.www.adjarabet.am-…-13-3 | `raw_text` gained the "WHAT ARE THE DATES?" block (5 phases), which it had left out. `starts_on` 2026-11-01, `ends_on` 2026-11-30. `duration_days: 6` kept: the page states "During the 6 days of the promotion" (one phase). |
+| 33 other promotions (Mecca, adjarabet, Stake, Totogaming, vbet) | `starts_on` / `ends_on` from stated periods. Mecca list dates without a year ("Mon 2 Nov", "Fri 13 Nov") filled by the weekday rule; each matched only 2026 (or 2027 for "Sat 30 Jan"). Stake list "Ends … 6/10/2027" read as 10 June, proven by "11/15/2026" on the same page. |
+| vbet.com-…-13-5 | Start "March 1, 01:00" left out: no year, no weekday. |
+| totogaming.am-…-13-5 | `ends_on` 2026-12-31 from the sport section; the start date belongs to the casino section, which is not counted. |
+| meccabingo.com-…-13 (Kong's Barrel Blast) | "Non-cash prizes valid for 24 hours": no `expiry_days`, because it covers only part of the rewards. |
+| daznbet.fr-…-13-2 | "30 jours suivants l'inscription" is counted from sign-up, not from the promotion start or from crediting: neither `duration_days` nor `expiry_days`. |
+| all `multi` components | Re-checked against the vertical rule: no card or page shows a vertical signal; all stay `multi`. |
+
+No component was split or merged: the corpus already followed rules 2.1–2.6.
+
 ### Taxonomy gaps the corpus exposed
 
-No field for: odds-boost percent on `boosted_odds`; tiers or "A or B" alternatives;
-duration of a per-day rate. No type for "first bet doubled win or lose". No vertical for esports or
+No field for: odds-boost percent on `boosted_odds`; free bet percent on `acca_insurance` (so
+its levels cannot be recorded). No type for "first bet doubled win or lose". No vertical for esports or
 skill games. Jackpot types are casino-only, so bingo and sports jackpots fall to `other`.
 
 ### Review status

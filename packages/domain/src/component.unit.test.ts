@@ -31,11 +31,13 @@ describe('field tables', () => {
     expect(Object.keys(TYPE_FIELDS).sort()).toEqual([...PROMOTION_TYPES].sort());
   });
 
-  it('lists the taxonomy common component fields plus min_stake and max_stake', () => {
+  it('lists the taxonomy common component fields plus the owner-approved additions', () => {
     expect(Object.keys(COMMON_COMPONENT_FIELDS).sort()).toEqual(
       [
         'min_stake',
         'max_stake',
+        'duration_days',
+        'choice_group',
         'wagering_requirement',
         'wagering_applies_to',
         'game_contribution',
@@ -136,6 +138,15 @@ describe('componentSchema', () => {
     }
   });
 
+  it('accepts duration_days and choice_group on every type (G2)', () => {
+    for (const type of PROMOTION_TYPES) {
+      const c = { type, vertical: allowedVertical(type), duration_days: 5, choice_group: 'A' };
+      expect(componentSchema.parse(c), type).toEqual(c);
+      expect(accepts({ ...c, duration_days: 1.5 }), type).toBe(false);
+      expect(accepts({ ...c, choice_group: '' }), type).toBe(false);
+    }
+  });
+
   it('rejects an unknown field instead of dropping it', () => {
     expect(accepts({ type: 'cashback', vertical: 'sports', bogus: 1 })).toBe(false);
   });
@@ -190,6 +201,114 @@ describe('other (D3)', () => {
   it('rejects other with any extra field', () => {
     expect(
       accepts({ type: 'other', vertical: 'casino', unclassified_wording: 'x', max_win: 10 }),
+    ).toBe(false);
+  });
+});
+
+describe('levels (G2 §3.1)', () => {
+  const spinLevels = [
+    { condition: 'Deposit £20', spins_count: 20 },
+    { condition: 'Deposit £50', spins_count: 60 },
+  ];
+
+  it('accepts deposit levels on free_spins and keeps them in page order', () => {
+    const c = { type: 'free_spins', vertical: 'casino', levels: spinLevels };
+    expect(componentSchema.parse(c)).toEqual(c);
+  });
+
+  it('accepts percentage levels on cashback', () => {
+    const c = {
+      type: 'cashback',
+      vertical: 'sports',
+      levels: [
+        { condition: 'Level 1', cashback_percent: 2 },
+        { condition: 'Level 5', cashback_percent: 10 },
+      ],
+    };
+    expect(componentSchema.parse(c)).toEqual(c);
+  });
+
+  it.each(PROMOTION_TYPES)('%s accepts levels built from its own fields', (type) => {
+    const [field, kind] = Object.entries(TYPE_FIELDS[type])[0] ?? [];
+    if (field === undefined || kind === undefined) throw new Error(`${type} has no fields`);
+    const value = SAMPLE[kind as keyof typeof SAMPLE];
+    const c = {
+      type,
+      vertical: allowedVertical(type),
+      levels: [
+        { condition: 'first', [field]: value },
+        { condition: 'second', [field]: value },
+      ],
+    };
+    expect(componentSchema.parse(c)).toEqual(c);
+  });
+
+  const withLevels = (levels: unknown) => ({ type: 'free_spins', vertical: 'casino', levels });
+
+  it('rejects a single level', () => {
+    expect(accepts(withLevels([spinLevels[0]]))).toBe(false);
+  });
+
+  it('rejects a level with only a condition, or without a condition', () => {
+    expect(accepts(withLevels([spinLevels[0], { condition: 'Deposit £50' }]))).toBe(false);
+    expect(accepts(withLevels([spinLevels[0], { spins_count: 60 }]))).toBe(false);
+  });
+
+  it('rejects a level field that belongs to another type', () => {
+    expect(
+      accepts({
+        type: 'cashback',
+        vertical: 'sports',
+        levels: [
+          { condition: 'a', boost_percent: 5 },
+          { condition: 'b', boost_percent: 10 },
+        ],
+      }),
+    ).toBe(false);
+  });
+
+  it('rejects choice_group or levels inside a level', () => {
+    expect(accepts(withLevels([spinLevels[0], { ...spinLevels[1], choice_group: 'A' }]))).toBe(
+      false,
+    );
+    expect(accepts(withLevels([spinLevels[0], { ...spinLevels[1], levels: spinLevels }]))).toBe(
+      false,
+    );
+  });
+
+  it('rejects a field set both on the component and in a level', () => {
+    expect(accepts({ ...withLevels(spinLevels), spins_count: 20 })).toBe(false);
+  });
+
+  it('accepts a field on the component that no level sets', () => {
+    const c = { ...withLevels(spinLevels), expiry_days: 7 };
+    expect(componentSchema.parse(c)).toEqual(c);
+  });
+
+  it('rejects two levels with the same condition', () => {
+    expect(
+      accepts(withLevels([spinLevels[0], { ...spinLevels[1], condition: 'Deposit £20' }])),
+    ).toBe(false);
+  });
+
+  it('rejects levels that set different fields', () => {
+    expect(accepts(withLevels([spinLevels[0], { condition: 'Deposit £50', expiry_days: 7 }]))).toBe(
+      false,
+    );
+    expect(accepts(withLevels([spinLevels[0], { ...spinLevels[1], max_win: 100 }]))).toBe(false);
+  });
+
+  it('accepts levels that set the same several fields', () => {
+    const c = withLevels([
+      { condition: 'Deposit £20', spins_count: 20, spin_value: 0.1 },
+      { condition: 'Deposit £50', spins_count: 60, spin_value: 0.2 },
+    ]);
+    expect(componentSchema.parse(c)).toEqual(c);
+  });
+
+  it('rejects levels on other', () => {
+    expect(
+      accepts({ type: 'other', vertical: 'casino', unclassified_wording: 'x', levels: spinLevels }),
     ).toBe(false);
   });
 });

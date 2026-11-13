@@ -6,7 +6,8 @@
  * FIELD_KIND, so a field shared by several types cannot drift between them.
  *
  * Owner-approved additions beyond the taxonomy are listed in docs/taxonomy-changes.md
- * (min_stake; max_stake made common).
+ * (min_stake; max_stake, duration_days made common; choice_group; levels, which is
+ * structural and lives in schema.ts).
  */
 import type { PromotionType } from './catalogue.ts';
 import type { FieldKind } from './field-kinds.ts';
@@ -28,6 +29,8 @@ export const FIELD_KIND = {
   payout_form: 'payout_form',
   min_stake: 'money',
   max_stake: 'money',
+  duration_days: 'count',
+  choice_group: 'text',
 
   // percent
   match_percent: 'percent',
@@ -61,7 +64,6 @@ export const FIELD_KIND = {
   // count
   spins_count: 'count',
   max_referrals: 'count',
-  duration_days: 'count',
   places_paid: 'count',
   winners_count: 'count',
   min_legs: 'count',
@@ -155,7 +157,7 @@ export type FieldName = keyof typeof FIELD_KIND;
 
 /**
  * Taxonomy "Common fields" that sit on the component, not the promotion (decision 26),
- * plus min_stake and max_stake (docs/taxonomy-changes.md).
+ * plus the owner-approved additions (docs/taxonomy-changes.md).
  */
 export const COMMON_COMPONENT_FIELD_NAMES = [
   'wagering_requirement',
@@ -172,6 +174,8 @@ export const COMMON_COMPONENT_FIELD_NAMES = [
   'payout_form',
   'min_stake',
   'max_stake',
+  'duration_days',
+  'choice_group',
 ] as const satisfies readonly FieldName[];
 export type CommonFieldName = (typeof COMMON_COMPONENT_FIELD_NAMES)[number];
 

@@ -86,3 +86,18 @@ Open questions:
 - G2: ratify `docs/component-boundaries.md` (3 open items in §3 and 7 proposals in §2) before S03 starts.
 - G7: confirm the S03/S04 thresholds.
 - Expert review of the corpus (remaining part of G1).
+
+## G2 — Component boundary ruleset ratified — 2026-11-13
+Status: done (human gate)
+Acceptance: `pnpm verify` → PASS (S00, S01; 503 unit, 7 corpus; scorecard 0/422 fields, 0/119 types with the stub parser, as expected)
+Built:
+- `docs/component-boundaries.md` ratified by the owner, item by item: 3 settled cases confirmed, 7 corpus cases accepted as rules, and field rules for tiers, "one of" choices, duration versus expiry, vertical signals and promotion periods.
+- Taxonomy (`docs/taxonomy-changes.md`): `levels` and `choice_group` on components, `duration_days` made common, `starts_on` / `ends_on` on the promotion. Validation in `packages/domain/src/schema.ts`.
+- Corpus brought in line (`fixtures/PROVENANCE.md`, "G2 update"): choice groups on 2 promotions, levels on 1, promotion periods on 35, MAXX `raw_text` completed with its dates block. No component was split or merged.
+Notes:
+- The proposals were AI-drafted from the corpus; no gambling-promotions expert has reviewed them.
+- Plan: `docs/superpowers/plans/2026-11-13-g2-component-boundaries.md`.
+- Not committed: commits need the owner's approval per change.
+Open questions:
+- G7: confirm the S03/S04 thresholds.
+- Expert review of the corpus and of the G2 rules.

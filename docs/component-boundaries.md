@@ -1,20 +1,23 @@
 # Component boundaries
 
-**DRAFT — awaiting ratification (gate G2)**
+**RATIFIED — 2026-11-13, by the project owner (gate G2).** The cases and rules were drafted by
+an AI from the fixture corpus (`fixtures/PROVENANCE.md`) and decided item by item by the owner.
+A gambling-promotions expert has not reviewed them yet.
 
-Where one component of a promotion ends and the next begins. Decision 26 settles the model
-(one promotion, many components); `docs/decisions.md` → "Open — component boundaries" settles
-three cases and leaves the rest to the corpus. Without fixed rules the same offer splits
-differently on different runs, and every re-read looks like a change (S04 identity).
-
-S03 does not start until a human ratifies this document (`docs/HUMAN-GATES.md`, G2).
+Where one component of a promotion ends and the next begins, and the field rules that keep the
+same offer parsing the same way on every run. Decision 26 settles the model (one promotion, many
+components). Without fixed rules the same offer splits differently on different runs, and every
+re-read looks like a change (S04 identity).
 
 Every rule below obeys `CLAUDE.md` rule 2: populate only what the source states. Totals,
-durations and verticals the wording does not state are left out, never computed or guessed.
+durations, years and verticals the page does not state are left out, never computed or guessed.
+
+New fields named here are recorded in `docs/taxonomy-changes.md`; the code is
+`packages/domain/src/fields.ts` and `packages/domain/src/schema.ts`.
 
 ---
 
-## 1. Settled cases (from `docs/decisions.md`)
+## 1. Settled cases (from `docs/decisions.md`) — confirmed
 
 ### 1.1 A match plus spins is two components
 
@@ -29,10 +32,9 @@ durations and verticals the wording does not state are left out, never computed 
 ]
 ```
 
-`welcome_bonus` uses `multi` here only because the wording does not say where the match
-applies (S01 Q1). If the page says "casino welcome bonus", it is `casino`. Whether this wording
-is instead one `deposit_match_spins` component is a classification question for the corpus;
-the decision text says two components.
+`welcome_bonus` is `multi` here only because nothing on the page says where the match applies
+(rule 3.3). Whether this wording is instead one `deposit_match_spins` component is a
+classification question for the corpus; the decision text says two components.
 
 ### 1.2 A daily rate is one component, not one per day
 
@@ -42,103 +44,158 @@ the decision text says two components.
 repetition.
 
 ```json
-[{ "type": "free_spins", "vertical": "casino", "spins_per_day": 50 }]
+[{ "type": "free_spins", "vertical": "casino", "spins_per_day": 50, "duration_days": 5 }]
 ```
 
 `spins_count` is left out: the wording states a rate, not a total, and 250 would be computed,
-not read. See open item 3.2 for the "five days".
+not read. "for five days" is `duration_days` (rule 3.2).
 
-### 1.3 Alternative deposit levels are one component with tiers
+### 1.3 Alternative deposit levels are one component with levels
 
 > "Deposit £20 for 20 spins or £50 for 60"
 
-**Rule:** "A for X or B for Y" is one component with tiers, not two components.
+**Rule:** "A for X or B for Y" is one component with `levels` (rule 3.1), not two components.
 
-Not representable yet: the taxonomy has no tier field for this shape. See open item 3.1.
+```json
+[
+  {
+    "type": "free_spins",
+    "vertical": "casino",
+    "levels": [
+      { "condition": "Deposit £20", "spins_count": 20 },
+      { "condition": "Deposit £50", "spins_count": 60 }
+    ]
+  }
+]
+```
 
 ---
 
-## 2. Cases from the corpus
+## 2. Rules from the corpus — ratified
 
-Every ambiguous split found while writing `expected.json` files: the wording, the fixture id,
-the component list chosen, and the rule in one sentence. The answers were AI-drafted (see
-`fixtures/PROVENANCE.md`), so each case below is a **proposal for the ratifier**, not a settled rule.
+Each case was found while writing the `expected.json` files.
 
 ### 2.1 Same mechanic, different rule per sport → one component per sport
 
 > "Foot : ton équipe mène de 2 buts … Basket : ton équipe mène de 20 points … Hockey-sur-glace : ton équipe mène de 3 buts"
 > — `daznbet.fr-2026-11-13-5`
 
-Chosen: three `early_payout` components, each with its own `trigger_condition`, `sport`, `markets`.
-**Proposed rule:** when one mechanic has a different trigger per sport, each sport is a component.
+Three `early_payout` components, each with its own `trigger_condition`, `sport`, `markets`.
+**Rule:** when one mechanic has a different trigger per sport, each sport is a component.
 
-### 2.2 Welcome offer with two different rewards → two components
+### 2.2 Offer with two different rewards → two components
 
 > "Ton 1er pari doublé … jusqu'à 50€ en BonusBets … Et profite également d'un cashback jusqu'à 50€"
 > — `daznbet.fr-2026-11-13-2`
 
-Chosen: `other` (first bet doubled) + `cashback` (stake milestones).
-**Proposed rule:** consistent with 1.1 — rewards with their own terms are separate components.
+**Rule:** as 1.1 — rewards with their own terms are separate components.
 
-### 2.3 "A or B" welcome choice → not representable
+### 2.3 "A or B" choice between rewards → `choice_group`
 
 > "a £20 Bingo Bonus or 50 Free Spins … plus a £10 Club Voucher" — `meccabingo.com-2026-11-13-4`
 
-Chosen: `welcome_bonus` (bingo) + `free_spins` (casino) + `other` (club voucher), with nothing
-marking that the first two are alternatives. **Open:** the model needs a way to say "one of".
-Related to 3.1 (tiers).
+`welcome_bonus` (bingo) and `free_spins` (casino) both carry `"choice_group": "A"`; the club
+voucher comes with either choice and has no label.
+**Rule:** components the customer chooses between share a `choice_group` label (rule 3.1).
 
 ### 2.4 Championship with free entry tickets → two components
 
 > "compete for your share of £675K … Get 10 Tickets FREE" — `meccabingo.com-2026-11-13-2`
 
-Chosen: `tournament` (prize pool) + `free_bingo_tickets` (10 tickets).
-**Proposed rule:** a free entry reward is its own component when it has its own terms.
+`tournament` (prize pool) + `free_bingo_tickets` (10 tickets).
+**Rule:** a free entry reward is its own component when it has its own terms.
 
 ### 2.5 Tournament series with named events → one component
 
 > "198 tournaments … $2,000,000 guaranteed across the series" plus a table of six events
 > — `stake.com-2026-11-13-4`
 
-Chosen: one `tournament` component for the series; the events are its schedule.
-**Proposed rule:** scheduled events inside one series are not components unless each is claimable alone.
+One `tournament` component for the series; the events are its schedule.
+**Rule:** scheduled events inside one series are not components unless each is claimable alone.
 
 ### 2.6 Multi-mechanic campaign → one component per reward route
 
 > Weekly and monthly leaderboards, weekly draws, Grand Bonus Draw, missions, daily free tries
 > — `promos.www.adjarabet.am-2026-11-13-2`
 
-Chosen: two `leaderboard` + one `prize_draw`. Missions and free tries (which feed the draws) were
-not modelled. **Open:** whether qualifying mechanics (missions) are components or conditions.
+**Rule:** each way to win a reward is a component. A mechanic that only earns entries for
+another component (missions that give draw tickets, tries that feed a draw) is a condition of
+that component, not a component of its own; its wording stays in `raw_text`.
 
-### 2.7 Tiered percentages → one component, percent omitted
+### 2.7 Tiered percentages → one component with `levels`
 
 > Cashback 2% / 4% / 6% / 8% / 10% by activity level — `totogaming.am-2026-11-13-3`;
 > free bet 50% / 75% / 100% by lost selections — `vbet.com-2026-11-13-3`
 
-Chosen: one component each, percent omitted because it is not a single value. Same open question as 3.1.
+**Rule:** one component; each stated level goes in `levels` (rule 3.1). A level value is
+recorded only if the component's type has a field for it — `acca_insurance` has no percent
+field, so the vbet levels stay in `raw_text` (taxonomy gap, `fixtures/PROVENANCE.md`).
 
 ---
 
-## 3. Open — needs a human decision
+## 3. Field rules — ratified
 
-### 3.1 How tiers are represented
+### 3.1 `levels` and `choice_group`
 
-Case 1.3 needs a component that holds several (deposit → reward) levels. The taxonomy has
-`deposits_covered` (`welcome_bonus`: "100% first, 50% second, 25% third") and `boost_ladder`
-(`acca_boost`), but neither fits "£20 for 20 spins or £50 for 60" on `free_spins`.
+**`levels`** — several levels of one reward inside one component, in page order.
 
-Not invented here. Options for the ratifier: add a tier list to `free_spins` (and which other
-types); reuse one structure across types; or record such offers as `other` until decided.
+- Each level is `condition` plus fields of that component's own type and the common fields; at
+  least one besides `condition`.
+- `condition` is exact page text that identifies the level: the level's name when the page names
+  it ("Bronze", "VIP"), otherwise its qualifying wording ("Deposit £50"). Requirements behind a
+  named level stay in `raw_text`.
+- At least two levels. Each level has its own `condition`, and every level sets the same fields
+  (levels are alternatives of one reward, so they differ in values, not in shape).
+- A field set inside a level is not also set on the component. Fields that are the same for
+  every level stay on the component.
+- Not used on `other`, and never inside a level (`levels`, `choice_group`).
 
-### 3.2 Duration of a daily rate
+**`choice_group`** — "one of" between components.
 
-Case 1.2 states "for five days". `free_spins` has no field for how many days a rate runs
-(`expiry_days` is validity, not duration; `duration_days` exists on other types only).
-Until a field is ratified, the duration is kept only in `raw_text`.
+- Components the customer chooses between carry the same label.
+- Labels are `"A"`, `"B"`, … in order of first appearance in `components`, so the same offer
+  always gets the same labels.
+- Each label is used by at least two components; at most 26 groups (`"A"` to `"Z"`). A component that comes with every choice has
+  no label. Allowed on every type, including `other`.
 
-### 3.3 Vertical of an unspecified match
+### 3.2 `duration_days` versus `expiry_days`
 
-Case 1.1 uses `multi` when the wording does not name a product. Confirm that a component on a
-casino-only page is still `multi` when the wording itself is silent, or whether page context
-counts as the source stating it.
+**Ask: from which moment are the days counted?**
+
+| Counted from | Field | Phrases |
+|---|---|---|
+| The start of the promotion: how long the reward can be earned or received | `duration_days` | "for N days", "N spins a day for N days", "during the N days of the promotion", "N-day tournament" |
+| The moment the reward is credited: how long it can be used | `expiry_days` | "valid for N days", "expires after N days", "must be used / wagered within N days" |
+
+- `duration_days` is a common component field (it was on seven types only).
+- Neither field: payout or crediting delays ("credited within 24 hours", "paid within 3 working
+  days"), windows that are not whole days ("within one hour"), calendar dates (rule 3.4).
+- Hours become days only when divisible by 24 ("72 hours" → 3; "36 hours" → not recorded).
+- Unclear which field → neither.
+
+### 3.3 Vertical of a component
+
+- The vertical comes from what the page itself shows: the promotion wording, its heading, the
+  page section or tab it sits in, and the URL path (for example `/casino/promotions`).
+- Knowledge about the operator does not count ("this is a bingo brand").
+- No signal on the page → `multi`.
+- The signal used is kept in `raw_text` where it is text (heading, section name), so the vertical
+  can be traced to the page.
+
+### 3.4 Promotion period: `starts_on` and `ends_on`
+
+- Promotion-level fields, kind `date` (`YYYY-MM-DD`). Date only: time and timezone stay in
+  `raw_text`.
+- "until further notice" → no `ends_on`.
+- Dates of events inside the promotion (draws, tournament days, matches) are not these fields;
+  `draw_date` and `schedule` exist for them.
+- `starts_on` is never after `ends_on`.
+
+**Missing year.** A date written without a year gets a year only when the page proves it:
+
+1. a stated weekday matches the day and month in exactly one of: capture year − 1, capture
+   year, capture year + 1 (example: "Tuesday 21st July", captured in 2026 → 2026, because
+   21 July is a Monday in 2025 and a Wednesday in 2027); or
+2. the same promotion states that date with a year elsewhere on the page.
+
+Otherwise the field is left out.

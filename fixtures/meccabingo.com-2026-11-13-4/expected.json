@@ -7,6 +7,7 @@
       "min_deposit": 5,
       "currency": "GBP",
       "new_customers_only": true,
+      "starts_on": "2026-07-21",
       "components": [
         {
           "type": "welcome_bonus",
@@ -15,7 +16,8 @@
           "wagering_requirement": 5,
           "wagering_applies_to": "bonus",
           "expiry_days": 30,
-          "payout_form": "bonus"
+          "payout_form": "bonus",
+          "choice_group": "A"
         },
         {
           "type": "free_spins",
@@ -26,7 +28,8 @@
             "King Kong Cash Even Bigger Bananas"
           ],
           "deposit_required": true,
-          "expiry_days": 7
+          "expiry_days": 7,
+          "choice_group": "A"
         },
         {
           "type": "other",

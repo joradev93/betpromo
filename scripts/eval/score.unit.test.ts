@@ -274,3 +274,75 @@ describe('stubParser', () => {
     expect(await stubParser({ html: '<p>10% cashback</p>', url: 'https://x.com' })).toEqual([]);
   });
 });
+
+describe('score: G2 fields', () => {
+  const tiered = parsePromotion({
+    name: 'Deposit Spins',
+    raw_text: 'Deposit £20 for 20 spins or £50 for 60. Runs 2 Nov 2026 to 30 Jan 2027.',
+    starts_on: '2026-11-02',
+    ends_on: '2027-01-30',
+    components: [
+      {
+        type: 'free_spins',
+        vertical: 'casino',
+        duration_days: 5,
+        levels: [
+          { condition: 'Deposit £20', spins_count: 20 },
+          { condition: 'Deposit £50', spins_count: 60 },
+        ],
+      },
+    ],
+  });
+  /** starts_on, ends_on + vertical, duration_days, levels. */
+  const TIERED_FIELDS = 5;
+
+  it('scores starts_on, ends_on, duration_days and levels as fields', () => {
+    const s = score([tiered], [tiered], 'f');
+    expect(s.fieldsExpected).toBe(TIERED_FIELDS);
+    expect(s.fieldsCorrect).toBe(TIERED_FIELDS);
+  });
+
+  it('counts a missing date as not correct and an extra date as invented', () => {
+    const { starts_on: _start, ...rest } = tiered;
+    void _start;
+    const s = score([tiered], [rest], 'f');
+    expect(s.fieldsCorrect).toBe(TIERED_FIELDS - 1);
+    const { ends_on: _end, ...expected } = tiered;
+    void _end;
+    expect(score([expected], [tiered], 'f').invented).toEqual(['f/Deposit Spins/ends_on']);
+  });
+
+  it('gives no credit for levels when one level value differs', () => {
+    const actual = withComponents(tiered, [
+      {
+        type: 'free_spins',
+        vertical: 'casino',
+        duration_days: 5,
+        levels: [
+          { condition: 'Deposit £20', spins_count: 20 },
+          { condition: 'Deposit £50', spins_count: 50 },
+        ],
+      },
+    ]);
+    expect(score([tiered], [actual], 'f').fieldsCorrect).toBe(TIERED_FIELDS - 1);
+  });
+
+  it('scores choice_group like any other component field', () => {
+    const choice = parsePromotion({
+      name: 'Pick one',
+      raw_text: 'Bingo bonus or spins',
+      components: [
+        { type: 'welcome_bonus', vertical: 'bingo', max_bonus: 20, choice_group: 'A' },
+        { type: 'free_spins', vertical: 'casino', spins_count: 50, choice_group: 'A' },
+      ],
+    });
+    const unlabelled = withComponents(choice, [
+      { type: 'welcome_bonus', vertical: 'bingo', max_bonus: 20 },
+      { type: 'free_spins', vertical: 'casino', spins_count: 50 },
+    ]);
+    const s = score([choice], [unlabelled], 'f');
+    // Per component: vertical, the value field, choice_group.
+    expect(s.fieldsExpected).toBe(6);
+    expect(s.fieldsCorrect).toBe(4);
+  });
+});

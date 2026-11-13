@@ -29,6 +29,8 @@ It does not simulate, mock or invent its way past them.
 
 **Needed:** the agent drafts the ruleset from the corpus during S01. A human ratifies it before S03 starts.
 
+**Status 2026-11-13:** ratified by the project owner, item by item. The proposals were AI-drafted from the corpus; no gambling-promotions expert has reviewed them. See `docs/component-boundaries.md` and `docs/taxonomy-changes.md`.
+
 ---
 
 ## G3 — Cascade probe on real sites · blocks S02, and therefore S07 and S08

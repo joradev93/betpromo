@@ -7,6 +7,8 @@
       "min_deposit": 1000,
       "currency": "AMD",
       "new_customers_only": true,
+      "starts_on": "2026-11-13",
+      "ends_on": "2026-12-31",
       "components": [
         {
           "type": "welcome_bonus",

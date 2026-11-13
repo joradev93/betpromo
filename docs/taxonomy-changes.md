@@ -29,3 +29,52 @@ day" or "spend £5 or more". They are a total, not a single stake, and stay in `
 **Compatibility:** `max_stake` was already a type-specific field on `boosted_odds`,
 `best_odds_guaranteed` and `profit_boost_token` with the same kind (money). Making it common does
 not change those types.
+
+---
+
+## 2026-11-13 — Gate G2: `levels`, `choice_group`, common `duration_days`, `starts_on` / `ends_on`
+
+**Decided by:** project owner, ratifying `docs/component-boundaries.md` (gate G2). The usage rules
+for every field below are in that document, section 3.
+
+| Field | Level | Kind | Meaning |
+|---|---|---|---|
+| `levels` | component, common to all types except `other` | list of levels: `condition` (text) plus fields of the component's own type | Several levels of one reward inside one component, in page order ("£20 for 20 spins or £50 for 60"; cashback 2% to 10% by level). |
+| `choice_group` | component, common to all types including `other` | text: `"A"`, `"B"`, … | Components the customer chooses between ("a £20 Bingo Bonus or 50 Free Spins"). |
+| `duration_days` | component, now common to all types | count | Days the reward can be earned or received, counted from the start of the promotion. Was a type field on seven types; their meaning is unchanged. |
+| `starts_on` | promotion | date | First day of the stated promotion period. |
+| `ends_on` | promotion | date | Last day of the stated promotion period. Absent for "until further notice". |
+
+**Why:**
+
+- `levels` — tiered offers are common in the corpus (`totogaming.am-2026-11-13-3`,
+  `vbet.com-2026-11-13-3`, decisions.md case "Deposit £20 for 20 spins or £50 for 60"). The
+  existing structures (`deposits_covered` on `welcome_bonus`, `boost_ladder` on `acca_boost`) fit
+  one type each. One generic structure covers every type, and its levels are validated against
+  the type's own fields. The name `tiers` was not used: it is already the `loyalty_vip` field for
+  VIP tiers.
+- `choice_group` — "A or B" welcome choices (`meccabingo.com-2026-11-13-4`) could not say that
+  only one of the components is given; comparisons would count both.
+- `duration_days` — "50 spins a day for five days" had nowhere to put the five days on
+  `free_spins`. Making the field common fixes this for any daily rate, as `max_stake` was made
+  common before.
+- `starts_on` / `ends_on` — pages state promotion periods ("runs from … 2nd November 2026 until …
+  30th January 2027"). The overnight alert can then tell a planned end from a removal, and the
+  post-V1 ideas in `ideas/` need the period.
+
+**Validation (code):**
+
+- `levels`: at least two levels; each has `condition` and at least one other field; conditions
+  are unique; every level sets the same fields; a field set in a level must not also be set on
+  the component.
+- `choice_group`: labels are canonical (first label `"A"`, then `"B"`, …, in component order),
+  each is used by at least two components, at most 26 groups.
+- These cross-field checks also run when other fields are invalid, so every problem is reported
+  in one pass.
+- `ends_on` must not be before `starts_on`.
+
+**Where in code:** `packages/domain/src/fields.ts` (`duration_days`, `choice_group` in the common
+list), `packages/domain/src/schema.ts` (`levels`, `Level<T>`, promotion dates, the checks above).
+
+**Compatibility:** all fields are optional. Existing `expected.json` files stay valid; the corpus
+was updated where the new rules apply (`fixtures/PROVENANCE.md`, drafting log).
