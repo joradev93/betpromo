@@ -1,0 +1,182 @@
+{
+  "human_count": 13,
+  "promotions": [
+    {
+      "name": "Welcome Offer",
+      "raw_text": "NEW PLAYERS\nBingo or Slots,\nthe choice\nis yours!\nNew players. Claim only one Welcome offer. Min deposit £5, (Excl. Paysafecard). Min spend £5. Individual bonus T&Cs apply.\nOngoing\nWelcome Offer\nMake your first deposit and get a £20 Bingo Bonus or 50 Free Spins. Which offer will you choose?",
+      "min_deposit": 5,
+      "currency": "GBP",
+      "new_customers_only": true,
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "bingo",
+          "max_bonus": 20
+        },
+        {
+          "type": "free_spins",
+          "vertical": "casino",
+          "spins_count": 50,
+          "deposit_required": true
+        }
+      ]
+    },
+    {
+      "name": "Kong’s Barrel Blast",
+      "raw_text": "FREE TO PLAY\nGo bananas\nwith daily picks\nand prizes!\nEligible players. 1 free pick daily. Prize values, games and wagering vary. Non-cash prizes valid for 24 hours. T&Cs apply.\nEvery day\nKong’s Barrel Blast\nPick a barrel for your chance to win cash, Free Spins, Slingo rounds or a share of £250 cash every week!",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "mystery_reward",
+          "vertical": "casino",
+          "mechanic": "Pick a barrel",
+          "recurrence": "daily"
+        }
+      ]
+    },
+    {
+      "name": "£675K Bingo Blizzard",
+      "raw_text": "CHAMPIONSHIP\nSnowing £675K\n3 huge events\n1 epic finale\nBuy tickets or opt-in to earn them. Games played as per the bingo schedule in the Bingo Championship Series room. Ends 30/01/27. T&Cs apply.\nMon 2 Nov – Sat 30 Jan\n£675K Bingo Blizzard\nPlay Bingo, collect Championship Tickets and get in the mix for your share of\nthe prizes across three exciting events.",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "bingo",
+          "prize_pool": 675000
+        }
+      ]
+    },
+    {
+      "name": "£10K Free Power Hour",
+      "raw_text": "8–9PM\nFree bingo\nevery night\nin Penny Lane\nGames played as part of the regular bingo schedule every day in Penny Lane room, 8-9pm. T&Cs apply.\nEvery day\n£10K Free Power Hour\nEnjoy an hour of free bingo every night in Penny Lane, with multiple winners, guaranteed prizes and a big £5K game every day.",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "room": "Penny Lane",
+          "schedule": "8-9pm",
+          "recurrence": "daily"
+        }
+      ]
+    },
+    {
+      "name": "Bingo’s Best Picks",
+      "raw_text": "DAILY OFFERS\nExciting bingo\nand prizes\nevery day!\nGames played as part of the regular bingo schedule. T&Cs apply.\nMon 2 Nov – Mon 30 Nov\nBingo’s Best Picks\nFrom great-value tickets to big prizes, guaranteed rewards and live events, there’s something new to enjoy every day.",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "Bingo’s Best Picks"
+        }
+      ]
+    },
+    {
+      "name": "Big Money Live Shows",
+      "raw_text": "EVERY FRIDAY\nBig prizes live\nevery Friday\nfrom 8pm\nGames played as part of the regular bingo schedule in Dab & Blab Live room, 8pm-10pm. T&Cs apply.\nEvery Friday\nBig Money Live Shows\nA different live bingo show every Friday, with big prizes, £220K+ monthly and mini-games in the mix!",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "room": "Dab & Blab Live",
+          "schedule": "8pm-10pm",
+          "recurrence": "weekly",
+          "recurrence_day": "Friday"
+        }
+      ]
+    },
+    {
+      "name": "Black Friday Prize Draw",
+      "raw_text": "PRIZE DRAW\nBring on the\nBlack Friday\nprize draw!\nOpt-in via promo page, deposit £10 and then stake £10 on selected games to grant one prize draw entry. Ends 26/11/26. T&Cs Apply.\nFri 13 Nov – Thu 26 Nov\nBlack Friday Prize Draw\nFancy some Black Friday treats? Get playing for entries into our £25K prize draw, packed with Free Spins and vouchers.",
+      "min_deposit": 10,
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "prize_draw",
+          "vertical": "casino",
+          "entry_mechanic": "deposit £10 and then stake £10 on selected games to grant one prize draw entry",
+          "prize": "£25K prize draw, packed with Free Spins and vouchers"
+        }
+      ]
+    },
+    {
+      "name": "99 Royale: The battle is here",
+      "raw_text": "NEW SLOT\nWin the battle\nClaim the prize\nT&Cs Apply.\nOngoing\n99 Royale: The battle is here\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "Rewards Burst",
+      "raw_text": "TOURNAMENT\nA share of\n£5 MILLION\nto be won!\nOpt - In via game. Min bet £0.10. Selected games. Prize drops and tournament. Ends 20/08/27. T&Cs Apply.\n21 Aug 2026 – 20 Aug 2027\nRewards Burst\nWe have £5 MILLION up for grabs! Play selected slots for your chance to score a share.",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "prize_drops",
+          "vertical": "casino",
+          "min_stake": 0.1
+        },
+        {
+          "type": "tournament",
+          "vertical": "casino",
+          "min_stake": 0.1
+        }
+      ]
+    },
+    {
+      "name": "Lucky Rush",
+      "raw_text": "TOURNAMENT\nLeaderboard time!\nJump into the\n£5M prize pool\nOpt in in-game for each leaderboard. Qualifying cash stakes only, on selected games. Earn points based on top 25 scores. No wagering. T&Cs Apply.\n6 Mar 2026 – 17 Jan 2027\nLucky Rush\nLucky Rush is here! Dive into weekly leaderboards and play for a share of an estimated £5,000,000 in prizes across selected games.",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "casino",
+          "scoring_mechanic": "Earn points based on top 25 scores",
+          "recurrence": "weekly",
+          "is_wager_free": true
+        }
+      ]
+    },
+    {
+      "name": "Drops & Wins",
+      "raw_text": "TOURNAMENT\n£25 million\nto be won\nNetwork Promotion. Opt in via games. Minimum bet varies by game. Selected games only. Maximum rewards £3K Random Weekly Wheel Drops. Promotion ends 03.03.27. T&Cs apply.\n4 March 2026 – 3 March 2027\nDrops & Wins\nSpin your favourite slots for chances to win prizes all year long!",
+      "currency": "GBP",
+      "components": [
+        {
+          "type": "prize_drops",
+          "vertical": "casino"
+        },
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "Everyone's A Winner",
+      "raw_text": "A win every visit!\nEveryone’s a Winner is back!\nT&Cs Apply. One prize voucher per customer per session when purchasing a Main Game. Cash prizes and gifts are randomly distributed across participating Mecca venues. Additional smaller prizes are available to be won in venue.\nMon 9 Nov - Sun 15 Nov\nEveryone's A Winner\nPurchase a Main Game and pick up a winning scratch card on every visit, with exciting prizes waiting to be won!",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "Everyone’s a Winner is back!"
+        }
+      ]
+    },
+    {
+      "name": "FREE Candle Advent Calendar gift",
+      "raw_text": "A festive treat!\nFREE Candle Advent Calendar gift!\nT&Cs Apply. Each customer who purchases a Main Game on Fri Aft or Eve 20th Nov 2026 will receive a FREE Advent Calendar Gift is available whilst stocks last subject to availability. One gift per customer per session.\nFri 20 Nov\nFREE Candle Advent Calendar gift\nChristmas is just around the corner, so we’re adding a little extra festive sparkle to your visit! 🎄✨",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "FREE Candle Advent Calendar gift"
+        }
+      ]
+    }
+  ]
+}

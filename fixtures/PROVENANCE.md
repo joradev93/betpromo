@@ -1,0 +1,107 @@
+# Fixture provenance
+
+Where each part of the corpus came from. Read this before trusting any accuracy number.
+
+## Captures (`page.html`, `meta.json`)
+
+Captured on 2026-11-13 from the project owner's real Chrome, logged out, by Claude (AI assistant)
+working through the Claude in Chrome extension with the owner watching. Each `meta.json` notes
+how the page was reached (tab, popup, drawer, iframe). Nothing in `page.html` was edited.
+
+## Ground truth (`expected.json`) — AI-drafted, NOT expert-reviewed
+
+`docs/HUMAN-GATES.md` G1 asks for ground truth written by a person who knows gambling promotions.
+No such person was available: the project owner is not a gambling-industry specialist and asked,
+on 2026-11-13, for Claude to write the answers.
+
+So every `expected.json` here was **drafted by Claude**, using these rules:
+
+- Literal reading only: a field is set only when the page text states it (`CLAUDE.md` rule 2).
+- When a promotion's mechanic is unclear from the text, its component is `other` with the wording.
+- Things that are not promotions (product features, app links, guides) are not counted in
+  `human_count` and not listed.
+- `raw_text` is copied from the page text (via `reading.md`) without changes beyond whitespace.
+
+### What this means for the numbers
+
+The S03 parser will also be an AI model. Where it and the drafter misread an offer the same way,
+the scorecard counts the misreading as correct. Until a domain expert has reviewed these files:
+
+- treat field and type accuracy as **agreement with the drafter**, not as true accuracy;
+- do not treat the S03 thresholds (G7) as met on this corpus alone.
+
+### Drafting rules applied
+
+- **Item page** (one promotion's own page): only the main, opened promotion counts. Background
+  lists, teaser cards and "other promotions" links on the same page do not.
+- **List page**: every promotion card counts. Product features, apps, guides, charity appeals and
+  food or drink menus do not.
+- **Text fields** (`trigger_condition`, `scoring_mechanic`, `room`, …) are exact phrases from the page.
+- **Currency** only when stated by code (`USD`) or an unambiguous symbol (€ → EUR, £ → GBP,
+  ֏ or Դ → AMD). A bare `$` is not enough.
+- A value given as a range, "from X" or per-tier goes in no single-value field.
+- Unclear mechanic → `other` with the wording. Title-only card with no stated vertical → `multi`.
+- Esports is part of the sportsbook → `sports`.
+- **"Up to N" money** goes in the matching `max_*` field. **"Up to N%"** goes in no single-percent
+  field when the rate varies (a ladder holds it if the page gives one).
+- **Name** is visible page text, never a URL slug.
+- **Hidden content** (inactive tabs, closed popups, old templates still in the HTML) is ignored.
+- **The same promotion on a list page and its item page** carries the same values where both state them.
+- **Jackpot game categories** and land-based food, drink or service guarantees are not promotions.
+  Land-based club *offers* (prizes, gifts) are counted; scope is for the owner to confirm.
+- `raw_text` excludes image lines, tool markers and button labels (CLAIM BONUS, PLAY NOW, …).
+- **`min_stake` / `max_stake`** (added 2026-11-13, `docs/taxonomy-changes.md`) hold a stated single
+  bet limit. Cumulative requirements ("wager a min. of €10 per day", "spend £5") stay in `raw_text`.
+
+### Drafting log — judgement calls per fixture
+
+| Fixture | Call |
+|---|---|
+| stake.com-…-13 | 12 promotion cards (the capture note says 13; "Wheel Wars" is only a menu link). |
+| stake.com-…-13-3 | "10% uplift" not recorded: `boosted_odds` has no percent field (taxonomy gap). |
+| stake.com-…-13-4 | Buy-ins "$5 to $1,000" is a range → no `entry_cost`. Series events not split into components. |
+| stake.com-…-13-5 | Vertical `multi`: the page says Casino and Sportsbook. |
+| vbet.com-…-13 | 12 cards excluded as non-promotions (RTP info, 2 guides, EventBook, Quick Bet, app, Telegram bot, Bet Builder, Edit Bet, Counter Offer, Cashout, affiliate commission). Many verticals are `multi` by rule. |
+| vbet.com-…-13-2 | Two wagering stages (deposit x1, then bonus x35): only bonus x35 recorded. "Max payout x10 deposit" has no field. |
+| vbet.com-…-13-3 | Free bet % per number of lost selections (50/75/100%) is tiered → not recorded. |
+| vbet.com-…-13-5 | Backgammon, not poker. Vertical `casino` (also on the list card): no vertical exists for skill games. |
+| vbet.com-…-13-4 | "up to 7%", rate = active days → no `cashback_percent` (also removed from the list card). |
+| totogaming.am-…-13-3 | Five cashback tiers (2–10%) → `cashback_percent` omitted. |
+| totogaming.am-…-13-4 | Max win and minimum deposit differ per deposit; `min_deposit` is the first deposit's 1,000 AMD. |
+| totogaming.am-…-13-5 | Sport tab was open; the casino packages also present in the HTML are not counted. |
+| daznbet.fr-…-13 | Image-only list: `promotions: []`, `human_count: 5` from what the page shows (7 cards, of which Edit Bet is a feature and BonusBets an explanation). |
+| daznbet.fr-…-13-2 | "1st bet doubled, win or lose" → `cashback` with `basis: stake`, same as adjarabet Turbo Start. The second part (stake milestones) is also `cashback`/`stake`; it could be `missions_challenges`. BonusBets (non-withdrawable bet credits) → `payout_form: free_bet`. |
+| daznbet.fr-…-13-3 | Substitute-scores payout → `money_back_special` (taxonomy names the "player is subbed" case). Debatable: nothing is refunded; the bet is settled as won. |
+| daznbet.fr-…-13-4 | "jusqu'à 100%" grows with selections → no `boost_percent`. |
+| daznbet.fr-…-13-5 | One `early_payout` component per sport (football, basketball, hockey). |
+| meccabingo.com-…-13 | 13 promotions. Excluded: Carers Trust, Christmas menu, Max Promise, drinks offer, and 4 jackpot game categories (Premiere Jackpots, Jackpots at Mecca, Jackpot Session, National Bingo Game). Included: 2 land-based club offers. |
+| meccabingo.com-…-13-2 | Two components: the championship (`tournament`) and 10 free tickets. |
+| meccabingo.com-…-13-4 | "Bingo bonus OR free spins" cannot be expressed; both listed, plus the club voucher as `other`. |
+| adjarabet.am-…-13 | Drawer over the home page; home-page content not counted. |
+| promos.www.adjarabet.am-…-13 | The page calls it "100% Cashback in the form of a Freebet" → `cashback`, `basis: stake`. |
+| promos.www.adjarabet.am-…-13-2 | Two leaderboards (top 20 each), Grand Bonus Draw, weekly iPhone draws, daily free tries (`mystery_reward`). Missions that earn draw tickets are treated as conditions, not components. |
+| promos.www.adjarabet.am-…-13-3 | "MAXX": one multiplier leaderboard, top 10, 6 days. The daily/grand leaderboard text in the HTML is a hidden old template and is ignored. |
+
+### Taxonomy gaps the corpus exposed
+
+No field for: odds-boost percent on `boosted_odds`; tiers or "A or B" alternatives;
+duration of a per-day rate. No type for "first bet doubled win or lose". No vertical for esports or
+skill games. Jackpot types are casino-only, so bingo and sports jackpots fall to `other`.
+
+### Review status
+
+| Status | Fixtures |
+|---|---|
+| AI-drafted, independently re-checked by a second AI pass (2026-11-13) | all 28 |
+| Checked one by one by the project owner (not a gambling specialist), 2026-11-13 — no changes | all 28 |
+| Reviewed by a gambling-promotions expert | none yet |
+
+The second pass found 17 errors and 26 debatable points. All 17 errors were fixed. Debatable points
+applied: Turbo Start and the daznbet first-bet offer as `cashback`; verticals only from page text
+(stake.com and vbet.com list cards); shared values between list and item pages; Mecca jackpot
+categories removed; free spins `deposit_required`; schedules on Mecca bingo rooms; Drops & Wins split.
+
+Debatable points **not** applied, for the expert reviewer: Assurance Buteur type; Mecca £20 bingo
+bonus as `max_bonus`; totogaming cashback tiers as one component; per-deposit max win; Big League
+missions; min odds per selection vs overall; vbet Multiple Insurance (pays when all selections lose);
+Monthly Dice recurrence; Kong's Barrel Blast 24-hour prize validity.

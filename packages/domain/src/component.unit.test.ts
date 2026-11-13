@@ -31,9 +31,11 @@ describe('field tables', () => {
     expect(Object.keys(TYPE_FIELDS).sort()).toEqual([...PROMOTION_TYPES].sort());
   });
 
-  it('lists the taxonomy common component fields', () => {
+  it('lists the taxonomy common component fields plus min_stake and max_stake', () => {
     expect(Object.keys(COMMON_COMPONENT_FIELDS).sort()).toEqual(
       [
+        'min_stake',
+        'max_stake',
         'wagering_requirement',
         'wagering_applies_to',
         'game_contribution',
@@ -123,6 +125,15 @@ describe('componentSchema', () => {
     expect(accepts({ type: 'cashback', vertical: 'sports', wagering_requirement: undefined })).toBe(
       false,
     );
+  });
+
+  it('accepts min_stake and max_stake on every type, as money', () => {
+    for (const type of ['cashback', 'free_spins', 'acca_insurance', 'bingo_room_promo'] as const) {
+      const c = { type, vertical: allowedVertical(type), min_stake: 5, max_stake: 15 };
+      expect(componentSchema.parse(c), type).toEqual(c);
+      expect(accepts({ ...c, min_stake: '$5' }), type).toBe(false);
+      expect(accepts({ ...c, max_stake: -1 }), type).toBe(false);
+    }
   });
 
   it('rejects an unknown field instead of dropping it', () => {

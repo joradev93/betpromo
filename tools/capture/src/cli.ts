@@ -3,20 +3,24 @@
  *
  *   pnpm capture bookmarklet                    print the bookmarklet URL
  *   pnpm capture import <file> [--notes "..."]  turn a downloaded bundle into a fixture
+ *   pnpm capture read [fixture-id ...]          write reading.md and expected.draft.json
+ *                                               (all fixtures when no id is given)
  */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 import { fileURLToPath } from 'node:url';
 import { bookmarkletUrl } from './bookmarklet.ts';
 import { importBundle, metaSchema } from './bundle.ts';
+import { writeReadingFiles } from './read.ts';
 import { sensitiveDataWarnings } from './sensitive.ts';
 
 const FIXTURES_ROOT = fileURLToPath(new URL('../../../fixtures', import.meta.url));
 
 const USAGE = `usage:
   pnpm capture bookmarklet
-  pnpm capture import <capture-file.json> [--notes "how the page was captured"]`;
+  pnpm capture import <capture-file.json> [--notes "how the page was captured"]
+  pnpm capture read [fixture-id ...]`;
 
 const { positionals, values } = parseArgs({
   allowPositionals: true,
@@ -49,6 +53,26 @@ if (command === 'bookmarklet') {
   }
   console.log('');
   console.log('Next: write expected.json there by hand (gate G1), including human_count.');
+} else if (command === 'read') {
+  const ids =
+    positionals.length > 1
+      ? positionals.slice(1)
+      : readdirSync(FIXTURES_ROOT, { withFileTypes: true })
+          .filter((e) => e.isDirectory() && e.name !== 'probe' && !e.name.startsWith('.'))
+          .map((e) => e.name)
+          .sort();
+  for (const id of ids) {
+    const dir = join(FIXTURES_ROOT, id);
+    if (!existsSync(join(dir, 'page.html'))) {
+      console.log(`${id}: skipped, no page.html`);
+      continue;
+    }
+    const { textChars, draftCreated } = writeReadingFiles(dir);
+    const draft = draftCreated ? ', expected.draft.json created' : '';
+    console.log(`${id}: reading.md ${textChars} characters${draft}`);
+  }
+  console.log('');
+  console.log('Fill in expected.draft.json by hand, then rename it to expected.json (gate G1).');
 } else {
   console.error(USAGE);
   process.exit(2);

@@ -1,0 +1,19 @@
+{
+  "human_count": 1,
+  "promotions": [
+    {
+      "name": "LoL Worlds - Odds Boost",
+      "raw_text": "November 2, 2026, 9:30 AM - November 15, 2026, 3:00 AM (GMT+4)\nLoL Worlds - Odds Boost\nWe’re boosting the favourite’s Map 1 Winner odds by 10% in every Worlds Knockout match, right through to the Grand Final!\nTerms and Conditions\nPre-match Odds Boost on the Map 1 Winner market in each match at the League of Legends Worlds 2026 Knockout Stage.\nThe boost applies to the favourite only, as determined by Stake, and is marked on site with the boosted odds in yellow.\nBoosted selections carry a 10% uplift on the standard Map 1 Winner price.\nMaximum stake is $15 per boosted selection. Maximum Bet value and Boost value may vary between users and events.\nUsers may only place one Pre Match, Single bet per Odds Boost selection.\nIf a user takes the cash out option on a bet with Odds Boost applied, it will not be available again on that match for that user.\nStake reserves the right to remove an Odds Boost at any time.\nStake reserves the right to only provide Odds Boosts to certain users.\nStake reserves the right to disqualify any user due to promotion or account abuse, which may also result in a permanent ban.\nAny user deemed to have a conflict of interest such as a professional association with Stake will also be disqualified.\nIn fiat currency view, crypto values use live exchange rates and may differ from your original bet amount. This may impact your eligibility for promotions.",
+      "components": [
+        {
+          "type": "boosted_odds",
+          "vertical": "sports",
+          "sport": "League of Legends",
+          "event": "League of Legends Worlds 2026 Knockout Stage",
+          "selection": "the favourite",
+          "max_stake": 15
+        }
+      ]
+    }
+  ]
+}

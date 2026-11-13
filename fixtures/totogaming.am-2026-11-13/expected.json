@@ -1,0 +1,208 @@
+{
+  "human_count": 19,
+  "promotions": [
+    {
+      "name": "Կապիտան Սփին Totogaming-ում",
+      "raw_text": "Կազինո\nԿապիտան Սփին Totogaming-ում\nՄասնակցիր Totogaming-ի «Կապիտան Սփին» պրոմո ակցիային: Գնա թաքնված գանձերի հետևից, բացահայտիր մեծ շահումներն ու փորձիր հաղթել միլիոններ: Սկսիր խաղը հիմա:",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "casino",
+          "unclassified_wording": "Կապիտան Սփին Totogaming-ում"
+        }
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "raw_text": "Live Կազինո\nԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "live_casino",
+          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+        }
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "raw_text": "Live Կազինո\nԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "live_casino",
+          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+        }
+      ]
+    },
+    {
+      "name": "Բոնուս դեպոզիտից",
+      "raw_text": "Կազինո\nԲոնուս դեպոզիտից\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "casino",
+          "unclassified_wording": "Բոնուս դեպոզիտից"
+        }
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "Հրավիրիր ընկերոջդ",
+      "raw_text": "Կազինո\nՀրավիրիր ընկերոջդ\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "refer_a_friend",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "raw_text": "Կազինո\nՈղջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "casino"
+        }
+      ]
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "raw_text": "Սպորտ\nՈղջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "sports"
+        }
+      ]
+    },
+    {
+      "name": "Toto Լիգա",
+      "raw_text": "ԲոլորըԿազինոLive ԿազինոՍպորտԽաղերՎիրտուալ ՍպորտԱրագ Խաղեր+4\nToto Լիգա\nԽաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Խաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։"
+        }
+      ]
+    },
+    {
+      "name": "Վիրտուոզա",
+      "raw_text": "Վիրտուալ Սպորտ\nՎիրտուոզա\nՄիացի՛ր, խաղա՛ և շահիր...",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "virtuals",
+          "unclassified_wording": "Վիրտուոզա"
+        }
+      ]
+    },
+    {
+      "name": "ԱՆՎՃԱՐ ՍՊՈՐՏ ՄՐՑԱՇԱՐ",
+      "raw_text": "Սպորտ\nԱՆՎՃԱՐ ՍՊՈՐՏ ՄՐՑԱՇԱՐ\n2.950.000Դ Անվճար Սպորտ Մրցաշարում",
+      "currency": "AMD",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "sports",
+          "prize_pool": 2950000
+        }
+      ]
+    },
+    {
+      "name": "Սպորտի Սուպեր Ակցիաներ",
+      "raw_text": "Սպորտ\nՍպորտի Սուպեր Ակցիաներ\nԲարձրացված գործակիցներ ամեն օր",
+      "components": [
+        {
+          "type": "boosted_odds",
+          "vertical": "sports",
+          "recurrence": "daily"
+        }
+      ]
+    },
+    {
+      "name": "SPORT JACKPOT",
+      "raw_text": "Jackpot\nՍպորտ\nSPORT JACKPOT\nԴուք կարող եք շահել 4 մակարդակի աճող Ջեքփոթներ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "sports",
+          "unclassified_wording": "SPORT JACKPOT"
+        }
+      ]
+    },
+    {
+      "name": "Սպորտ Քեշբեք",
+      "raw_text": "Սպորտ\nՍպորտ Քեշբեք\nԱմեն շաբաթ 5 տեսակի Քեշբեք",
+      "components": [
+        {
+          "type": "cashback",
+          "vertical": "sports",
+          "recurrence": "weekly"
+        }
+      ]
+    },
+    {
+      "name": "Կոմբի Բուսթ",
+      "raw_text": "Վիրտուալ Սպորտ\nԿոմբի Բուսթ\nՍտացիր շահած գումարի մինչև 40% չափով Բոնուս",
+      "components": [
+        {
+          "type": "acca_boost",
+          "vertical": "virtuals",
+          "payout_form": "bonus"
+        }
+      ]
+    },
+    {
+      "name": "Էքսպրես Քեշբեք | Բոնուս",
+      "raw_text": "Սպորտ\nԷքսպրես Քեշբեք | Բոնուս\nԸնտրիր՝ Բոնուս, թե՞ Քեշբեք",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "sports",
+          "unclassified_wording": "Էքսպրես Քեշբեք | Բոնուս"
+        }
+      ]
+    }
+  ]
+}

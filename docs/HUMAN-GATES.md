@@ -17,6 +17,8 @@ It does not simulate, mock or invent its way past them.
 
 **Cheaper if it comes to that:** cut the number of operators, never the number of verticals. A missing operator is a smaller sample; a missing vertical is a hole in the measurement.
 
+**Status 2026-11-13:** pages captured (28 fixtures, 6 operators, all 6 verticals, 6 of 7 page patterns — login-required not covered). No gambling-promotions expert was available, so at the owner's request the `expected.json` files are **AI-drafted, not expert-reviewed**. See `fixtures/PROVENANCE.md`. G1 is only fully met once a domain expert reviews them.
+
 ---
 
 ## G2 — Component boundary ruleset · blocks S03

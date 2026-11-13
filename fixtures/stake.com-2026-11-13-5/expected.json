@@ -1,0 +1,18 @@
+{
+  "human_count": 1,
+  "promotions": [
+    {
+      "name": "Stake's Daily Races",
+      "raw_text": "December 31, 2023, 5:00 PM - December 31, 2026, 4:00 AM (GMT+4)\nStake's Daily Races\nAt Stake, we’re giving away $100,000 every 24 hours. The question is: are you ready to race to the top?\nEnjoy all of your Stake favourites across our Casino and Sportsbook and, for every bet you place, you’ll climb our Daily Race Leaderboard. Everyone is eligible so get started and track your progress today!\nAs soon as time is up, the top racers will earn prizes — just head to the VIP section to claim your winnings.\nGet racing now and don’t forget: the faster you race, the higher you climb, the bigger the prize.\nHow to Enter\nSimply wager and play on Stake! Once you have started wagering, you are immediately entered in the race!",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "multi",
+          "scoring_mechanic": "for every bet you place, you’ll climb our Daily Race Leaderboard",
+          "prize_pool": 100000,
+          "recurrence": "daily"
+        }
+      ]
+    }
+  ]
+}

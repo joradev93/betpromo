@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@betpromo/domain": "workspace:^",
+    "node-html-parser": "^7",
     "zod": "^4"
   }
 }

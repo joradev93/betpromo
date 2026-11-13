@@ -60,9 +60,63 @@ Not representable yet: the taxonomy has no tier field for this shape. See open i
 
 ## 2. Cases from the corpus
 
-Empty until the fixture corpus exists (gate G1). Every ambiguous split found while writing
-`expected.json` files is added here as: the verbatim wording, the fixture id, the component
-list chosen, and the rule in one sentence.
+Every ambiguous split found while writing `expected.json` files: the wording, the fixture id,
+the component list chosen, and the rule in one sentence. The answers were AI-drafted (see
+`fixtures/PROVENANCE.md`), so each case below is a **proposal for the ratifier**, not a settled rule.
+
+### 2.1 Same mechanic, different rule per sport → one component per sport
+
+> "Foot : ton équipe mène de 2 buts … Basket : ton équipe mène de 20 points … Hockey-sur-glace : ton équipe mène de 3 buts"
+> — `daznbet.fr-2026-11-13-5`
+
+Chosen: three `early_payout` components, each with its own `trigger_condition`, `sport`, `markets`.
+**Proposed rule:** when one mechanic has a different trigger per sport, each sport is a component.
+
+### 2.2 Welcome offer with two different rewards → two components
+
+> "Ton 1er pari doublé … jusqu'à 50€ en BonusBets … Et profite également d'un cashback jusqu'à 50€"
+> — `daznbet.fr-2026-11-13-2`
+
+Chosen: `other` (first bet doubled) + `cashback` (stake milestones).
+**Proposed rule:** consistent with 1.1 — rewards with their own terms are separate components.
+
+### 2.3 "A or B" welcome choice → not representable
+
+> "a £20 Bingo Bonus or 50 Free Spins … plus a £10 Club Voucher" — `meccabingo.com-2026-11-13-4`
+
+Chosen: `welcome_bonus` (bingo) + `free_spins` (casino) + `other` (club voucher), with nothing
+marking that the first two are alternatives. **Open:** the model needs a way to say "one of".
+Related to 3.1 (tiers).
+
+### 2.4 Championship with free entry tickets → two components
+
+> "compete for your share of £675K … Get 10 Tickets FREE" — `meccabingo.com-2026-11-13-2`
+
+Chosen: `tournament` (prize pool) + `free_bingo_tickets` (10 tickets).
+**Proposed rule:** a free entry reward is its own component when it has its own terms.
+
+### 2.5 Tournament series with named events → one component
+
+> "198 tournaments … $2,000,000 guaranteed across the series" plus a table of six events
+> — `stake.com-2026-11-13-4`
+
+Chosen: one `tournament` component for the series; the events are its schedule.
+**Proposed rule:** scheduled events inside one series are not components unless each is claimable alone.
+
+### 2.6 Multi-mechanic campaign → one component per reward route
+
+> Weekly and monthly leaderboards, weekly draws, Grand Bonus Draw, missions, daily free tries
+> — `promos.www.adjarabet.am-2026-11-13-2`
+
+Chosen: two `leaderboard` + one `prize_draw`. Missions and free tries (which feed the draws) were
+not modelled. **Open:** whether qualifying mechanics (missions) are components or conditions.
+
+### 2.7 Tiered percentages → one component, percent omitted
+
+> Cashback 2% / 4% / 6% / 8% / 10% by activity level — `totogaming.am-2026-11-13-3`;
+> free bet 50% / 75% / 100% by lost selections — `vbet.com-2026-11-13-3`
+
+Chosen: one component each, percent omitted because it is not a single value. Same open question as 3.1.
 
 ---
 

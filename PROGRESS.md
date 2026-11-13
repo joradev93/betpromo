@@ -67,3 +67,22 @@ Notes:
 Open questions:
 - `docs/component-boundaries.md` §3: how tiers are represented; duration of a daily spin rate; whether page context counts as stating a vertical.
 Blocked on: G1 — capture 12–15 pages (≥5 operators, all 6 verticals, all 7 page patterns, ≥3 protected sites) with `pnpm capture`, then write `expected.json` by hand for each, including `human_count`. Then G2 — ratify `docs/component-boundaries.md`.
+
+## S01 — Domain model, capture tool, fixture corpus — 2026-11-13 17:30
+Status: done
+Acceptance: `pnpm verify:s01` → PASS (429 unit, 7 corpus; scorecard 0/365 fields, 0/119 types with the stub parser, as expected)
+Regression: `pnpm verify` → PASS (S00, S01)
+Built since the blocked entry:
+- Corpus captured (G1): 28 fixtures from 6 operators (vbet.com, totogaming.am, adjarabet.am incl. its promos iframe host, stake.com, daznbet.fr, meccabingo.com) — all 6 verticals, 6 of 7 page patterns (login-required not covered: adjarabet.am requires a verified account). Captured in the owner's Chrome, logged out.
+- `pnpm capture read`: writes `reading.md` (readable page text) and an empty `expected.draft.json` per fixture.
+- Ground truth: 28 `expected.json`, 105 promotions. **AI-drafted at the owner's request** (no gambling-promotions expert available), independently re-checked by a second AI pass (17 errors fixed), then checked one by one by the owner. Rules, per-fixture judgement calls and taxonomy gaps: `fixtures/PROVENANCE.md`.
+- Schema: `min_stake` added, `max_stake` made common (owner decision, `docs/taxonomy-changes.md`).
+- `docs/component-boundaries.md` §2: 7 split cases from the corpus, as proposals.
+Tests: 429 unit, 0 integration, 7 corpus, 0 e2e
+Notes:
+- Until a domain expert reviews the corpus, accuracy numbers measure agreement with the drafter, not true accuracy; S03 thresholds (G7) should not be treated as met on this corpus alone.
+- 28 of 119 components are `other`, mostly title-only list cards.
+Open questions:
+- G2: ratify `docs/component-boundaries.md` (3 open items in §3 and 7 proposals in §2) before S03 starts.
+- G7: confirm the S03/S04 thresholds.
+- Expert review of the corpus (remaining part of G1).

@@ -26,7 +26,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | Phase | Name | Owner | Depends on | Acceptance | Status |
 |---|---|---|---|---|---|
 | `S00` | Foundation and verify harness | agent | — | `pnpm verify:s00` | `done` |
-| `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `blocked` |
+| `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `done` |
 | `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `todo` |
 | `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `todo` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `todo` |

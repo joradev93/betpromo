@@ -4,6 +4,9 @@
  * Field names are exactly the taxonomy's. Kinds follow the S01 plan, table D1
  * (ratified 2026-11-13). Every field name has exactly one kind, defined once in
  * FIELD_KIND, so a field shared by several types cannot drift between them.
+ *
+ * Owner-approved additions beyond the taxonomy are listed in docs/taxonomy-changes.md
+ * (min_stake; max_stake made common).
  */
 import type { PromotionType } from './catalogue.ts';
 import type { FieldKind } from './field-kinds.ts';
@@ -23,6 +26,8 @@ export const FIELD_KIND = {
   recurrence: 'recurrence',
   recurrence_day: 'text',
   payout_form: 'payout_form',
+  min_stake: 'money',
+  max_stake: 'money',
 
   // percent
   match_percent: 'percent',
@@ -39,7 +44,6 @@ export const FIELD_KIND = {
   prize_pool: 'money',
   entry_cost: 'money',
   bonus_value: 'money',
-  max_stake: 'money',
   max_payout: 'money',
   max_refund: 'money',
   max_stake_covered: 'money',
@@ -149,7 +153,10 @@ export const FIELD_KIND = {
 
 export type FieldName = keyof typeof FIELD_KIND;
 
-/** Taxonomy "Common fields" that sit on the component, not the promotion (decision 26). */
+/**
+ * Taxonomy "Common fields" that sit on the component, not the promotion (decision 26),
+ * plus min_stake and max_stake (docs/taxonomy-changes.md).
+ */
 export const COMMON_COMPONENT_FIELD_NAMES = [
   'wagering_requirement',
   'wagering_applies_to',
@@ -163,6 +170,8 @@ export const COMMON_COMPONENT_FIELD_NAMES = [
   'recurrence',
   'recurrence_day',
   'payout_form',
+  'min_stake',
+  'max_stake',
 ] as const satisfies readonly FieldName[];
 export type CommonFieldName = (typeof COMMON_COMPONENT_FIELD_NAMES)[number];
 
