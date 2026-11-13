@@ -43,3 +43,27 @@ Notes:
 - `models.ts` lists the current Claude ids without assigning them to roles; S03 and S09 decide which role uses which model.
 - Not committed: commits need the repository owner's approval per change.
 Open questions: none
+
+## S01 — Domain model, capture tool, fixture corpus — 2026-11-13 14:10
+Status: blocked
+Acceptance: `pnpm verify:s01` → FAIL at step "corpus tests": `has at least one fixture (gate G1)`. Typecheck, lint, format and 413 S01-scoped unit tests pass; every other corpus test passes. `pnpm eval:corpus` runs and prints `0 fixtures — corpus is empty (gate G1)` (verified separately against a temporary corpus outside fixtures/: it prints a full scorecard).
+Regression: `pnpm verify` → PASS (S00)
+Built:
+- `packages/domain`: catalogue (7 verticals incl. `multi`, 5 products, 43 types, `activeTypes`: 26 / 27 / 17 live-only / 38 / 43); 19 field kinds with no coercion and no filler; field tables for all 43 types from the taxonomy; strict component schema (discriminated union, type/vertical rule, `other` with `unclassified_wording`); `parsePromotion` with derived `verticals`; `PromotionRecord`.
+- `packages/parser`: `Parser` type and `stubParser` (returns nothing).
+- `tools/capture`: bookmarklet (downloads a JSON bundle), `pnpm capture bookmarklet`, `pnpm capture import <file> [--notes]` writing `page.html` + `meta.json`, never `expected.json`, never overwriting.
+- `scripts/eval`: fixture loader (one bad fixture never hides another), scorer (field accuracy, type accuracy, raw_text coverage, confusion matrix, invented fields), `pnpm eval:corpus`.
+- Corpus layer: offline guard as a Vitest setup file for the corpus project; fixture validity tests.
+- Guard: nothing under `apps/` may reference the capture tool.
+- `docs/component-boundaries.md` — DRAFT, awaiting ratification (G2), with three open items.
+- `scripts/verify/steps.ts`: S01 acceptance steps.
+Tests: 408 unit (new in S01; 428 in the repo), 0 integration, 7 corpus (1 failing on G1 by design), 0 e2e
+Notes:
+- Answers from Jora before Task 1: Q1 add vertical `multi`; Q2 reject a type in a vertical outside its group (sports types allow `virtuals`); Q3 live-casino-only = 17 types; Q4 field kinds (D1) and D2–D6 approved.
+- Optional fields use Zod `exactOptional`: a key present with the value `undefined` is rejected like `null`.
+- Final review (fresh reviewer): fixed before hand-off — the scorer now validates parser output (`scoreParserOutput`, invalid output listed, never a crash) and compares text lists with multiplicity; the loader reports a blank or unreadable `page.html`; `pnpm capture import` warns about JWTs, emails, CSRF markers and secret-looking URL parameters (it never edits the page).
+- Every ruling made during execution, and the deferred minor findings, are in the S01 report to Jora.
+- Not committed: commits need Jora's approval per change.
+Open questions:
+- `docs/component-boundaries.md` §3: how tiers are represented; duration of a daily spin rate; whether page context counts as stating a vertical.
+Blocked on: G1 — capture 12–15 pages (≥5 operators, all 6 verticals, all 7 page patterns, ≥3 protected sites) with `pnpm capture`, then write `expected.json` by hand for each, including `human_count`. Then G2 — ratify `docs/component-boundaries.md`.

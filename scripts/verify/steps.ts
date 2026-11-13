@@ -36,4 +36,30 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'db'],
     },
   ],
+  S01: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label: 'unit tests (domain, parser, capture, eval, guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/domain',
+        'packages/parser',
+        'tools/capture',
+        'scripts/eval',
+        'tests/guards',
+      ],
+    },
+    {
+      label: 'corpus tests (offline, every fixture valid, at least one fixture)',
+      command: ['pnpm', 'test:corpus'],
+    },
+    { label: 'scorecard runs end to end', command: ['pnpm', 'eval:corpus'] },
+  ],
 };

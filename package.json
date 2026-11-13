@@ -38,7 +38,9 @@
     "verify:s10e": "tsx scripts/verify/cli.ts S10e",
     "verify:s11": "tsx scripts/verify/cli.ts S11",
     "verify:s12": "tsx scripts/verify/cli.ts S12",
-    "verify:s13": "tsx scripts/verify/cli.ts S13"
+    "verify:s13": "tsx scripts/verify/cli.ts S13",
+    "eval:corpus": "tsx scripts/eval/cli.ts",
+    "capture": "tsx tools/capture/src/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",
@@ -55,6 +57,10 @@
     "vitest": "^3.2"
   },
   "dependencies": {
-    "pg": "^8"
+    "@betpromo/capture": "workspace:^",
+    "@betpromo/domain": "workspace:^",
+    "@betpromo/parser": "workspace:^",
+    "pg": "^8",
+    "zod": "^4"
   }
 }

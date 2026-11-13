@@ -8,9 +8,21 @@ importers:
 
   .:
     dependencies:
+      '@betpromo/capture':
+        specifier: workspace:^
+        version: link:tools/capture
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:packages/domain
+      '@betpromo/parser':
+        specifier: workspace:^
+        version: link:packages/parser
       pg:
         specifier: ^8
         version: 8.23.1
+      zod:
+        specifier: ^4
+        version: 4.6.7
     devDependencies:
       '@eslint/js':
         specifier: ^9
@@ -59,15 +71,30 @@ importers:
 
   packages/compliance: {}
 
-  packages/domain: {}
+  packages/domain:
+    dependencies:
+      zod:
+        specifier: ^4
+        version: 4.6.7
 
   packages/identity: {}
 
   packages/manifest: {}
 
-  packages/parser: {}
+  packages/parser:
+    dependencies:
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../domain
 
-  tools/capture: {}
+  tools/capture:
+    dependencies:
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../../packages/domain
+      zod:
+        specifier: ^4
+        version: 4.6.7
 
 packages:
 
@@ -411,6 +438,11 @@ packages:
   '@rollup/rollup-win32-ia32-msvc@4.68.3':
     resolution: {integrity: sha512-Y/4tApNVrMUYWbAHsyRWJgwuuJOfhTNhA2B04Xpa6+G9btkPZ9kU3XagUKzPTwF3hg36NpQk748JsnoTVho67Q==}
     cpu: [ia32]
+    os: [win32]
+
+  '@rollup/rollup-win32-x64-gnu@4.68.3':
+    resolution: {integrity: sha512-i2vH/OA5BcW+TdNg12ZTRC4rn+vILaPMP9CvHqnv+QEpMjBHGGNLo4k4EnEqzjYvTD6x1Xark9WhsQbH4bTzUQ==}
+    cpu: [x64]
     os: [win32]
 
   '@rollup/rollup-win32-x64-msvc@4.68.3':
@@ -1139,6 +1171,9 @@ packages:
     resolution: {integrity: sha512-rVksvsnNCdJ/ohGc6xgPwyN8eheCxsiLM8mxuE/t/mOVqJewPuO1miLpTHQiRgTKCLexL4MeAFVagts7HmNZ2Q==}
     engines: {node: '>=10'}
 
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
+
 snapshots:
 
   '@esbuild/aix-ppc64@0.28.2':
@@ -1357,6 +1392,9 @@ snapshots:
     optional: true
 
   '@rollup/rollup-win32-ia32-msvc@4.68.3':
+    optional: true
+
+  '@rollup/rollup-win32-x64-gnu@4.68.3':
     optional: true
 
   '@rollup/rollup-win32-x64-msvc@4.68.3':
@@ -1940,6 +1978,7 @@ snapshots:
       '@rollup/rollup-openharmony-arm64': 4.68.3
       '@rollup/rollup-win32-arm64-msvc': 4.68.3
       '@rollup/rollup-win32-ia32-msvc': 4.68.3
+      '@rollup/rollup-win32-x64-gnu': 4.68.3
       '@rollup/rollup-win32-x64-msvc': 4.68.3
       fsevents: 2.3.3
 
@@ -2109,3 +2148,5 @@ snapshots:
   xtend@4.0.2: {}
 
   yocto-queue@0.1.0: {}
+
+  zod@4.6.7: {}

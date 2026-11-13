@@ -112,6 +112,18 @@ describe('runPhases', () => {
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });
+
+  it('defines S01 acceptance: static checks, unit tests, corpus tests, then the scorecard', () => {
+    const commands = (PHASE_STEPS['S01'] ?? []).map((s) => s.command.join(' '));
+    expect(commands).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm exec vitest run --project unit packages/domain packages/parser tools/capture scripts/eval tests/guards',
+      'pnpm test:corpus',
+      'pnpm eval:corpus',
+    ]);
+  });
 });
 
 describe('formatSummary', () => {

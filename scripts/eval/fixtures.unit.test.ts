@@ -1,0 +1,163 @@
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { loadFixtures } from './fixtures.ts';
+
+const META = {
+  url: 'https://www.vbet.am/hy/promotions',
+  captured_at: '2026-11-13T09:00:00.000Z',
+  viewport: { width: 1440, height: 900 },
+};
+
+const EXPECTED = {
+  human_count: 1,
+  promotions: [
+    {
+      name: 'Cashback',
+      raw_text: '10% back on net losses',
+      components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
+    },
+  ],
+};
+
+let root: string;
+
+function writeFixture(
+  id: string,
+  files: { html?: string; meta?: string; expected?: string } = {},
+): void {
+  const dir = join(root, id);
+  mkdirSync(dir, { recursive: true });
+  const all = {
+    html: '<!doctype html><p>Cashback</p>',
+    meta: JSON.stringify(META),
+    expected: JSON.stringify(EXPECTED),
+    ...files,
+  };
+  if (all.html !== '') writeFileSync(join(dir, 'page.html'), all.html);
+  if (all.meta !== '') writeFileSync(join(dir, 'meta.json'), all.meta);
+  if (all.expected !== '') writeFileSync(join(dir, 'expected.json'), all.expected);
+}
+
+beforeEach(() => {
+  root = mkdtempSync(join(tmpdir(), 'betpromo-fixtures-'));
+});
+
+afterEach(() => {
+  rmSync(root, { recursive: true, force: true });
+});
+
+describe('loadFixtures', () => {
+  it('loads a valid fixture with parsed promotions and derived verticals', () => {
+    writeFixture('vbet.am-2026-11-13');
+    const { fixtures, problems } = loadFixtures(root);
+
+    expect(problems).toEqual([]);
+    expect(fixtures).toHaveLength(1);
+    const [f] = fixtures;
+    expect(f?.id).toBe('vbet.am-2026-11-13');
+    expect(f?.html).toContain('Cashback');
+    expect(f?.meta.url).toBe(META.url);
+    expect(f?.expected.human_count).toBe(1);
+    expect(f?.expected.promotions[0]?.verticals).toEqual(['sports']);
+  });
+
+  it('returns nothing and no problems for an empty corpus', () => {
+    expect(loadFixtures(root)).toEqual({ fixtures: [], problems: [] });
+  });
+
+  it('reports a missing expected.json, naming the fixture', () => {
+    writeFixture('vbet.am-2026-11-13', { expected: '' });
+    const { fixtures, problems } = loadFixtures(root);
+    expect(fixtures).toEqual([]);
+    expect(problems).toEqual([
+      { id: 'vbet.am-2026-11-13', reason: expect.stringContaining('expected.json') },
+    ]);
+  });
+
+  it('reports every missing file in one problem', () => {
+    writeFixture('vbet.am-2026-11-13', { html: '', meta: '' });
+    const [p] = loadFixtures(root).problems;
+    expect(p?.reason).toContain('page.html');
+    expect(p?.reason).toContain('meta.json');
+  });
+
+  it('reports malformed JSON', () => {
+    writeFixture('vbet.am-2026-11-13', { expected: '{ not json' });
+    const [p] = loadFixtures(root).problems;
+    expect(p).toEqual({
+      id: 'vbet.am-2026-11-13',
+      reason: expect.stringContaining('expected.json'),
+    });
+  });
+
+  it('reports a schema-invalid promotion with its path', () => {
+    const bad = {
+      ...EXPECTED,
+      promotions: [{ ...EXPECTED.promotions[0], min_deposit: '20' }],
+    };
+    writeFixture('vbet.am-2026-11-13', { expected: JSON.stringify(bad) });
+    const [p] = loadFixtures(root).problems;
+    expect(p?.id).toBe('vbet.am-2026-11-13');
+    expect(p?.reason).toContain('min_deposit');
+  });
+
+  it('reports a missing human_count', () => {
+    writeFixture('vbet.am-2026-11-13', {
+      expected: JSON.stringify({ promotions: EXPECTED.promotions }),
+    });
+    expect(loadFixtures(root).problems[0]?.reason).toContain('human_count');
+  });
+
+  it('reports a blank page.html (review finding 3)', () => {
+    writeFixture('vbet.am-2026-11-13', { html: '   \n' });
+    expect(loadFixtures(root).problems).toEqual([
+      { id: 'vbet.am-2026-11-13', reason: expect.stringContaining('page.html') },
+    ]);
+  });
+
+  it('reports an unreadable page.html instead of crashing (review finding 3)', () => {
+    writeFixture('a.com-2026-11-13', { html: '' });
+    mkdirSync(join(root, 'a.com-2026-11-13', 'page.html'));
+    writeFixture('b.com-2026-11-13');
+    const { fixtures, problems } = loadFixtures(root);
+    expect(fixtures.map((f) => f.id)).toEqual(['b.com-2026-11-13']);
+    expect(problems).toEqual([
+      { id: 'a.com-2026-11-13', reason: expect.stringContaining('page.html') },
+    ]);
+  });
+
+  it('reports an invalid meta.json', () => {
+    writeFixture('vbet.am-2026-11-13', { meta: JSON.stringify({ ...META, url: '/promotions' }) });
+    expect(loadFixtures(root).problems[0]?.reason).toContain('meta.json');
+  });
+
+  it('reports a directory whose name is not <domain>-<YYYY-MM-DD>', () => {
+    writeFixture('vbet-promos');
+    expect(loadFixtures(root).problems).toEqual([
+      { id: 'vbet-promos', reason: expect.stringContaining('<domain>-<YYYY-MM-DD>') },
+    ]);
+  });
+
+  it('accepts the -2 suffix for a second capture on one day (D4)', () => {
+    writeFixture('vbet.am-2026-11-13-2');
+    expect(loadFixtures(root).problems).toEqual([]);
+  });
+
+  it('does not let one bad fixture hide a good one', () => {
+    writeFixture('a.com-2026-11-13', { expected: '{' });
+    writeFixture('b.com-2026-11-13');
+    const { fixtures, problems } = loadFixtures(root);
+    expect(fixtures.map((f) => f.id)).toEqual(['b.com-2026-11-13']);
+    expect(problems.map((p) => p.id)).toEqual(['a.com-2026-11-13']);
+  });
+
+  it('ignores probe/, hidden directories and loose files', () => {
+    mkdirSync(join(root, 'probe'));
+    writeFileSync(join(root, 'probe', 'verdicts.md'), '# verdicts');
+    mkdirSync(join(root, '.cache'));
+    writeFileSync(join(root, 'README.md'), 'notes');
+    expect(loadFixtures(root)).toEqual({ fixtures: [], problems: [] });
+  });
+});

@@ -40,6 +40,8 @@ export default defineConfig({
           include: ['**/*.corpus.test.ts'],
           exclude,
           environment: 'node',
+          // Offline: every outbound network path throws (tests/corpus/network.corpus.test.ts).
+          setupFiles: ['tests/corpus/no-network.setup.ts'],
         },
       },
     ],

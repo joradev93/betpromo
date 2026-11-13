@@ -41,6 +41,22 @@ export default tseslint.config(
     },
   },
   {
+    // Runs inside a web page as a bookmarklet.
+    files: ['tools/capture/bookmarklet.js'],
+    languageOptions: {
+      sourceType: 'script',
+      globals: {
+        location: 'readonly',
+        document: 'readonly',
+        innerWidth: 'readonly',
+        innerHeight: 'readonly',
+        Blob: 'readonly',
+        URL: 'readonly',
+        setTimeout: 'readonly',
+      },
+    },
+  },
+  {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', 'e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': ['error', focusedOrDisabledTest, focusedOrDisabledAlias],
