@@ -10,12 +10,13 @@ export type PhaseResult =
 
 /**
  * Runs phases in order. Stops at the first failing phase; later phases are reported
- * as "not run", never as passed.
+ * as "not run", never as passed. Live-only steps run only with `includeLive`.
  */
 export function runPhases(
   phases: readonly Phase[],
   stepsFor: (id: string) => readonly Step[] | undefined,
   runStep: StepRunner,
+  options: { readonly includeLive?: boolean } = {},
 ): PhaseResult[] {
   const results: PhaseResult[] = [];
   let failed = false;
@@ -26,7 +27,9 @@ export function runPhases(
       continue;
     }
 
-    const steps = stepsFor(phase.id);
+    const steps = stepsFor(phase.id)?.filter(
+      (s) => options.includeLive === true || s.liveOnly !== true,
+    );
     if (steps === undefined || steps.length === 0) {
       results.push({
         phase,

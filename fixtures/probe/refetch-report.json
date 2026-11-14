@@ -1,0 +1,95 @@
+{
+  "ranAt": "2026-11-14T11:48:35.313Z",
+  "results": [
+    {
+      "site": "vbet.am",
+      "level": "list",
+      "method": "GET",
+      "url": "https://go-cms.vbet.am/api/public/v1/arm/partners/1/promotions?paginate=1&limit=100&use_webp=1&platform=0&exclude=content&with_meta=1&country=AM",
+      "status": 200,
+      "ok": true,
+      "detail": "57 items with title"
+    },
+    {
+      "site": "vbet.am",
+      "level": "item",
+      "method": "GET",
+      "url": "https://go-cms.vbet.am/api/public/v1/arm/partners/1/promotions/1094451?use_webp=1&platform=0&with_meta=1&country=AM",
+      "status": 200,
+      "ok": true,
+      "detail": "1 items with content"
+    },
+    {
+      "site": "totogaming.am",
+      "level": "list",
+      "method": "POST",
+      "url": "https://totogaming.am/NewsPromo/GetData",
+      "status": 200,
+      "ok": true,
+      "detail": "12 items with Title"
+    },
+    {
+      "site": "totogaming.am",
+      "level": "item",
+      "method": "GET",
+      "url": "https://totogaming.am/hy/sections/promotion/cashbacksport",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    },
+    {
+      "site": "adjarabet.am",
+      "level": "list",
+      "method": "POST",
+      "url": "https://api-gw.adjarabet.am/k8s/promotion",
+      "status": 200,
+      "ok": true,
+      "detail": "4 items with title"
+    },
+    {
+      "site": "adjarabet.am",
+      "level": "item",
+      "method": "GET",
+      "url": "https://promos.www.adjarabet.am/turbo-start/?lang=en&device=desktop",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    },
+    {
+      "site": "meccabingo.com",
+      "level": "list",
+      "method": "GET",
+      "url": "https://www.meccabingo.com/promotions",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    },
+    {
+      "site": "meccabingo.com",
+      "level": "item",
+      "method": "GET",
+      "url": "https://www.meccabingo.com/promotions/mb-bingoblizzard-lo",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    },
+    {
+      "site": "daznbet.fr",
+      "level": "list",
+      "method": "GET",
+      "url": "https://www.daznbet.fr/promotions",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    },
+    {
+      "site": "daznbet.fr",
+      "level": "item",
+      "method": "GET",
+      "url": "https://www.daznbet.fr/offre-de-bienvenue",
+      "status": 200,
+      "ok": true,
+      "detail": "all 2 markers found"
+    }
+  ]
+}

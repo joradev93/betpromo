@@ -1,6 +1,6 @@
 /**
  * pnpm verify          every phase marked `done` in docs/05-execution-plan.md, in order
- * pnpm verify:sNN      one phase's acceptance, whatever its status
+ * pnpm verify:sNN      one phase's acceptance, whatever its status, including live-only steps
  */
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
@@ -40,6 +40,9 @@ if (requested === undefined) {
 }
 
 console.log(`Verifying: ${phases.map((p) => p.id).join(', ')}`);
-const results = runPhases(phases, (id) => PHASE_STEPS[id], runStep);
+// A single phase runs its live-network steps too; the full regression stays offline.
+const results = runPhases(phases, (id) => PHASE_STEPS[id], runStep, {
+  includeLive: requested !== undefined,
+});
 console.log(`\n${formatSummary(results)}`);
 process.exit(allPassed(results) ? 0 : 1);

@@ -101,3 +101,20 @@ Notes:
 Open questions:
 - G7: confirm the S03/S04 thresholds.
 - Expert review of the corpus and of the G2 rules.
+
+## S02 — Cascade probe — 2026-11-14
+Status: done
+Acceptance: `pnpm verify:s02` → PASS (live re-fetch 10/10 OK; verdicts complete; 32 unit tests)
+Regression: `pnpm verify` → PASS (S00, S01, S02; S02 runs its offline steps only)
+Built:
+- `fixtures/probe/verdicts.md`: 11 verdicts over 6 sites (vbet.am, totogaming.am, adjarabet.am, meccabingo.com, daznbet.fr at both levels; stake.com list). Lists: 3 `endpoint`, 2 `ssr`, 1 `browser`. Items: 1 `endpoint`, 4 `ssr`.
+- Headline: **5 of 6 list pages fetchable server-side without a browser (83%)**. No `ssr`/`endpoint` verdict needs a cookie, token or signature.
+- `fixtures/probe/requests.json` + `scripts/probe/` (throwaway): re-fetches each `ssr`/`endpoint` verdict with a plain request, 4 s apart, and saves `fixtures/probe/refetch-report.json`; `check` validates the verdicts file against the saved report offline.
+- Verify harness: steps can be `liveOnly`. They run in `pnpm verify:sNN` only; the full `pnpm verify` stays offline (owner's choice).
+Notes:
+- Measured by an agent in the owner's Chrome plus `curl` from the owner's Mac in Armenia; the owner passed Stake's Cloudflare human check (the agent does not solve CAPTCHAs) and confirmed every verdict.
+- Endpoint JSON mixes named fields (title, dates) with HTML blobs (terms): S03 still needs the parser for terms, but list identity can come from named fields.
+- Egress matters per site (G6): daznbet.fr blocks US IPs, Armenian sites block non-Armenian IPs, Armenian DNS blocks stake.com.
+Open questions:
+- G6 for S08: per-competitor egress (IP country and DNS).
+- G7: confirm the S03/S04 thresholds.

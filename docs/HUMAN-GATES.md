@@ -41,6 +41,8 @@ It does not simulate, mock or invent its way past them.
 
 **Needed:** 5 sites × 2 levels. Record verdicts in `fixtures/probe/verdicts.md`.
 
+**Status 2026-11-14:** done. 6 sites measured from the owner's Mac in Armenia (an agent drove the owner's Chrome and repeated each request with `curl`; the owner passed the one human check and confirmed every verdict). 5 sites at both levels plus stake.com list. Headline: 5 of 6 list pages fetchable without a browser.
+
 ---
 
 ## G4 — Extension against real sites · blocks S07
@@ -70,6 +72,8 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 **Why:** first measurement, 2026-08-25 — see `fixtures/probe/verdicts.md`. Two of three named Armenian target sites refuse requests from outside the country outright (HTTP 451, "cannot detect which country you are trying to access from"). This is **geography, not bot detection**, and no manifest quality fixes it.
 
 **Needed:** a decision from the human — regional egress (VPS or proxy in an allowed country) for the server-side fetcher, or accept that in-country sites are extension-only. Cheap and deterministic to solve, unlike antibot fingerprinting, but it must be solved before S08 can be measured honestly.
+
+**Status 2026-11-14:** resolved for S02 (the probe ran from Armenia). Still open for S08. The probe showed that allowed countries differ per site (daznbet.fr refuses a US IP; the Armenian sites refuse non-Armenian IPs) and that the egress network itself can block (Armenian DNS blocks stake.com). Egress — IP country and DNS — must be configurable per competitor, not one route for all. See `fixtures/probe/verdicts.md`, "Network observations".
 
 ---
 

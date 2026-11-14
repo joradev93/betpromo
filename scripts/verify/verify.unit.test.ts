@@ -109,6 +109,43 @@ describe('runPhases', () => {
     expect(results[0]).toMatchObject({ outcome: 'fail' });
   });
 
+  const live = (label: string): Step => ({ label, command: ['true'], liveOnly: true });
+
+  it('skips live-only steps unless live steps are included', () => {
+    const ran: string[] = [];
+    const record = (s: Step) => {
+      ran.push(s.label);
+      return true;
+    };
+    runPhases(phases.slice(0, 1), () => [live('net'), step('offline')], record);
+    expect(ran).toEqual(['offline']);
+    ran.length = 0;
+    runPhases(phases.slice(0, 1), () => [live('net'), step('offline')], record, {
+      includeLive: true,
+    });
+    expect(ran).toEqual(['net', 'offline']);
+  });
+
+  it('fails a phase whose only steps are live-only when live steps are skipped', () => {
+    const results = runPhases(
+      phases.slice(0, 1),
+      () => [live('net')],
+      () => true,
+    );
+    expect(results[0]).toMatchObject({ outcome: 'fail' });
+  });
+
+  it('defines S02 acceptance: a live re-fetch, then offline checks of the recorded result', () => {
+    const steps = PHASE_STEPS['S02'] ?? [];
+    expect(steps[0]).toMatchObject({ liveOnly: true });
+    expect(steps[0]?.command.join(' ')).toBe('pnpm exec tsx scripts/probe/cli.ts refetch');
+    expect(steps.slice(1).map((s) => s.command.join(' '))).toEqual([
+      'pnpm exec tsx scripts/probe/cli.ts check',
+      'pnpm exec vitest run --project unit scripts/probe scripts/verify',
+    ]);
+    expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });

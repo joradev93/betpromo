@@ -6,6 +6,12 @@
 export interface Step {
   readonly label: string;
   readonly command: readonly [string, ...string[]];
+  /**
+   * Needs the live network (real competitor sites). Runs only when the phase is verified on
+   * its own (`pnpm verify:sNN`), never in the full `pnpm verify` regression, which must stay
+   * offline and deterministic. A phase must also have offline steps (see runPhases).
+   */
+  readonly liveOnly?: true;
 }
 
 export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
@@ -61,5 +67,29 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', 'test:corpus'],
     },
     { label: 'scorecard runs end to end', command: ['pnpm', 'eval:corpus'] },
+  ],
+  S02: [
+    {
+      label: 're-fetch every ssr/endpoint verdict from this machine (live network, VPN off)',
+      command: ['pnpm', 'exec', 'tsx', 'scripts/probe/cli.ts', 'refetch'],
+      liveOnly: true,
+    },
+    {
+      label: 'verdicts complete, headline matches, every re-fetch passed in the saved report',
+      command: ['pnpm', 'exec', 'tsx', 'scripts/probe/cli.ts', 'check'],
+    },
+    {
+      label: 'unit tests (probe check, verify harness)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'scripts/probe',
+        'scripts/verify',
+      ],
+    },
   ],
 };
