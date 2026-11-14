@@ -1,0 +1,116 @@
+{
+  "fixtureId": "promos.www.adjarabet.am-2026-11-13-3",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "06bc2fa6055639d3a63d324a2bba0655fc485f933b540ae90adacea5afdc6626",
+  "inputHash": "b75eeb4e215c424cee49d7cce7531b65f3ae5bbc1c8e33f68a098678bd5ad7b5",
+  "createdAt": "2026-11-14T18:49:55.254Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "MAXX",
+      "raw_text": "To participate in the promotion please log in or register\nPlay eligible games and aim for the highest multiplier (x)! Minimum bet: 100 AMD.\niPhone 18 Pro — or change it for\n578,000 AMD\nHow Multiplier (x) Works\nYour Multiplier shows how many times your win beats your bet.\nFormula:\nx = Win ÷ Bet\nCounted: Only x > 1 (you must win more than you bet).\nExample:\nBet 1,000 AMD, Win 2,000 AMD → 2x.\nIn case of a Bonus Buy:\nX = Winnings ÷ Bonus-Buy cost\nLeaderboard will be updated in every 1 hour\nTERMS & CONDITIONS\nWHAT IS THE “MAXX” PROMO\nIn this new promotion Participants should make eligible bets in eligible slots, where every eligible bet multiplier has a chance to appear in the leaderboard. Only the top 10 highest multipliers will appear on the leaderboard. To qualify for prizes, participants must place a minimum bet of 100 AMD on eligible slot games and rank among the top 10 on the leaderboard.\nHOW TO EARN PRIZE?\nFor the purpose of this promotion, the minimum eligible wager amount per spin in the eligible games is 100 AMD (which may differ from the minimum wager amount set forth in the webpage’s Terms and Conditions). For clarity, only wagers of at least 100 AMD placed on eligible games will participate in the promotion.\nOnly the top 10 highest multipliers will appear on the leaderboard. The leaderboard updates automatically every 1 hour. Whenever a player achieves a higher multiplier than before, their position is updated accordingly.\nFor the purpose of this promotion, the multiplier is calculated in accordance with the following formula:\n*/+Multiplier = Won amount ÷ Bet amount\nDuring the 6 days of the promotion, the top 10 recorded results (multipliers) that appear on the leaderboard will receive winnings from the announced prize pool. Prizes are awarded according to the table below:\nPosition - Winning\n1 - iPhone 18 Pro/578.000 AMD\n2 - 400.000 AMD\n3 - 350.000 AMD\nPARTICIPATION RULES\nPromo is valid for verified eligible Participants of Adjarabet.am.\nPromo is available for both Desktop and Mobile versions of the site.\nParticipants should opt-in to take part in the promo․\nWHAT GAMES ARE ELIGIBLE?\nAll slot games, Crash games and Galaxsys games are eligible during the promo excluding the following games:\nWHAT ARE THE DATES?\nThe promo is composed of 5 phases.\nThe first phase starts on November 1, 2026 and concludes on November 7, 2026. The last bet calculation will end on November 6, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\nThe second phase starts on November 7, 2026 and concludes on November 13, 2026. The last bet calculation will end on November 12, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\nThe third phase starts on November 13, 2026 and concludes on November 19, 2026. The last bet calculation will end on November 18, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\nThe fourth phase starts on November 19, 2026 and concludes on November 25, 2026. The last bet calculation will end on November 24, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\nThe fifth phase starts on November 25, 2026 and concludes on November 30, 2026. The last bet calculation will end on November 29, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\n4 - 275.000 AMD\n5 - 225.000 AMD\n6 - 200.000 AMD\n7 - 175.000 AMD\n8 - 150.000 AMD\n9 - 125.000 AMD\n10 - 100.000 AMD\nWHEN DO I RECEIVE THE PRIZE?\nNon-tangible winnings of the promo will be awarded within 24 hours.\nTangible winnings of the promo – iPhone 17 Pro, will be awarded within 3 months after the end of the promo.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "make eligible bets in eligible slots"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "rank among the top 10 on the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "will receive winnings from the announced prize pool"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "1 - iPhone 18 Pro/578.000 AMD"
+            }
+          },
+          "eligible_games": [
+            "All slot games, Crash games and Galaxsys games are eligible during the promo excluding the following games:"
+          ],
+          "min_stake": 100,
+          "duration_days": 6,
+          "places_paid": 10,
+          "scoring_mechanic": "*/+Multiplier = Won amount ÷ Bet amount",
+          "levels": [
+            {
+              "condition": "1",
+              "prize": "iPhone 18 Pro/578.000 AMD"
+            },
+            {
+              "condition": "2",
+              "prize": "400.000 AMD"
+            },
+            {
+              "condition": "3",
+              "prize": "350.000 AMD"
+            },
+            {
+              "condition": "4",
+              "prize": "275.000 AMD"
+            },
+            {
+              "condition": "5",
+              "prize": "225.000 AMD"
+            },
+            {
+              "condition": "6",
+              "prize": "200.000 AMD"
+            },
+            {
+              "condition": "7",
+              "prize": "175.000 AMD"
+            },
+            {
+              "condition": "8",
+              "prize": "150.000 AMD"
+            },
+            {
+              "condition": "9",
+              "prize": "125.000 AMD"
+            },
+            {
+              "condition": "10",
+              "prize": "100.000 AMD"
+            }
+          ]
+        }
+      ],
+      "currency": "AMD",
+      "starts_on": "2026-11-01",
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 5376,
+        "output_tokens": 3267,
+        "cache_read_input_tokens": 7921,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"MAXX\",\"raw_text\":\"To participate in the promotion please log in or register\\nPlay eligible games and aim for the highest multiplier (x)! Minimum bet: 100 AMD.\\niPhone 18 Pro — or change it for\\n578,000 AMD\\nHow Multiplier (x) Works\\nYour Multiplier shows how many times your win beats your bet.\\nFormula:\\nx = Win ÷ Bet\\nCounted: Only x > 1 (you must win more than you bet).\\nExample:\\nBet 1,000 AMD, Win 2,000 AMD → 2x.\\nIn case of a Bonus Buy:\\nX = Winnings ÷ Bonus-Buy cost\\nLeaderboard will be updated in every 1 hour\\nTERMS & CONDITIONS\\nWHAT IS THE “MAXX” PROMO\\nIn this new promotion Participants should make eligible bets in eligible slots, where every eligible bet multiplier has a chance to appear in the leaderboard. Only the top 10 highest multipliers will appear on the leaderboard. To qualify for prizes, participants must place a minimum bet of 100 AMD on eligible slot games and rank among the top 10 on the leaderboard.\\nHOW TO EARN PRIZE?\\nFor the purpose of this promotion, the minimum eligible wager amount per spin in the eligible games is 100 AMD (which may differ from the minimum wager amount set forth in the webpage’s Terms and Conditions). For clarity, only wagers of at least 100 AMD placed on eligible games will participate in the promotion.\\nOnly the top 10 highest multipliers will appear on the leaderboard. The leaderboard updates automatically every 1 hour. Whenever a player achieves a higher multiplier than before, their position is updated accordingly.\\nFor the purpose of this promotion, the multiplier is calculated in accordance with the following formula:\\n*/+Multiplier = Won amount ÷ Bet amount\\nDuring the 6 days of the promotion, the top 10 recorded results (multipliers) that appear on the leaderboard will receive winnings from the announced prize pool. Prizes are awarded according to the table below:\\nPosition - Winning\\n1 - iPhone 18 Pro/578.000 AMD\\n2 - 400.000 AMD\\n3 - 350.000 AMD\\n4 - 275.000 AMD\\n5 - 225.000 AMD\\n6 - 200.000 AMD\\n7 - 175.000 AMD\\n8 - 150.000 AMD\\n9 - 125.000 AMD\\n10 - 100.000 AMD\\nPARTICIPATION RULES\\nPromo is valid for verified eligible Participants of Adjarabet.am.\\nPromo is available for both Desktop and Mobile versions of the site.\\nParticipants should opt-in to take part in the promo․\\nWHAT GAMES ARE ELIGIBLE?\\nAll slot games, Crash games and Galaxsys games are eligible during the promo excluding the following games:\\nWHAT ARE THE DATES?\\nThe promo is composed of 5 phases.\\nThe first phase starts on November 1, 2026 and concludes on November 7, 2026. The last bet calculation will end on November 6, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\\nThe second phase starts on November 7, 2026 and concludes on November 13, 2026. The last bet calculation will end on November 12, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\\nThe third phase starts on November 13, 2026 and concludes on November 19, 2026. The last bet calculation will end on November 18, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\\nThe fourth phase starts on November 19, 2026 and concludes on November 25, 2026. The last bet calculation will end on November 24, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\\nThe fifth phase starts on November 25, 2026 and concludes on November 30, 2026. The last bet calculation will end on November 29, 2026 at 23:59:59. Winnings will be awarded within 24 hours.\\nWHEN DO I RECEIVE THE PRIZE?\\nNon-tangible winnings of the promo will be awarded within 24 hours.\\nTangible winnings of the promo – iPhone 17 Pro, will be awarded within 3 months after the end of the promo.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\",\\\"starts_on\\\":\\\"2026-11-01\\\",\\\"ends_on\\\":\\\"2026-11-30\\\"}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"make eligible bets in eligible slots\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"rank among the top 10 on the leaderboard\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"will receive winnings from the announced prize pool\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"1 - iPhone 18 Pro/578.000 AMD\"},\"fields\":\"{\\\"min_stake\\\":100,\\\"places_paid\\\":10,\\\"duration_days\\\":6,\\\"scoring_mechanic\\\":\\\"*/+Multiplier = Won amount ÷ Bet amount\\\",\\\"eligible_games\\\":[\\\"All slot games, Crash games and Galaxsys games are eligible during the promo excluding the following games:\\\"],\\\"levels\\\":[{\\\"condition\\\":\\\"1\\\",\\\"prize\\\":\\\"iPhone 18 Pro/578.000 AMD\\\"},{\\\"condition\\\":\\\"2\\\",\\\"prize\\\":\\\"400.000 AMD\\\"},{\\\"condition\\\":\\\"3\\\",\\\"prize\\\":\\\"350.000 AMD\\\"},{\\\"condition\\\":\\\"4\\\",\\\"prize\\\":\\\"275.000 AMD\\\"},{\\\"condition\\\":\\\"5\\\",\\\"prize\\\":\\\"225.000 AMD\\\"},{\\\"condition\\\":\\\"6\\\",\\\"prize\\\":\\\"200.000 AMD\\\"},{\\\"condition\\\":\\\"7\\\",\\\"prize\\\":\\\"175.000 AMD\\\"},{\\\"condition\\\":\\\"8\\\",\\\"prize\\\":\\\"150.000 AMD\\\"},{\\\"condition\\\":\\\"9\\\",\\\"prize\\\":\\\"125.000 AMD\\\"},{\\\"condition\\\":\\\"10\\\",\\\"prize\\\":\\\"100.000 AMD\\\"}]}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0442141
+}

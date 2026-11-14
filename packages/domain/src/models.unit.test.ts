@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { MODELS, PARSER_MODEL, PRICES, costUsd } from './models.ts';
 
 describe('model roles and prices', () => {
-  it('uses the balanced model for the parser (owner decision D2)', () => {
-    expect(PARSER_MODEL).toBe(MODELS.sonnet);
+  it('uses the highest-capability model for the parser (owner decision 7 of the logic design)', () => {
+    expect(PARSER_MODEL).toBe(MODELS.opus);
   });
 
   it('has a price for every model', () => {

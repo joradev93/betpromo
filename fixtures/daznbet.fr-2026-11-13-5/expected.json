@@ -8,10 +8,6 @@
         {
           "vertical": "sports",
           "logic": {
-            "attaches_to": {
-              "value": "single_bet",
-              "evidence": "le pari qui paie ta sélection"
-            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 2 buts"
@@ -30,10 +26,6 @@
         {
           "vertical": "sports",
           "logic": {
-            "attaches_to": {
-              "value": "single_bet",
-              "evidence": "le pari qui paie ta sélection"
-            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 20 points"
@@ -52,10 +44,6 @@
         {
           "vertical": "sports",
           "logic": {
-            "attaches_to": {
-              "value": "single_bet",
-              "evidence": "le pari qui paie ta sélection"
-            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 3 buts"

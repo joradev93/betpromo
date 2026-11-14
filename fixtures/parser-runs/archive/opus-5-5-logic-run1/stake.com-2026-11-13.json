@@ -1,0 +1,281 @@
+{
+  "fixtureId": "stake.com-2026-11-13",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "06bc2fa6055639d3a63d324a2bba0655fc485f933b540ae90adacea5afdc6626",
+  "inputHash": "b8fbb372a4341d9628bb73fd022a75727dcd829fc80047a16e8f55a7c6e134ea",
+  "createdAt": "2026-11-14T17:50:21.819Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Stream Fighters 5 Refund",
+      "raw_text": "Stream Fighters 5 Refund\nLose your first Stream Fighters 5 bet and get up to $10 back as a bonus!\nEnds at 3:00 AM 11/15/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "Lose your first Stream Fighters 5 bet"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "Refund"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "as a bonus"
+            }
+          },
+          "max_refund": 10
+        }
+      ],
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Jacked Poker Series",
+      "raw_text": "Jacked Poker Series\n$2,000,000 guaranteed across the series!\nEnds at 4:59 PM 11/30/2026",
+      "components": [
+        {
+          "vertical": "poker",
+          "logic": {},
+          "prize_pool": 2000000
+        }
+      ],
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "poker"
+      ]
+    },
+    {
+      "name": "RO-KO Special - Odds Boost",
+      "raw_text": "RO-KO Special - Odds Boost\n50% boosted odds on Kohli or Rohit.\nEnds at 4:59 PM 11/15/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "on Kohli or Rohit"
+            },
+            "effect": {
+              "value": "better_odds",
+              "evidence": "50% boosted odds"
+            }
+          },
+          "boost_percent": 50,
+          "selection": "Kohli or Rohit"
+        }
+      ],
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "LoL Worlds - Odds Boost",
+      "raw_text": "LoL Worlds - Odds Boost\nBoosted odds on every match!\nEnds at 3:00 AM 11/15/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Boosted odds"
+            }
+          },
+          "selection": "every match"
+        }
+      ],
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Stake's Candy Swipe Mania",
+      "raw_text": "Stake's Candy Swipe Mania\nJoin Stake's Candy Swipe Matchwin™ Raffle for shot at a share of $50,000!\nEnds at 4:59 PM 11/26/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "draw",
+              "evidence": "Raffle"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "a share of $50,000"
+            }
+          },
+          "prize_pool": 50000
+        }
+      ],
+      "ends_on": "2026-11-26",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Nolimit's 'Double Trouble'",
+      "raw_text": "Nolimit's 'Double Trouble'\nDouble Max Win Potential!\nEnds at 4:59 PM 12/31/2027",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {}
+        }
+      ],
+      "ends_on": "2027-12-31",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "UFC - Round 2 Rumble",
+      "raw_text": "UFC - Round 2 Rumble\nBoosted odds on Borralho to win in Round 2!\nEnds at 10:00 AM 11/15/2026",
+      "components": [
+        {
+          "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "on Borralho to win in Round 2"
+            },
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Boosted odds"
+            }
+          },
+          "sport": "UFC",
+          "selection": "Borralho to win in Round 2"
+        }
+      ],
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "NFL - 3rd Quarter Lead Refund",
+      "raw_text": "NFL - 3rd Quarter Lead Refund\nLeading by 10+ after 3 quarters and losing? Get refunded!\nEnds at 3:02 AM 2/14/2027",
+      "components": [
+        {
+          "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "Leading by 10+ after 3 quarters and losing?"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "Get refunded!"
+            }
+          },
+          "sport": "NFL",
+          "trigger_condition": "Leading by 10+ after 3 quarters and losing?"
+        }
+      ],
+      "ends_on": "2027-02-14",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "Stake Showdown",
+      "raw_text": "Stake Showdown\nGet in from as little as $0.50 or buy your seat directly for $1,000\nEnds at 4:59 PM 12/31/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {},
+          "entry_condition": "Get in from as little as $0.50 or buy your seat directly for $1,000"
+        }
+      ],
+      "ends_on": "2026-12-31",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Soccer 90th Minute Payout",
+      "raw_text": "Soccer 90th Minute Payout\nAfter a massive World Cup, major domestic competitions around the world have returned and are back in full flight! We’re bringing back our 90th Minute Payout promotion across all matches on certain tournaments for that extra piece of mind.\nEnds at 4:00 AM 6/10/2027",
+      "components": [
+        {
+          "vertical": "sports",
+          "logic": {},
+          "sport": "Soccer"
+        }
+      ],
+      "ends_on": "2027-06-10",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "JAQKpot! Win up to $1,000,000!",
+      "raw_text": "JAQKpot! Win up to $1,000,000!\nSpin to win! JAQKpot! is a brand-new format on Stake Poker\nEnds at 4:59 PM 12/31/2026",
+      "components": [
+        {
+          "vertical": "poker",
+          "logic": {
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "Spin to win!"
+            }
+          },
+          "max_win": 1000000
+        }
+      ],
+      "ends_on": "2026-12-31",
+      "verticals": [
+        "poker"
+      ]
+    },
+    {
+      "name": "Stake's Daily Races",
+      "raw_text": "Stake's Daily Races\n$100,000 every 24 hours!\nEnds at 4:00 AM 12/31/2026",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "Races"
+            }
+          },
+          "recurrence": "daily",
+          "prize_pool": 100000
+        }
+      ],
+      "ends_on": "2026-12-31",
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2665,
+        "output_tokens": 4841,
+        "cache_read_input_tokens": 7921,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Stream Fighters 5 Refund\",\"raw_text\":\"Stream Fighters 5 Refund\\nLose your first Stream Fighters 5 bet and get up to $10 back as a bonus!\\nEnds at 3:00 AM 11/15/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"bet_loses\",\"evidence\":\"Lose your first Stream Fighters 5 bet\"},\"effect\":{\"value\":\"stake_back\",\"evidence\":\"Refund\"},\"reward_form\":{\"value\":\"bonus\",\"evidence\":\"as a bonus\"},\"fields\":\"{\\\"max_refund\\\":10}\"}]},{\"name\":\"Jacked Poker Series\",\"raw_text\":\"Jacked Poker Series\\n$2,000,000 guaranteed across the series!\\nEnds at 4:59 PM 11/30/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-30\\\"}\",\"components\":[{\"vertical\":\"poker\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":2000000}\"}]},{\"name\":\"RO-KO Special - Odds Boost\",\"raw_text\":\"RO-KO Special - Odds Boost\\n50% boosted odds on Kohli or Rohit.\\nEnds at 4:59 PM 11/15/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"selection\",\"evidence\":\"on Kohli or Rohit\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"better_odds\",\"evidence\":\"50% boosted odds\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"boost_percent\\\":50,\\\"selection\\\":\\\"Kohli or Rohit\\\"}\"}]},{\"name\":\"LoL Worlds - Odds Boost\",\"raw_text\":\"LoL Worlds - Odds Boost\\nBoosted odds on every match!\\nEnds at 3:00 AM 11/15/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"better_odds\",\"evidence\":\"Boosted odds\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"selection\\\":\\\"every match\\\"}\"}]},{\"name\":\"Stake's Candy Swipe Mania\",\"raw_text\":\"Stake's Candy Swipe Mania\\nJoin Stake's Candy Swipe Matchwin™ Raffle for shot at a share of $50,000!\\nEnds at 4:59 PM 11/26/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-26\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"draw\",\"evidence\":\"Raffle\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"a share of $50,000\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":50000}\"}]},{\"name\":\"Nolimit's 'Double Trouble'\",\"raw_text\":\"Nolimit's 'Double Trouble'\\nDouble Max Win Potential!\\nEnds at 4:59 PM 12/31/2027\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2027-12-31\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{}\"}]},{\"name\":\"UFC - Round 2 Rumble\",\"raw_text\":\"UFC - Round 2 Rumble\\nBoosted odds on Borralho to win in Round 2!\\nEnds at 10:00 AM 11/15/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"selection\",\"evidence\":\"on Borralho to win in Round 2\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"better_odds\",\"evidence\":\"Boosted odds\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"selection\\\":\\\"Borralho to win in Round 2\\\",\\\"sport\\\":\\\"UFC\\\"}\"}]},{\"name\":\"NFL - 3rd Quarter Lead Refund\",\"raw_text\":\"NFL - 3rd Quarter Lead Refund\\nLeading by 10+ after 3 quarters and losing? Get refunded!\\nEnds at 3:02 AM 2/14/2027\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2027-02-14\\\"}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"match_event\",\"evidence\":\"Leading by 10+ after 3 quarters and losing?\"},\"effect\":{\"value\":\"stake_back\",\"evidence\":\"Get refunded!\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"trigger_condition\\\":\\\"Leading by 10+ after 3 quarters and losing?\\\",\\\"sport\\\":\\\"NFL\\\"}\"}]},{\"name\":\"Stake Showdown\",\"raw_text\":\"Stake Showdown\\nGet in from as little as $0.50 or buy your seat directly for $1,000\\nEnds at 4:59 PM 12/31/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-12-31\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"entry_condition\\\":\\\"Get in from as little as $0.50 or buy your seat directly for $1,000\\\"}\"}]},{\"name\":\"Soccer 90th Minute Payout\",\"raw_text\":\"Soccer 90th Minute Payout\\nAfter a massive World Cup, major domestic competitions around the world have returned and are back in full flight! We’re bringing back our 90th Minute Payout promotion across all matches on certain tournaments for that extra piece of mind.\\nEnds at 4:00 AM 6/10/2027\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2027-06-10\\\"}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"sport\\\":\\\"Soccer\\\"}\"}]},{\"name\":\"JAQKpot! Win up to $1,000,000!\",\"raw_text\":\"JAQKpot! Win up to $1,000,000!\\nSpin to win! JAQKpot! is a brand-new format on Stake Poker\\nEnds at 4:59 PM 12/31/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-12-31\\\"}\",\"components\":[{\"vertical\":\"poker\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"random_pick\",\"evidence\":\"Spin to win!\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"max_win\\\":1000000}\"}]},{\"name\":\"Stake's Daily Races\",\"raw_text\":\"Stake's Daily Races\\n$100,000 every 24 hours!\\nEnds at 4:00 AM 12/31/2026\",\"promotion_fields\":\"{\\\"ends_on\\\":\\\"2026-12-31\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"Races\"},\"effect\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":100000,\\\"recurrence\\\":\\\"daily\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0545321
+}

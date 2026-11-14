@@ -145,3 +145,31 @@ To unblock (owner):
 1. Have a gambling-promotions expert answer `docs/s03-expert-review.md`; approve the resulting ground-truth corrections as one batch (D8).
 2. Decide whether components are matched by type instead of by position in the scorer (changes how the frozen thresholds are measured).
 3. Choose the model (Sonnet 5.5 or Opus 5.5), then allow one acceptance run (≈$0.5 Sonnet, ≈$1.4 Opus; $3.59 left).
+
+## S03 — Parser and taxonomy (restart on logic classification) — 2026-11-14
+Status: blocked (acceptance missed once; the $10 phase budget leaves $0.79, less than one acceptance run)
+Acceptance: `pnpm verify:s03` (Opus 5.5, Message Batches) → FAIL on the S03 gate — pages: row accuracy 90.8% (109/120) < 95%, field accuracy 78.5% < 90%, invented 132 > 0; met: raw_text 100%, evidence traceability 100% (219/219), truncation 0. Endpoints (no threshold): row 88.9%, field 83.5%. Strike 1 of 3 for the restarted phase.
+Regression: `pnpm verify` → PASS (S00, S01, S02)
+Built:
+- Gate G10 (`docs/logic-taxonomy.md`, ratified; owner amendment: `bet_and_get` accepts `any_bet`): four logic answers per component with evidence; code computes the comparison row; the 43-type catalogue is removed (guard test).
+- Ground truth re-drafted as logic answers for all 31 fixtures, approved by the owner (D8); log in `fixtures/PROVENANCE.md`.
+- Scorer by row with per-question accuracy and evidence traceability; parser asks the four questions; S03 verify steps; `PARSER_MODEL` is Opus 5.5.
+Runs: Sonnet sample dev runs row 69.2 / 76.9 / 65.4%, field 63.3 / 71.2 / 63.8% ($0.47, $0.42, $0.42); Opus acceptance $1.49. Phase spend $9.21 of $10.
+Notes:
+- Run-to-run spread on the 18-fixture sample is about ±10 points, larger than the effect of single rule changes.
+- Of the 132 invented items, 39 are logic answers the parser stated and the ground truth left unstated (mostly title-only cards), 16 come from extra components.
+- Row errors are mostly `unclassified` against a drafted row (title-only cards the parser read more strictly, or the reverse) and the complex Big League page.
+- The ground truth is AI-drafted; no gambling expert has reviewed it.
+To unblock (owner):
+1. Budget for further runs (one Opus acceptance ≈ $1.50, one Sonnet sample ≈ $0.45).
+2. Expert review of the logic answers in the ground truth (`fixtures/PROVENANCE.md`, "Logic re-draft").
+3. Then Task 10 of `docs/superpowers/plans/2026-11-14-logic-classification.md` (spec files) and the remaining acceptance attempts.
+
+## S03 — Parser and taxonomy (restart, acceptance run 2) — 2026-11-14
+Status: blocked (strike 2 of 3; budget spent)
+Acceptance: `pnpm verify:s03` (Opus 5.5, unchanged instructions; owner approved going past the $10 budget) → FAIL on the S03 gate — pages: row accuracy 91.7% (110/120), field accuracy 77.1%, invented 109; met: raw_text 100%, evidence 100% (211/211), truncation 0. Endpoints: row 91.1%, field 86.6%.
+Cost: $1.52; phase spend $10.72 of the $10 budget.
+Notes:
+- Run 1 recordings are kept in `fixtures/parser-runs/archive/opus-5-5-logic-run1/`. The two runs give the same rows for 140 of 146 promotions (96%): Opus is stable.
+- In 13 promotions both runs agree with each other and differ from the ground truth. They are thin cards and boundary cases where the ratified rules allow two readings (a title that names a mechanic, "insurance", "wheel", a freeroll plus buy-in split) or where the drafts are inconsistent across sites (Drops & Wins). They are the first candidates for a rules clarification and a ground-truth correction batch (owner, D8).
+To unblock (owner): decide the 13 stable disagreements (rule or ground truth), then budget for the third and last acceptance attempt.

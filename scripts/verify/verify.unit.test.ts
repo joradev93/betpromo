@@ -146,6 +146,18 @@ describe('runPhases', () => {
     expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S03 acceptance: the live corpus parse only when requested, then the offline gate and tests', () => {
+    const steps = PHASE_STEPS['S03'] ?? [];
+    expect(steps[0]).toMatchObject({ liveOnly: true });
+    expect(steps[0]?.command.join(' ')).toBe('pnpm -s parse:corpus');
+    expect(steps.slice(1).map((s) => s.command.join(' '))).toEqual([
+      'pnpm -s eval:gate',
+      'pnpm exec vitest run --project unit packages/parser packages/domain scripts/eval',
+      'pnpm -s test:corpus',
+    ]);
+    expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });

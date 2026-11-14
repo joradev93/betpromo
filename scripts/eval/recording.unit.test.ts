@@ -1,6 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { PARSER_MODEL, PRICES } from '@betpromo/domain';
 import type { ModelClient } from '@betpromo/parser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageFixture } from './fixtures.ts';
@@ -134,11 +135,11 @@ describe('runFixtures', () => {
       effort: 'medium',
       batch: false,
     });
-    expect(out.totalCostUsd).toBeCloseTo(2, 10);
+    expect(out.totalCostUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
     const r = readRecording(root, 'sample', 'full', fixture.id);
     expect(r?.promotions).toHaveLength(1);
     expect(r?.replies).toHaveLength(1);
-    expect(r?.costUsd).toBeCloseTo(2, 10);
+    expect(r?.costUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
     expect(r?.batch).toBe(false);
   });
 
@@ -151,6 +152,6 @@ describe('runFixtures', () => {
       effort: 'low',
       batch: true,
     });
-    expect(out.totalCostUsd).toBeCloseTo(1, 10);
+    expect(out.totalCostUsd).toBeCloseTo(PRICES[PARSER_MODEL].input / 2, 10);
   });
 });

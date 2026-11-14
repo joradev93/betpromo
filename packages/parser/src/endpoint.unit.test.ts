@@ -87,10 +87,10 @@ describe('classifyEndpoint', () => {
     const model = reply([
       {
         name: 'ՍԼՈԹ ՄՐՑԱՇԱՐ',
-        raw_text: 'ՍԼՈԹ ՄՐՑԱՇԱՐ',
+        raw_text: 'ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր և շահիր',
         terms_url: 'https://evil.example/elsewhere',
         components: [
-          { vertical: 'casino', logic: { earned_when: { value: 'rank', evidence: 'ՄՐՑԱՇԱՐ' } } },
+          { vertical: 'casino', logic: { effect: { value: 'reward', evidence: 'շահիր' } } },
         ],
       },
     ]);
@@ -103,7 +103,7 @@ describe('classifyEndpoint', () => {
     expect(promotions[0]?.name).toBe('ՍԼՈԹ ՄՐՑԱՇԱՐ');
     expect(promotions[0]?.terms_url).toBe('https://totogaming.am/promotion/grandioza');
     expect(promotions[0]?.raw_text).toBe(items[0]?.raw_text);
-    expect(promotions[0]?.components[0]?.logic.earned_when?.value).toBe('rank');
+    expect(promotions[0]?.components[0]?.logic.effect?.value).toBe('reward');
   });
 
   it('keeps a title-only endpoint item as unclassified', async () => {

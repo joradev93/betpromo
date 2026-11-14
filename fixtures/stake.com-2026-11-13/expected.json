@@ -53,10 +53,6 @@
             "attaches_to": {
               "value": "selection",
               "evidence": "on Kohli or Rohit"
-            },
-            "effect": {
-              "value": "better_odds",
-              "evidence": "Odds Boost"
             }
           },
           "selection": "Kohli or Rohit",
@@ -71,12 +67,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "better_odds",
-              "evidence": "Odds Boost"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -193,12 +184,7 @@
       "components": [
         {
           "vertical": "poker",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "Win up to $1,000,000!"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -209,12 +195,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "Stake's Daily Races"
-            }
-          },
+          "logic": {},
           "prize_pool": 100000,
           "recurrence": "daily"
         }

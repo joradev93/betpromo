@@ -187,12 +187,22 @@ export const componentSchema = z
 /** Whitespace-normalised, so evidence may cross line breaks of raw_text. */
 const normalise = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
-/** Every stated answer's evidence is a phrase of this promotion's raw_text. */
+/**
+ * Every stated answer's evidence is a phrase of this promotion's raw_text outside the lines that
+ * repeat its name: names are never evidence (gate G10, rule 2.2).
+ */
 function checkEvidence(promotion: Record<string, unknown>, ctx: z.RefinementCtx): void {
   const raw = promotion['raw_text'];
+  const name = promotion['name'];
   const components = promotion['components'];
   if (typeof raw !== 'string' || !Array.isArray(components)) return;
-  const text = normalise(raw);
+  const nameKey = typeof name === 'string' ? normalise(name).toLowerCase() : undefined;
+  const text = normalise(
+    raw
+      .split('\n')
+      .filter((line) => normalise(line).toLowerCase() !== nameKey)
+      .join('\n'),
+  );
   components.forEach((component: unknown, i) => {
     if (!isRecord(component) || !isRecord(component['logic'])) return;
     for (const [q, answer] of Object.entries(component['logic'])) {
@@ -202,7 +212,7 @@ function checkEvidence(promotion: Record<string, unknown>, ctx: z.RefinementCtx)
         ctx.addIssue({
           code: 'custom',
           path: ['components', i, 'logic', q, 'evidence'],
-          message: `evidence "${evidence}" is not in this promotion's raw_text`,
+          message: `evidence "${evidence}" is not in this promotion's description (its raw_text without the name; names are never evidence)`,
         });
       }
     }

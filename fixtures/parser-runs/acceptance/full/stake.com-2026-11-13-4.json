@@ -1,0 +1,60 @@
+{
+  "fixtureId": "stake.com-2026-11-13-4",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "06bc2fa6055639d3a63d324a2bba0655fc485f933b540ae90adacea5afdc6626",
+  "inputHash": "6fd13bbf89eb793c7601c5e502d4b18bb57da20a7b62072f4424d28e0b3b35bf",
+  "createdAt": "2026-11-14T18:49:55.286Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Jacked Poker Series",
+      "raw_text": "Jacked Poker Series\nNovember 10, 2026, 5:00 PM - November 30, 2026, 4:59 PM (GMT+4)\nJacked Poker Series\nNovember's tournament series on Stake Poker, where the events and the prize pools are Jacked. 198 tournaments from 11 to 30 November, $2,000,000 guaranteed across the series tournaments and satellites, buy-ins from $5 to $1,000, and satellites from just $0.50. It all builds to one huge Sunday: the Jacked Main Event final and Stake Showdown on 29 November.\nHow It Works:\nHead to Stake Poker and navigate to the tournament lobby.\nFind the Jacked Series events, running from Wednesday 11 to Monday 30 November (UTC).\nBuy in direct, or win your seat for less in a satellite: a cheaper tournament that pays tickets into the bigger events.\nThe big ones:\nEvent | Prize Pool | Date\nThe Weekly Treasure Hunt | $20,000 | Saturdays 14, 21 and 28 November\nMid Month Madness | $30,000 | Sunday 15 November\nThe Juicy Treasure Hunt | $50,000 | Sunday 15 November\nThe Big Treasure Hunt | $100,000 | Sunday 22 November\nThe Jacked Main Event | $250,000 | Sunday 29 November (final)\nStake Showdown | $250,000 | Sunday 29 November\nTerms and Conditions\nThe Stake.com Jacked Series runs from Wednesday 11 November 2026 to Monday 30 November 2026.\nThe Jacked Main Event final is open only to players who finish a Day 1 flight with chips. See Multi-Flight Tournaments (Accumulators) for more information.\nStake Poker terms and conditions can be found in the Card Room Rules, Security & Ecology Policy, and Refund Policy.\nStake.com reserves the right to hold, void, suspend, cancel, or amend this promotion where it becomes necessary to do so.",
+      "components": [
+        {
+          "vertical": "poker",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "tournament series"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "prize pools"
+            }
+          },
+          "prize_pool": 2000000,
+          "schedule": "198 tournaments from 11 to 30 November"
+        }
+      ],
+      "starts_on": "2026-11-11",
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "poker"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2520,
+        "output_tokens": 1545,
+        "cache_read_input_tokens": 7921,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Jacked Poker Series\",\"raw_text\":\"Jacked Poker Series\\nNovember 10, 2026, 5:00 PM - November 30, 2026, 4:59 PM (GMT+4)\\nJacked Poker Series\\nNovember's tournament series on Stake Poker, where the events and the prize pools are Jacked. 198 tournaments from 11 to 30 November, $2,000,000 guaranteed across the series tournaments and satellites, buy-ins from $5 to $1,000, and satellites from just $0.50. It all builds to one huge Sunday: the Jacked Main Event final and Stake Showdown on 29 November.\\nHow It Works:\\nHead to Stake Poker and navigate to the tournament lobby.\\nFind the Jacked Series events, running from Wednesday 11 to Monday 30 November (UTC).\\nBuy in direct, or win your seat for less in a satellite: a cheaper tournament that pays tickets into the bigger events.\\nThe big ones:\\nEvent | Prize Pool | Date\\nThe Weekly Treasure Hunt | $20,000 | Saturdays 14, 21 and 28 November\\nMid Month Madness | $30,000 | Sunday 15 November\\nThe Juicy Treasure Hunt | $50,000 | Sunday 15 November\\nThe Big Treasure Hunt | $100,000 | Sunday 22 November\\nThe Jacked Main Event | $250,000 | Sunday 29 November (final)\\nStake Showdown | $250,000 | Sunday 29 November\\nTerms and Conditions\\nThe Stake.com Jacked Series runs from Wednesday 11 November 2026 to Monday 30 November 2026.\\nThe Jacked Main Event final is open only to players who finish a Day 1 flight with chips. See Multi-Flight Tournaments (Accumulators) for more information.\\nStake Poker terms and conditions can be found in the Card Room Rules, Security & Ecology Policy, and Refund Policy.\\nStake.com reserves the right to hold, void, suspend, cancel, or amend this promotion where it becomes necessary to do so.\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-11\\\",\\\"ends_on\\\":\\\"2026-11-30\\\"}\",\"components\":[{\"vertical\":\"poker\",\"attaches_to\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"tournament series\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"prize pools\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":2000000,\\\"schedule\\\":\\\"198 tournaments from 11 to 30 November\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.021282099999999998
+}

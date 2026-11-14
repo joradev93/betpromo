@@ -93,13 +93,17 @@ knowledge; no guessing what the page does not say.
 
 Ratified: ☑ 2026-11-14 (owner)
 
-### 2.2 Titles
+### 2.2 Names are never evidence
 
-A title counts as evidence when its words name the logic: "Acca Boost" → `attaches_to =
-accumulator`, `effect = extra_winnings`. A brand or catchy name does not ("Golden Ticket", "Magic
-Box"): those answers stay unstated.
+Logic answers come only from the description and the terms: the text that says what the player
+does and what the player gets. The promotion's name, headline or card title, and category labels
+("TOURNAMENT", "CHAMPIONSHIP"), are never evidence — names differ per market and per site, and the
+logic is what is compared. A card that shows only a title has no answers: it is `unclassified`, and
+the system reads the promotion's own page (decision 8 of the design).
 
-Ratified: ☑ 2026-11-14 (owner)
+Ratified: ☑ 2026-11-14 (owner) — amended the same day by the owner: the first version let a title
+count when its words named the logic ("Acca Boost"); it was replaced because it brought back
+classification by name (acceptance runs 1 and 2, `PROGRESS.md`).
 
 ### 2.3 One logic per component
 

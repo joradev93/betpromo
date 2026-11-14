@@ -64,10 +64,39 @@ describe('parsePromotion', () => {
   });
 
   it('matches evidence across line breaks and repeated spaces', () => {
+    const raw = 'Acca Boost\nGet up to 50% extra\non multiple bets.';
     const c = accaBoost({
-      logic: { attaches_to: { value: 'accumulator', evidence: 'Acca   Boost Get up to' } },
+      logic: { effect: { value: 'extra_winnings', evidence: '50%   extra on multiple' } },
     });
-    expect(issuePaths(promotion(c))).toEqual([]);
+    expect(issuePaths(promotion(c, { raw_text: raw }))).toEqual([]);
+  });
+
+  it('rejects evidence found only in the name (G10 rule 2.2: names are never evidence)', () => {
+    const c = accaBoost({
+      logic: { attaches_to: { value: 'accumulator', evidence: 'Acca Boost' } },
+    });
+    expect(issuePaths(promotion(c))).toContain('components.0.logic.attaches_to.evidence');
+  });
+
+  it('a card that shows only its title cannot carry answers', () => {
+    const c = {
+      vertical: 'sports',
+      logic: { effect: { value: 'extra_winnings', evidence: 'Boost' } },
+    };
+    expect(issuePaths(promotion(c, { raw_text: 'Acca Boost' }))).toContain(
+      'components.0.logic.effect.evidence',
+    );
+    expect(
+      issuePaths(promotion({ vertical: 'sports', logic: {} }, { raw_text: 'Acca Boost' })),
+    ).toEqual([]);
+  });
+
+  it('accepts name words that the description repeats', () => {
+    const raw = 'Acca Boost\nThe Acca Boost adds 50% extra to winning multiple bets.';
+    const c = accaBoost({
+      logic: { effect: { value: 'extra_winnings', evidence: 'Acca Boost adds' } },
+    });
+    expect(issuePaths(promotion(c, { raw_text: raw }))).toEqual([]);
   });
 
   it('rejects the retired reward-form fields', () => {

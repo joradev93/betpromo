@@ -20,8 +20,8 @@ export const MODELS = {
 export type ModelKey = keyof typeof MODELS;
 export type ModelId = (typeof MODELS)[ModelKey];
 
-/** The model the S03 parser uses (owner decision, 2026-11-14: start with Sonnet). */
-export const PARSER_MODEL: ModelId = MODELS.sonnet;
+/** S03 acceptance runs on Opus (logic classification design, decision 7, 2026-11-14). */
+export const PARSER_MODEL: ModelId = MODELS.opus;
 
 /** Dollars per million tokens (Anthropic first-party list prices, checked 2026-11-14). */
 export interface Price {

@@ -92,4 +92,33 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
   ],
+  S03: [
+    {
+      label: 'parse every fixture with the parser model (live API, Message Batches, costs money)',
+      command: ['pnpm', '-s', 'parse:corpus'],
+      liveOnly: true,
+    },
+    {
+      label: 'S03 gate: ratified thresholds on the recorded acceptance run (G7, G10)',
+      command: ['pnpm', '-s', 'eval:gate'],
+    },
+    {
+      label: 'unit tests (parser, domain, eval)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/parser',
+        'packages/domain',
+        'scripts/eval',
+      ],
+    },
+    {
+      label: 'corpus tests (reduction keeps every expected promotion)',
+      command: ['pnpm', '-s', 'test:corpus'],
+    },
+  ],
 };

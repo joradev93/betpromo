@@ -88,3 +88,10 @@ The 43 named types are replaced by four logic answers per component and a fixed 
 
 The owner extended row 9 of `docs/logic-taxonomy.md`: a reward for placing a bet whatever the
 result also applies when the offer covers singles and accumulators alike (`any_bet`).
+
+## 2026-11-14 — names are never evidence (G10 amendment, rule 2.2)
+
+The owner replaced rule 2.2 of `docs/logic-taxonomy.md`: a promotion's name, title or category
+label is never evidence for a logic answer; only the description and the terms are. Enforced in
+code: an answer's evidence must appear in the promotion's `raw_text` outside the lines that repeat
+its name.

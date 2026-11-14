@@ -136,9 +136,11 @@ value, or not_stated when the promotion's text does not say.
   free_spins. Never use outside knowledge and never guess what the text does not say.
 - Every answer carries evidence: the exact words of this promotion's raw_text that state it, copied
   verbatim (a word or a short phrase). An answer without such words is not_stated.
-- A title counts when its words name the logic: "Acca Boost" → attaches_to accumulator, effect
-  extra_winnings; "Weekly Cashback" → effect share_back. A brand, a prize or a catchy name does not
-  ("Golden Ticket", "Star Club", "Super League"): those answers stay not_stated.
+- Names are never evidence: the promotion's name, headline or card title and category labels
+  ("TOURNAMENT", "CHAMPIONSHIP", "Casino") never answer a question, even when their words sound
+  like a mechanic ("Acca Boost", "Cashback Club", "Lucky Wheel"). Answer only from the description
+  and the terms — the text that says what the player does and what the player gets. A card that
+  shows only a title has every answer not_stated.
 - reward_form only when the text states the form the reward is paid in.
 
 ## levels and choice_group

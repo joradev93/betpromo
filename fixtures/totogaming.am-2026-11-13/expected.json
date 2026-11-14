@@ -17,16 +17,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -46,16 +37,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -65,16 +47,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -94,12 +67,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "deposit",
-              "evidence": "Բոնուս դեպոզիտից"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -109,16 +77,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -128,12 +87,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "referral",
-              "evidence": "Հրավիրիր ընկերոջդ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -194,14 +148,6 @@
         {
           "vertical": "sports",
           "logic": {
-            "attaches_to": {
-              "value": "free_entry",
-              "evidence": "ԱՆՎՃԱՐ ՍՊՈՐՏ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            },
             "effect": {
               "value": "reward",
               "evidence": "2.950.000Դ Անվճար Սպորտ Մրցաշարում"
@@ -265,17 +211,9 @@
         {
           "vertical": "virtuals",
           "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "Կոմբի Բուսթ"
-            },
             "earned_when": {
               "value": "bet_wins",
               "evidence": "շահած գումարի"
-            },
-            "effect": {
-              "value": "extra_winnings",
-              "evidence": "Կոմբի Բուսթ"
             },
             "reward_form": {
               "value": "bonus",
@@ -292,10 +230,6 @@
         {
           "vertical": "sports",
           "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "Էքսպրես"
-            },
             "effect": {
               "value": "share_back",
               "evidence": "Քեշբեք"

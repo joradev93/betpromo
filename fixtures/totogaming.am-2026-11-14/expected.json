@@ -19,16 +19,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -50,16 +41,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -81,12 +63,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "deposit",
-              "evidence": "Բոնուս դեպոզիտից"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -97,16 +74,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -117,12 +85,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "referral",
-              "evidence": "Հրավիրիր ընկերոջդ"
-            }
-          }
+          "logic": {}
         }
       ]
     },

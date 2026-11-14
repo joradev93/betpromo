@@ -101,10 +101,6 @@
               "value": "play",
               "evidence": "Play Bingo, collect Championship Tickets"
             },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "CHAMPIONSHIP"
-            },
             "effect": {
               "value": "reward",
               "evidence": "your share of the prizes"
@@ -184,10 +180,6 @@
               "value": "play",
               "evidence": "stake £10 on selected games"
             },
-            "earned_when": {
-              "value": "draw",
-              "evidence": "Black Friday Prize Draw"
-            },
             "effect": {
               "value": "reward",
               "evidence": "packed with Free Spins and vouchers"
@@ -260,7 +252,7 @@
             },
             "earned_when": {
               "value": "rank",
-              "evidence": "TOURNAMENT"
+              "evidence": "Prize drops and tournament"
             },
             "effect": {
               "value": "reward",
@@ -321,23 +313,6 @@
             "effect": {
               "value": "reward",
               "evidence": "chances to win prizes"
-            }
-          }
-        },
-        {
-          "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "Spin your favourite slots"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "TOURNAMENT"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "£25 million to be won"
             }
           }
         }

@@ -12,6 +12,7 @@ import {
   FIELD_KIND,
   LOGIC_QUESTIONS,
   LOGIC_QUESTION_NAMES,
+  ROWS,
   VERTICALS,
 } from '@betpromo/domain';
 import { NOT_STATED, outputJsonSchema } from './output-schema.ts';
@@ -102,6 +103,20 @@ const KIND_HELP: Readonly<Record<FieldKind, string>> = {
   boost_ladder: 'a list of {legs, boost_percent} rungs',
 };
 
+/**
+ * For each answer pattern of the row table, the value fields to use — so a stated value always
+ * lands in the same field and near-synonyms (min_legs / min_selections) are not mixed. The row
+ * ids are not shown: the model still answers facts.
+ */
+function preferredFields(): string[] {
+  return ROWS.map((r) => {
+    const when = Object.entries(r.when)
+      .map(([q, values]) => `${q} = ${(values as readonly string[]).join(' or ')}`)
+      .join(', ');
+    return `- when ${when}: ${r.columns.join(', ')}`;
+  });
+}
+
 export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
   const questions = LOGIC_QUESTION_NAMES.flatMap((q) => [
     `- ${q} — ${QUESTION_HELP[q].ask}:`,
@@ -132,6 +147,11 @@ export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
     '',
     fields.map((f) => `${f}: ${FIELD_KIND[f]}`).join(', '),
     'levels: list of levels (see above); choice_group: text label "A", "B", …',
+    '',
+    "Preferred fields: when a component's answers match a pattern below, put its stated values in",
+    'these fields rather than in a near-synonym (other stated fields are still allowed).',
+    '',
+    ...preferredFields(),
     '',
     '## Field kinds',
     '',

@@ -164,7 +164,7 @@ bonus as `max_bonus`; totogaming cashback tiers as one component; per-deposit ma
 missions; min odds per selection vs overall; vbet Multiple Insurance (pays when all selections lose);
 Monthly Dice recurrence; Kong's Barrel Blast 24-hour prize validity.
 
-## Logic re-draft (2026-11-14, gate G10) — AI-drafted, pending the owner's approval (D8)
+## Logic re-draft (2026-11-14, gate G10) — AI-drafted, approved by the owner 2026-11-14 (D8)
 
 The 43 types were retired by gate G10 (`docs/logic-taxonomy.md`). Every component of every
 `expected.json` was re-drafted: `type`, `unclassified_wording` and the reward-form fields
@@ -252,3 +252,23 @@ prize: "buy a Main Game, get a gift").
   in the title (a title naming the logic, section 2.2).
 - Values the catalogue still cannot hold: vbet "Multiple Insurance" free-bet percent per number of
   lost selections; vbet "maximum payout x10 your deposit"; totogaming maximum win per deposit.
+
+## Names are never evidence (2026-11-14, G10 amendment) — approved by the owner 2026-11-14 (D8)
+
+The owner replaced rule 2.2 of `docs/logic-taxonomy.md`: a promotion's name, title or category
+label is never evidence for a logic answer. The schema now checks it: an answer's evidence must be
+in the promotion's `raw_text` outside the lines that repeat its name.
+
+- 111 answers whose only evidence was the promotion's name were removed (title-only list cards on
+  vbet.com, vbet.am, totogaming list and endpoint, adjarabet; title-derived answers on Stake and
+  Mecca cards; "GARANTIE PLUS : le pari qui paie ta sélection" `attaches_to`).
+- Category labels: Mecca "CHAMPIONSHIP" (Bingo Blizzard list card, `earned_when = rank` removed)
+  and "TOURNAMENT" (Drops & Wins: its tournament component existed only because of the label and is
+  removed; Rewards Burst keeps its tournament component, whose evidence moves to the description's
+  "Prize drops and tournament").
+- Census after the change: 164 components; `unclassified` 115 (70%), `ranked_competition` 9,
+  `deposit_offer` 7, `paid_as_winner_on_event` 4, `cashback` 4, `instant_random_reward`,
+  `free_entry_games`, `prize_draw`, `odds_boost` 3 each, `bet_and_get`, `acca_winnings_boost`,
+  `random_drops`, `stake_back_on_event` 2 each, `missions`, `no_matching_row`, `bet_loss_refund`,
+  `signup_reward`, `acca_loss_refund` 1 each. Most list-page cards are now `unclassified` with
+  `needs_item_page`: their logic is only on the promotions' own pages.

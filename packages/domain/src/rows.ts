@@ -68,7 +68,15 @@ export const ROWS = [
     id: 'bet_and_get',
     name: 'Bet and get',
     when: { earned_when: ['any_result'], attaches_to: ['single_bet', 'accumulator', 'any_bet'] },
-    columns: ['qualifying_stake', 'reward_amount', 'free_bet_amount', 'min_odds', 'expiry_days'],
+    columns: [
+      'cashback_percent',
+      'max_amount',
+      'basis',
+      'qualifying_stake',
+      'reward_amount',
+      'min_odds',
+      'expiry_days',
+    ],
   },
   {
     id: 'cashback',

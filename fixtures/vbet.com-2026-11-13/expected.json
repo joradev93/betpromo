@@ -8,16 +8,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE"
-            },
-            "reward_form": {
-              "value": "prize",
-              "evidence": "MERCEDES-BENZ GLS 450"
-            }
-          },
+          "logic": {},
           "prize": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE"
         }
       ]
@@ -38,12 +29,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "share_back",
-              "evidence": "CASHBACK"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -106,12 +92,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "share_back",
-              "evidence": "DAILY CASHBACK"
-            }
-          },
+          "logic": {},
           "cashback_percent": 15,
           "recurrence": "daily"
         }
@@ -124,16 +105,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "share_back",
-              "evidence": "DAILY CASHBACK"
-            },
-            "reward_form": {
-              "value": "free_bet",
-              "evidence": "FREE BET"
-            }
-          },
+          "logic": {},
           "cashback_percent": 10,
           "max_amount": 100,
           "recurrence": "daily"
@@ -147,20 +119,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "Random Prize Drops"
-            },
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "Random Prize Drops"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "Prize Drops"
-            }
-          },
+          "logic": {},
           "prize_pool": 6000000
         }
       ]
@@ -171,16 +130,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "20 + 1 SPINS"
-            },
-            "reward_form": {
-              "value": "free_spins",
-              "evidence": "SPINS"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -190,20 +140,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "MULTIPLE BETS"
-            },
-            "effect": {
-              "value": "extra_winnings",
-              "evidence": "UP TO 100% EXTRA CASH"
-            },
-            "reward_form": {
-              "value": "cash",
-              "evidence": "EXTRA CASH"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -213,20 +150,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "MULTIPLE"
-            },
-            "earned_when": {
-              "value": "bet_loses",
-              "evidence": "MULTIPLE INSURANCE"
-            },
-            "effect": {
-              "value": "stake_back",
-              "evidence": "MULTIPLE INSURANCE"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -236,20 +160,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "MULTIPLES"
-            },
-            "earned_when": {
-              "value": "bet_loses",
-              "evidence": "MONEY BACK"
-            },
-            "effect": {
-              "value": "stake_back",
-              "evidence": "MONEY BACK"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -259,12 +170,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "earned_when": {
-              "value": "match_event",
-              "evidence": "2 GOALS AHEAD"
-            }
-          },
+          "logic": {},
           "trigger_condition": "2 GOALS AHEAD"
         }
       ]
@@ -275,12 +181,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "earned_when": {
-              "value": "match_event",
-              "evidence": "20 POINTS AHEAD"
-            }
-          },
+          "logic": {},
           "trigger_condition": "20 POINTS AHEAD"
         }
       ]
@@ -291,12 +192,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "earned_when": {
-              "value": "match_event",
-              "evidence": "3 GOALS AHEAD"
-            }
-          },
+          "logic": {},
           "trigger_condition": "3 GOALS AHEAD"
         }
       ]
@@ -307,12 +203,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "extra_winnings",
-              "evidence": "PROFIT BOOSTER"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -332,12 +223,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "level",
-              "evidence": "LOYALTY PROGRAM"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -348,16 +234,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "SLOTS TOURNAMENT"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "TOURNAMENT"
-            }
-          },
+          "logic": {},
           "prize_pool": 5000
         }
       ]
@@ -378,12 +255,7 @@
       "components": [
         {
           "vertical": "live_casino",
-          "logic": {
-            "effect": {
-              "value": "share_back",
-              "evidence": "WEEKLY CASHBACK"
-            }
-          },
+          "logic": {},
           "recurrence": "weekly"
         }
       ]
@@ -394,12 +266,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "GIFTS"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -410,29 +277,11 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "RANDOM PRIZE DROPS"
-            },
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "RANDOM PRIZE DROPS"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "PRIZE DROPS"
-            }
-          }
+          "logic": {}
         },
         {
           "vertical": "casino",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "TOURNAMENTS"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -443,12 +292,7 @@
       "components": [
         {
           "vertical": "poker",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "TOURNAMENT SERIES"
-            }
-          },
+          "logic": {},
           "prize_pool": 1384000
         }
       ]
@@ -460,12 +304,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "TOURNAMENT LEAGUE"
-            }
-          },
+          "logic": {},
           "prize_pool": 12000000
         }
       ]
@@ -477,12 +316,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "LEADERBOARD TOURNAMENT"
-            }
-          },
+          "logic": {},
           "prize_pool": 5000000
         }
       ]
@@ -503,16 +337,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "referral",
-              "evidence": "REFER-A-FRIEND"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "REFER-A-FRIEND BONUS"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -533,12 +358,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "better_odds",
-              "evidence": "BOOSTED ODDS"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -549,12 +369,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "earned_when": {
-              "value": "rank",
-              "evidence": "FREEROLL & BUY-IN TOURNAMENTS"
-            }
-          },
+          "logic": {},
           "format": "FREEROLL & BUY-IN TOURNAMENTS",
           "prize_pool": 30000,
           "recurrence": "monthly"

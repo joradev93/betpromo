@@ -66,9 +66,10 @@ describe('buildInstructions', () => {
     for (const f of COMPONENT_FIELD_NAMES) expect(text).toContain(`${f}: `);
   });
 
-  it('states the plain-meaning rule and that a title counts when its words name the logic', () => {
+  it('states the plain-meaning rule and that names, titles and labels are never evidence', () => {
     expect(text).toContain('plain meaning');
-    expect(text).toContain('A title counts');
+    expect(text).toContain('never evidence');
+    expect(text).not.toContain('A title counts');
     expect(text).toContain('evidence');
   });
 
@@ -81,6 +82,14 @@ describe('buildInstructions', () => {
       (n) => n.includes('_') && !allowed.has(n),
     );
     for (const name of banned) expect(text, name).not.toMatch(new RegExp(`\\b${name}\\b`));
+  });
+
+  it('names the preferred value fields for each answer pattern, so synonyms are not mixed', () => {
+    const line = text
+      .split('\n')
+      .find((l) => l.includes('effect = extra_winnings') && l.includes('accumulator'));
+    expect(line).toContain('min_legs');
+    expect(line).not.toContain('min_selections');
   });
 
   it('offers only the active verticals', () => {

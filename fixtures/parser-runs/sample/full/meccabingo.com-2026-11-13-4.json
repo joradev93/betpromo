@@ -2,45 +2,96 @@
   "fixtureId": "meccabingo.com-2026-11-13-4",
   "set": "sample",
   "runKind": "full",
-  "model": "claude-opus-5-5",
+  "model": "claude-sonnet-5-5",
   "effort": "medium",
-  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "instructionsHash": "06bc2fa6055639d3a63d324a2bba0655fc485f933b540ae90adacea5afdc6626",
   "inputHash": "88fa7111562e811e9acc540cf450e7e3159d37b60cb9a2e09db1dc29fb4eb36e",
-  "createdAt": "2026-11-14T14:21:16.583Z",
+  "createdAt": "2026-11-14T17:38:59.898Z",
   "batch": false,
   "promotions": [
     {
       "name": "Choose your ultimate welcome offer",
-      "raw_text": "Choose your ultimate welcome offer\nJoin Mecca Bingo with a choice of two welcome rewards when you sign up!\nBingo Welcome Offer:\nMake your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus and a £10 Club Voucher.\nVoucher and instructions will be emailed to you.\nOR\nSlots Welcome Offer:\nMake your first deposit and spend £5 or more on selected Slots games to get 50 Free Spins on King Kong Cash Even Bigger Bananas plus a £10 Club Voucher.\nVoucher and instructions will be emailed to you.\nStart your exciting Mecca journey today!\nTERMS AND CONDITIONS\nBingo Welcome Offer Terms and Conditions\nThe Mecca Bingo “Bingo Welcome Offer promotion” (“the Promotion”) is only available to new players registering for the first time on Meccabingo.com who are aged 18 years or over.\nThe promotion runs from Tuesday 21st July until further notice.\nNew players can choose between one of the available Welcome Offers: Bingo Welcome Offer or Slots Welcome Offer.\nTo be eligible for the £20 bingo bonus, players need to make a first deposit of at least £5, and then play in any bingo room - excluding Best Odds Bingo, Deal or No Deal 75, Deal or No Deal 90 and any invite-only room(s). All eligible play across the Bingo rooms will count towards the spend requirement.\nDeposits made through Paysafecard will not qualify for this Welcome Offer.\nThe £20 bingo bonus is available to spend on selected bingo games only and it is subject to 5 times wagering requirement on bingo before winnings are withdrawable. E.g. for a £20 bingo bonus won, you will need to spend a minimum of £100 in bingo before winnings are withdrawable.\nPlayers have 30 days from the date the bonus is added to their account to fulfil any wagering requirements before the bonus expires, and the remaining bonus balance is forfeited.\n£10 Mecca Club Voucher\nOn completion of the stake requirement of £5 on Bingo players will receive a QR code which must be shown in club to claim one £10 Mecca Club voucher, redeemable in club only. Players who claim the welcome club voucher with this offer cannot claim another welcome club voucher.\nThis voucher is redeemable on bingo, slots, food and beverage.\nSlots Welcome Offer Terms and Condition\nThe Mecca Bingo “Slots Welcome Offer promotion” (“the Promotion”) is only available to new players registering for the first time on Meccabingo.com who are aged 18 years or over.\nThe promotion runs from Tuesday 21st July 2026 until further notice.\nTo be eligible for the 50 Free Spins offer players need to make a first deposit of at least £5, and make an initial spend on selected slots of at least £5 within 7 days of the initial deposit.\nThe 50 free spins have a value of £0.10 and are valid on King Kong Cash Even Bigger Bananas.\nPlayers have 7 days to use the spins from the date the spins are added, any unused spins and winnings after this time will be forfeited.\nWinnings from Free Spins are paid into the cash balance.\n£10 Mecca Club Voucher\nOn completion of the stake requirement of £5 on selected slots players will receive a QR code which must be shown in club to claim one £10 Mecca Club voucher, redeemable in club only.",
+      "raw_text": "Choose your ultimate welcome offer\nJoin Mecca Bingo with a choice of two welcome rewards when you sign up!\nBingo Welcome Offer:\nMake your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus and a £10 Club Voucher.\nVoucher and instructions will be emailed to you.\nOR\nSlots Welcome Offer:\nMake your first deposit and spend £5 or more on selected Slots games to get 50 Free Spins on King Kong Cash Even Bigger Bananas plus a £10 Club Voucher.\nVoucher and instructions will be emailed to you.\nStart your exciting Mecca journey today!",
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "spend £5 or more on selected Bingo games"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "unlock a £20 Bingo Bonus"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "£20 Bingo Bonus"
+            }
+          },
           "wagering_requirement": 5,
           "wagering_applies_to": "bonus",
           "expiry_days": 30,
-          "payout_form": "bonus",
-          "choice_group": "A"
+          "choice_group": "A",
+          "reward_amount": 20,
+          "min_deposit": 5
         },
         {
-          "type": "free_spins",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "spend £5 or more on selected Slots games"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "50 Free Spins"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "Free Spins"
+            }
+          },
           "expiry_days": 7,
           "eligible_games": [
             "King Kong Cash Even Bigger Bananas"
           ],
           "choice_group": "A",
-          "spins_count": 50,
           "spin_value": 0.1,
-          "deposit_required": true
+          "min_deposit": 5,
+          "spins_count": 50
         },
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "£10 Club Voucher"
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "spend £5 or more on selected"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "£10 Club Voucher"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "Club Voucher"
+            }
+          },
+          "reward_amount": 10
         }
       ],
-      "min_deposit": 5,
       "currency": "GBP",
       "new_customers_only": true,
       "starts_on": "2026-07-21",
@@ -59,8 +110,8 @@
     "usage": [
       {
         "input_tokens": 5492,
-        "output_tokens": 2405,
-        "cache_read_input_tokens": 8482,
+        "output_tokens": 942,
+        "cache_read_input_tokens": 7921,
         "cache_creation_input_tokens": 0
       }
     ]
@@ -68,8 +119,8 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"Choose your ultimate welcome offer\",\"raw_text\":\"Choose your ultimate welcome offer\\nJoin Mecca Bingo with a choice of two welcome rewards when you sign up!\\nBingo Welcome Offer:\\nMake your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus and a £10 Club Voucher.\\nVoucher and instructions will be emailed to you.\\nOR\\nSlots Welcome Offer:\\nMake your first deposit and spend £5 or more on selected Slots games to get 50 Free Spins on King Kong Cash Even Bigger Bananas plus a £10 Club Voucher.\\nVoucher and instructions will be emailed to you.\\nStart your exciting Mecca journey today!\\nTERMS AND CONDITIONS\\nBingo Welcome Offer Terms and Conditions\\nThe Mecca Bingo “Bingo Welcome Offer promotion” (“the Promotion”) is only available to new players registering for the first time on Meccabingo.com who are aged 18 years or over.\\nThe promotion runs from Tuesday 21st July until further notice.\\nNew players can choose between one of the available Welcome Offers: Bingo Welcome Offer or Slots Welcome Offer.\\nTo be eligible for the £20 bingo bonus, players need to make a first deposit of at least £5, and then play in any bingo room - excluding Best Odds Bingo, Deal or No Deal 75, Deal or No Deal 90 and any invite-only room(s). All eligible play across the Bingo rooms will count towards the spend requirement.\\nDeposits made through Paysafecard will not qualify for this Welcome Offer.\\nThe £20 bingo bonus is available to spend on selected bingo games only and it is subject to 5 times wagering requirement on bingo before winnings are withdrawable. E.g. for a £20 bingo bonus won, you will need to spend a minimum of £100 in bingo before winnings are withdrawable.\\nPlayers have 30 days from the date the bonus is added to their account to fulfil any wagering requirements before the bonus expires, and the remaining bonus balance is forfeited.\\n£10 Mecca Club Voucher\\nOn completion of the stake requirement of £5 on Bingo players will receive a QR code which must be shown in club to claim one £10 Mecca Club voucher, redeemable in club only. Players who claim the welcome club voucher with this offer cannot claim another welcome club voucher.\\nThis voucher is redeemable on bingo, slots, food and beverage.\\nSlots Welcome Offer Terms and Condition\\nThe Mecca Bingo “Slots Welcome Offer promotion” (“the Promotion”) is only available to new players registering for the first time on Meccabingo.com who are aged 18 years or over.\\nThe promotion runs from Tuesday 21st July 2026 until further notice.\\nTo be eligible for the 50 Free Spins offer players need to make a first deposit of at least £5, and make an initial spend on selected slots of at least £5 within 7 days of the initial deposit.\\nThe 50 free spins have a value of £0.10 and are valid on King Kong Cash Even Bigger Bananas.\\nPlayers have 7 days to use the spins from the date the spins are added, any unused spins and winnings after this time will be forfeited.\\nWinnings from Free Spins are paid into the cash balance.\\n£10 Mecca Club Voucher\\nOn completion of the stake requirement of £5 on selected slots players will receive a QR code which must be shown in club to claim one £10 Mecca Club voucher, redeemable in club only.\",\"promotion_fields\":\"{\\\"min_deposit\\\":5,\\\"currency\\\":\\\"GBP\\\",\\\"new_customers_only\\\":true,\\\"starts_on\\\":\\\"2026-07-21\\\"}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"bingo\",\"fields\":\"{\\\"payout_form\\\":\\\"bonus\\\",\\\"wagering_requirement\\\":5,\\\"wagering_applies_to\\\":\\\"bonus\\\",\\\"expiry_days\\\":30,\\\"choice_group\\\":\\\"A\\\"}\"},{\"type\":\"free_spins\",\"vertical\":\"casino\",\"fields\":\"{\\\"spins_count\\\":50,\\\"spin_value\\\":0.1,\\\"deposit_required\\\":true,\\\"eligible_games\\\":[\\\"King Kong Cash Even Bigger Bananas\\\"],\\\"expiry_days\\\":7,\\\"choice_group\\\":\\\"A\\\"}\"},{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"£10 Club Voucher\\\"}\"}]}]}"
+      "text": "{\"promotions\":[{\"name\":\"Choose your ultimate welcome offer\",\"raw_text\":\"Choose your ultimate welcome offer\\nJoin Mecca Bingo with a choice of two welcome rewards when you sign up!\\nBingo Welcome Offer:\\nMake your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus and a £10 Club Voucher.\\nVoucher and instructions will be emailed to you.\\nOR\\nSlots Welcome Offer:\\nMake your first deposit and spend £5 or more on selected Slots games to get 50 Free Spins on King Kong Cash Even Bigger Bananas plus a £10 Club Voucher.\\nVoucher and instructions will be emailed to you.\\nStart your exciting Mecca journey today!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"new_customers_only\\\":true,\\\"starts_on\\\":\\\"2026-07-21\\\"}\",\"components\":[{\"vertical\":\"bingo\",\"attaches_to\":{\"value\":\"deposit\",\"evidence\":\"Make your first deposit\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"spend £5 or more on selected Bingo games\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"unlock a £20 Bingo Bonus\"},\"reward_form\":{\"value\":\"bonus\",\"evidence\":\"£20 Bingo Bonus\"},\"fields\":\"{\\\"choice_group\\\":\\\"A\\\",\\\"min_deposit\\\":5,\\\"reward_amount\\\":20,\\\"wagering_requirement\\\":5,\\\"wagering_applies_to\\\":\\\"bonus\\\",\\\"expiry_days\\\":30}\"},{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"deposit\",\"evidence\":\"Make your first deposit\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"spend £5 or more on selected Slots games\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"50 Free Spins\"},\"reward_form\":{\"value\":\"free_spins\",\"evidence\":\"Free Spins\"},\"fields\":\"{\\\"choice_group\\\":\\\"A\\\",\\\"min_deposit\\\":5,\\\"spins_count\\\":50,\\\"spin_value\\\":0.1,\\\"expiry_days\\\":7,\\\"eligible_games\\\":[\\\"King Kong Cash Even Bigger Bananas\\\"]}\"},{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"deposit\",\"evidence\":\"Make your first deposit\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"spend £5 or more on selected\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"£10 Club Voucher\"},\"reward_form\":{\"value\":\"prize\",\"evidence\":\"Club Voucher\"},\"fields\":\"{\\\"reward_amount\\\":10}\"}]}]}"
     }
   ],
-  "costUsd": 0.07176439999999999
+  "costUsd": 0.0211961
 }

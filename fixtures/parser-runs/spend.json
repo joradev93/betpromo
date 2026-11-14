@@ -58,5 +58,30 @@
     "at": "2026-11-14T14:29:32.154Z",
     "run": "acceptance full medium claude-opus-5-5",
     "usd": 1.4216617999999999
+  },
+  {
+    "at": "2026-11-14T17:34:42.661Z",
+    "run": "sample full medium claude-sonnet-5-5",
+    "usd": 0.4682535
+  },
+  {
+    "at": "2026-11-14T17:37:46.661Z",
+    "run": "sample full medium claude-sonnet-5-5",
+    "usd": 0.41920679999999994
+  },
+  {
+    "at": "2026-11-14T17:40:13.349Z",
+    "run": "sample full medium claude-sonnet-5-5",
+    "usd": 0.4225664
+  },
+  {
+    "at": "2026-11-14T17:55:27.430Z",
+    "run": "acceptance full medium claude-opus-5-5",
+    "usd": 1.4913876999999998
+  },
+  {
+    "at": "2026-11-14T18:56:03.483Z",
+    "run": "acceptance full medium claude-opus-5-5",
+    "usd": 1.5176577999999998
   }
 ]

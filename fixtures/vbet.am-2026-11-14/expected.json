@@ -8,16 +8,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "ԱՅԼ ՇԱՀՈւՄՆԵՐ"
-            },
-            "reward_form": {
-              "value": "prize",
-              "evidence": "MERCEDES-BENZ GLS 450"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -28,16 +19,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "random_pick",
-              "evidence": "ԱՆԻՎ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ԱՆԻՎ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -60,16 +42,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ"
-            }
-          },
+          "logic": {},
           "prize_pool": 1500000
         }
       ]
@@ -102,16 +75,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -122,20 +86,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "earned_when": {
-              "value": "random_pick",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ՍՓԻՆ ԳԻՖԹՍ"
-            },
-            "reward_form": {
-              "value": "free_spins",
-              "evidence": "ՍՓԻՆ ԳԻՖԹՍ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -147,16 +98,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "20,000,000 ֏ ՖՐԻԲԵԹ"
-            },
-            "reward_form": {
-              "value": "free_bet",
-              "evidence": "ՖՐԻԲԵԹ"
-            }
-          },
+          "logic": {},
           "prize_pool": 20000000
         }
       ]
@@ -168,16 +110,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "ԷՔՍՊՐԵՍ ԲՈՆՈւՍ"
-            },
-            "effect": {
-              "value": "extra_winnings",
-              "evidence": "ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -189,16 +122,7 @@
       "components": [
         {
           "vertical": "poker",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ"
-            }
-          },
+          "logic": {},
           "prize_pool": 580000000
         }
       ]
@@ -209,29 +133,11 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ"
-            }
-          }
+          "logic": {}
         },
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐԵՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐԵՐ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -241,12 +147,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "referral",
-              "evidence": "ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -267,38 +168,15 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ"
-            }
-          }
+          "logic": {}
         },
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "random_pick",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ"
-            }
-          }
+          "logic": {}
         },
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ"
-            }
-          },
+          "logic": {},
           "recurrence": "daily"
         }
       ]
@@ -345,16 +223,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -365,16 +234,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "LEADERBOARD"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -385,30 +245,12 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ"
-            }
-          },
+          "logic": {},
           "recurrence": "daily"
         },
         {
           "vertical": "multi",
-          "logic": {
-            "earned_when": {
-              "value": "random_pick",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
-            }
-          },
+          "logic": {},
           "recurrence": "weekly"
         }
       ]
@@ -419,12 +261,7 @@
       "components": [
         {
           "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "paid_as_winner",
-              "evidence": "ՎԱՂԱԺԱՄ ՇԱՀՈւՄ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -434,12 +271,7 @@
       "components": [
         {
           "vertical": "multi",
-          "logic": {
-            "effect": {
-              "value": "share_back",
-              "evidence": "ՔԵՇԲԵՔ"
-            }
-          }
+          "logic": {}
         }
       ]
     },
@@ -460,16 +292,7 @@
       "components": [
         {
           "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "ՄՐՑԱՇԱՐԵՐ"
-            },
-            "earned_when": {
-              "value": "rank",
-              "evidence": "ՄՐՑԱՇԱՐԵՐ"
-            }
-          },
+          "logic": {},
           "prize_pool": 13000000,
           "recurrence": "monthly"
         }
