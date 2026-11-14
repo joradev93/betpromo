@@ -3,6 +3,11 @@
 **40 decisions, final.** These override every earlier document. Full context and screen
 mockups are in `01-v1-specification.html`.
 
+**Changed under G10 (2026-11-14):** decision 15 is superseded. Promotions are classified by their
+logic — four questions per component and a fixed row table — instead of 43 named types
+(`docs/logic-taxonomy.md`, ratified by the owner). Decisions 16, 17, 26 and the component model
+below are reworded to match; nothing else changed.
+
 **Everything listed here is V1.** There is no phased rollout.
 
 ---
@@ -25,9 +30,9 @@ mockups are in `01-v1-specification.html`.
 | 12 | Capture | **Extension required, not optional.** If a site needs it and it isn't installed, the run pauses and blocks. |
 | 13 | Capture | **Transparent chain of thought** — every real operation in plain language, including skipped steps with reasons. |
 | 14 | Dashboard | **Hard limit of 3 competitors.** |
-| 15 | Taxonomy | **43 types** — 15 cross-vertical, 11 sports, 10 casino, 2 live casino, 3 poker, 2 bingo. |
-| 16 | Taxonomy | **`vertical` is a separate field** from `type`. |
-| 17 | Taxonomy | **Casino common fields:** `wagering_applies_to`, `game_contribution`, `is_wager_free`, `max_win`, `eligible_games`, `payout_form`, `new_customers_only`, `country_restrictions`. |
+| 15 | Taxonomy | ~~**43 types** — 15 cross-vertical, 11 sports, 10 casino, 2 live casino, 3 poker, 2 bingo.~~ **Superseded by gate G10 (2026-11-14):** each component answers four logic questions (`attaches_to`, `earned_when`, `effect`, `reward_form`) with evidence from its own text; code computes one of **20 comparison rows** from the answers, or `unclassified` / `no_matching_row`. Names are never evidence. See `docs/logic-taxonomy.md`. |
+| 16 | Taxonomy | **`vertical` is a separate field** from the logic answers (originally: from `type`; changed under G10). |
+| 17 | Taxonomy | **Casino common fields:** `wagering_applies_to`, `game_contribution`, `is_wager_free`, `max_win`, `eligible_games`, `payout_form`, `new_customers_only`, `country_restrictions`. Under G10, `payout_form` is replaced by the `reward_form` logic answer. |
 | 18 | Capture/Compare | **Product type scopes everything.** Promotions outside the operator's verticals are **not read at all**. |
 | 19 | Compare | A competitor absent from the operator's vertical shows an **empty labelled column** ("no casino"), excluded from the gap count. Never an empty circle. |
 | 20 | Dashboard | **No separate dashboard for the no-website operator.** Same screens, empty states. |
@@ -36,7 +41,7 @@ mockups are in `01-v1-specification.html`.
 | 23 | Review | **Draft expires after 3 days.** File *references* only — never credentials or file contents. |
 | 24 | Profile | **Changing product mix raises a persistent banner** prompting a re-scan, one-click action, stays until run. |
 | 25 | Competitors | **Removing a competitor requires a confirmation dialogue** naming exactly what is destroyed — promotions, changes, history start date. |
-| 26 | Parsing | **A promotion is one offer with many components**, each with its own `type`, `vertical` and terms. |
+| 26 | Parsing | **A promotion is one offer with many components**, each with its own logic answers, `vertical` and terms (originally `type`; changed under G10). |
 | 27 | Capture/Compare | **A competitor's verticals are inferred from the first full scan**, re-checked periodically. |
 | 28 | Compliance | **Rules are cited data, not model recall.** **If it can't be cited, it can't be flagged.** |
 | 29 | Compliance | **Templates over rulebooks.** 9 templates + per-jurisdiction values cover all 22 rules. |
@@ -60,18 +65,26 @@ mockups are in `01-v1-specification.html`.
 `min_deposit`, `currency`, `new_customers_only`, `country_restrictions`. Plus `verticals[]`,
 **derived** from components.
 
-**Component level** — anything that can differ between parts: `type`, `vertical`,
+**Component level** — anything that can differ between parts: the four logic answers
+(`attaches_to`, `earned_when`, `effect`, `reward_form`, each with its evidence), `vertical`,
 `wagering_requirement`, `wagering_applies_to`, `is_wager_free`, `expiry_days`, `max_win`,
-`game_contribution`, `eligible_games`, `eligible_sports`, `payout_form`, plus type-specific fields.
+`game_contribution`, `eligible_games`, `eligible_sports`, plus any field of the shared value-field
+catalogue. The comparison row is computed from the answers, never stored by the model.
+(Changed under G10, 2026-11-14: `type` and `payout_form` are replaced by the logic answers; the
+per-type field lists are replaced by one shared catalogue.)
 
 **Worked example** — "Welcome Package: 100% up to £100 + 50 spins + £10 free bet",
 min deposit £20, new customers, GBP:
 
-| Component | Type | Vertical | Terms |
-|---|---|---|---|
-| 1 | `welcome_bonus` | multi | 100% match, max £100, **35x on bonus** |
-| 2 | `free_spins` | casino | 50 spins @ £0.20, **wager-free**, max win £100 |
-| 3 | `no_deposit_bonus` | sports | £10 free bet, min odds 1.5, 7-day expiry |
+| Component | Logic answers | Row | Vertical | Terms |
+|---|---|---|---|---|
+| 1 | deposit · deposit_match · bonus | `deposit_offer` | multi | 100% match, max £100, **35x on bonus** |
+| 2 | deposit · reward · free_spins | `deposit_offer` | casino | 50 spins @ £0.20, **wager-free**, max win £100 |
+| 3 | deposit · reward · free_bet | `deposit_offer` | sports | £10 free bet, min odds 1.5, 7-day expiry |
+
+The answers shown are `attaches_to` · `effect` · `reward_form`; `earned_when` is not stated by
+this wording. All three parts share the "Deposit offer" row; the reward form and the terms are the
+columns that tell them apart.
 
 Why this shape: terms genuinely differ per component; coverage becomes precise (free spins
 inside a package still count as offering free spins); alerts get sharper; verticals compose.
@@ -131,8 +144,9 @@ the frequency can be measured rather than assumed.
 | Template library | Removed entirely. |
 | Promotion return window | No resurrection of vanished promotions. |
 
-`calendar_promo` and `featured_game` remain as **promotion types** — competitors run them and
-they must be readable. Only the product features are cut.
+Calendar and featured-game promotions remain **readable** — competitors run them. Only the
+product features are cut. (Originally worded as the types `calendar_promo` and `featured_game`;
+under G10 they are classified by their logic like every other promotion.)
 
 ---
 
@@ -170,16 +184,22 @@ softens it — the extension is needed once per site, not forever — but:
 *Middle option: keep paste as an internal-only tool for building the test corpus and for
 support when a site defeats everything else.*
 
-## Standing risk — decision 15
+## Standing risk — classification (decision 15, superseded by G10)
 
-43 types raises misclassification risk between near-neighbours (welcome bonus with spins vs
-`deposit_match_spins`; leaderboard vs tournament; free bet vs risk-free bet).
+The original risk was misclassification between near-neighbour type names (welcome bonus with
+spins vs `deposit_match_spins`; leaderboard vs tournament; free bet vs risk-free bet). Under G10
+names play no part, so that risk is gone. What remains:
 
-Defences: the active subset (decision 18) cuts candidates to 26–27 for a single-vertical
-operator; and a **test corpus** is the only way to measure accuracy rather than hope for it.
+- **A wrong answer to one question** moves a component to the wrong row. Defence: every answer
+  carries evidence that must be in the promotion's own text, and the rows are computed by fixed
+  code, so an expert reviews four answers and a rule table rather than a label.
+- **List cards that show only a title** have no answers and stay `unclassified`. Defence: the
+  system reads the promotion's own page (S07/S08). On the S03 corpus, about 70% of list-page
+  components are in this state.
+- **New mechanics** that fit no row land in `no_matching_row` — this replaces the planned
+  `other` type. A stream of them tells you which row to add next (a ratified change to
+  `docs/logic-taxonomy.md`).
 
-**The same corpus proves three things** — extraction accuracy, classification accuracy, and
-identity stability. **Build it before the parser.**
-
-Plan for an `other` type that captures the wording and flags it for review. A stream of
-`other` results tells you what to add next.
+A **test corpus** is still the only way to measure accuracy rather than hope for it. **The same
+corpus proves three things** — extraction accuracy, classification accuracy, and identity
+stability.

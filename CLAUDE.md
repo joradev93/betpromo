@@ -35,7 +35,8 @@ grep-friendly form.
 | File | What it is |
 |---|---|
 | `docs/01-v1-specification.html` | **THE spec.** 18 stages, every screen mocked, 40 locked decisions, remaining open questions |
-| `docs/02-promotion-taxonomy.html` | 43 promotion types across 6 verticals, the component model, field definitions |
+| `docs/02-promotion-taxonomy.html` | Logic classification (four questions, 20 comparison rows) across 6 verticals, the component model, field definitions. The 43 types are a retired appendix (gate G10) |
+| `docs/logic-taxonomy.md` | The binding text of the logic classification (gate G10, ratified 2026-11-14) |
 | `docs/03-compliance-rules.html` | 22 cited rules for UKGC and MGA, 9 check templates |
 | `docs/decisions.md` | The 40 decisions, in text |
 | `docs/promotion-identity.md` | How promotions are matched across scans |
@@ -57,8 +58,11 @@ These come from locked decisions. Breaking them breaks the product, not just sty
    unknown fields entirely — no `null`, no `0` as filler.
 3. **Always store `raw_text`** — the verbatim source snippet — on every parsed promotion, so
    every extracted value is traceable to the sentence it came from.
-4. **A promotion is one offer with many components.** Each component carries its own `type`,
-   `vertical` and terms. A single-mechanic promotion is one component — no special case.
+4. **A promotion is one offer with many components.** Each component carries its own logic
+   answers (`attaches_to`, `earned_when`, `effect`, `reward_form`, each with evidence from its own
+   text), `vertical` and terms; code computes its comparison row. Names are never evidence. A
+   single-mechanic promotion is one component — no special case. (Gate G10 replaced the per-component
+   `type`, 2026-11-14.)
 5. **Identity is assigned once and carried forward**, never recomputed from field values.
    See `docs/promotion-identity.md`.
 6. **Em-dash, never zero**, anywhere a value depends on history that does not exist yet.
@@ -101,7 +105,7 @@ back-loads every unknown.
 
 1. **Fixture corpus first** — real competitor pages with the correct answers written down.
    This one artifact later proves three separate things: extraction accuracy, classification
-   accuracy across 43 types, and identity stability.
+   accuracy (row accuracy, gate G10), and identity stability.
 2. **Extraction accuracy** — parser + taxonomy against the corpus. No UI at all. If promotions
    cannot be reliably extracted from real betting pages, nothing downstream matters.
 3. **Identity stability** — scan an unchanged page twice and get **zero** diffs. Fails
@@ -143,7 +147,7 @@ The compliance ruleset is a research draft assembled from published regulator ma
 | `pnpm verify` | **Every completed phase, in order.** Run at the end of every phase, not only at the end of the project |
 | `pnpm verify:s03` | Extraction and classification accuracy against the fixture corpus |
 | `pnpm verify:s04` | Identity stability — zero diffs on an unchanged page, exactly one on a known change |
-| `pnpm eval:corpus` | The accuracy scorecard: field accuracy, type accuracy, per-type confusion |
+| `pnpm eval:corpus` | The accuracy scorecard: field accuracy, row accuracy, evidence traceability, per-question accuracy, row confusion |
 | `pnpm test:e2e` | Four states × 19 screens |
 
 Per-phase commands are listed in `docs/05-execution-plan.md`. Thresholds are frozen once ratified —

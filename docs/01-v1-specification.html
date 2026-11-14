@@ -217,11 +217,12 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
 <div class="hero">
   <h1>BetPromoAI — V1 specification</h1>
   <p class="lead"><strong>This document defines V1.</strong> Every stage, decision and behaviour described here is in scope for the first release — the old phased rollout (v1 / v1.5 / v2 / v2.5 / v3) is retired, and nothing below is deferred. 40 decisions are locked and final. Three open questions remain, none of which block the plan.</p>
+  <div class="note a" style="max-width:78ch"><div class="nt">Changed under G10 (2026-11-14)</div><p>Decision 15 is superseded. Promotions are classified by their <strong>logic</strong>, not by 43 named types: each component answers four questions with evidence from its own text, and code computes one of 20 comparison rows (<code>docs/logic-taxonomy.md</code>). Names are never evidence; a card that shows only a title is read from the promotion's own page. Every place below that spoke of types now speaks of rows or logic answers; the screens are otherwise unchanged.</p></div>
   <div class="note d" style="max-width:78ch"><div class="nt">What making this all V1 means</div><p>V1 now includes the Chrome extension, server-side rule replay, scheduled monitoring, the identity and diff engine, the compliance engine, and generation with per-promotion chat. That is a substantial first release, and the critical path runs through the extension — nothing downstream works until a site can be read. Build order is a separate decision from scope; this document fixes the scope.</p></div>
   <div class="stats">
     <div class="stat"><div class="k">V1 stages</div><div class="v">18</div><div class="d">all in scope</div></div>
     <div class="stat"><div class="k">Decisions locked</div><div class="v" style="color:var(--ac)">40</div><div class="d">final</div></div>
-    <div class="stat"><div class="k">Promotion types</div><div class="v">43</div><div class="d">6 verticals</div></div>
+    <div class="stat"><div class="k">Comparison rows</div><div class="v">20</div><div class="d">4 logic questions</div></div>
     <div class="stat"><div class="k">Open questions</div><div class="v" style="color:var(--warn)">3</div><div class="d">none blocking</div></div>
   </div>
 </div>
@@ -243,8 +244,8 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
     <div class="dc"><div class="dt">07 · Extension required</div><p>If a site needs it and it isn't installed, the run pauses and blocks.</p></div>
     <div class="dc"><div class="dt">07 · Transparent chain of thought</div><p>Every real operation shown as it happens. No spinner hiding the work.</p></div>
     <div class="dc"><div class="dt">09 · 3 competitors</div><p>MVP constraint. Built as configuration, not a hardcoded number.</p></div>
-    <div class="dc"><div class="dt">Taxonomy · All verticals</div><p><strong>43 types</strong> — 15 cross-vertical, 11 sports, 10 casino, 2 live, 3 poker, 2 bingo.</p></div>
-    <div class="dc"><div class="dt">Taxonomy · Vertical is its own field</div><p>Separate from type, so one mechanic isn't duplicated per vertical.</p></div>
+    <div class="dc"><div class="dt">Taxonomy · By logic (G10)</div><p><s>43 types</s> — superseded: <strong>four logic questions, 20 comparison rows</strong>, the same for every vertical.</p></div>
+    <div class="dc"><div class="dt">Taxonomy · Vertical is its own field</div><p>Separate from the logic answers, so one mechanic isn't duplicated per vertical.</p></div>
     <div class="dc"><div class="dt">Taxonomy · Casino wagering fields</div><p>What wagering applies to, game contribution, wager-free flag, max win.</p></div>
     <div class="dc"><div class="dt">07 · Product type scopes reading</div><p>A casino-only operator's competitor scan doesn't collect sports promotions at all.</p></div>
     <div class="dc"><div class="dt">11 · Vertical-absent competitors</div><p>Shown as an empty labelled column, excluded from the gap count.</p></div>
@@ -252,7 +253,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
     <div class="dc"><div class="dt">04 · Swapping is a hard delete</div><p>Removing a competitor removes all its data and relations. No archive.</p></div>
     <div class="dc"><div class="dt">02 · Product-mix change warns</div><p>A persistent banner says a re-scan is needed for the new vertical. No silent re-read, no quietly wrong data.</p></div>
     <div class="dc"><div class="dt">04 · Delete is confirmed</div><p>A dialogue naming exactly what's destroyed — promotions, changes, history since. Not a generic "are you sure?".</p></div>
-    <div class="dc"><div class="dt">08 · One promotion, many components</div><p>Each component has its own type, vertical and terms. Single-mechanic offers are just one component.</p></div>
+    <div class="dc"><div class="dt">08 · One promotion, many components</div><p>Each component has its own logic answers, vertical and terms. Single-mechanic offers are just one component.</p></div>
     <div class="dc"><div class="dt">11 · Verticals inferred from scan</div><p>Zero promotions found in a vertical on a full read means that competitor doesn't run it. Re-checked periodically.</p></div>
     <div class="dc"><div class="dt">12 · Rules are data, not recall</div><p>22 cited rules for UKGC and MGA. If it can't be cited, it can't be flagged.</p></div>
     <div class="dc"><div class="dt">12 · Templates over rulebooks</div><p>9 check templates + per-jurisdiction values. A new jurisdiction is values and citations, not new code.</p></div>
@@ -372,17 +373,17 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
                 <div class="cbx"><i></i>Poker</div>
                 <div class="cbx"><i></i>Bingo</div>
               </div>
-              <div style="font-size:10px;color:var(--tt);margin-top:4px">38 of 43 promotion types active for this selection.</div>
+              <div style="font-size:10px;color:var(--tt);margin-top:4px">Sports and casino promotions will be read; the others are skipped.</div>
             </div>
             <div style="display:flex;justify-content:space-between;margin-top:14px"><span class="btn g">Back</span><span class="btn">Continue</span></div>
           </div>
         </div></div>
-      <div class="mcap">Showing the active type count makes the consequence of this choice visible.</div>
+      <div class="mcap">Showing which verticals will be read makes the consequence of this choice visible.</div>
     </div>
     <div>
-      <div class="note a"><div class="nt">The casino gap is closed</div><p>The taxonomy now covers all verticals — <strong>43 types</strong> against the old 16. Casino gets free spins, deposit-match-plus-spins, wager-free rewards, prize drops, featured games, mystery rewards, jackpot promos, bonus-buy offers, high roller bonuses and free play. Live casino, poker and bingo are covered too. See the taxonomy document for the full catalogue.</p></div>
+      <div class="note a"><div class="nt">The casino gap is closed</div><p>The taxonomy covers all verticals. Under G10 it classifies by logic — four questions whose answers are the same in sports, casino, live casino, poker and bingo — so free spins, deposit offers, prize drops, tournaments and wager-free rewards are all read and compared without a per-vertical type list. See the taxonomy document for the questions and rows.</p></div>
       <div class="panel"><h4 class="sh">What this field now controls</h4><ul class="ul acc">
-        <li><strong>Which types are active</strong> — a sportsbook sees 26 of 43, a casino 27, both together 38. Fewer candidates means fewer misclassifications</li>
+        <li><strong>Which verticals are active</strong> — only those verticals are read, parsed and compared; promotions in the others are never collected</li>
         <li><strong>What gets read</strong> — competitor scans skip verticals the operator doesn't run, so scans are faster and cheaper</li>
         <li><strong>What counts as a gap</strong> — a sportsbook is never told they're missing slot tournaments</li>
         <li><strong>Which compliance rules apply</strong> — casino wagering caps differ from sports, and bonus-buy offers are restricted in several jurisdictions</li></ul></div>
@@ -659,7 +660,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
       <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/scan</div></div>
         <div class="cnv">
           <div style="font-size:13px;font-weight:600;margin-bottom:2px">Reading your sources</div>
-          <div style="font-size:10px;color:var(--tt);margin-bottom:10px">38 promotion types active — sports and casino</div>
+          <div style="font-size:10px;color:var(--tt);margin-bottom:10px">Active verticals — sports and casino</div>
           <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:4px 10px">
             <div class="mrow"><span class="dot" style="background:var(--ac)"></span><span class="g">acmegaming.co.uk — your promotions</span><span class="m">6</span></div>
             <div class="mrow"><span class="dot" style="background:var(--ac)"></span><span class="g">q3-promos.pdf</span><span class="m">4</span></div>
@@ -674,35 +675,35 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
     <div>
       <div class="panel"><h4 class="sh">System does</h4><ul class="ul sys">
         <li>Strips the page down to meaningful content — typically 90% smaller</li>
-        <li>Extracts promotions against <strong>only the active type subset</strong>, populating only what the source actually states</li>
+        <li>Extracts promotions in <strong>only the active verticals</strong>, answering the four logic questions with evidence and populating only what the source actually states</li>
         <li>Tags each with its vertical</li>
         <li>Validates every object before storing it — a percentage that arrived as text must never reach the database</li>
         <li>Checks each promotion against the operator's licenses</li>
         <li>Gives each a stable identity so future scans can be compared to this one</li></ul></div>
-      <div class="note a"><div class="nt">The active subset does real work here</div><p>A single-vertical operator's parser considers 26–27 types instead of 43. That's fewer chances to confuse near-neighbours — a welcome bonus with spins against a deposit-match-plus-spins, a leaderboard against a tournament — and roughly 40% smaller instructions on every page, forever.</p></div>
+      <div class="note a"><div class="nt">Logic answers, not labels (G10)</div><p>The parser never picks a type name. It answers four factual questions per component, each with a phrase from the text, and code computes the row. Near-neighbour disputes — a welcome bonus with spins against a deposit-match-plus-spins, a leaderboard against a tournament — disappear, because names play no part. A title-only card is honestly <em>unclassified</em> until its own page is read.</p></div>
       <div class="note d"><div class="nt">Three things to get right</div><p><strong>Compliance must be separate from extraction</strong> — otherwise changing one rule means re-reading every page you've ever scanned. <strong>Long pages must not truncate</strong> — a page with 20 promotions can exceed the output limit and cut off mid-result. <strong>Identity must be deterministic</strong> — stage 16 depends on it entirely.</p></div>
-      <div class="note a"><div class="nt">Multi-mechanic offers — settled</div><p><strong>One promotion, many components.</strong> Each component carries its own type, its own vertical and its own terms. A single-mechanic promotion is simply one with one component, so there's no special case to handle.</p></div>
+      <div class="note a"><div class="nt">Multi-mechanic offers — settled</div><p><strong>One promotion, many components.</strong> Each component carries its own logic answers, its own vertical and its own terms. A single-mechanic promotion is simply one with one component, so there's no special case to handle.</p></div>
       <div class="mock" style="margin-top:10px"><div class="cnv" style="min-height:0;padding:12px">
         <div style="font-size:11px;font-weight:600;margin-bottom:2px">Welcome Package</div>
         <div style="font-size:10px;color:var(--tt);font-family:var(--mono);margin-bottom:9px">min deposit £20 · new customers · GBP · terms linked</div>
         <div style="border-left:1px solid var(--bd);padding-left:10px;display:flex;flex-direction:column;gap:6px">
           <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
-            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">welcome_bonus</span><span class="pill">multi</span></div>
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">Deposit offer</span><span class="pill">multi</span></div>
             <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">100% match · max £100 · 35x on bonus</div></div>
           <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
-            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill vi">free_spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill vi">Deposit offer · free spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
             <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">50 spins · £0.20 each · max win £100</div></div>
           <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px">
-            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">no_deposit_bonus</span><span class="pill">sports</span></div>
+            <div style="display:flex;gap:5px;align-items:center;margin-bottom:3px"><span class="pill ac">Deposit offer · free bet</span><span class="pill">sports</span></div>
             <div style="font-size:10px;font-family:var(--mono);color:var(--tt);line-height:14px">£10 free bet · min odds 1.5 · 7 days</div></div>
         </div></div></div>
       <div class="mcap">One offer, three mechanics, two verticals, three different sets of terms.</div>
       <div class="panel" style="margin-top:12px"><h4 class="sh">Why this is the right answer</h4><ul class="ul acc">
         <li><strong>Terms genuinely differ per component.</strong> The bonus is 35x, the spins are wager-free. Flattening to one promotion loses that; splitting into three loses the fact they're one offer you can't take pieces of</li>
-        <li><strong>Coverage becomes precise.</strong> A competitor whose only free spins are inside a welcome package <em>does</em> offer free spins — component types count toward coverage</li>
+        <li><strong>Coverage becomes precise.</strong> A competitor whose only free spins are inside a welcome package <em>does</em> offer free spins — component rows count toward coverage</li>
         <li><strong>Alerts get much sharper.</strong> "They added free spins to their welcome package" is a component appearing — far more useful than "welcome bonus changed"</li>
         <li><strong>Verticals compose.</strong> The promotion spans sports and casino because its components do, rather than needing a guess</li></ul></div>
-      <div class="note i"><div class="nt">Which fields sit where</div><p><strong>On the promotion:</strong> name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions — anything qualifying the offer as a whole. <strong>On each component:</strong> type, vertical, wagering and what it applies to, expiry, max win, eligible games or sports, payout form — anything that can differ between the parts.</p></div>
+      <div class="note i"><div class="nt">Which fields sit where</div><p><strong>On the promotion:</strong> name, original wording, terms link, minimum deposit, currency, new-customers-only, country restrictions — anything qualifying the offer as a whole. <strong>On each component:</strong> the four logic answers (the reward form replaces payout form), vertical, wagering and what it applies to, expiry, max win, eligible games or sports — anything that can differ between the parts.</p></div>
       <div class="note i"><div class="nt">Documents are their own problem</div><p>A 40-page terms PDF, a promotions spreadsheet and a scanned web page have almost nothing in common structurally. Same output shape, genuinely different extraction work.</p></div>
     </div>
   </div>
@@ -768,14 +769,14 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
           <div class="appmain">
             <div style="font-size:13px;font-weight:600;margin-bottom:2px">leovegas.com</div>
             <div style="font-size:10px;color:var(--tt);margin-bottom:10px">14 promotions · sports + casino · scanned 6h ago</div>
-            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:88px">Type</span><span style="width:44px">Wagering</span><span style="width:26px"></span></div>
-            <div class="mrow"><span class="g">100% up to £100 + 50 spins</span><span style="width:88px"><span class="pill vi">Match + spins</span></span><span class="m" style="width:44px">35x</span><span style="width:26px"><span class="dot" style="background:var(--danger)"></span></span></div>
-            <div class="mrow"><span class="g">Wager-free Wednesday spins</span><span style="width:88px"><span class="pill vi">Wager-free</span></span><span class="m" style="width:44px">none</span><span style="width:26px"></span></div>
-            <div class="mrow"><span class="g">ACCA boost 5+ legs</span><span style="width:88px"><span class="pill ac">ACCA boost</span></span><span class="m" style="width:44px">—</span><span style="width:26px"></span></div>
+            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:88px">Row</span><span style="width:44px">Wagering</span><span style="width:26px"></span></div>
+            <div class="mrow"><span class="g">100% up to £100 + 50 spins</span><span style="width:88px"><span class="pill vi">Deposit offer</span></span><span class="m" style="width:44px">35x</span><span style="width:26px"><span class="dot" style="background:var(--danger)"></span></span></div>
+            <div class="mrow"><span class="g">Wager-free Wednesday spins</span><span style="width:88px"><span class="pill">Unclassified</span></span><span class="m" style="width:44px">none</span><span style="width:26px"></span></div>
+            <div class="mrow"><span class="g">ACCA boost 5+ legs</span><span style="width:88px"><span class="pill ac">Acca boost</span></span><span class="m" style="width:44px">—</span><span style="width:26px"></span></div>
             <div class="mrow"><span class="g">50% cashback, Mondays</span><span style="width:88px"><span class="pill">Cashback</span></span><span class="m" style="width:44px">3x</span><span style="width:26px"></span></div>
           </div>
         </div></div>
-      <div class="mcap">Type badges now carry vertical colour — green sports, violet casino, neutral cross-vertical.</div>
+      <div class="mcap">Row badges carry vertical colour — green sports, violet casino, neutral cross-vertical. "Unclassified" means the card states too little; its own page is read next.</div>
     </div>
     <div>
       <div class="panel"><h4 class="sh">User does</h4><ul class="ul acc">
@@ -799,12 +800,12 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
           <div class="appside"><i></i><i></i><i class="on"></i><i></i><i></i></div>
           <div class="appmain">
             <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px"><div style="font-size:13px;font-weight:600">Coverage</div><span class="pill vi">Casino</span><span class="pill">Sports</span></div>
-            <div class="mhead"><span style="flex:1">Casino types</span><span style="width:30px">You</span><span style="width:46px">casumo</span><span style="width:52px">leovegas</span><span style="width:46px">bet365</span></div>
-            <div class="mrow"><span class="g">Free spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
-            <div class="mrow"><span class="g">Deposit match + spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
-            <div class="mrow" style="background:rgba(245,165,36,.06)"><span class="g" style="color:var(--tp)">Wager-free reward</span><span style="width:30px;color:var(--danger)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
-            <div class="mrow"><span class="g">Prize drops</span><span style="width:30px;color:var(--td)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--td)">○</span><span style="width:46px" class="na">no casino</span></div>
-            <div style="margin-top:8px;padding:7px 9px;background:rgba(245,165,36,.07);border-left:2px solid var(--warn);border-radius:0 3px 3px 0;font-size:11px;line-height:16px;color:var(--ts)">1 real gap — both casino competitors offer wager-free rewards and you don't. bet365 excluded, no casino product.</div>
+            <div class="mhead"><span style="flex:1">Casino rows</span><span style="width:30px">You</span><span style="width:46px">casumo</span><span style="width:52px">leovegas</span><span style="width:46px">bet365</span></div>
+            <div class="mrow"><span class="g">Deposit offer · free spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow"><span class="g">Deposit offer · match + spins</span><span style="width:30px;color:var(--ac)">●</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow" style="background:rgba(245,165,36,.06)"><span class="g" style="color:var(--tp)">Cashback · wager-free</span><span style="width:30px;color:var(--danger)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--ac)">●</span><span style="width:46px" class="na">no casino</span></div>
+            <div class="mrow"><span class="g">Random prizes during play</span><span style="width:30px;color:var(--td)">○</span><span style="width:46px;color:var(--ac)">●</span><span style="width:52px;color:var(--td)">○</span><span style="width:46px" class="na">no casino</span></div>
+            <div style="margin-top:8px;padding:7px 9px;background:rgba(245,165,36,.07);border-left:2px solid var(--warn);border-radius:0 3px 3px 0;font-size:11px;line-height:16px;color:var(--ts)">1 real gap — both casino competitors offer wager-free cashback and you don't. bet365 excluded, no casino product.</div>
           </div>
         </div></div>
       <div class="mcap">"no casino" — not an empty circle, which would wrongly read as "they don't offer this".</div>
@@ -815,7 +816,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
         <li>They're <strong>excluded from the gap count</strong>, and the summary line says so</li>
         <li>Their promotions in that vertical were <strong>never read in the first place</strong></li>
         <li>A dual-vertical operator gets <strong>two tables, not one blended list</strong> — mixing accumulator insurance with free spins helps nobody</li>
-        <li><strong>Component types count toward coverage.</strong> Free spins bundled inside a welcome package still mark free spins as covered — otherwise you'd report a gap that isn't one</li></ul></div>
+        <li><strong>Component rows count toward coverage.</strong> Free spins bundled inside a welcome package still mark the deposit offer with free spins as covered — otherwise you'd report a gap that isn't one</li></ul></div>
       <div class="note a"><div class="nt">Both blockers here are now cleared</div><p>The "You" column has a data source — stage 03's URL, uploads, or an honest "nothing yet". And gaps are vertical-aware, so a sportsbook is never told they're missing slot tournaments. The feature works, and it degrades honestly when there's nothing to compare.</p></div>
       <div class="note"><div class="nt">How do you know a competitor has no casino?</div><p>You need this before you can label the column. Cheapest approach: infer it from the first full scan — if a complete read returns zero casino promotions, mark the vertical absent and stop looking on future runs. Re-check occasionally, since operators do launch new verticals.</p></div>
     </div>
@@ -877,11 +878,11 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
           <div class="appside"><i></i><i></i><i></i><i class="on"></i><i></i></div>
           <div class="appmain">
             <div style="display:flex;align-items:center;margin-bottom:9px"><div><div style="font-size:13px;font-weight:600">Generated promotions</div><div style="font-size:10px;color:var(--tt)">Based on 4 gaps · UKGC, MGA · sports + casino</div></div><span class="btn" style="margin-left:auto;height:22px;font-size:11px">Generate promotions</span></div>
-            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:74px">Type</span><span style="width:44px">Covers</span><span style="width:40px">Checks</span></div>
-            <div class="mrow"><span class="g">Free Spin Friday</span><span style="width:74px"><span class="pill vi">Wager-free</span></span><span class="m" style="width:44px">gap 1</span><span style="width:40px;color:var(--ac)">3/3</span></div>
-            <div class="mrow"><span class="g">ACCA Safety Net</span><span style="width:74px"><span class="pill ac">ACCA ins.</span></span><span class="m" style="width:44px">gap 2</span><span style="width:40px;color:var(--ac)">3/3</span></div>
-            <div class="mrow"><span class="g">Build &amp; Boost</span><span style="width:74px"><span class="pill ac">Bet builder</span></span><span class="m" style="width:44px">gap 3</span><span style="width:40px;color:var(--warn)">2/3</span></div>
-            <div class="mrow"><span class="g">Midweek Reload</span><span style="width:74px"><span class="pill">Reload</span></span><span class="m" style="width:44px">—</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+            <div class="mhead"><span style="flex:1">Promotion</span><span style="width:74px">Row</span><span style="width:44px">Covers</span><span style="width:40px">Checks</span></div>
+            <div class="mrow"><span class="g">Free Spin Friday</span><span style="width:74px"><span class="pill vi">Deposit offer</span></span><span class="m" style="width:44px">gap 1</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+            <div class="mrow"><span class="g">ACCA Safety Net</span><span style="width:74px"><span class="pill ac">Acca refund</span></span><span class="m" style="width:44px">gap 2</span><span style="width:40px;color:var(--ac)">3/3</span></div>
+            <div class="mrow"><span class="g">Build &amp; Boost</span><span style="width:74px"><span class="pill ac">BB boost</span></span><span class="m" style="width:44px">gap 3</span><span style="width:40px;color:var(--warn)">2/3</span></div>
+            <div class="mrow"><span class="g">Midweek Reload</span><span style="width:74px"><span class="pill">Deposit offer</span></span><span class="m" style="width:44px">—</span><span style="width:40px;color:var(--ac)">3/3</span></div>
           </div>
         </div></div>
       <div class="mcap">One button, one place. The result is a table like everything else in the product.</div>
@@ -907,7 +908,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
               <div style="font-size:12px;font-weight:600;margin-bottom:1px">Free Spin Friday</div>
               <div style="font-size:9px;color:var(--tt);font-family:var(--mono);margin-bottom:8px">min deposit £20 · existing customers · GBP</div>
               <div style="background:var(--bg-surface);border:1px solid var(--bs);border-radius:4px;padding:7px 9px;margin-bottom:7px">
-                <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span class="pill vi">free_spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
+                <div style="display:flex;gap:4px;align-items:center;margin-bottom:3px"><span class="pill vi">Deposit offer · free spins</span><span class="pill">casino</span><span class="pill ac">wager-free</span></div>
                 <div style="font-size:9px;font-family:var(--mono);color:var(--tt);line-height:13px">25 spins · £0.20 · max win £100 · weekly, Friday</div></div>
               <div style="font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:var(--tt);margin-bottom:4px">Compliance</div>
               <div class="mrow" style="padding:3px 0;border:none;font-size:10px"><span style="color:var(--ac)">✓</span><span class="g">UKGC-BON-001 — wagering within 10x</span></div>
@@ -1019,7 +1020,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
       <div class="note a"><div class="nt">Identity — settled</div><p><strong>Identity is assigned once and carried forward, never recomputed.</strong> A promotion gets a permanent internal id the first time it is seen; every later scan is a <em>matching</em> problem that carries that id across. So an offer can be renamed, repriced and restructured and still be recognisably the same — because its id never depended on any of that.</p></div>
       <div class="panel"><h4 class="sh">The matching ladder</h4><ul class="ul acc">
         <li><strong>1 — Operator anchors.</strong> A promo-specific terms link, the card's own URL, or a bonus code. The operator's own identifier: exact, free, survives every rename</li>
-        <li><strong>2 — Structural signature.</strong> Type + vertical + normalised name, with <strong>numbers and amounts stripped</strong> — "£100 Welcome Bonus" and "Welcome Bonus up to £200" both reduce to the same thing, because the amount changing is what you're detecting</li>
+        <li><strong>2 — Structural signature.</strong> Row + vertical + normalised name, with <strong>numbers and amounts stripped</strong> — "£100 Welcome Bonus" and "Welcome Bonus up to £200" both reduce to the same thing, because the amount changing is what you're detecting</li>
         <li><strong>3 — Similarity, on leftovers only.</strong> A small bounded model call over the handful that didn't match: "are any of these the same offer renamed?"</li>
         <li><strong>4 — Whatever remains</strong> is genuinely new or genuinely gone</li>
         <li><strong>Components match within a matched promotion</strong> — which is what turns "welcome package changed" into "they added wager-free spins to it"</li></ul></div>
@@ -1076,14 +1077,14 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
       <tr><td><strong>Compliance rules need a human reviewer</strong></td><td>12</td><td>22 cited rules now exist for UKGC and MGA, but they were assembled by reading regulator material, not by a compliance professional. Open within them: where poker sits in UKGC's four product categories, and whether the 10x cap applies per component or per offer.</td></tr>
       <tr><td><strong>Extension install is the only path</strong></td><td>05, 07, 17</td><td>Corporate Chrome policy blocks unpacked extensions outright. Such a user has no way through the product for protected sites, and it delays v1 until the extension works.</td></tr>
       <tr><td><strong>Document parsing is its own problem</strong></td><td>03, 08</td><td>A 40-page terms PDF and a promotions CSV need genuinely different extraction from a web page.</td></tr>
-      <tr class="ok"><td>Casino promotion types don't exist</td><td>02</td><td><strong>Resolved</strong> — taxonomy expanded to 43 types across 6 verticals.</td></tr>
-      <tr class="ok"><td>Product type doesn't filter comparison</td><td>07, 11</td><td><strong>Resolved</strong> — active subset scopes parsing, reading and gap counting.</td></tr>
+      <tr class="ok"><td>Casino promotion types don't exist</td><td>02</td><td><strong>Resolved</strong> — taxonomy covers 6 verticals; since G10 by four logic questions and 20 rows (it was 43 types).</td></tr>
+      <tr class="ok"><td>Product type doesn't filter comparison</td><td>07, 11</td><td><strong>Resolved</strong> — active verticals scope parsing, reading and gap counting.</td></tr>
       <tr class="ok"><td>No-website operator needs a second dashboard</td><td>03, 09</td><td><strong>Resolved</strong> — same dashboard, empty states.</td></tr>
       <tr class="ok"><td>Is 3 a plan limit or a constraint?</td><td>04</td><td><strong>Resolved</strong> — MVP constraint, built as configuration. Swap is a hard delete.</td></tr>
       <tr class="ok"><td>Draft expiry and contents</td><td>06</td><td><strong>Resolved</strong> — 3 days, file references only, no credentials.</td></tr>
       <tr class="ok"><td>Operator's own promotions never collected</td><td>03</td><td><strong>Resolved</strong> — optional URL, document upload, or an explicit "no site yet".</td></tr>
       <tr class="ok"><td>Users asked to open DevTools and copy HTML</td><td>07</td><td><strong>Resolved</strong> — removed entirely.</td></tr>
-      <tr class="ok"><td>Multi-mechanic promotions</td><td>08, 11</td><td><strong>Resolved</strong> — one promotion with components, each carrying its own type, vertical and terms.</td></tr>
+      <tr class="ok"><td>Multi-mechanic promotions</td><td>08, 11</td><td><strong>Resolved</strong> — one promotion with components, each carrying its own logic answers, vertical and terms.</td></tr>
       <tr class="ok"><td>Detecting a competitor's verticals</td><td>07, 11</td><td><strong>Resolved</strong> — inferred from the first full scan, re-checked periodically.</td></tr>
       <tr class="ok"><td>Changing product mix after setup</td><td>02</td><td><strong>Resolved</strong> — persistent banner prompting a re-scan.</td></tr>
       <tr class="ok"><td>Chat-first or dashboard-first</td><td>13</td><td><strong>Resolved</strong> — dashboard-first; chat scoped to a single generated promotion.</td></tr>

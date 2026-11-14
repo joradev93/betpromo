@@ -3,6 +3,10 @@
 **Decisions 38–40.** Change detection is the payoff of the whole product. Without a reliable
 identity, every scan reports every promotion as both new and expired.
 
+**Changed under G10 (2026-11-14):** the structural key uses the comparison **row** (computed from
+the four logic answers, `docs/logic-taxonomy.md`) where it used the type. Tiers 2 and 3, component
+identity, and the note on `unclassified` below are the only changes.
+
 ## The core rule
 
 **Identity is assigned once and carried forward. It is never recomputed.**
@@ -24,7 +28,7 @@ You want to detect changes to the fields, so **you cannot identify by the fields
 |---|---|
 | Hash the whole promotion | Any change = deletion + addition. 100% churn, zero signal. |
 | Hash the name | Marketing rewrites headlines constantly. Also collides. |
-| Hash type + vertical | Immediate collision — one operator runs five free-spins offers. |
+| Hash row + vertical | Immediate collision — one operator runs five deposit offers. |
 | Position on page | Reorders constantly; promos rotate. |
 
 ## The matching ladder
@@ -40,7 +44,9 @@ Exact when present. The operator's own identifier — survives every rename and 
 Check first: it is free.
 
 ### Tier 2 — Structural signature
-`type` + `vertical` + **normalised name**.
+**row** + `vertical` + **normalised name**, where the row is the one computed from the logic
+answers (`docs/logic-taxonomy.md` § 3). For a promotion with several components, the row and
+vertical of every component take part, in a fixed order.
 
 Normalisation: lowercase, strip punctuation, and **strip all numbers and currency amounts**.
 
@@ -53,12 +59,25 @@ Stripping amounts is deliberate — the amount changing is exactly what you are 
 it must not participate in identity.
 
 ### Tier 3 — Similarity, on leftovers only
-Score each candidate pair: `type` and `vertical` **must** match (hard gate), then field
+Score each candidate pair: row and `vertical` **must** match (hard gate), then field
 overlap, name token similarity, `raw_text` similarity. Above a threshold → same promotion,
 renamed.
 
 One place a model earns its keep, and the call is small and bounded: *"here are 3 unmatched
-old and 2 unmatched new free-spins offers — which, if any, are the same offer renamed?"*
+old and 2 unmatched new deposit offers — which, if any, are the same offer renamed?"*
+
+### `unclassified` is not a row for matching (G10)
+
+A component is `unclassified` when some logic answer is not stated — typically a list card that
+shows only a title. When the system later reads the promotion's own page, the same component
+gets its real row. That is new information, not a new promotion. So:
+
+- in tier 2, a signature that contains `unclassified` is stored in `known_fingerprints` like any
+  other, and the new signature is added when the row becomes known;
+- in tier 3, `unclassified` on either side passes the row gate (the vertical still must match);
+- the change is reported as a change of the component's logic, never as removed + added.
+
+The exact rule is settled in S04 against the corpus; this note fixes the intent.
 
 ### Tier 4 — Whatever remains
 Genuinely new, or genuinely gone.
@@ -70,11 +89,11 @@ free spins to the welcome package" degrades to "welcome package changed", which 
 the vague alert people mute.
 
 Easy, because scope is 1–4 items:
-1. match on `type` + `vertical` within the matched promotion
+1. match on row + `vertical` within the matched promotion (`unclassified` as above)
 2. on collision, fall back to order or nearest field values
 3. unmatched old = **removed**, unmatched new = **added**
 
-Produces the sharp alert: *component added — `free_spins`, 50 spins, wager-free.*
+Produces the sharp alert: *component added — Deposit offer, free spins, 50 spins, wager-free.*
 
 ## Stability — avoiding flip-flop
 

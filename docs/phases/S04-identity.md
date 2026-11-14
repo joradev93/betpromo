@@ -4,6 +4,9 @@
 
 Change detection is the payoff of the product. Without stable identity every scan reports every promotion as both new and expired.
 
+**Changed under G10 (2026-11-14):** the structural key uses the comparison row (computed from the
+logic answers, `docs/logic-taxonomy.md`) where it used `type`.
+
 ## Read first
 - `docs/promotion-identity.md` — the whole document. It is the specification for this phase
 - `docs/decisions.md` — decisions 38, 39, 40
@@ -13,10 +16,10 @@ Identity is **assigned once and carried forward, never recomputed**. A fingerpri
 
 ## Tasks
 - [ ] Tier 1 — operator anchors: promo-specific terms URL, the URL the card links to, a bonus code in the copy. Exact when present, checked first because it is free
-- [ ] Tier 2 — structural signature: `type` + `vertical` + normalised name, lowercased, punctuation stripped, **all numbers and currency amounts stripped**
-- [ ] Tier 3 — similarity, on leftovers only. `type` and `vertical` are a hard gate. One small bounded model call over what is left
+- [ ] Tier 2 — structural signature: row + `vertical` + normalised name, lowercased, punctuation stripped, **all numbers and currency amounts stripped**
+- [ ] Tier 3 — similarity, on leftovers only. Row and `vertical` are a hard gate (`unclassified` passes the row gate — see the identity document). One small bounded model call over what is left
 - [ ] Tier 4 — remainder is genuinely new or genuinely gone
-- [ ] Component matching **within** a matched promotion: match on `type` + `vertical`, fall back to order or nearest field values on collision, unmatched old = removed, unmatched new = added
+- [ ] Component matching **within** a matched promotion: match on row + `vertical`, fall back to order or nearest field values on collision, unmatched old = removed, unmatched new = added
 - [ ] Storage: `known_fingerprints`, `known_names`, `rejected_matches`, `anchor`, `first_seen`, `last_seen`, `status: active | pending_removal`
 - [ ] Removal guard: a failed or incomplete scan produces **zero** removals. Disappearance is confirmed across **two consecutive complete scans** before deletion
 - [ ] Ambiguous matches default to "same, changed", marked provisional. Both a confirmation and a rejection are stored as anchors — the same pair is never queried twice
@@ -33,6 +36,7 @@ Identity is **assigned once and carried forward, never recomputed**. A fingerpri
 - **unit:** a rejected pair is never re-queried
 - **unit:** when uncertain, the engine leans to "same, changed" — assert on a constructed borderline pair
 - **unit:** a promotion that was X, became Y, and reverted to X still matches, via `known_fingerprints`
+- **unit:** a component that was `unclassified` (title-only card) and gets a real row once its own page is read keeps its promotion id and is reported as a logic change, not as removed + added
 
 ## Acceptance
 ```
