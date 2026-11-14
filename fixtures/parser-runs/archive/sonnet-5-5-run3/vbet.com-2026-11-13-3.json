@@ -1,0 +1,63 @@
+{
+  "fixtureId": "vbet.com-2026-11-13-3",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "42fed10ebe98abd4670599a0c953311653a93ab844f954db4445fbcbfc87d2df",
+  "createdAt": "2026-11-14T14:13:32.851Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "UP TO 100% MULTIPLE INSURANCE",
+      "raw_text": "VBET applies up to 100% bonus on multiple bets of 3+ selections.\nPlace your insured multiple bets now and get Free Bets!\nHOW TO QUALIFY\n- Place multiple bets with minimum €2 (or equivalent) and more.\n- Select at least 3 sports events with any odds.\n- Get a Free Bet based on up to 100% of your multiple bet amount if it loses with all selections.\nLost Selections Count\nFree Bet Percentage\n3\n50%\n4\n75%\n5 and more\n100%\n*Free bets are rewarded for every eligible bet.\nHOW TO PLACE YOUR FREE BET\n- Use your Free Bet on both Pre-Match and Live events without any restriction on the bet type, markets or odds.\n- A qualifying Free Bet will be valid for 3 days.\nGENERAL TERMS\n- The promo starts from September 15, 2022\n- The promotion is available to all verified VBET Players.\n- The minimum multiple bet amount to qualify for the promotion is €2 (or equivalent).\n- Free Bets, cancelled, annulled, returned, 1-odds and Profit Boosted bets will not qualify for the offer",
+      "components": [
+        {
+          "type": "acca_insurance",
+          "vertical": "sports",
+          "expiry_days": 3,
+          "min_stake": 2,
+          "min_legs": 3,
+          "refund_type": "free_bet"
+        }
+      ],
+      "currency": "EUR",
+      "starts_on": "2022-09-15",
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 1,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 3430,
+        "output_tokens": 590,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 4110,
+        "output_tokens": 580,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"UP TO 100% MULTIPLE INSURANCE\",\"raw_text\":\"VBET applies up to 100% bonus on multiple bets of 3+ selections.\\nPlace your insured multiple bets now and get Free Bets!\\nHOW TO QUALIFY\\n- Place multiple bets with minimum €2 (or equivalent) and more.\\n- Select at least 3 sports events with any odds.\\n- Get a Free Bet based on up to 100% of your multiple bet amount if it loses with all selections.\\nLost Selections Count\\nFree Bet Percentage\\n3\\n50%\\n4\\n75%\\n5 and more\\n100%\\n*Free bets are rewarded for every eligible bet.\\nHOW TO PLACE YOUR FREE BET\\n- Use your Free Bet on both Pre-Match and Live events without any restriction on the bet type, markets or odds.\\n- A qualifying Free Bet will be valid for 3 days.\\nGENERAL TERMS\\n- The promo starts from September 15, 2022\\n- The promotion is available to all verified VBET Players.\\n- The minimum multiple bet amount to qualify for the promotion is €2 (or equivalent).\\n- Free Bets, cancelled, annulled, returned, 1-odds and Profit Boosted bets will not qualify for the offer\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"min_stake\\\":2,\\\"starts_on\\\":\\\"2022-09-15\\\"}\",\"components\":[{\"type\":\"acca_insurance\",\"vertical\":\"sports\",\"fields\":\"{\\\"min_legs\\\":3,\\\"refund_type\\\":\\\"free_bet\\\",\\\"expiry_days\\\":3,\\\"min_stake\\\":2}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"UP TO 100% MULTIPLE INSURANCE\",\"raw_text\":\"VBET applies up to 100% bonus on multiple bets of 3+ selections.\\nPlace your insured multiple bets now and get Free Bets!\\nHOW TO QUALIFY\\n- Place multiple bets with minimum €2 (or equivalent) and more.\\n- Select at least 3 sports events with any odds.\\n- Get a Free Bet based on up to 100% of your multiple bet amount if it loses with all selections.\\nLost Selections Count\\nFree Bet Percentage\\n3\\n50%\\n4\\n75%\\n5 and more\\n100%\\n*Free bets are rewarded for every eligible bet.\\nHOW TO PLACE YOUR FREE BET\\n- Use your Free Bet on both Pre-Match and Live events without any restriction on the bet type, markets or odds.\\n- A qualifying Free Bet will be valid for 3 days.\\nGENERAL TERMS\\n- The promo starts from September 15, 2022\\n- The promotion is available to all verified VBET Players.\\n- The minimum multiple bet amount to qualify for the promotion is €2 (or equivalent).\\n- Free Bets, cancelled, annulled, returned, 1-odds and Profit Boosted bets will not qualify for the offer\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2022-09-15\\\"}\",\"components\":[{\"type\":\"acca_insurance\",\"vertical\":\"sports\",\"fields\":\"{\\\"min_legs\\\":3,\\\"refund_type\\\":\\\"free_bet\\\",\\\"expiry_days\\\":3,\\\"min_stake\\\":2}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.014238200000000001
+}

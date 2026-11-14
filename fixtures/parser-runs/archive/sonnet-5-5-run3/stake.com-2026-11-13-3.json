@@ -1,0 +1,53 @@
+{
+  "fixtureId": "stake.com-2026-11-13-3",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "c0823124bfb4917a5aebbff79ad827a4dbf7d0c52e12143b048af76e77112197",
+  "createdAt": "2026-11-14T14:06:56.566Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "LoL Worlds - Odds Boost",
+      "raw_text": "LoL Worlds - Odds Boost\nNovember 2, 2026, 9:30 AM - November 15, 2026, 3:00 AM (GMT+4)\nGen.G - Bilibili Gaming\nMap 1 Winner - Twoway\nGen.G\n1.62\n1.78\nBilibili Gaming\n2.25\nLoL Worlds - Odds Boost\nWe’re boosting the favourite’s Map 1 Winner odds by 10% in every Worlds Knockout match, right through to the Grand Final!\nTerms and Conditions\nPre-match Odds Boost on the Map 1 Winner market in each match at the League of Legends Worlds 2026 Knockout Stage.\nThe boost applies to the favourite only, as determined by Stake, and is marked on site with the boosted odds in yellow.\nBoosted selections carry a 10% uplift on the standard Map 1 Winner price.\nMaximum stake is $15 per boosted selection. Maximum Bet value and Boost value may vary between users and events.\nUsers may only place one Pre Match, Single bet per Odds Boost selection.\nIf a user takes the cash out option on a bet with Odds Boost applied, it will not be available again on that match for that user.\nStake reserves the right to remove an Odds Boost at any time.\nStake reserves the right to only provide Odds Boosts to certain users.\nStake reserves the right to disqualify any user due to promotion or account abuse, which may also result in a permanent ban.\nAny user deemed to have a conflict of interest such as a professional association with Stake will also be disqualified.\nIn fiat currency view, crypto values use live exchange rates and may differ from your original bet amount. This may impact your eligibility for promotions.",
+      "components": [
+        {
+          "type": "boosted_odds",
+          "vertical": "sports",
+          "max_stake": 15,
+          "sport": "League of Legends",
+          "event": "League of Legends Worlds 2026 Knockout Stage",
+          "selection": "favourite"
+        }
+      ],
+      "starts_on": "2026-11-02",
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2419,
+        "output_tokens": 779,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"LoL Worlds - Odds Boost\",\"raw_text\":\"LoL Worlds - Odds Boost\\nNovember 2, 2026, 9:30 AM - November 15, 2026, 3:00 AM (GMT+4)\\nGen.G - Bilibili Gaming\\nMap 1 Winner - Twoway\\nGen.G\\n1.62\\n1.78\\nBilibili Gaming\\n2.25\\nLoL Worlds - Odds Boost\\nWe’re boosting the favourite’s Map 1 Winner odds by 10% in every Worlds Knockout match, right through to the Grand Final!\\nTerms and Conditions\\nPre-match Odds Boost on the Map 1 Winner market in each match at the League of Legends Worlds 2026 Knockout Stage.\\nThe boost applies to the favourite only, as determined by Stake, and is marked on site with the boosted odds in yellow.\\nBoosted selections carry a 10% uplift on the standard Map 1 Winner price.\\nMaximum stake is $15 per boosted selection. Maximum Bet value and Boost value may vary between users and events.\\nUsers may only place one Pre Match, Single bet per Odds Boost selection.\\nIf a user takes the cash out option on a bet with Odds Boost applied, it will not be available again on that match for that user.\\nStake reserves the right to remove an Odds Boost at any time.\\nStake reserves the right to only provide Odds Boosts to certain users.\\nStake reserves the right to disqualify any user due to promotion or account abuse, which may also result in a permanent ban.\\nAny user deemed to have a conflict of interest such as a professional association with Stake will also be disqualified.\\nIn fiat currency view, crypto values use live exchange rates and may differ from your original bet amount. This may impact your eligibility for promotions.\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-02\\\",\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"type\":\"boosted_odds\",\"vertical\":\"sports\",\"fields\":\"{\\\"event\\\":\\\"League of Legends Worlds 2026 Knockout Stage\\\",\\\"selection\\\":\\\"favourite\\\",\\\"sport\\\":\\\"League of Legends\\\",\\\"max_stake\\\":15}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0067381
+}

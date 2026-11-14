@@ -1,0 +1,49 @@
+{
+  "fixtureId": "stake.com-2026-11-13-4",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "6fd13bbf89eb793c7601c5e502d4b18bb57da20a7b62072f4424d28e0b3b35bf",
+  "createdAt": "2026-11-14T14:06:56.573Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Jacked Poker Series",
+      "raw_text": "Jacked Poker Series\nNovember 10, 2026, 5:00 PM - November 30, 2026, 4:59 PM (GMT+4)\nJacked Poker Series\nNovember's tournament series on Stake Poker, where the events and the prize pools are Jacked. 198 tournaments from 11 to 30 November, $2,000,000 guaranteed across the series tournaments and satellites, buy-ins from $5 to $1,000, and satellites from just $0.50. It all builds to one huge Sunday: the Jacked Main Event final and Stake Showdown on 29 November.\nHow It Works:\nHead to Stake Poker and navigate to the tournament lobby.\nFind the Jacked Series events, running from Wednesday 11 to Monday 30 November (UTC).\nBuy in direct, or win your seat for less in a satellite: a cheaper tournament that pays tickets into the bigger events.\nThe big ones:\nEvent | Prize Pool | Date\nThe Weekly Treasure Hunt | $20,000 | Saturdays 14, 21 and 28 November\nMid Month Madness | $30,000 | Sunday 15 November\nThe Juicy Treasure Hunt | $50,000 | Sunday 15 November\nThe Big Treasure Hunt | $100,000 | Sunday 22 November\nThe Jacked Main Event | $250,000 | Sunday 29 November (final)\nStake Showdown | $250,000 | Sunday 29 November\nTerms and Conditions\nThe Stake.com Jacked Series runs from Wednesday 11 November 2026 to Monday 30 November 2026.\nThe Jacked Main Event final is open only to players who finish a Day 1 flight with chips. See Multi-Flight Tournaments (Accumulators) for more information.\nStake Poker terms and conditions can be found in the Card Room Rules, Security & Ecology Policy, and Refund Policy.\nStake.com reserves the right to hold, void, suspend, cancel, or amend this promotion where it becomes necessary to do so.",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "poker"
+        }
+      ],
+      "starts_on": "2026-11-10",
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "poker"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2520,
+        "output_tokens": 817,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Jacked Poker Series\",\"raw_text\":\"Jacked Poker Series\\nNovember 10, 2026, 5:00 PM - November 30, 2026, 4:59 PM (GMT+4)\\nJacked Poker Series\\nNovember's tournament series on Stake Poker, where the events and the prize pools are Jacked. 198 tournaments from 11 to 30 November, $2,000,000 guaranteed across the series tournaments and satellites, buy-ins from $5 to $1,000, and satellites from just $0.50. It all builds to one huge Sunday: the Jacked Main Event final and Stake Showdown on 29 November.\\nHow It Works:\\nHead to Stake Poker and navigate to the tournament lobby.\\nFind the Jacked Series events, running from Wednesday 11 to Monday 30 November (UTC).\\nBuy in direct, or win your seat for less in a satellite: a cheaper tournament that pays tickets into the bigger events.\\nThe big ones:\\nEvent | Prize Pool | Date\\nThe Weekly Treasure Hunt | $20,000 | Saturdays 14, 21 and 28 November\\nMid Month Madness | $30,000 | Sunday 15 November\\nThe Juicy Treasure Hunt | $50,000 | Sunday 15 November\\nThe Big Treasure Hunt | $100,000 | Sunday 22 November\\nThe Jacked Main Event | $250,000 | Sunday 29 November (final)\\nStake Showdown | $250,000 | Sunday 29 November\\nTerms and Conditions\\nThe Stake.com Jacked Series runs from Wednesday 11 November 2026 to Monday 30 November 2026.\\nThe Jacked Main Event final is open only to players who finish a Day 1 flight with chips. See Multi-Flight Tournaments (Accumulators) for more information.\\nStake Poker terms and conditions can be found in the Card Room Rules, Security & Ecology Policy, and Refund Policy.\\nStake.com reserves the right to hold, void, suspend, cancel, or amend this promotion where it becomes necessary to do so.\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-10\\\",\\\"ends_on\\\":\\\"2026-11-30\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"poker\",\"fields\":\"{}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0070291
+}

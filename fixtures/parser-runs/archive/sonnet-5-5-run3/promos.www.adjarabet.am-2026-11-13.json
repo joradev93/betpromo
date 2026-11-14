@@ -1,0 +1,64 @@
+{
+  "fixtureId": "promos.www.adjarabet.am-2026-11-13",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "9261f935bb6ad1f8c2e58816f3d5f6f23f1153144ca04d82d01b3abdd9b71e2a",
+  "createdAt": "2026-11-14T14:13:32.814Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Turbo Start",
+      "raw_text": "The FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\nMaximum FreeBet value: 10,000 AMD.\nTo redeem your FreeBet, you must place a ticket that includes: At least 3 selections Minimum odds of 1.4 per selection\nThe FreeBet is valid for 72 hours from the time it is credited.\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\nThe \" Turbo Start\" promotion warmly invites both new users and those who have never placed a Sportsbook bet to join the excitement! Start your Sport journey with winning!\nAll new users and eligible existing users will be automatically enrolled in the promotion upon registration or once they meet the eligibility criteria.\nThe promotion launches on 28.07.2025, and concludes on 31.12.2026\n- Newly registered users\n- Existing users, who have never placed a bet in the sportsbook.\n- The Participant should make Express or Single type bet with minimum 1.5 odds and 1000 AMD minimum bet amount\n- System type bets do not participate in the promotion\n- For the first eligible bet the Participant will get freebets – 100% of the bet.\n- After fulfilling the condition, the Participant will receive a prize in the form of a Freebet, the maximum limit of which is 10,000 AMD.",
+      "components": [
+        {
+          "type": "risk_free_bet",
+          "vertical": "sports",
+          "min_odds": 1.5,
+          "expiry_days": 3,
+          "min_stake": 1000,
+          "refund_type": "free_bet"
+        }
+      ],
+      "currency": "AMD",
+      "starts_on": "2025-07-28",
+      "ends_on": "2026-12-31",
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 1,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 1611,
+        "output_tokens": 643,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 2330,
+        "output_tokens": 643,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Turbo Start\",\"raw_text\":\"The \\\" Turbo Start\\\" promotion warmly invites both new users and those who have never placed a Sportsbook bet to join the excitement! Start your Sport journey with winning!\\nAll new users and eligible existing users will be automatically enrolled in the promotion upon registration or once they meet the eligibility criteria.\\nThe promotion launches on 28.07.2025, and concludes on 31.12.2026\\n- Newly registered users\\n- Existing users, who have never placed a bet in the sportsbook.\\n- The Participant should make Express or Single type bet with minimum 1.5 odds and 1000 AMD minimum bet amount\\n- System type bets do not participate in the promotion\\n- For the first eligible bet the Participant will get freebets – 100% of the bet.\\n- After fulfilling the condition, the Participant will receive a prize in the form of a Freebet, the maximum limit of which is 10,000 AMD.\\nThe FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\\nMaximum FreeBet value: 10,000 AMD.\\nTo redeem your FreeBet, you must place a ticket that includes: At least 3 selections Minimum odds of 1.4 per selection\\nThe FreeBet is valid for 72 hours from the time it is credited.\\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\",\\\"min_stake\\\":1000,\\\"starts_on\\\":\\\"2025-07-28\\\",\\\"ends_on\\\":\\\"2026-12-31\\\"}\",\"components\":[{\"type\":\"risk_free_bet\",\"vertical\":\"sports\",\"fields\":\"{\\\"refund_type\\\":\\\"free_bet\\\",\\\"expiry_days\\\":3,\\\"min_odds\\\":1.5}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Turbo Start\",\"raw_text\":\"The \\\" Turbo Start\\\" promotion warmly invites both new users and those who have never placed a Sportsbook bet to join the excitement! Start your Sport journey with winning!\\nAll new users and eligible existing users will be automatically enrolled in the promotion upon registration or once they meet the eligibility criteria.\\nThe promotion launches on 28.07.2025, and concludes on 31.12.2026\\n- Newly registered users\\n- Existing users, who have never placed a bet in the sportsbook.\\n- The Participant should make Express or Single type bet with minimum 1.5 odds and 1000 AMD minimum bet amount\\n- System type bets do not participate in the promotion\\n- For the first eligible bet the Participant will get freebets – 100% of the bet.\\n- After fulfilling the condition, the Participant will receive a prize in the form of a Freebet, the maximum limit of which is 10,000 AMD.\\nThe FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\\nMaximum FreeBet value: 10,000 AMD.\\nTo redeem your FreeBet, you must place a ticket that includes: At least 3 selections Minimum odds of 1.4 per selection\\nThe FreeBet is valid for 72 hours from the time it is credited.\\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\",\\\"starts_on\\\":\\\"2025-07-28\\\",\\\"ends_on\\\":\\\"2026-12-31\\\"}\",\"components\":[{\"type\":\"risk_free_bet\",\"vertical\":\"sports\",\"fields\":\"{\\\"refund_type\\\":\\\"free_bet\\\",\\\"expiry_days\\\":3,\\\"min_odds\\\":1.5,\\\"min_stake\\\":1000}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.011219200000000002
+}

@@ -1,0 +1,50 @@
+{
+  "fixtureId": "vbet.com-2026-11-13-5",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "41f392630d760460c17f6d66c126c578668ed4224eaf55b12c0849c7e4b66811",
+  "createdAt": "2026-11-14T14:06:56.592Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "€ 30,000 | MONTHLY DICE | FREEROLL & BUY-IN TOURNAMENTS",
+      "raw_text": "Winning chances at VBET Backgammon.\nJoin the € 30,000 MONTHLY DICE tournaments every month.\nPlay in the freeroll and buy-in tournaments every day to discover your winning chances.\nJoin every day, play Backgammon, and enjoy.\nEach tournament’s schedule, number of winners, full participation terms, buy-ins, and all information about the prize fund and its distribution can be seen in the Backgammon lobby.\nGeneral Terms and Conditions\n- The promotion will run from March 1, 01:00. The Company will provide advance notice about the promotion's end date.\n- The promotion month runs from 01:01 on the 1st of each month until 01:00 on the 1st of the following month, except for the starting month, which runs from March 1, 01:00, to April 1, 00:59.\n- The promotion will be held in the Olympic order.\n- All wager-free prizes are transferred to the winners’ gaming accounts immediately after the end of each tournament.",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "multi",
+          "recurrence": "monthly",
+          "prize_pool": 30000
+        }
+      ],
+      "currency": "EUR",
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 3545,
+        "output_tokens": 478,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"€ 30,000 | MONTHLY DICE | FREEROLL & BUY-IN TOURNAMENTS\",\"raw_text\":\"Winning chances at VBET Backgammon.\\nJoin the € 30,000 MONTHLY DICE tournaments every month.\\nPlay in the freeroll and buy-in tournaments every day to discover your winning chances.\\nJoin every day, play Backgammon, and enjoy.\\nEach tournament’s schedule, number of winners, full participation terms, buy-ins, and all information about the prize fund and its distribution can be seen in the Backgammon lobby.\\nGeneral Terms and Conditions\\n- The promotion will run from March 1, 01:00. The Company will provide advance notice about the promotion's end date.\\n- The promotion month runs from 01:01 on the 1st of each month until 01:00 on the 1st of the following month, except for the starting month, which runs from March 1, 01:00, to April 1, 00:59.\\n- The promotion will be held in the Olympic order.\\n- All wager-free prizes are transferred to the winners’ gaming accounts immediately after the end of each tournament.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"multi\",\"fields\":\"{\\\"prize_pool\\\":30000,\\\"recurrence\\\":\\\"monthly\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0063591
+}

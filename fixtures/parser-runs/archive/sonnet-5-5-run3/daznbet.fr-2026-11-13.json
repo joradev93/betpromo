@@ -1,0 +1,33 @@
+{
+  "fixtureId": "daznbet.fr-2026-11-13",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "659705a0a014743e251af6a1b64a03331bdf20fc7909775fa020634c2d7c6545",
+  "createdAt": "2026-11-14T14:06:56.506Z",
+  "batch": true,
+  "promotions": [],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 1234,
+        "output_tokens": 11,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[]}"
+    }
+  ],
+  "costUsd": 0.0017131
+}

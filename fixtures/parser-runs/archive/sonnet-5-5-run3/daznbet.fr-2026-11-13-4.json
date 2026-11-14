@@ -1,0 +1,50 @@
+{
+  "fixtureId": "daznbet.fr-2026-11-13-4",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "246a011dffdf121ae39f8052718c7b836e1eca88f87d758232264ba1365a251f",
+  "createdAt": "2026-11-14T14:06:56.516Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !",
+      "raw_text": "🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\nDès 3 sélections, tes gains sont boostés en cash, que tu paries sur le foot, le tennis ou d'autres sports !\nAvec MultiBoost, tes paris combinés notamment sur le foot et le tennis, bénéficient automatiquement d’un bonus de gains pouvant aller jusqu’à 100% en CASH.\nComment ça marche ?\n✅ Place un pari combiné avec au moins 3 sélections (cote min. de 1.25 par sélection), par exemple sur des matchs de foot ou un tournoi de tennis\n✅ Plus tu ajoutes de sélections, plus le pourcentage du boost augmente\n✅ Le bonus est appliqué automatiquement sur tes gains potentiels de pari combiné, que ce soit sur le foot, le tennis ou tout autre sport",
+      "components": [
+        {
+          "type": "acca_boost",
+          "vertical": "sports",
+          "payout_form": "cash",
+          "min_legs": 3,
+          "min_odds_per_leg": 1.25
+        }
+      ],
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 1360,
+        "output_tokens": 462,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\",\"raw_text\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\\nDès 3 sélections, tes gains sont boostés en cash, que tu paries sur le foot, le tennis ou d'autres sports !\\nAvec MultiBoost, tes paris combinés notamment sur le foot et le tennis, bénéficient automatiquement d’un bonus de gains pouvant aller jusqu’à 100% en CASH.\\nComment ça marche ?\\n✅ Place un pari combiné avec au moins 3 sélections (cote min. de 1.25 par sélection), par exemple sur des matchs de foot ou un tournoi de tennis\\n✅ Plus tu ajoutes de sélections, plus le pourcentage du boost augmente\\n✅ Le bonus est appliqué automatiquement sur tes gains potentiels de pari combiné, que ce soit sur le foot, le tennis ou tout autre sport\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"acca_boost\",\"vertical\":\"sports\",\"fields\":\"{\\\"min_legs\\\":3,\\\"min_odds_per_leg\\\":1.25,\\\"payout_form\\\":\\\"cash\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0040941
+}

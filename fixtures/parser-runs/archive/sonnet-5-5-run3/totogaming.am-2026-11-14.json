@@ -1,0 +1,207 @@
+{
+  "fixtureId": "totogaming.am-2026-11-14",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "a1980f0f8e2ec14a67bac1c28cc50eac91dad9b9c89903f4b248a8346a8e9e88",
+  "createdAt": "2026-11-14T14:06:56.592Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Կապիտան Սփին Totogaming-ում",
+      "raw_text": "Կապիտան Սփին Totogaming-ում\nՄասնակցիր Totogaming-ի «Կապիտան Սփին» պրոմո ակցիային: Գնա թաքնված գանձերի հետևից, բացահայտիր մեծ շահումներն ու փորձիր հաղթել միլիոններ: Սկսիր խաղը հիմա:\nԿազինո",
+      "components": [
+        {
+          "type": "event_promotion",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://totogaming.am/promo/captainspin",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://totogaming.am/promotion/grandioza",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "raw_text": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...\nLive Կազինո",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "live_casino",
+          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+        }
+      ],
+      "terms_url": "https://totogaming.am/promotion/prag-vibe",
+      "verticals": [
+        "live_casino"
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://www.totogaming.am/promotion/slot-marathon",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "raw_text": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...\nLive Կազինո",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "live_casino",
+          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+        }
+      ],
+      "terms_url": "https://totogaming.am/hy/promotion/live-art",
+      "verticals": [
+        "live_casino"
+      ]
+    },
+    {
+      "name": "Բոնուս դեպոզիտից",
+      "raw_text": "Բոնուս դեպոզիտից\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "reload_bonus",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://totogaming.am/hy/sections/promotion/deposit-bonus",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://totogaming.am/sections/promotion/slot-royale",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Հրավիրիր ընկերոջդ",
+      "raw_text": "Հրավիրիր ընկերոջդ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "refer_a_friend",
+          "vertical": "casino"
+        }
+      ],
+      "terms_url": "https://totogaming.am/referafriend/invite",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "raw_text": "Ողջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "sports"
+        }
+      ],
+      "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=casino",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "raw_text": "Ողջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...\nՍպորտ",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "sports"
+        }
+      ],
+      "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=sport",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "Toto Լիգա",
+      "raw_text": "Toto Լիգա\nԽաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։\nԲոլորըԿազինոLive ԿազինոՍպորտԽաղերՎիրտուալ ՍպորտԱրագ Խաղեր",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "multi",
+          "scoring_mechanic": "կուտակի՛ր միավորներ"
+        }
+      ],
+      "terms_url": "https://totogaming.am/hy/sections/promotion/toto-league",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Վիրտուոզա",
+      "raw_text": "Վիրտուոզա\nՄիացի՛ր, խաղա՛ և շահիր...\nՎիրտուալ Սպորտ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "virtuals",
+          "unclassified_wording": "Վիրտուոզա"
+        }
+      ],
+      "terms_url": "https://www.totogaming.am/promotion/virtual-boss",
+      "verticals": [
+        "virtuals"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 859,
+        "output_tokens": 1541,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "notPromotions": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Կապիտան Սփին Totogaming-ում\",\"raw_text\":\"Մասնակցիր Totogaming-ի «Կապիտան Սփին» պրոմո ակցիային: Գնա թաքնված գանձերի հետևից, բացահայտիր մեծ շահումներն ու փորձիր հաղթել միլիոններ: Սկսիր խաղը հիմա:\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"event_promotion\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nLive Կազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"live_casino\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\\\"}\"}]},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nLive Կազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"live_casino\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\\\"}\"}]},{\"name\":\"Բոնուս դեպոզիտից\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"reload_bonus\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Հրավիրիր ընկերոջդ\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"refer_a_friend\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Ողջույնի Բոնուս\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nԿազինո\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Ողջույնի Բոնուս\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nՍպորտ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"sports\",\"fields\":\"{}\"}]},{\"name\":\"Toto Լիգա\",\"raw_text\":\"Խաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"multi\",\"fields\":\"{\\\"scoring_mechanic\\\":\\\"կուտակի՛ր միավորներ\\\"}\"}]},{\"name\":\"Վիրտուոզա\",\"raw_text\":\"Միացի՛ր, խաղա՛ և շահիր...\\nՎիրտուալ Սպորտ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"virtuals\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Վիրտուոզա\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0089881
+}

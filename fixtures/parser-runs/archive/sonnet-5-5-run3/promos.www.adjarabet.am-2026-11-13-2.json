@@ -1,0 +1,83 @@
+{
+  "fixtureId": "promos.www.adjarabet.am-2026-11-13-2",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "851a3c77cfe86e6a16d3fd9cd91c635f02f1a38a0986230aefbd5cebc4a9f7c9",
+  "createdAt": "2026-11-14T14:06:56.544Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "BIG LEAGUE",
+      "raw_text": "NOVEMBER 11 – DECEMBER 10\nWeekly Leaderboard\nMonthly Leaderboard\n- Collect Silver Rockets in games\n- More rockets = higher position\n- Top 20 + 5 lucky numbers win money prizes each week\n- Collect Gold Rockets in games\n- More rockets = higher position\n- Top 20 + 10 lucky numbers win money prizes at the end of the month\n- Silver Weekly Missions: Participants must complete at least 9 out of 12 weekly missions, accumulate icons, and receive a weekly draw ticket.\n- Gold Monthly Missions: Participants must complete at least 9 out of 13 monthly missions, accumulate icons, and receive a main monthly draw ticket.\n- Participants also have the opportunity to get additional tickets by completing extra wager missions.\nWHAT IS THE “BIG LEAGUE” PROMO\nIn the new promotion, participants have the opportunity to win a collectible prizes - a Zeekr 001 car (or the predefined cash value) through the Golden Monthly Leaderboard and the Grand Bonus Draw and iPhone 18 Pro (or the predefined cash value) in the weekly Bonus Draws; cash winnings in the promo games and in the weekly Bonus Draws; a share from 150,000,000 AMD in leaderboards.\n- Each eligible Participant (participants are considered eligible if they are verified and have already opted into the promo) will get 2 free tries every day.\n- Participants can receive 3 additional tries to play the games once per day by making a minimum deposit of 1,000 AMD.\n- The promo starts on November 11, 2026 and concludes on December 10, 2026.\nIn each Bonus draw, except Grand Bonus draw, the winning pool consists of 1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD. As for Grand Bonus Draw – 1X Zeekr 001.",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "casino",
+          "recurrence": "weekly",
+          "scoring_mechanic": "Collect Silver Rockets in games"
+        },
+        {
+          "type": "leaderboard",
+          "vertical": "casino",
+          "recurrence": "monthly",
+          "scoring_mechanic": "Collect Gold Rockets in games"
+        },
+        {
+          "type": "missions_challenges",
+          "vertical": "casino",
+          "recurrence": "weekly",
+          "reward": "weekly draw ticket"
+        },
+        {
+          "type": "missions_challenges",
+          "vertical": "casino",
+          "recurrence": "monthly",
+          "reward": "main monthly draw ticket"
+        },
+        {
+          "type": "prize_draw",
+          "vertical": "multi",
+          "recurrence": "weekly",
+          "prize": "1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD"
+        },
+        {
+          "type": "prize_draw",
+          "vertical": "multi",
+          "prize": "1X Zeekr 001",
+          "draw_date": "2026-12-12"
+        }
+      ],
+      "currency": "AMD",
+      "starts_on": "2026-11-11",
+      "ends_on": "2026-12-10",
+      "verticals": [
+        "casino",
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 24779,
+        "output_tokens": 2143,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"BIG LEAGUE\",\"raw_text\":\"NOVEMBER 11 – DECEMBER 10\\nWHAT IS THE “BIG LEAGUE” PROMO\\nIn the new promotion, participants have the opportunity to win a collectible prizes - a Zeekr 001 car (or the predefined cash value) through the Golden Monthly Leaderboard and the Grand Bonus Draw and iPhone 18 Pro (or the predefined cash value) in the weekly Bonus Draws; cash winnings in the promo games and in the weekly Bonus Draws; a share from 150,000,000 AMD in leaderboards.\\n- Each eligible Participant (participants are considered eligible if they are verified and have already opted into the promo) will get 2 free tries every day.\\n- Participants can receive 3 additional tries to play the games once per day by making a minimum deposit of 1,000 AMD.\\n- The promo starts on November 11, 2026 and concludes on December 10, 2026.\\nWeekly Leaderboard\\n- Collect Silver Rockets in games\\n- More rockets = higher position\\n- Top 20 + 5 lucky numbers win money prizes each week\\nMonthly Leaderboard\\n- Collect Gold Rockets in games\\n- More rockets = higher position\\n- Top 20 + 10 lucky numbers win money prizes at the end of the month\\n- Silver Weekly Missions: Participants must complete at least 9 out of 12 weekly missions, accumulate icons, and receive a weekly draw ticket.\\n- Gold Monthly Missions: Participants must complete at least 9 out of 13 monthly missions, accumulate icons, and receive a main monthly draw ticket.\\n- Participants also have the opportunity to get additional tickets by completing extra wager missions.\\nIn each Bonus draw, except Grand Bonus draw, the winning pool consists of 1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD. As for Grand Bonus Draw – 1X Zeekr 001.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\",\\\"starts_on\\\":\\\"2026-11-11\\\",\\\"ends_on\\\":\\\"2026-12-10\\\"}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{\\\"scoring_mechanic\\\":\\\"Collect Silver Rockets in games\\\",\\\"recurrence\\\":\\\"weekly\\\"}\"},{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{\\\"scoring_mechanic\\\":\\\"Collect Gold Rockets in games\\\",\\\"recurrence\\\":\\\"monthly\\\"}\"},{\"type\":\"missions_challenges\",\"vertical\":\"casino\",\"fields\":\"{\\\"reward\\\":\\\"weekly draw ticket\\\",\\\"recurrence\\\":\\\"weekly\\\"}\"},{\"type\":\"missions_challenges\",\"vertical\":\"casino\",\"fields\":\"{\\\"reward\\\":\\\"main monthly draw ticket\\\",\\\"recurrence\\\":\\\"monthly\\\"}\"},{\"type\":\"prize_draw\",\"vertical\":\"multi\",\"fields\":\"{\\\"prize\\\":\\\"1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD\\\",\\\"recurrence\\\":\\\"weekly\\\"}\"},{\"type\":\"prize_draw\",\"vertical\":\"multi\",\"fields\":\"{\\\"prize\\\":\\\"1X Zeekr 001\\\",\\\"draw_date\\\":\\\"2026-12-12\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0359181
+}

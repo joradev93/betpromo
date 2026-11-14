@@ -1,0 +1,55 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-13-3",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "ed79ca112b366ec8d100edb413ab78effee7a061bb957417675c5cd3de5ee8da",
+  "createdAt": "2026-11-14T14:06:56.526Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "£10K Free Power Hour",
+      "raw_text": "Every day\nPlay bingo for free\nNo deposit or stake needed. Just an hour of free bingo with cash prizes!\nWIN:\nA share of £10K in prizes every day, including a £5K headline game!\nWHEN:\nEvery day from 8pm–9pm\nWHERE:\nPenny Lane\nHOW:\nJoin the room and play 10 completely free bingo games\nYou could win cash without spending a penny.\nThe Mecca Bingo “£10K Free Power Hour” promotion (the “Promotion”) is part of the bingo schedule – bingo terms and conditions apply.\nThe Promotion is available to all new and existing Mecca Bingo customers.\nThe Promotion will run from Monday 28th September 2026 until further notice, every day from 8pm-9pm UK time in the Penny Lane bingo room (the “Promotional period”).\nThere will be 10 free bingo games per evening (every 6 minutes) and we will use the Prize Rush Feature on the first 9 out of the 10 games.\nPrizes for each of the 9 Prize Rush games will be:\n3 x one-line prizes of £25 (£75 in total)\n3 x two-line prizes of £50 (£150 in total)\n3 x Full House prizes of £115 (£345 in total)\nPrizes for the last £5,000 game will be:\n1 x one-line prize of £500\n1 x two-line prize of £1,500\n1 x Full House prize of £3,000\nTotal prizes for each daily free bingo session will be £10,130.",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "recurrence": "daily",
+          "room": "Penny Lane",
+          "mechanic": "Join the room and play 10 completely free bingo games",
+          "prize": "A share of £10K in prizes every day, including a £5K headline game!",
+          "schedule": "Every day from 8pm–9pm"
+        }
+      ],
+      "currency": "GBP",
+      "new_customers_only": false,
+      "starts_on": "2026-09-28",
+      "verticals": [
+        "bingo"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 3486,
+        "output_tokens": 763,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"£10K Free Power Hour\",\"raw_text\":\"Every day\\nPlay bingo for free\\nNo deposit or stake needed. Just an hour of free bingo with cash prizes!\\nWIN:\\nA share of £10K in prizes every day, including a £5K headline game!\\nWHEN:\\nEvery day from 8pm–9pm\\nWHERE:\\nPenny Lane\\nHOW:\\nJoin the room and play 10 completely free bingo games\\nYou could win cash without spending a penny.\\nThe Mecca Bingo “£10K Free Power Hour” promotion (the “Promotion”) is part of the bingo schedule – bingo terms and conditions apply.\\nThe Promotion is available to all new and existing Mecca Bingo customers.\\nThe Promotion will run from Monday 28th September 2026 until further notice, every day from 8pm-9pm UK time in the Penny Lane bingo room (the “Promotional period”).\\nThere will be 10 free bingo games per evening (every 6 minutes) and we will use the Prize Rush Feature on the first 9 out of the 10 games.\\nPrizes for each of the 9 Prize Rush games will be:\\n3 x one-line prizes of £25 (£75 in total)\\n3 x two-line prizes of £50 (£150 in total)\\n3 x Full House prizes of £115 (£345 in total)\\nPrizes for the last £5,000 game will be:\\n1 x one-line prize of £500\\n1 x two-line prize of £1,500\\n1 x Full House prize of £3,000\\nTotal prizes for each daily free bingo session will be £10,130.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"new_customers_only\\\":false,\\\"starts_on\\\":\\\"2026-09-28\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"mechanic\\\":\\\"Join the room and play 10 completely free bingo games\\\",\\\"prize\\\":\\\"A share of £10K in prizes every day, including a £5K headline game!\\\",\\\"room\\\":\\\"Penny Lane\\\",\\\"schedule\\\":\\\"Every day from 8pm–9pm\\\",\\\"recurrence\\\":\\\"daily\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0077251
+}

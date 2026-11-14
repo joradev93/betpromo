@@ -1,0 +1,57 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-13-2",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "faf1fc981beb640327efced921999d9933192a1534f85f4c9bf31eba0d815aa2",
+  "createdAt": "2026-11-14T14:06:56.524Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "£675K Bingo Blizzard",
+      "raw_text": "Mon 2 Nov – Sat 30 Jan\n# The Ultimate £675K Bingo Championship is Here!\nJoin the Bingo Blizzard and compete for your share of £675K in prizes across three action-packed months, culminating in an incredible £500K Bingo Blizzard Final.\nWill you be crowned the Ultimate Bingo Champion?\n### Save The Dates\nBingo Championship Series room, 9-10pm\nBingo Championship Series room, 9-10pm\nBingo Championship Series room, 9-10pm\n### How to Get Tickets\nGet 10 Tickets FREE\nSimply opt in by 8:50pm on 28th November to get 10 FREE tickets to the £75K Bingo Blizzard session. That’s 1 FREE ticket for each of the 10 games, with no deposit or play required.\nPlay to Earn, or Buy Tickets\nPlay bingo and earn tickets towards the next Bingo Blizzard session. Play £10 and get 10 tickets, play £50 and get 30 tickets, or play £100 and get 60 tickets.\nQualifying periods:\n- £75K: Before 8:50pm, 28 November\n- £100K: between 10pm, 28 November – 8:50pm, 29 December\n- £500K: between 10pm, 29 December – 8:50pm, 30 January\nBuy additional tickets at any time, from just 20p per ticket!\nPlay or Win for Tickets to the £500K Final\nPlay in the £75K or £100K Bingo Blizzard sessions and earn tickets towards the £500K Bingo Blizzard Final. Play £10 and get 10 tickets, play £25 and get 20 tickets, or play £50 and get 40 tickets.\nWin any prize in the £75K or £100K Bingo Blizzard sessions and get 10 tickets to the £500K Championship Final. That’s 1 ticket per game, every time you win, with no cap on how many tickets you can win!\nTERMS AND CONDITIONS\n- The \"£675K Bingo Blizzard\" (“the Promotion”) is open to fully verified and registered players of meccabingo.com who are aged 18 years or over and can view the promotion in the “Promos” section of their account.\n- Players must opt in to the Promotion via the Bingo Lobby to be eligible to earn Championship Tickets.\n- The Promotion runs from 12:00am UK time on Monday 2nd November 2026 until 10:00pm UK time on Saturday 30th January 2027 (the “Promotional Period”).\n- The Promotion is a network promotion operated in conjunction with Playtech. Prize pools are shared amongst participating UK operators.\n- The Promotion consists of three Bingo Blizzard Sessions with a combined guaranteed prize pool of £675,000.\n- All Bingo Blizzard Sessions will take place in the dedicated “Bingo Championship Series” room:",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "bingo",
+          "prize_pool": 675000
+        },
+        {
+          "type": "free_bingo_tickets",
+          "vertical": "bingo",
+          "tickets_count": 10,
+          "room": "Bingo Championship Series room"
+        }
+      ],
+      "currency": "GBP",
+      "starts_on": "2026-11-02",
+      "ends_on": "2027-01-30",
+      "verticals": [
+        "bingo"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 7792,
+        "output_tokens": 1774,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"£675K Bingo Blizzard\",\"raw_text\":\"Mon 2 Nov – Sat 30 Jan\\n# The Ultimate £675K Bingo Championship is Here!\\nJoin the Bingo Blizzard and compete for your share of £675K in prizes across three action-packed months, culminating in an incredible £500K Bingo Blizzard Final.\\nWill you be crowned the Ultimate Bingo Champion?\\n### Save The Dates\\nBingo Championship Series room, 9-10pm\\nBingo Championship Series room, 9-10pm\\nBingo Championship Series room, 9-10pm\\n### How to Get Tickets\\nGet 10 Tickets FREE\\nSimply opt in by 8:50pm on 28th November to get 10 FREE tickets to the £75K Bingo Blizzard session. That’s 1 FREE ticket for each of the 10 games, with no deposit or play required.\\nPlay to Earn, or Buy Tickets\\nPlay bingo and earn tickets towards the next Bingo Blizzard session. Play £10 and get 10 tickets, play £50 and get 30 tickets, or play £100 and get 60 tickets.\\nQualifying periods:\\n- £75K: Before 8:50pm, 28 November\\n- £100K: between 10pm, 28 November – 8:50pm, 29 December\\n- £500K: between 10pm, 29 December – 8:50pm, 30 January\\nBuy additional tickets at any time, from just 20p per ticket!\\nPlay or Win for Tickets to the £500K Final\\nPlay in the £75K or £100K Bingo Blizzard sessions and earn tickets towards the £500K Bingo Blizzard Final. Play £10 and get 10 tickets, play £25 and get 20 tickets, or play £50 and get 40 tickets.\\nWin any prize in the £75K or £100K Bingo Blizzard sessions and get 10 tickets to the £500K Championship Final. That’s 1 ticket per game, every time you win, with no cap on how many tickets you can win!\\nTERMS AND CONDITIONS\\n- The \\\"£675K Bingo Blizzard\\\" (“the Promotion”) is open to fully verified and registered players of meccabingo.com who are aged 18 years or over and can view the promotion in the “Promos” section of their account.\\n- Players must opt in to the Promotion via the Bingo Lobby to be eligible to earn Championship Tickets.\\n- The Promotion runs from 12:00am UK time on Monday 2nd November 2026 until 10:00pm UK time on Saturday 30th January 2027 (the “Promotional Period”).\\n- The Promotion is a network promotion operated in conjunction with Playtech. Prize pools are shared amongst participating UK operators.\\n- The Promotion consists of three Bingo Blizzard Sessions with a combined guaranteed prize pool of £675,000.\\n- All Bingo Blizzard Sessions will take place in the dedicated “Bingo Championship Series” room:\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-11-02\\\",\\\"ends_on\\\":\\\"2027-01-30\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"bingo\",\"fields\":\"{\\\"prize_pool\\\":675000}\"},{\"type\":\"free_bingo_tickets\",\"vertical\":\"bingo\",\"fields\":\"{\\\"tickets_count\\\":10,\\\"room\\\":\\\"Bingo Championship Series room\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0170861
+}

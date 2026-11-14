@@ -1,0 +1,344 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-13",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "3fe08fa64c492f990005a27485a15c928b56d5b06aa7ee1c3738c801a5c74b82",
+  "createdAt": "2026-11-14T14:13:32.812Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Welcome Offer",
+      "raw_text": "NEW PLAYERS\nBingo or Slots,\nthe choice\nis yours!\nNew players. Claim only one Welcome offer. Min deposit £5, (Excl. Paysafecard). Min spend £5. Individual bonus T&Cs apply.\nOngoing\nWelcome Offer\nMake your first deposit and get a £20 Bingo Bonus or 50 Free Spins. Which offer will you choose?",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "bingo",
+          "payout_form": "bonus",
+          "choice_group": "A",
+          "max_bonus": 20
+        },
+        {
+          "type": "free_spins",
+          "vertical": "casino",
+          "choice_group": "A",
+          "spins_count": 50
+        }
+      ],
+      "min_deposit": 5,
+      "currency": "GBP",
+      "new_customers_only": true,
+      "verticals": [
+        "casino",
+        "bingo"
+      ]
+    },
+    {
+      "name": "Kong’s Barrel Blast",
+      "raw_text": "FREE TO PLAY\nGo bananas\nwith daily picks\nand prizes!\nEligible players. 1 free pick daily. Prize values, games and wagering vary. Non-cash prizes valid for 24 hours. T&Cs apply.\nEvery day\nKong’s Barrel Blast\nPick a barrel for your chance to win cash, Free Spins, Slingo rounds or a share of £250 cash every week!",
+      "components": [
+        {
+          "type": "mystery_reward",
+          "vertical": "casino",
+          "recurrence": "daily",
+          "mechanic": "Pick a barrel"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "£675K Bingo Blizzard",
+      "raw_text": "CHAMPIONSHIP\nSnowing £675K\n3 huge events\n1 epic finale\nBuy tickets or opt-in to earn them. Games played as per the bingo schedule in the Bingo Championship Series room. Ends 30/01/27. T&Cs apply.\nMon 2 Nov – Sat 30 Jan\n£675K Bingo Blizzard\nPlay Bingo, collect Championship Tickets and get in the mix for your share of\nthe prizes across three exciting events.",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "bingo",
+          "prize_pool": 675000
+        }
+      ],
+      "currency": "GBP",
+      "ends_on": "2027-01-30",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "£10K Free Power Hour",
+      "raw_text": "8–9PM\nFree bingo\nevery night\nin Penny Lane\nGames played as part of the regular bingo schedule every day in Penny Lane room, 8-9pm. T&Cs apply.\nEvery day\n£10K Free Power Hour\nEnjoy an hour of free bingo every night in Penny Lane, with multiple winners, guaranteed prizes and a big £5K game every day.",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "recurrence": "daily",
+          "room": "Penny Lane",
+          "prize": "£10K",
+          "schedule": "8-9pm"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Bingo’s Best Picks",
+      "raw_text": "DAILY OFFERS\nExciting bingo\nand prizes\nevery day!\nGames played as part of the regular bingo schedule. T&Cs apply.\nMon 2 Nov – Mon 30 Nov\nBingo’s Best Picks\nFrom great-value tickets to big prizes, guaranteed rewards and live events, there’s something new to enjoy every day.",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "Bingo’s Best Picks"
+        }
+      ],
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Big Money Live Shows",
+      "raw_text": "EVERY FRIDAY\nBig prizes live\nevery Friday\nfrom 8pm\nGames played as part of the regular bingo schedule in Dab & Blab Live room, 8pm-10pm. T&Cs apply.\nEvery Friday\nBig Money Live Shows\nA different live bingo show every Friday, with big prizes, £220K+ monthly and mini-games in the mix!",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "recurrence": "weekly",
+          "recurrence_day": "Friday",
+          "room": "Dab & Blab Live",
+          "schedule": "8pm-10pm"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Premiere Jackpots",
+      "raw_text": "JACKPOTS\nExclusive Jackpots\nevery day!\nGames played as part of the regular bingo schedule. Diamond jackpot is reset at £10,000. Accumulated stakes determine final value. T&Cs apply.\nEvery day\nPremiere Jackpots\nWin huge jackpots every day!",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "mechanic": "Win huge jackpots every day!"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Black Friday Prize Draw",
+      "raw_text": "PRIZE DRAW\nBring on the\nBlack Friday\nprize draw!\nOpt-in via promo page, deposit £10 and then stake £10 on selected games to grant one prize draw entry. Ends 26/11/26. T&Cs Apply.\nFri 13 Nov – Thu 26 Nov\nBlack Friday Prize Draw\nFancy some Black Friday treats? Get playing for entries into our £25K prize draw, packed with Free Spins and vouchers.",
+      "components": [
+        {
+          "type": "prize_draw",
+          "vertical": "casino",
+          "entry_mechanic": "deposit £10 and then stake £10 on selected games"
+        }
+      ],
+      "currency": "GBP",
+      "starts_on": "2026-11-13",
+      "ends_on": "2026-11-26",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "99 Royale: The battle is here",
+      "raw_text": "NEW SLOT\nWin the battle\nClaim the prize\nT&Cs Apply.\nOngoing\n99 Royale: The battle is here\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "casino"
+        }
+      ],
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Rewards Burst",
+      "raw_text": "TOURNAMENT\nA share of\n£5 MILLION\nto be won!\nOpt - In via game. Min bet £0.10. Selected games. Prize drops and tournament. Ends 20/08/27. T&Cs Apply.\n21 Aug 2026 – 20 Aug 2027\nRewards Burst\nWe have £5 MILLION up for grabs! Play selected slots for your chance to score a share.",
+      "components": [
+        {
+          "type": "prize_drops",
+          "vertical": "casino",
+          "min_stake": 0.1
+        },
+        {
+          "type": "tournament",
+          "vertical": "casino",
+          "min_stake": 0.1
+        }
+      ],
+      "starts_on": "2026-08-21",
+      "ends_on": "2027-08-20",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Lucky Rush",
+      "raw_text": "TOURNAMENT\nLeaderboard time!\nJump into the\n£5M prize pool\nOpt in in-game for each leaderboard. Qualifying cash stakes only, on selected games. Earn points based on top 25 scores. No wagering. T&Cs Apply.\n6 Mar 2026 – 17 Jan 2027\nLucky Rush\nLucky Rush is here! Dive into weekly leaderboards and play for a share of an estimated £5,000,000 in prizes across selected games.",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "casino",
+          "is_wager_free": true,
+          "recurrence": "weekly",
+          "prize_pool": 5000000
+        }
+      ],
+      "currency": "GBP",
+      "starts_on": "2026-03-06",
+      "ends_on": "2027-01-17",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Drops & Wins",
+      "raw_text": "TOURNAMENT\n£25 million\nto be won\nNetwork Promotion. Opt in via games. Minimum bet varies by game. Selected games only. Maximum rewards £3K Random Weekly Wheel Drops. Promotion ends 03.03.27. T&Cs apply.\n4 March 2026 – 3 March 2027\nDrops & Wins\nSpin your favourite slots for chances to win prizes all year long!",
+      "components": [
+        {
+          "type": "prize_drops",
+          "vertical": "casino"
+        }
+      ],
+      "currency": "GBP",
+      "starts_on": "2026-03-04",
+      "ends_on": "2027-03-03",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "Everyone's A Winner",
+      "raw_text": "A win every visit!\nEveryone’s a Winner is back!\nT&Cs Apply. One prize voucher per customer per session when purchasing a Main Game. Cash prizes and gifts are randomly distributed across participating Mecca venues. Additional smaller prizes are available to be won in venue.\nMon 9 Nov - Sun 15 Nov\nEveryone's A Winner\nPurchase a Main Game and pick up a winning scratch card on every visit, with exciting prizes waiting to be won!",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "pick up a winning scratch card on every visit"
+        }
+      ],
+      "starts_on": "2026-11-09",
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "FREE Candle Advent Calendar gift",
+      "raw_text": "A festive treat!\nFREE Candle Advent Calendar gift!\nT&Cs Apply. Each customer who purchases a Main Game on Fri Aft or Eve 20th Nov 2026 will receive a FREE Advent Calendar Gift is available whilst stocks last subject to availability. One gift per customer per session.\nFri 20 Nov\nFREE Candle Advent Calendar gift\nChristmas is just around the corner, so we’re adding a little extra festive sparkle to your visit! 🎄✨",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "FREE Candle Advent Calendar gift"
+        }
+      ],
+      "starts_on": "2026-11-20",
+      "ends_on": "2026-11-20",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Jackpot Session",
+      "raw_text": "Big Prizes\nMore Jackpots? We're In!\nT&Cs apply.\nOngoing\nJackpot Session\nJoin us every evening after 9pm for our brand-new Jackpot Session, packed with exciting games and big-winning potential!",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "Jackpot Session"
+        }
+      ],
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "Mecca Max Promise",
+      "raw_text": "Electronic Bingo\nGo digital with our\nsuper value Max packages\nT&Cs apply.\nEvery Day\nMecca Max Promise\nIntroducing our Mecca Max Promise – We guarantee that all customers will be able to use an electronic Max board to play the main session bingo when they visit.\nIf for any reason you’re unable to use a Max board, we’ll give you a free 24 ticket Max pack for the next time you play! It really is that simple!",
+      "components": [
+        {
+          "type": "free_bingo_tickets",
+          "vertical": "bingo",
+          "tickets_count": 24
+        }
+      ],
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "National Bingo Game",
+      "raw_text": "Great Prizes\nNational Bingo Game\nT&Cs apply.\nEvery Day\nNational Bingo Game\nFrom Thursday 12th February, the National Game jackpot is going up to an amazing £250,000! That's right, you could win £250,000 when calling Full House in 14 numbers or less.",
+      "components": [
+        {
+          "type": "bingo_room_promo",
+          "vertical": "bingo",
+          "mechanic": "calling Full House in 14 numbers or less",
+          "prize": "£250,000"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "bingo"
+      ]
+    },
+    {
+      "name": "2 Drinks For £7.50",
+      "raw_text": "Great Value\n2 Drinks For £7.50\nT&Cs apply. All products and promotions are subject to availability. England and Wales only. For drinks included, refer to the menu on the My Mecca App.\nEvery Day\n2 Drinks For £7.50\nEyes Down, Drinks Up – Get 2 drinks for just £7.50 on a fantastic range of beers, wines, spirits and more!",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "bingo",
+          "unclassified_wording": "2 Drinks For £7.50"
+        }
+      ],
+      "currency": "GBP",
+      "verticals": [
+        "bingo"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 1,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 6982,
+        "output_tokens": 4730,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 11932,
+        "output_tokens": 4733,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Welcome Offer\",\"raw_text\":\"NEW PLAYERS\\nBingo or Slots,\\nthe choice\\nis yours!\\nNew players. Claim only one Welcome offer. Min deposit £5, (Excl. Paysafecard). Min spend £5. Individual bonus T&Cs apply.\\nOngoing\\nWelcome Offer\\nMake your first deposit and get a £20 Bingo Bonus or 50 Free Spins. Which offer will you choose?\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"min_deposit\\\":5,\\\"new_customers_only\\\":true}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"bingo\",\"fields\":\"{\\\"max_bonus\\\":20,\\\"payout_form\\\":\\\"bonus\\\",\\\"choice_group\\\":\\\"A\\\"}\"},{\"type\":\"free_spins\",\"vertical\":\"casino\",\"fields\":\"{\\\"spins_count\\\":50,\\\"choice_group\\\":\\\"A\\\"}\"}]},{\"name\":\"Kong’s Barrel Blast\",\"raw_text\":\"FREE TO PLAY\\nGo bananas\\nwith daily picks\\nand prizes!\\nEligible players. 1 free pick daily. Prize values, games and wagering vary. Non-cash prizes valid for 24 hours. T&Cs apply.\\nEvery day\\nKong’s Barrel Blast\\nPick a barrel for your chance to win cash, Free Spins, Slingo rounds or a share of £250 cash every week!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"mystery_reward\",\"vertical\":\"multi\",\"fields\":\"{\\\"mechanic\\\":\\\"Pick a barrel\\\",\\\"recurrence\\\":\\\"daily\\\"}\"}]},{\"name\":\"£675K Bingo Blizzard\",\"raw_text\":\"CHAMPIONSHIP\\nSnowing £675K\\n3 huge events\\n1 epic finale\\nBuy tickets or opt-in to earn them. Games played as per the bingo schedule in the Bingo Championship Series room. Ends 30/01/27. T&Cs apply.\\nMon 2 Nov – Sat 30 Jan\\n£675K Bingo Blizzard\\nPlay Bingo, collect Championship Tickets and get in the mix for your share of\\nthe prizes across three exciting events.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"ends_on\\\":\\\"2027-01-30\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"bingo\",\"fields\":\"{\\\"prize_pool\\\":675000}\"}]},{\"name\":\"£10K Free Power Hour\",\"raw_text\":\"8–9PM\\nFree bingo\\nevery night\\nin Penny Lane\\nGames played as part of the regular bingo schedule every day in Penny Lane room, 8-9pm. T&Cs apply.\\nEvery day\\n£10K Free Power Hour\\nEnjoy an hour of free bingo every night in Penny Lane, with multiple winners, guaranteed prizes and a big £5K game every day.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"room\\\":\\\"Penny Lane\\\",\\\"schedule\\\":\\\"8-9pm\\\",\\\"prize\\\":\\\"£10K\\\",\\\"recurrence\\\":\\\"daily\\\"}\"}]},{\"name\":\"Bingo’s Best Picks\",\"raw_text\":\"DAILY OFFERS\\nExciting bingo\\nand prizes\\nevery day!\\nGames played as part of the regular bingo schedule. T&Cs apply.\\nMon 2 Nov – Mon 30 Nov\\nBingo’s Best Picks\\nFrom great-value tickets to big prizes, guaranteed rewards and live events, there’s something new to enjoy every day.\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Bingo’s Best Picks\\\"}\"}]},{\"name\":\"Big Money Live Shows\",\"raw_text\":\"EVERY FRIDAY\\nBig prizes live\\nevery Friday\\nfrom 8pm\\nGames played as part of the regular bingo schedule in Dab & Blab Live room, 8pm-10pm. T&Cs apply.\\nEvery Friday\\nBig Money Live Shows\\nA different live bingo show every Friday, with big prizes, £220K+ monthly and mini-games in the mix!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"room\\\":\\\"Dab & Blab Live\\\",\\\"schedule\\\":\\\"8pm-10pm\\\",\\\"recurrence\\\":\\\"weekly\\\",\\\"recurrence_day\\\":\\\"Friday\\\"}\"}]},{\"name\":\"Premiere Jackpots\",\"raw_text\":\"JACKPOTS\\nExclusive Jackpots\\nevery day!\\nGames played as part of the regular bingo schedule. Diamond jackpot is reset at £10,000. Accumulated stakes determine final value. T&Cs apply.\\nEvery day\\nPremiere Jackpots\\nWin huge jackpots every day!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"mechanic\\\":\\\"Win huge jackpots every day!\\\"}\"}]},{\"name\":\"Black Friday Prize Draw\",\"raw_text\":\"PRIZE DRAW\\nBring on the\\nBlack Friday\\nprize draw!\\nOpt-in via promo page, deposit £10 and then stake £10 on selected games to grant one prize draw entry. Ends 26/11/26. T&Cs Apply.\\nFri 13 Nov – Thu 26 Nov\\nBlack Friday Prize Draw\\nFancy some Black Friday treats? Get playing for entries into our £25K prize draw, packed with Free Spins and vouchers.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-11-13\\\",\\\"ends_on\\\":\\\"2026-11-26\\\"}\",\"components\":[{\"type\":\"prize_draw\",\"vertical\":\"casino\",\"fields\":\"{\\\"entry_mechanic\\\":\\\"deposit £10 and then stake £10 on selected games\\\"}\"}]},{\"name\":\"99 Royale: The battle is here\",\"raw_text\":\"NEW SLOT\\nWin the battle\\nClaim the prize\\nT&Cs Apply.\\nOngoing\\n99 Royale: The battle is here\\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Rewards Burst\",\"raw_text\":\"TOURNAMENT\\nA share of\\n£5 MILLION\\nto be won!\\nOpt - In via game. Min bet £0.10. Selected games. Prize drops and tournament. Ends 20/08/27. T&Cs Apply.\\n21 Aug 2026 – 20 Aug 2027\\nRewards Burst\\nWe have £5 MILLION up for grabs! Play selected slots for your chance to score a share.\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-08-21\\\",\\\"ends_on\\\":\\\"2027-08-20\\\",\\\"min_stake\\\":0.1}\",\"components\":[{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{}\"},{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Lucky Rush\",\"raw_text\":\"TOURNAMENT\\nLeaderboard time!\\nJump into the\\n£5M prize pool\\nOpt in in-game for each leaderboard. Qualifying cash stakes only, on selected games. Earn points based on top 25 scores. No wagering. T&Cs Apply.\\n6 Mar 2026 – 17 Jan 2027\\nLucky Rush\\nLucky Rush is here! Dive into weekly leaderboards and play for a share of an estimated £5,000,000 in prizes across selected games.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-03-06\\\",\\\"ends_on\\\":\\\"2027-01-17\\\"}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{\\\"prize_pool\\\":5000000,\\\"is_wager_free\\\":true,\\\"recurrence\\\":\\\"weekly\\\"}\"}]},{\"name\":\"Drops & Wins\",\"raw_text\":\"TOURNAMENT\\n£25 million\\nto be won\\nNetwork Promotion. Opt in via games. Minimum bet varies by game. Selected games only. Maximum rewards £3K Random Weekly Wheel Drops. Promotion ends 03.03.27. T&Cs apply.\\n4 March 2026 – 3 March 2027\\nDrops & Wins\\nSpin your favourite slots for chances to win prizes all year long!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-03-04\\\",\\\"ends_on\\\":\\\"2027-03-03\\\"}\",\"components\":[{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Everyone's A Winner\",\"raw_text\":\"A win every visit!\\nEveryone’s a Winner is back!\\nT&Cs Apply. One prize voucher per customer per session when purchasing a Main Game. Cash prizes and gifts are randomly distributed across participating Mecca venues. Additional smaller prizes are available to be won in venue.\\nMon 9 Nov - Sun 15 Nov\\nEveryone's A Winner\\nPurchase a Main Game and pick up a winning scratch card on every visit, with exciting prizes waiting to be won!\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-09\\\",\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"type\":\"mystery_reward\",\"vertical\":\"bingo\",\"fields\":\"{\\\"mechanic\\\":\\\"winning scratch card\\\"}\"}]},{\"name\":\"FREE Candle Advent Calendar gift\",\"raw_text\":\"A festive treat!\\nFREE Candle Advent Calendar gift!\\nT&Cs Apply. Each customer who purchases a Main Game on Fri Aft or Eve 20th Nov 2026 will receive a FREE Advent Calendar Gift is available whilst stocks last subject to availability. One gift per customer per session.\\nFri 20 Nov\\nFREE Candle Advent Calendar gift\\nChristmas is just around the corner, so we’re adding a little extra festive sparkle to your visit! 🎄✨\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-20\\\",\\\"ends_on\\\":\\\"2026-11-20\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"FREE Candle Advent Calendar gift\\\",\\\"payout_form\\\":\\\"physical\\\"}\"}]},{\"name\":\"Jackpot Session\",\"raw_text\":\"Big Prizes\\nMore Jackpots? We're In!\\nT&Cs apply.\\nOngoing\\nJackpot Session\\nJoin us every evening after 9pm for our brand-new Jackpot Session, packed with exciting games and big-winning potential!\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Jackpot Session\\\"}\"}]},{\"name\":\"Mecca Max Promise\",\"raw_text\":\"Electronic Bingo\\nGo digital with our\\nsuper value Max packages\\nT&Cs apply.\\nEvery Day\\nMecca Max Promise\\nIntroducing our Mecca Max Promise – We guarantee that all customers will be able to use an electronic Max board to play the main session bingo when they visit.\\nIf for any reason you’re unable to use a Max board, we’ll give you a free 24 ticket Max pack for the next time you play! It really is that simple!\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"free_bingo_tickets\",\"vertical\":\"bingo\",\"fields\":\"{\\\"tickets_count\\\":24}\"}]},{\"name\":\"National Bingo Game\",\"raw_text\":\"Great Prizes\\nNational Bingo Game\\nT&Cs apply.\\nEvery Day\\nNational Bingo Game\\nFrom Thursday 12th February, the National Game jackpot is going up to an amazing £250,000! That's right, you could win £250,000 when calling Full House in 14 numbers or less.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"prize\\\":\\\"£250,000\\\",\\\"mechanic\\\":\\\"calling Full House in 14 numbers or less\\\"}\"}]},{\"name\":\"2 Drinks For £7.50\",\"raw_text\":\"Great Value\\n2 Drinks For £7.50\\nT&Cs apply. All products and promotions are subject to availability. England and Wales only. For drinks included, refer to the menu on the My Mecca App.\\nEvery Day\\n2 Drinks For £7.50\\nEyes Down, Drinks Up – Get 2 drinks for just £7.50 on a fantastic range of beers, wines, spirits and more!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"2 Drinks For £7.50\\\"}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Welcome Offer\",\"raw_text\":\"NEW PLAYERS\\nBingo or Slots,\\nthe choice\\nis yours!\\nNew players. Claim only one Welcome offer. Min deposit £5, (Excl. Paysafecard). Min spend £5. Individual bonus T&Cs apply.\\nOngoing\\nWelcome Offer\\nMake your first deposit and get a £20 Bingo Bonus or 50 Free Spins. Which offer will you choose?\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"min_deposit\\\":5,\\\"new_customers_only\\\":true}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"bingo\",\"fields\":\"{\\\"max_bonus\\\":20,\\\"payout_form\\\":\\\"bonus\\\",\\\"choice_group\\\":\\\"A\\\"}\"},{\"type\":\"free_spins\",\"vertical\":\"casino\",\"fields\":\"{\\\"spins_count\\\":50,\\\"choice_group\\\":\\\"A\\\"}\"}]},{\"name\":\"Kong’s Barrel Blast\",\"raw_text\":\"FREE TO PLAY\\nGo bananas\\nwith daily picks\\nand prizes!\\nEligible players. 1 free pick daily. Prize values, games and wagering vary. Non-cash prizes valid for 24 hours. T&Cs apply.\\nEvery day\\nKong’s Barrel Blast\\nPick a barrel for your chance to win cash, Free Spins, Slingo rounds or a share of £250 cash every week!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"mystery_reward\",\"vertical\":\"casino\",\"fields\":\"{\\\"mechanic\\\":\\\"Pick a barrel\\\",\\\"recurrence\\\":\\\"daily\\\"}\"}]},{\"name\":\"£675K Bingo Blizzard\",\"raw_text\":\"CHAMPIONSHIP\\nSnowing £675K\\n3 huge events\\n1 epic finale\\nBuy tickets or opt-in to earn them. Games played as per the bingo schedule in the Bingo Championship Series room. Ends 30/01/27. T&Cs apply.\\nMon 2 Nov – Sat 30 Jan\\n£675K Bingo Blizzard\\nPlay Bingo, collect Championship Tickets and get in the mix for your share of\\nthe prizes across three exciting events.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"ends_on\\\":\\\"2027-01-30\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"bingo\",\"fields\":\"{\\\"prize_pool\\\":675000}\"}]},{\"name\":\"£10K Free Power Hour\",\"raw_text\":\"8–9PM\\nFree bingo\\nevery night\\nin Penny Lane\\nGames played as part of the regular bingo schedule every day in Penny Lane room, 8-9pm. T&Cs apply.\\nEvery day\\n£10K Free Power Hour\\nEnjoy an hour of free bingo every night in Penny Lane, with multiple winners, guaranteed prizes and a big £5K game every day.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"room\\\":\\\"Penny Lane\\\",\\\"schedule\\\":\\\"8-9pm\\\",\\\"prize\\\":\\\"£10K\\\",\\\"recurrence\\\":\\\"daily\\\"}\"}]},{\"name\":\"Bingo’s Best Picks\",\"raw_text\":\"DAILY OFFERS\\nExciting bingo\\nand prizes\\nevery day!\\nGames played as part of the regular bingo schedule. T&Cs apply.\\nMon 2 Nov – Mon 30 Nov\\nBingo’s Best Picks\\nFrom great-value tickets to big prizes, guaranteed rewards and live events, there’s something new to enjoy every day.\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Bingo’s Best Picks\\\"}\"}]},{\"name\":\"Big Money Live Shows\",\"raw_text\":\"EVERY FRIDAY\\nBig prizes live\\nevery Friday\\nfrom 8pm\\nGames played as part of the regular bingo schedule in Dab & Blab Live room, 8pm-10pm. T&Cs apply.\\nEvery Friday\\nBig Money Live Shows\\nA different live bingo show every Friday, with big prizes, £220K+ monthly and mini-games in the mix!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"room\\\":\\\"Dab & Blab Live\\\",\\\"schedule\\\":\\\"8pm-10pm\\\",\\\"recurrence\\\":\\\"weekly\\\",\\\"recurrence_day\\\":\\\"Friday\\\"}\"}]},{\"name\":\"Premiere Jackpots\",\"raw_text\":\"JACKPOTS\\nExclusive Jackpots\\nevery day!\\nGames played as part of the regular bingo schedule. Diamond jackpot is reset at £10,000. Accumulated stakes determine final value. T&Cs apply.\\nEvery day\\nPremiere Jackpots\\nWin huge jackpots every day!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"mechanic\\\":\\\"Win huge jackpots every day!\\\"}\"}]},{\"name\":\"Black Friday Prize Draw\",\"raw_text\":\"PRIZE DRAW\\nBring on the\\nBlack Friday\\nprize draw!\\nOpt-in via promo page, deposit £10 and then stake £10 on selected games to grant one prize draw entry. Ends 26/11/26. T&Cs Apply.\\nFri 13 Nov – Thu 26 Nov\\nBlack Friday Prize Draw\\nFancy some Black Friday treats? Get playing for entries into our £25K prize draw, packed with Free Spins and vouchers.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-11-13\\\",\\\"ends_on\\\":\\\"2026-11-26\\\"}\",\"components\":[{\"type\":\"prize_draw\",\"vertical\":\"casino\",\"fields\":\"{\\\"entry_mechanic\\\":\\\"deposit £10 and then stake £10 on selected games\\\"}\"}]},{\"name\":\"99 Royale: The battle is here\",\"raw_text\":\"NEW SLOT\\nWin the battle\\nClaim the prize\\nT&Cs Apply.\\nOngoing\\n99 Royale: The battle is here\\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Rewards Burst\",\"raw_text\":\"TOURNAMENT\\nA share of\\n£5 MILLION\\nto be won!\\nOpt - In via game. Min bet £0.10. Selected games. Prize drops and tournament. Ends 20/08/27. T&Cs Apply.\\n21 Aug 2026 – 20 Aug 2027\\nRewards Burst\\nWe have £5 MILLION up for grabs! Play selected slots for your chance to score a share.\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-08-21\\\",\\\"ends_on\\\":\\\"2027-08-20\\\"}\",\"components\":[{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{\\\"min_stake\\\":0.1}\"},{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{\\\"min_stake\\\":0.1}\"}]},{\"name\":\"Lucky Rush\",\"raw_text\":\"TOURNAMENT\\nLeaderboard time!\\nJump into the\\n£5M prize pool\\nOpt in in-game for each leaderboard. Qualifying cash stakes only, on selected games. Earn points based on top 25 scores. No wagering. T&Cs Apply.\\n6 Mar 2026 – 17 Jan 2027\\nLucky Rush\\nLucky Rush is here! Dive into weekly leaderboards and play for a share of an estimated £5,000,000 in prizes across selected games.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-03-06\\\",\\\"ends_on\\\":\\\"2027-01-17\\\"}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"casino\",\"fields\":\"{\\\"prize_pool\\\":5000000,\\\"is_wager_free\\\":true,\\\"recurrence\\\":\\\"weekly\\\"}\"}]},{\"name\":\"Drops & Wins\",\"raw_text\":\"TOURNAMENT\\n£25 million\\nto be won\\nNetwork Promotion. Opt in via games. Minimum bet varies by game. Selected games only. Maximum rewards £3K Random Weekly Wheel Drops. Promotion ends 03.03.27. T&Cs apply.\\n4 March 2026 – 3 March 2027\\nDrops & Wins\\nSpin your favourite slots for chances to win prizes all year long!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"starts_on\\\":\\\"2026-03-04\\\",\\\"ends_on\\\":\\\"2027-03-03\\\"}\",\"components\":[{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"Everyone's A Winner\",\"raw_text\":\"A win every visit!\\nEveryone’s a Winner is back!\\nT&Cs Apply. One prize voucher per customer per session when purchasing a Main Game. Cash prizes and gifts are randomly distributed across participating Mecca venues. Additional smaller prizes are available to be won in venue.\\nMon 9 Nov - Sun 15 Nov\\nEveryone's A Winner\\nPurchase a Main Game and pick up a winning scratch card on every visit, with exciting prizes waiting to be won!\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-09\\\",\\\"ends_on\\\":\\\"2026-11-15\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"pick up a winning scratch card on every visit\\\"}\"}]},{\"name\":\"FREE Candle Advent Calendar gift\",\"raw_text\":\"A festive treat!\\nFREE Candle Advent Calendar gift!\\nT&Cs Apply. Each customer who purchases a Main Game on Fri Aft or Eve 20th Nov 2026 will receive a FREE Advent Calendar Gift is available whilst stocks last subject to availability. One gift per customer per session.\\nFri 20 Nov\\nFREE Candle Advent Calendar gift\\nChristmas is just around the corner, so we’re adding a little extra festive sparkle to your visit! 🎄✨\",\"promotion_fields\":\"{\\\"starts_on\\\":\\\"2026-11-20\\\",\\\"ends_on\\\":\\\"2026-11-20\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"FREE Candle Advent Calendar gift\\\"}\"}]},{\"name\":\"Jackpot Session\",\"raw_text\":\"Big Prizes\\nMore Jackpots? We're In!\\nT&Cs apply.\\nOngoing\\nJackpot Session\\nJoin us every evening after 9pm for our brand-new Jackpot Session, packed with exciting games and big-winning potential!\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Jackpot Session\\\"}\"}]},{\"name\":\"Mecca Max Promise\",\"raw_text\":\"Electronic Bingo\\nGo digital with our\\nsuper value Max packages\\nT&Cs apply.\\nEvery Day\\nMecca Max Promise\\nIntroducing our Mecca Max Promise – We guarantee that all customers will be able to use an electronic Max board to play the main session bingo when they visit.\\nIf for any reason you’re unable to use a Max board, we’ll give you a free 24 ticket Max pack for the next time you play! It really is that simple!\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"free_bingo_tickets\",\"vertical\":\"bingo\",\"fields\":\"{\\\"tickets_count\\\":24}\"}]},{\"name\":\"National Bingo Game\",\"raw_text\":\"Great Prizes\\nNational Bingo Game\\nT&Cs apply.\\nEvery Day\\nNational Bingo Game\\nFrom Thursday 12th February, the National Game jackpot is going up to an amazing £250,000! That's right, you could win £250,000 when calling Full House in 14 numbers or less.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"bingo_room_promo\",\"vertical\":\"bingo\",\"fields\":\"{\\\"prize\\\":\\\"£250,000\\\",\\\"mechanic\\\":\\\"calling Full House in 14 numbers or less\\\"}\"}]},{\"name\":\"2 Drinks For £7.50\",\"raw_text\":\"Great Value\\n2 Drinks For £7.50\\nT&Cs apply. All products and promotions are subject to availability. England and Wales only. For drinks included, refer to the menu on the My Mecca App.\\nEvery Day\\n2 Drinks For £7.50\\nEyes Down, Drinks Up – Get 2 drinks for just £7.50 on a fantastic range of beers, wines, spirits and more!\",\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"bingo\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"2 Drinks For £7.50\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0670772
+}

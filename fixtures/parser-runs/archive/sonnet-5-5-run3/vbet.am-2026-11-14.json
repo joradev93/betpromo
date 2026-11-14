@@ -1,0 +1,391 @@
+{
+  "fixtureId": "vbet.am-2026-11-14",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "367298d35eb9b3bfabf9b0f94dc8498fa92d7925513cba02f242b17d453a204f",
+  "createdAt": "2026-11-14T14:06:56.593Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "MERCEDES-BENZ GLS 450, ԱՅԼ ՇԱՀՈւՄՆԵՐ +  ՆՈՐՈւՅԹ ՄԵՋԻՔ ԲՈՔՍՈւՄ",
+      "raw_text": "MERCEDES-BENZ GLS 450, ԱՅԼ ՇԱՀՈւՄՆԵՐ +  ՆՈՐՈւՅԹ ՄԵՋԻՔ ԲՈՔՍՈւՄ",
+      "components": [
+        {
+          "type": "prize_draw",
+          "vertical": "multi"
+        }
+      ],
+      "ends_on": "2026-12-01",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»",
+      "raw_text": "«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»"
+        }
+      ],
+      "ends_on": "2026-12-02",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ՍՊՈՐՏ ՌԻԼ»",
+      "raw_text": "«ՍՊՈՐՏ ՌԻԼ»",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "«ՍՊՈՐՏ ՌԻԼ»"
+        }
+      ],
+      "ends_on": "2026-11-27",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "1,500,000 ֏ ԹիՎի Խաղերի ԱՇՆԱՆԱՅԻՆ ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ",
+      "raw_text": "1,500,000 ֏ ԹիՎի Խաղերի ԱՇՆԱՆԱՅԻՆ ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "multi",
+          "prize_pool": 1500000
+        }
+      ],
+      "currency": "AMD",
+      "ends_on": "2026-12-08",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ",
+      "raw_text": "«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ"
+        }
+      ],
+      "ends_on": "2026-11-16",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ",
+      "raw_text": "«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ"
+        }
+      ],
+      "ends_on": "2027-02-15",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ",
+      "raw_text": "«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ"
+        }
+      ],
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ",
+      "raw_text": "20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ"
+        }
+      ],
+      "currency": "AMD",
+      "ends_on": "2027-06-05",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ",
+      "raw_text": "ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ",
+      "components": [
+        {
+          "type": "acca_boost",
+          "vertical": "sports"
+        }
+      ],
+      "ends_on": "2026-11-15",
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "580,000,000 ֏ | «ԱՇԽԱՐՀԻ ՊՈԿԵՐԻ ԼԻԳԱ» ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ",
+      "raw_text": "580,000,000 ֏ | «ԱՇԽԱՐՀԻ ՊՈԿԵՐԻ ԼԻԳԱ» ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "poker",
+          "prize_pool": 580000000
+        }
+      ],
+      "currency": "AMD",
+      "ends_on": "2026-12-21",
+      "verticals": [
+        "poker"
+      ]
+    },
+    {
+      "name": "«ՆՈՆ-ՍՏՈՊ ԴՐՈՓՍ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱ ԵՎ ՄՐՑԱՇԱՐԵՐ",
+      "raw_text": "«ՆՈՆ-ՍՏՈՊ ԴՐՈՓՍ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱ ԵՎ ՄՐՑԱՇԱՐԵՐ",
+      "components": [
+        {
+          "type": "prize_drops",
+          "vertical": "casino"
+        },
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        }
+      ],
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ | ՆՈՐՈւՅԹ ՎԲԵԹ ԿԱԶԻՆՈՅՈւՄ",
+      "raw_text": "ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ | ՆՈՐՈւՅԹ ՎԲԵԹ ԿԱԶԻՆՈՅՈւՄ",
+      "components": [
+        {
+          "type": "refer_a_friend",
+          "vertical": "multi"
+        }
+      ],
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»",
+      "raw_text": "ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "sports",
+          "unclassified_wording": "ԼԱՔԻ ԲՈւՍԹ"
+        }
+      ],
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "«ԱՇՆԱՆ ԼԵԳԵՆԴՆԵՐԸ» ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ + ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ + ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ",
+      "raw_text": "«ԱՇՆԱՆ ԼԵԳԵՆԴՆԵՐԸ» ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ + ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ + ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino"
+        },
+        {
+          "type": "prize_drops",
+          "vertical": "casino"
+        }
+      ],
+      "ends_on": "2026-11-30",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ",
+      "raw_text": "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ"
+        }
+      ],
+      "currency": "AMD",
+      "ends_on": "2026-11-16",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ",
+      "raw_text": "ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ",
+      "components": [
+        {
+          "type": "welcome_bonus",
+          "vertical": "multi"
+        }
+      ],
+      "new_customers_only": true,
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ՍՓԻՆՈԼԻԳԱ 2026»  | ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ",
+      "raw_text": "«ՍՓԻՆՈԼԻԳԱ 2026»  | ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "multi"
+        }
+      ],
+      "ends_on": "2027-03-01",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "ԳԼՈԲԱԼ ԼԱՔԻ ՌԱՇ ԼԻԴԵՐԲՈՐԴ/GLOBAL LUCKY RUSH LEADERBOARD  ՄՐՑԱՇԱՐ",
+      "raw_text": "ԳԼՈԲԱԼ ԼԱՔԻ ՌԱՇ ԼԻԴԵՐԲՈՐԴ/GLOBAL LUCKY RUSH LEADERBOARD  ՄՐՑԱՇԱՐ",
+      "components": [
+        {
+          "type": "leaderboard",
+          "vertical": "multi"
+        }
+      ],
+      "ends_on": "2027-01-18",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "«ԴՐՈՓՍ ԸՆԴ ՈՒԻՆՍ» ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ + «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱՆԵՐ ԱՄԵՆ ՇԱԲԱԹ",
+      "raw_text": "«ԴՐՈՓՍ ԸՆԴ ՈՒԻՆՍ» ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ + «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱՆԵՐ ԱՄԵՆ ՇԱԲԱԹ",
+      "components": [
+        {
+          "type": "tournament",
+          "vertical": "casino",
+          "recurrence": "daily"
+        },
+        {
+          "type": "prize_drops",
+          "vertical": "casino",
+          "recurrence": "weekly"
+        }
+      ],
+      "ends_on": "2027-03-03",
+      "verticals": [
+        "casino"
+      ]
+    },
+    {
+      "name": "ՎԱՂԱԺԱՄ ՇԱՀՈւՄ ՏԱՓՕՂԱԿՈՎ ՀՈԿԵՅՈւՄ",
+      "raw_text": "ՎԱՂԱԺԱՄ ՇԱՀՈւՄ ՏԱՓՕՂԱԿՈՎ ՀՈԿԵՅՈւՄ",
+      "components": [
+        {
+          "type": "early_payout",
+          "vertical": "sports",
+          "sport": "ՀՈԿԵՅ"
+        }
+      ],
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»",
+      "raw_text": "«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»",
+      "components": [
+        {
+          "type": "cashback",
+          "vertical": "multi"
+        }
+      ],
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ",
+      "raw_text": "ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "sports",
+          "unclassified_wording": "ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ"
+        }
+      ],
+      "verticals": [
+        "sports"
+      ]
+    },
+    {
+      "name": "13,000,000 ֏ | ԱՄՍԱԿԱՆ ԶԱՌԱԽԱՂ | ՖՐԻՐՈԼ ԵՎ ՄՈւՏՔԱՎՃԱՐՈՎ ՄՐՑԱՇԱՐԵՐ",
+      "raw_text": "13,000,000 ֏ | ԱՄՍԱԿԱՆ ԶԱՌԱԽԱՂ | ՖՐԻՐՈԼ ԵՎ ՄՈւՏՔԱՎՃԱՐՈՎ ՄՐՑԱՇԱՐԵՐ",
+      "components": [
+        {
+          "type": "freeroll",
+          "vertical": "poker"
+        },
+        {
+          "type": "tournament",
+          "vertical": "poker"
+        }
+      ],
+      "currency": "AMD",
+      "verticals": [
+        "poker"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2383,
+        "output_tokens": 7490,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "notPromotions": [
+      "ՆՈՐ ՄԵՋԻՔ ԲՈՔՍ, ՇԱՀԵԼՈւ ՆՈՐ ՀՆԱՐԱՎՈՐՈւԹՅՈւՆՆԵՐ",
+      "«ԹԵԺ» ԵՎ «ՍԱՌԸ» ՍԼՈԹԵՐ ԼԱՅՎ ԱՐԹԻՓԻ/RTP ՏՎՅԱԼՆԵՐՈՎ",
+      "«ՍԱԲ-ՕՆ» / ՓՈԽԱՐԻՆՈւՄ | ՆՈՐ ՖՈւՆԿՑԻԱ ՎԲԵԹ-ՈւՄ",
+      "ԻՎԵՆԹԲՈւՔ  | ՊՐԵԴԻԿՏՈՐԻ ՆՈՐ ԽԱՂ VBET-ՈւՄ",
+      "«ԿԻՍՎԵԼ ԽԱՂԱԴՐՈւՅՔՈՎ» | ՆՈՐ ՖՈւՆԿՑԻԱ «ՍՊՈՐՏ» ԲԱԺՆՈւՄ"
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"MERCEDES-BENZ GLS 450, ԱՅԼ ՇԱՀՈւՄՆԵՐ +  ՆՈՐՈւՅԹ ՄԵՋԻՔ ԲՈՔՍՈւՄ\",\"raw_text\":\"MERCEDES-BENZ GLS 450, ԱՅԼ ՇԱՀՈւՄՆԵՐ +  ՆՈՐՈւՅԹ ՄԵՋԻՔ ԲՈՔՍՈւՄ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"prize_draw\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»\",\"raw_text\":\"«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»\\\"}\"}]},{\"name\":\"«ՍՊՈՐՏ ՌԻԼ»\",\"raw_text\":\"«ՍՊՈՐՏ ՌԻԼ»\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"«ՍՊՈՐՏ ՌԻԼ»\\\"}\"}]},{\"name\":\"1,500,000 ֏ ԹիՎի Խաղերի ԱՇՆԱՆԱՅԻՆ ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ\",\"raw_text\":\"1,500,000 ֏ ԹիՎի Խաղերի ԱՇՆԱՆԱՅԻՆ ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"multi\",\"fields\":\"{\\\"prize_pool\\\":1500000}\"}]},{\"name\":\"«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ\",\"raw_text\":\"«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ\\\"}\"}]},{\"name\":\"«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ\",\"raw_text\":\"«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"«ԽԱՂԱՏՈՆ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱԿՑԻԱ\\\"}\"}]},{\"name\":\"«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ\",\"raw_text\":\"«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"«ՍՓԻՆ ԳԻՖԹՍ» «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱ\\\"}\"}]},{\"name\":\"20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ\",\"raw_text\":\"20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ\\\"}\"}]},{\"name\":\"ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ\",\"raw_text\":\"ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"acca_boost\",\"vertical\":\"sports\",\"fields\":\"{}\"}]},{\"name\":\"580,000,000 ֏ | «ԱՇԽԱՐՀԻ ՊՈԿԵՐԻ ԼԻԳԱ» ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ\",\"raw_text\":\"580,000,000 ֏ | «ԱՇԽԱՐՀԻ ՊՈԿԵՐԻ ԼԻԳԱ» ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"poker\",\"fields\":\"{\\\"prize_pool\\\":580000000}\"}]},{\"name\":\"«ՆՈՆ-ՍՏՈՊ ԴՐՈՓՍ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱ ԵՎ ՄՐՑԱՇԱՐԵՐ\",\"raw_text\":\"«ՆՈՆ-ՍՏՈՊ ԴՐՈՓՍ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱ ԵՎ ՄՐՑԱՇԱՐԵՐ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{}\"},{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ | ՆՈՐՈւՅԹ ՎԲԵԹ ԿԱԶԻՆՈՅՈւՄ\",\"raw_text\":\"ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ | ՆՈՐՈւՅԹ ՎԲԵԹ ԿԱԶԻՆՈՅՈւՄ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"refer_a_friend\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»\",\"raw_text\":\"ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"sports\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"ԼԱՔԻ ԲՈւՍԹ\\\"}\"}]},{\"name\":\"«ԱՇՆԱՆ ԼԵԳԵՆԴՆԵՐԸ» ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ + ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ + ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ\",\"raw_text\":\"«ԱՇՆԱՆ ԼԵԳԵՆԴՆԵՐԸ» ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ + ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ + ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{}\"},{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{}\"}]},{\"name\":\"ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ\",\"raw_text\":\"ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ\\\"}\"}]},{\"name\":\"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\"raw_text\":\"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\"promotion_fields\":\"{\\\"new_customers_only\\\":true}\",\"components\":[{\"type\":\"welcome_bonus\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"«ՍՓԻՆՈԼԻԳԱ 2026»  | ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ\",\"raw_text\":\"«ՍՓԻՆՈԼԻԳԱ 2026»  | ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"ԳԼՈԲԱԼ ԼԱՔԻ ՌԱՇ ԼԻԴԵՐԲՈՐԴ/GLOBAL LUCKY RUSH LEADERBOARD  ՄՐՑԱՇԱՐ\",\"raw_text\":\"ԳԼՈԲԱԼ ԼԱՔԻ ՌԱՇ ԼԻԴԵՐԲՈՐԴ/GLOBAL LUCKY RUSH LEADERBOARD  ՄՐՑԱՇԱՐ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"leaderboard\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"«ԴՐՈՓՍ ԸՆԴ ՈՒԻՆՍ» ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ + «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱՆԵՐ ԱՄԵՆ ՇԱԲԱԹ\",\"raw_text\":\"«ԴՐՈՓՍ ԸՆԴ ՈՒԻՆՍ» ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ + «ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱՆԵՐ ԱՄԵՆ ՇԱԲԱԹ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"tournament\",\"vertical\":\"casino\",\"fields\":\"{\\\"recurrence\\\":\\\"daily\\\"}\"},{\"type\":\"prize_drops\",\"vertical\":\"casino\",\"fields\":\"{\\\"recurrence\\\":\\\"weekly\\\"}\"}]},{\"name\":\"ՎԱՂԱԺԱՄ ՇԱՀՈւՄ ՏԱՓՕՂԱԿՈՎ ՀՈԿԵՅՈւՄ\",\"raw_text\":\"ՎԱՂԱԺԱՄ ՇԱՀՈւՄ ՏԱՓՕՂԱԿՈՎ ՀՈԿԵՅՈւՄ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"early_payout\",\"vertical\":\"sports\",\"fields\":\"{\\\"sport\\\":\\\"ՀՈԿԵՅ\\\"}\"}]},{\"name\":\"«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»\",\"raw_text\":\"«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"cashback\",\"vertical\":\"multi\",\"fields\":\"{}\"}]},{\"name\":\"ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ\",\"raw_text\":\"ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"sports\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ\\\"}\"}]},{\"name\":\"13,000,000 ֏ | ԱՄՍԱԿԱՆ ԶԱՌԱԽԱՂ | ՖՐԻՐՈԼ ԵՎ ՄՈւՏՔԱՎՃԱՐՈՎ ՄՐՑԱՇԱՐԵՐ\",\"raw_text\":\"13,000,000 ֏ | ԱՄՍԱԿԱՆ ԶԱՌԱԽԱՂ | ՖՐԻՐՈԼ ԵՎ ՄՈւՏՔԱՎՃԱՐՈՎ ՄՐՑԱՇԱՐԵՐ\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"freeroll\",\"vertical\":\"poker\",\"fields\":\"{}\"},{\"type\":\"tournament\",\"vertical\":\"poker\",\"fields\":\"{}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0402571
+}

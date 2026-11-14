@@ -1,0 +1,103 @@
+{
+  "fixtureId": "adjarabet.am-2026-11-13",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "aaf665da1ee3f12cfe58825893cf73f026d210314243c4772f353065c8ffe617",
+  "createdAt": "2026-11-14T14:13:32.804Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Zeekr 001, 500.000.000֏ & more",
+      "raw_text": "Zeekr 001, 500.000.000֏ & more",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Zeekr 001, 500.000.000֏ & more"
+        }
+      ],
+      "currency": "AMD",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Weekly share from 2.000.000 AMD",
+      "raw_text": "Weekly share from 2.000.000 AMD",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Weekly share from 2.000.000 AMD"
+        }
+      ],
+      "currency": "AMD",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Sportpot",
+      "raw_text": "Sportpot\n10 Million AMD Prize Pool Throughout the Entire Promotion Period",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "10 Million AMD Prize Pool Throughout the Entire Promotion Period"
+        }
+      ],
+      "currency": "AMD",
+      "verticals": [
+        "multi"
+      ]
+    },
+    {
+      "name": "Turbo Start",
+      "raw_text": "Turbo Start",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Turbo Start"
+        }
+      ],
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 1,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 7610,
+        "output_tokens": 1075,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8482
+      },
+      {
+        "input_tokens": 8218,
+        "output_tokens": 507,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Zeekr 001, 500.000.000֏ & more\",\"raw_text\":\"Zeekr 001, 500.000.000֏ & more\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Zeekr 001, 500.000.000֏ & more\\\"}\"}]},{\"name\":\"Weekly share from 2.000.000 AMD\",\"raw_text\":\"Weekly share from 2.000.000 AMD\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Weekly share from 2.000.000 AMD\\\",\\\"recurrence\\\":\\\"weekly\\\"}\"}]},{\"name\":\"Sportpot\",\"raw_text\":\"Sportpot\\n10 Million AMD Prize Pool Throughout the Entire Promotion Period\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"10 Million AMD Prize Pool Throughout the Entire Promotion Period\\\"}\"}]},{\"name\":\"Turbo Start\",\"raw_text\":\"Turbo Start\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Turbo Start\\\"}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Zeekr 001, 500.000.000֏ & more\",\"raw_text\":\"Zeekr 001, 500.000.000֏ & more\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Zeekr 001, 500.000.000֏ & more\\\"}\"}]},{\"name\":\"Weekly share from 2.000.000 AMD\",\"raw_text\":\"Weekly share from 2.000.000 AMD\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Weekly share from 2.000.000 AMD\\\"}\"}]},{\"name\":\"Sportpot\",\"raw_text\":\"Sportpot\\n10 Million AMD Prize Pool Throughout the Entire Promotion Period\",\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"10 Million AMD Prize Pool Throughout the Entire Promotion Period\\\"}\"}]},{\"name\":\"Turbo Start\",\"raw_text\":\"Turbo Start\",\"promotion_fields\":\"{}\",\"components\":[{\"type\":\"other\",\"vertical\":\"multi\",\"fields\":\"{\\\"unclassified_wording\\\":\\\"Turbo Start\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0347646
+}
