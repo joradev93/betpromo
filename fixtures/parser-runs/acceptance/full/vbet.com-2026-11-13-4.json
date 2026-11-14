@@ -1,0 +1,54 @@
+{
+  "fixtureId": "vbet.com-2026-11-13-4",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "aa1a6c959bb480e58f282a997229b79b05f9a5f25449fe1bbf7b4d390a2a72d4",
+  "inputHash": "72f5df5937fd08e0afae7c182e030658651d14c033098cac21b1d5e2e69330b0",
+  "createdAt": "2026-11-14T14:27:29.106Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES",
+      "raw_text": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES\nGet 7% back for playing Live Casino and TV Games for 7 days at VBET.\nStay in the game with your cashback!\nHow to get weekly Cashback\nWager a min. of €10 (or equivalent) on TV Games and Live Casino games except for Baccarat, Dragon Tiger, Sic Bo.\nGet up to 7% weekly cashback based on your net loss.\nThe cashback rate will be equal to the count of your active days during the week.\nFor example, if you were active for 3 days by wagering a min. of €10 (or equivalent) per day, you would get 3% cashback. If you have wagered a min. of €10 (or equivalent) every day during the week (for 7 days), you’ll get 7% cashback.\nMinimum net loss amount to qualify - €10 (or equivalent).\nImportant\nWeekly Cashback will be awarded every Tuesday until 16:00 (GMT+5).\nTerms and Conditions\nThe promotion will run from 04.11.2024.\nThe Cashback promotion week is considered from every Monday’s 00:00 to next Sunday’s 23:59 (GMT+5).\nTo qualify for the offer you need to play the eligible games with real money bets.\nBets placed via bonus funds do not qualify for the offer.\nPlease be aware that if \"No\" is displayed in the \"Eligible for bonus\" subsection of the \"Personal Details\" section determined by the automatic system, it indicates that they have not qualified for any bonuses offered on the website.\nVBET reserves the right to change, temporarily suspend, or cancel this offer at any time.\nVBET reserves the right to void the prizes if it is discovered that the Player has used a special program designed to defraud the VBET or has entered into an agreement with another Player.\nVBET has the right to amend the terms of the offer, cancel or renew the offer, or refuse to allow participation at any time without prior notice. This means that VBET may limit or refuse to allow customers to take part in this or any other offer.\nEach Player confirms to have read and accepted all these terms and conditions. This bonus offer is limited to one customer, family, address, shared computer, shared IP address. VBET reserves the right to cancel the bonus and block the account if they discover that the Player is misusing this bonus offer or is opening multiple accounts.\nVBET Regulations, General Terms and Conditions apply.",
+      "components": [
+        {
+          "type": "cashback",
+          "vertical": "live_casino",
+          "eligible_games": [
+            "TV Games and Live Casino games except for Baccarat, Dragon Tiger, Sic Bo"
+          ],
+          "recurrence_day": "Weekly Cashback will be awarded every Tuesday until 16:00 (GMT+5).",
+          "basis": "net_loss",
+          "settlement_period": "weekly"
+        }
+      ],
+      "currency": "EUR",
+      "verticals": [
+        "live_casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 3501,
+        "output_tokens": 1649,
+        "cache_read_input_tokens": 8511,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"7% WEEKLY CASHBACK LIVE CASINO & TV GAMES\",\"raw_text\":\"7% WEEKLY CASHBACK LIVE CASINO & TV GAMES\\nGet 7% back for playing Live Casino and TV Games for 7 days at VBET.\\nStay in the game with your cashback!\\nHow to get weekly Cashback\\nWager a min. of €10 (or equivalent) on TV Games and Live Casino games except for Baccarat, Dragon Tiger, Sic Bo.\\nGet up to 7% weekly cashback based on your net loss.\\nThe cashback rate will be equal to the count of your active days during the week.\\nFor example, if you were active for 3 days by wagering a min. of €10 (or equivalent) per day, you would get 3% cashback. If you have wagered a min. of €10 (or equivalent) every day during the week (for 7 days), you’ll get 7% cashback.\\nMinimum net loss amount to qualify - €10 (or equivalent).\\nImportant\\nWeekly Cashback will be awarded every Tuesday until 16:00 (GMT+5).\\nTerms and Conditions\\nThe promotion will run from 04.11.2024.\\nThe Cashback promotion week is considered from every Monday’s 00:00 to next Sunday’s 23:59 (GMT+5).\\nTo qualify for the offer you need to play the eligible games with real money bets.\\nBets placed via bonus funds do not qualify for the offer.\\nPlease be aware that if \\\"No\\\" is displayed in the \\\"Eligible for bonus\\\" subsection of the \\\"Personal Details\\\" section determined by the automatic system, it indicates that they have not qualified for any bonuses offered on the website.\\nVBET reserves the right to change, temporarily suspend, or cancel this offer at any time.\\nVBET reserves the right to void the prizes if it is discovered that the Player has used a special program designed to defraud the VBET or has entered into an agreement with another Player.\\nVBET has the right to amend the terms of the offer, cancel or renew the offer, or refuse to allow participation at any time without prior notice. This means that VBET may limit or refuse to allow customers to take part in this or any other offer.\\nEach Player confirms to have read and accepted all these terms and conditions. This bonus offer is limited to one customer, family, address, shared computer, shared IP address. VBET reserves the right to cancel the bonus and block the account if they discover that the Player is misusing this bonus offer or is opening multiple accounts.\\nVBET Regulations, General Terms and Conditions apply.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\"}\",\"components\":[{\"type\":\"cashback\",\"vertical\":\"live_casino\",\"fields\":\"{\\\"basis\\\":\\\"net_loss\\\",\\\"settlement_period\\\":\\\"weekly\\\",\\\"recurrence_day\\\":\\\"Weekly Cashback will be awarded every Tuesday until 16:00 (GMT+5).\\\",\\\"eligible_games\\\":[\\\"TV Games and Live Casino games except for Baccarat, Dragon Tiger, Sic Bo\\\"]}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0243431
+}

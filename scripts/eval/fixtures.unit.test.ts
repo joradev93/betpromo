@@ -57,7 +57,8 @@ describe('loadFixtures', () => {
     expect(fixtures).toHaveLength(1);
     const [f] = fixtures;
     expect(f?.id).toBe('vbet.am-2026-11-13');
-    expect(f?.html).toContain('Cashback');
+    expect(f?.source).toBe('page');
+    expect(f?.source === 'page' ? f.html : '').toContain('Cashback');
     expect(f?.meta.url).toBe(META.url);
     expect(f?.expected.human_count).toBe(1);
     expect(f?.expected.promotions[0]?.verticals).toEqual(['sports']);
@@ -153,11 +154,52 @@ describe('loadFixtures', () => {
     expect(problems.map((p) => p.id)).toEqual(['a.com-2026-11-13']);
   });
 
-  it('ignores probe/, hidden directories and loose files', () => {
+  it('ignores probe/, parser-runs/, hidden directories and loose files', () => {
+    mkdirSync(join(root, 'parser-runs'));
+    writeFileSync(join(root, 'parser-runs', 'spend.json'), '[]');
     mkdirSync(join(root, 'probe'));
     writeFileSync(join(root, 'probe', 'verdicts.md'), '# verdicts');
     mkdirSync(join(root, '.cache'));
     writeFileSync(join(root, 'README.md'), 'notes');
     expect(loadFixtures(root)).toEqual({ fixtures: [], problems: [] });
+  });
+
+  it('loads an endpoint fixture: response.json with an endpoint meta.json', () => {
+    const dir = join(root, 'vbet.am-2026-11-14');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'response.json'), JSON.stringify({ data: { data: [] } }));
+    writeFileSync(
+      join(dir, 'meta.json'),
+      JSON.stringify({
+        source: 'endpoint',
+        url: 'https://go-cms.vbet.am/api/public/v1/arm/partners/1/promotions?limit=30',
+        method: 'GET',
+        captured_at: '2026-11-14T10:00:00.000Z',
+      }),
+    );
+    writeFileSync(join(dir, 'expected.json'), JSON.stringify(EXPECTED));
+    const { fixtures, problems } = loadFixtures(root);
+    expect(problems).toEqual([]);
+    const [f] = fixtures;
+    expect(f?.source).toBe('endpoint');
+    if (f?.source !== 'endpoint') return;
+    expect(f.domain).toBe('vbet.am');
+    expect(f.json).toEqual({ data: { data: [] } });
+    expect(f.meta.method).toBe('GET');
+  });
+
+  it('reports a fixture with neither page.html nor response.json', () => {
+    writeFixture('vbet.am-2026-11-13', { html: '' });
+    const [p] = loadFixtures(root).problems;
+    expect(p?.reason).toMatch(/page\.html or response\.json/);
+  });
+
+  it('reports an endpoint fixture whose meta.json is not an endpoint meta', () => {
+    const dir = join(root, 'vbet.am-2026-11-14');
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'response.json'), '{}');
+    writeFileSync(join(dir, 'meta.json'), JSON.stringify(META));
+    writeFileSync(join(dir, 'expected.json'), JSON.stringify(EXPECTED));
+    expect(loadFixtures(root).problems[0]?.reason).toMatch(/meta\.json is invalid/);
   });
 });

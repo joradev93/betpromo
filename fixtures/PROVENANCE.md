@@ -116,6 +116,30 @@ After G2 was ratified, the corpus was re-checked against `docs/component-boundar
 
 No component was split or merged: the corpus already followed rules 2.1–2.6.
 
+### Endpoint fixtures — 2026-11-14 (S03, design D4)
+
+Three `response.json` fixtures, captured with `curl` from the owner's Mac in Armenia (VPN off),
+using the S02 requests (`fixtures/probe/requests.json`; vbet.am with `limit=30`, the site's own
+page size; totogaming.am page 1 of 12). No sensitive data found. Scored in their own scorecard
+section, without a threshold (D9). `name`, `raw_text`, `starts_on`/`ends_on` and `terms_url` are
+exactly what the parser's endpoint map produces from the response; only components are judged.
+
+| Fixture | Call |
+|---|---|
+| vbet.am-…-14 | 28 items, 25 promotions. Excluded as in S01 (vbet.com list): live RTP slot data, EventBook, the "share your bet" feature. Title-only items → `other` unless the title names the mechanic. "TV games" tournament → `multi` (TV games is not a vertical). Sub-On kept as in S01, `multi` (this title names no sport). `welcome_bonus` with `new_customers_only` ("for new registrants"). "Autumn Legends" and "Drops & Wins" titles name several mechanics → one component each; only slot tournaments get `casino`. |
+| totogaming.am-…-14 | 12 items, all promotions; components as the S01 list (totogaming.am-…-13) for the same names; the welcome bonus vertical from each item's category label. |
+| adjarabet.am-…-14 | 4 items; components and currency as the S01 drawer (adjarabet.am-…-13). |
+
+**Review status:** AI-drafted; checked and accepted by the owner (2026-11-14).
+
+### Ground-truth corrections approved by the owner (S03, D8)
+
+| # | Fixture | Correction | Page text |
+|---|---|---|---|
+| C2 | totogaming.am-…-13-2 | `boost_ladder` gains the rungs 2 legs → 0 % and 3 legs → 0 % | "2 \| 0%", "3 \| 0%" in the Kombi Boost table |
+
+Withdrawn: C1 (promos.www.adjarabet.am-…-13-2 name "Big League" — the page does show "BIG LEAGUE").
+
 ### Taxonomy gaps the corpus exposed
 
 No field for: odds-boost percent on `boosted_odds`; free bet percent on `acca_insurance` (so

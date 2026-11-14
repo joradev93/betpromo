@@ -40,7 +40,10 @@
     "verify:s12": "tsx scripts/verify/cli.ts S12",
     "verify:s13": "tsx scripts/verify/cli.ts S13",
     "eval:corpus": "tsx scripts/eval/cli.ts",
-    "capture": "tsx tools/capture/src/cli.ts"
+    "capture": "tsx tools/capture/src/cli.ts",
+    "eval:gate": "tsx scripts/eval/cli.ts --gate",
+    "parse:sample": "tsx scripts/eval/live-cli.ts sample",
+    "parse:corpus": "tsx scripts/eval/live-cli.ts corpus"
   },
   "devDependencies": {
     "@eslint/js": "^9",

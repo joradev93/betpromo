@@ -1,0 +1,165 @@
+/**
+ * The extraction rules given to the model. A restatement of CLAUDE.md rules 2-4 and the ratified
+ * docs/component-boundaries.md (gate G2, 2026-11-13); if the two ever differ, the document wins
+ * and this text is corrected. Keep it stable: it is part of the cached prompt and of the
+ * instructions hash that marks recordings stale.
+ */
+
+export interface BoundaryExample {
+  readonly text: string;
+  readonly components: readonly Record<string, unknown>[];
+}
+
+/** docs/component-boundaries.md section 1, with the components it ratifies. */
+export const BOUNDARY_EXAMPLES: readonly BoundaryExample[] = [
+  {
+    text: '100% up to £100 plus 50 spins',
+    components: [
+      { type: 'welcome_bonus', vertical: 'multi', match_percent: 100, max_bonus: 100 },
+      { type: 'free_spins', vertical: 'casino', spins_count: 50 },
+    ],
+  },
+  {
+    text: '50 spins a day for five days',
+    components: [{ type: 'free_spins', vertical: 'casino', spins_per_day: 50, duration_days: 5 }],
+  },
+  {
+    text: 'Deposit £20 for 20 spins or £50 for 60',
+    components: [
+      {
+        type: 'free_spins',
+        vertical: 'casino',
+        levels: [
+          { condition: 'Deposit £20', spins_count: 20 },
+          { condition: 'Deposit £50', spins_count: 60 },
+        ],
+      },
+    ],
+  },
+];
+
+const examples = BOUNDARY_EXAMPLES.map(
+  (e) => `- "${e.text}" → ${JSON.stringify(e.components)}`,
+).join('\n');
+
+export const RULES = `## What to extract
+
+You read the text of one competitor promotions page (a list of promotions, or one promotion's own
+page) and return every promotion it offers, in page order.
+
+- A list page: every promotion card counts. Product features, apps, guides, charity appeals and
+  food or drink menus are not promotions, even when they are shown as promotion cards: betting
+  tools (quick bet, bet builder, edit bet, cash out, counter offers, bet sharing), live RTP or game
+  data, how-to guides, apps and bots, affiliate programmes and jackpot game categories. Leave them
+  out — "other" is for promotions with an unclear mechanic, never for these. Land-based club
+  offers (prizes, gifts) are promotions.
+- An item page: only the promotion the page is about counts. Teaser cards, "other promotions"
+  links and background lists do not.
+- Hidden content (inactive tabs, closed popups, old templates still in the HTML) is ignored.
+
+## Never infer
+
+Populate only what the page states explicitly. Never infer, compute, convert or guess a value, and
+never use your own knowledge of the operator or of gambling products. Omit a field the page does
+not state — no null, never 0, no empty string as filler. Equally, fill every field the page does
+state: a stated value left out is an error too. "Up to N" money goes in the matching max_*
+field. A value given as a range or "from X" goes in no single-value field. "Up to N%" goes in no
+single-percent field when the rate varies (a level list or ladder holds it if the page gives one).
+
+## name and raw_text
+
+- name: the promotion's own name, exactly as the page writes it (keep capitals, symbols and
+  emoji). In this order: the name its terms give "the Promotion" (The "£675K Bingo Blizzard"
+  ("the Promotion")…); otherwise the promotion's headline — the title of its block or banner, not
+  a section heading such as "Terms" or "Eligibility"; otherwise the page title without the site
+  name, unless that title is generic ("Promotions | Site") or a URL slug ("maxx10"). On a list
+  page, each card's title.
+- raw_text: the page's own wording for this promotion, copied verbatim, line by line, in page
+  order. You may leave out image lines, button labels and the "#" or "- " markers of the page
+  text, but never reword, translate, summarise or reorder. Every value you return must be
+  traceable to a sentence in raw_text.
+
+## Components
+
+A promotion is one offer with one or more components. Each component has its own type, vertical
+and terms. List the components in the order the page describes them.
+
+- Parts with their own terms are separate components, even inside one offer.
+- A repeated allowance is one component carrying the rate, not one per repetition.
+- "A for X or B for Y" (alternative levels of one reward) is one component with levels.
+- When one mechanic has a different trigger per sport, each sport is a component.
+- A free entry reward (for example free tickets) is its own component when it has its own terms.
+- Scheduled events inside one series are not components unless each is claimable alone.
+- Each way to win a reward is a component. A mechanic that only earns entries for another
+  component is a condition of that component, kept in raw_text — not a component and not levels:
+  "play £10 and get 10 tickets to the final", "complete missions to earn draw tickets".
+- Use the most specific type whose definition fits the mechanic the page describes. A title alone
+  is enough when it names the mechanic or the reward: "Weekly Cashback" → cashback, "50 Free
+  Spins" → free_spins, "Boost Tokens" → profit_boost_token, "Prize Drops" → prize_drops, "Slots
+  Tournament" → tournament, "Acca Boost up to 50%" → acca_boost. Use "other" (with its wording in
+  unclassified_wording) only when no type's definition fits, or when nothing on the page names the
+  mechanic: a title-only card whose title is a prize, a brand or a catchy name ("Golden Ticket",
+  "Star Club", "Super League") is "other" with that title as its wording. Never force a mechanic
+  into a near neighbour.
+- A title that names several mechanics ("Prize Drops & Tournaments", "Cashback + Free Spins")
+  gets one component per named mechanic.
+- An amount in the headline counts as stated ("£2,000 Bingo Race" → prize_pool 2000), but an
+  amount shared by several components goes in none of them.
+- The sport counts as stated when the name or heading names it ("NBA - Overtime Refund" → sport NBA).
+- When a type's own field and a common field could hold the same value (sport and
+  eligible_sports, for example), use the type's own field and never set both.
+- payout_form, reward_form and refund_type only when the page states the form of the reward.
+- Text fields hold the page's exact wording of the value: the whole clause that states it, not a
+  fragment cut out of it, and not the unrelated sentences around it.
+
+Ratified examples (they may use types this operator does not have; use only the types listed
+under "Types you may use"):
+${examples}
+
+## levels and choice_group
+
+- levels: several levels of one reward inside one component, in page order. Each level has a
+  condition (exact page text that identifies the level: the level's name when the page names it,
+  such as "Bronze", otherwise its qualifying wording, such as "Deposit £50") and the same fields as
+  every other level. A field set in a level is not also set on the component. At least two levels.
+- choice_group: components the customer chooses between ("a £20 Bingo Bonus or 50 Free Spins")
+  carry the same label. Labels are "A", "B", … in order of first appearance; each label is used by
+  at least two components. A component that comes with every choice has no label.
+
+## duration_days and expiry_days
+
+Ask from which moment the days are counted.
+- duration_days: days counted from the start of the promotion — how long the reward can be earned
+  or received ("for N days", "N spins a day for N days", "during the N days of the promotion").
+- expiry_days: days counted from the moment the reward is credited — how long it can be used
+  ("valid for N days", "expires after N days", "must be wagered within N days").
+- Neither: days counted from sign-up or registration ("within 30 days of registering"), payout or
+  crediting delays, windows that are not whole days, calendar dates. Hours
+  become days only when divisible by 24 ("72 hours" → 3). Unclear → neither.
+
+## Vertical
+
+The vertical comes from what the page itself shows: the promotion's wording, its heading, the
+page section or tab it sits in, and the URL path. Knowledge about the operator does not count. No
+signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo" or
+"sports" are signals; a type, a prize or a brand name is not ("TV games" is not a vertical).
+Esports is part of the sportsbook → "sports". Every type may only use its allowed verticals.
+
+## Promotion period
+
+starts_on / ends_on: the stated promotion period as YYYY-MM-DD; date only, no time.
+"until further notice" → no ends_on. Dates of events inside the promotion (draws, tournament days) are not these
+fields, and neither are eligibility dates ("players registered after 19 April 2026"). A date
+written without a year gets a year only when the page proves it: a stated weekday
+matches the day and month in exactly one of capture year − 1, capture year, capture year + 1, or
+the same promotion states that date with a year elsewhere. A numeric date whose day/month order is
+ambiguous ("04.11.2024" could be 4 November or 11 April) is filled only when another date on the
+same page proves the order (a day above 12, such as "15.11.2024"). Otherwise omit it.
+
+## Promotion-level fields
+
+currency: set it whenever the promotion's amounts carry a code or an unambiguous symbol (€ → EUR,
+£ → GBP, ֏ or Դ → AMD, "AMD" → AMD); a bare "$" is not enough ("$2,000,000 guaranteed" states no
+currency). min_stake / max_stake hold a stated
+single bet limit ("Minimum Stake: $5", "maximum bet €15"); cumulative requirements ("spend £5 or
+more", "wager a min. of €10 per day") are not a single bet and stay in raw_text.`;

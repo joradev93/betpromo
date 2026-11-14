@@ -1,6 +1,6 @@
 // Schemas, the 43 promotion types, and the single models module.
-export { MODELS } from './models.ts';
-export type { ModelId, ModelKey } from './models.ts';
+export { MODELS, PARSER_MODEL, PRICES, costUsd } from './models.ts';
+export type { ModelId, ModelKey, Price, TokenUsage } from './models.ts';
 
 export {
   OTHER_TYPE,

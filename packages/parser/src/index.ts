@@ -11,3 +11,29 @@ export type Parser = (page: Page) => Promise<ParsedPromotion[]>;
 
 /** S01 placeholder: finds nothing. Proves the scorecard measures, not that parsing works. */
 export const stubParser: Parser = () => Promise.resolve([]);
+
+export {
+  normaliseSpace,
+  pageTitle,
+  reduceHtml,
+  reductionStats,
+  inPageOrder,
+  untraceableLines,
+} from './reduce.ts';
+export { TYPE_DESCRIPTIONS } from './descriptions.ts';
+export { buildInstructions, instructionsHash, parserTypes } from './instructions.ts';
+export { fieldsOf, outputJsonSchema } from './output-schema.ts';
+export type { ModelPromotion } from './output-schema.ts';
+export { BOUNDARY_EXAMPLES, RULES } from './rules.ts';
+export { gate, toDomainInput } from './gate.ts';
+export type { GateResult, Rejected } from './gate.ts';
+export { halve, headingBlocks, mergePromotions, splitAtHeadings } from './chunk.ts';
+export { MAX_OUTPUT_TOKENS, extractPromotions, userMessage } from './extract.ts';
+export type { ExtractDeps, PageInput, ParseReport } from './extract.ts';
+export type { ModelClient, ModelReply, ModelRequest, Usage } from './model-client.ts';
+export { batchingClient } from './model-client.ts';
+export type { BatchItem, BatchRunner } from './model-client.ts';
+export { anthropicBatchRunner, anthropicClient, batchParams, buildParams } from './anthropic.ts';
+export type { AdapterOptions, Effort } from './anthropic.ts';
+export { ENDPOINT_MAPS, classifyEndpoint, mapEndpoint } from './endpoint.ts';
+export type { EndpointMap, EndpointReport, MappedItem } from './endpoint.ts';

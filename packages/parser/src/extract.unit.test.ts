@@ -1,0 +1,174 @@
+import { activeTypes } from '@betpromo/domain';
+import { describe, expect, it } from 'vitest';
+import { extractPromotions } from './extract.ts';
+import { parserTypes } from './instructions.ts';
+import type { ModelClient, ModelReply, ModelRequest } from './model-client.ts';
+
+const types = parserTypes(activeTypes(['sports_betting', 'casino']));
+const usage = { input_tokens: 100, output_tokens: 50 };
+
+/** A fake model that answers from a script and records every request. */
+function fake(replies: ModelReply[]): ModelClient & { requests: ModelRequest[] } {
+  const requests: ModelRequest[] = [];
+  return {
+    requests,
+    complete(req) {
+      requests.push(req);
+      const next = replies.shift();
+      if (next === undefined) throw new Error('fake model: no scripted reply left');
+      return Promise.resolve(next);
+    },
+  };
+}
+
+const ok = (promotions: unknown[], stopReason = 'end_turn'): ModelReply => ({
+  ok: true,
+  text: JSON.stringify({ promotions }),
+  stopReason,
+  usage,
+});
+
+const TEXT = '# Weekly Cashback\n- Get 10% back on net losses\n\n# Free Spins Friday\n- 20 spins';
+const page = {
+  text: TEXT,
+  url: 'https://example.com/promotions',
+  capturedAt: '2026-11-13',
+  title: 'Promotions | Example',
+};
+const cashback = {
+  name: 'Weekly Cashback',
+  raw_text: 'Weekly Cashback\nGet 10% back on net losses',
+  components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
+};
+const spins = {
+  name: 'Free Spins Friday',
+  raw_text: 'Free Spins Friday\n20 spins',
+  components: [{ type: 'free_spins', vertical: 'casino', spins_count: 20 }],
+};
+
+describe('extractPromotions', () => {
+  it('returns gated promotions from one call, with the page context in the request', async () => {
+    const client = fake([ok([cashback, spins])]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
+    expect(report).toMatchObject({ chunks: 1, repairs: 0, dropped: [] });
+    expect(report.failed).toBeUndefined();
+    const req = client.requests[0];
+    expect(req?.user).toContain('https://example.com/promotions');
+    expect(req?.user).toContain('2026-11-13');
+    expect(req?.user).toContain(TEXT);
+    expect(req?.user).toContain('Page title: Promotions | Example');
+    expect(req?.maxTokens).toBe(64_000);
+  });
+
+  it('repairs once when raw_text is not verbatim, then accepts the corrected answer', async () => {
+    const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
+    const client = fake([ok([paraphrased, spins]), ok([cashback, spins])]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(report.repairs).toBe(1);
+    expect(promotions).toHaveLength(2);
+    expect(client.requests[1]?.user).toMatch(/raw_text lines not found/);
+  });
+
+  it('drops what is still wrong after the one repair, with reasons (Review Focus 2)', async () => {
+    const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
+    const client = fake([ok([paraphrased, spins]), ok([paraphrased, spins])]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(promotions.map((p) => p.name)).toEqual(['Free Spins Friday']);
+    expect(report.dropped[0]?.name).toBe('Weekly Cashback');
+    expect(client.requests).toHaveLength(2);
+  });
+
+  it('repairs an answer that is not JSON', async () => {
+    const client = fake([
+      { ok: true, text: '{"promotions": [', stopReason: 'end_turn', usage },
+      ok([cashback]),
+    ]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(report.repairs).toBe(1);
+    expect(promotions).toHaveLength(1);
+  });
+
+  it('re-extracts in chunks when the answer is cut off, never using the partial one (Review Focus 3)', async () => {
+    const cut: ModelReply = {
+      ok: true,
+      text: '{"promotions": [{"name": "Weekly',
+      stopReason: 'max_tokens',
+      usage,
+    };
+    const client = fake([cut, ok([cashback]), ok([spins])]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
+    expect(report.chunks).toBe(2);
+    expect(report.repairs).toBe(0);
+  });
+
+  it('splits a long page and returns all 20 promotions without duplicates', async () => {
+    const blocks = Array.from({ length: 20 }, (_, i) => `# Promo ${i + 1}\n- Get ${i + 1}0% back`);
+    const text = blocks.join('\n\n');
+    const promoFor = (i: number) => ({
+      name: `Promo ${i + 1}`,
+      raw_text: `Promo ${i + 1}\nGet ${i + 1}0% back`,
+      components: [{ type: 'cashback', vertical: 'sports' }],
+    });
+    const client: ModelClient = {
+      complete(req) {
+        const found = blocks
+          .map((b, i) => [b, i] as const)
+          .filter(([b]) => req.user.includes(b))
+          .map(([, i]) => promoFor(i));
+        return Promise.resolve(ok(found));
+      },
+    };
+    const { promotions, report } = await extractPromotions(
+      { ...page, text },
+      { client, types, maxChars: 200 },
+    );
+    expect(report.chunks).toBeGreaterThan(1);
+    expect(promotions.map((p) => p.name)).toEqual(blocks.map((_, i) => `Promo ${i + 1}`));
+  });
+
+  it('marks a refusal or an API error as failed, returns nothing and does not throw (Review Focus 4)', async () => {
+    const refusal = await extractPromotions(page, {
+      client: fake([{ ok: true, text: '', stopReason: 'refusal', usage }]),
+      types,
+    });
+    expect(refusal.promotions).toEqual([]);
+    expect(refusal.report.failed).toMatch(/refusal/);
+
+    const error = await extractPromotions(page, {
+      client: fake([{ ok: false, error: 'HTTP 529 overloaded' }]),
+      types,
+    });
+    expect(error.promotions).toEqual([]);
+    expect(error.report.failed).toMatch(/529/);
+  });
+
+  it('records the usage of every call', async () => {
+    const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
+    const { report } = await extractPromotions(page, {
+      client: fake([ok([paraphrased]), ok([cashback])]),
+      types,
+    });
+    expect(report.usage).toHaveLength(2);
+  });
+
+  it('keeps a long single page in one request: only the answer length forces a split', async () => {
+    const long = `# Big League\n${'- rule line\n'.repeat(5_000)}`;
+    const client = fake([ok([])]);
+    const { report } = await extractPromotions({ ...page, text: long }, { client, types });
+    expect(long.length).toBeGreaterThan(40_000);
+    expect(report.chunks).toBe(1);
+    expect(client.requests).toHaveLength(1);
+  });
+
+  it('salvages a promotion that is still invalid after the repair, reporting the removal', async () => {
+    const bad = { ...cashback, currency: 'pounds' };
+    const client = fake([ok([bad]), ok([bad])]);
+    const { promotions, report } = await extractPromotions(page, { client, types });
+    expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback']);
+    expect(promotions[0]).not.toHaveProperty('currency');
+    expect(report.salvaged.join(' ')).toMatch(/currency/);
+    expect(report.dropped).toEqual([]);
+  });
+});

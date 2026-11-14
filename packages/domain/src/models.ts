@@ -19,3 +19,39 @@ export const MODELS = {
 
 export type ModelKey = keyof typeof MODELS;
 export type ModelId = (typeof MODELS)[ModelKey];
+
+/** The model the S03 parser uses (owner decision, 2026-11-14: start with Sonnet). */
+export const PARSER_MODEL: ModelId = MODELS.sonnet;
+
+/** Dollars per million tokens (Anthropic first-party list prices, checked 2026-11-14). */
+export interface Price {
+  readonly input: number;
+  readonly output: number;
+  readonly cacheRead: number;
+  readonly cacheWrite: number;
+}
+
+export const PRICES: Readonly<Record<ModelId, Price>> = {
+  [MODELS.opus]: { input: 4, output: 20, cacheRead: 0.2, cacheWrite: 5 },
+  [MODELS.sonnet]: { input: 2, output: 10, cacheRead: 0.1, cacheWrite: 2.5 },
+  [MODELS.haiku]: { input: 0.1, output: 0.5, cacheRead: 0.01, cacheWrite: 0.125 },
+};
+
+export interface TokenUsage {
+  readonly input_tokens: number;
+  readonly output_tokens: number;
+  readonly cache_read_input_tokens?: number | null;
+  readonly cache_creation_input_tokens?: number | null;
+}
+
+/** Cost of one response in dollars. The Message Batches API bills half. */
+export function costUsd(model: ModelId, usage: TokenUsage, batch: boolean): number {
+  const p = PRICES[model];
+  const dollars =
+    (usage.input_tokens * p.input +
+      usage.output_tokens * p.output +
+      (usage.cache_read_input_tokens ?? 0) * p.cacheRead +
+      (usage.cache_creation_input_tokens ?? 0) * p.cacheWrite) /
+    1_000_000;
+  return batch ? dollars / 2 : dollars;
+}

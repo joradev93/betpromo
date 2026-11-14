@@ -1,0 +1,53 @@
+{
+  "fixtureId": "vbet.com-2026-11-13-3",
+  "set": "sample",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "42fed10ebe98abd4670599a0c953311653a93ab844f954db4445fbcbfc87d2df",
+  "createdAt": "2026-11-14T14:24:29.285Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "UP TO 100% MULTIPLE INSURANCE",
+      "raw_text": "UP TO 100% MULTIPLE INSURANCE\nVBET applies up to 100% bonus on multiple bets of 3+ selections.\nPlace your insured multiple bets now and get Free Bets!\nHOW TO QUALIFY\nPlace multiple bets with minimum €2 (or equivalent) and more.\nSelect at least 3 sports events with any odds.\nGet a Free Bet based on up to 100% of your multiple bet amount if it loses with all selections.\nLost Selections Count\nFree Bet Percentage\n3\n50%\n4\n75%\n5 and more\n100%\n*Free bets are rewarded for every eligible bet.\nHOW TO PLACE YOUR FREE BET\nUse your Free Bet on both Pre-Match and Live events without any restriction on the bet type, markets or odds.\nA qualifying Free Bet will be valid for 3 days.\nGENERAL TERMS\nThe promo starts from September 15, 2022\nThe promotion is available to all verified VBET Players.\nThe minimum multiple bet amount to qualify for the promotion is €2 (or equivalent).\nFree Bets, cancelled, annulled, returned, 1-odds and Profit Boosted bets will not qualify for the offer\nEach Player confirms to have read and accepted all the terms and conditions. This bonus offer is limited to one customer, family, address, shared computer, shared IP address. VBET reserves the right to cancel the bonus and block the account if they discover that the Player is misusing this bonus offer or is opening multiple accounts.\nVBET reserves the right to change, temporarily suspend, or cancel this offer at any time.\nVBET has the right to amend the terms of the offer, cancel or renew the offer, or refuse to allow participation at any time without prior notice. This means, that VBET may limit or refuse to allow customers to take part in this or any other offer.\nEach player participating in this promotion approves to have read and agreed to these Terms and Conditions.\nPlease be aware that if \"No\" is displayed in the \"Eligible for bonus\" subsection of the \"Personal Details\" section determined by the automatic system, it indicates that they have not qualified for any bonuses offered on the website.\nVBET General Terms and Conditions apply.",
+      "components": [
+        {
+          "type": "acca_insurance",
+          "vertical": "sports",
+          "expiry_days": 3,
+          "min_stake": 2,
+          "min_legs": 3,
+          "refund_type": "free_bet"
+        }
+      ],
+      "currency": "EUR",
+      "starts_on": "2022-09-15",
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 3430,
+        "output_tokens": 1317,
+        "cache_read_input_tokens": 8482,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"UP TO 100% MULTIPLE INSURANCE\",\"raw_text\":\"UP TO 100% MULTIPLE INSURANCE\\nVBET applies up to 100% bonus on multiple bets of 3+ selections.\\nPlace your insured multiple bets now and get Free Bets!\\nHOW TO QUALIFY\\nPlace multiple bets with minimum €2 (or equivalent) and more.\\nSelect at least 3 sports events with any odds.\\nGet a Free Bet based on up to 100% of your multiple bet amount if it loses with all selections.\\nLost Selections Count\\nFree Bet Percentage\\n3\\n50%\\n4\\n75%\\n5 and more\\n100%\\n*Free bets are rewarded for every eligible bet.\\nHOW TO PLACE YOUR FREE BET\\nUse your Free Bet on both Pre-Match and Live events without any restriction on the bet type, markets or odds.\\nA qualifying Free Bet will be valid for 3 days.\\nGENERAL TERMS\\nThe promo starts from September 15, 2022\\nThe promotion is available to all verified VBET Players.\\nThe minimum multiple bet amount to qualify for the promotion is €2 (or equivalent).\\nFree Bets, cancelled, annulled, returned, 1-odds and Profit Boosted bets will not qualify for the offer\\nEach Player confirms to have read and accepted all the terms and conditions. This bonus offer is limited to one customer, family, address, shared computer, shared IP address. VBET reserves the right to cancel the bonus and block the account if they discover that the Player is misusing this bonus offer or is opening multiple accounts.\\nVBET reserves the right to change, temporarily suspend, or cancel this offer at any time.\\nVBET has the right to amend the terms of the offer, cancel or renew the offer, or refuse to allow participation at any time without prior notice. This means, that VBET may limit or refuse to allow customers to take part in this or any other offer.\\nEach player participating in this promotion approves to have read and agreed to these Terms and Conditions.\\nPlease be aware that if \\\"No\\\" is displayed in the \\\"Eligible for bonus\\\" subsection of the \\\"Personal Details\\\" section determined by the automatic system, it indicates that they have not qualified for any bonuses offered on the website.\\nVBET General Terms and Conditions apply.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2022-09-15\\\"}\",\"components\":[{\"type\":\"acca_insurance\",\"vertical\":\"sports\",\"fields\":\"{\\\"min_legs\\\":3,\\\"refund_type\\\":\\\"free_bet\\\",\\\"min_stake\\\":2,\\\"expiry_days\\\":3}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.0417564
+}

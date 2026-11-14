@@ -1,0 +1,54 @@
+{
+  "fixtureId": "stake.com-2026-11-13-2",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "aa1a6c959bb480e58f282a997229b79b05f9a5f25449fe1bbf7b4d390a2a72d4",
+  "inputHash": "723f808484c74036ee524dc54625cfd662605cd515e3d2e6a08690547fe5eb47",
+  "createdAt": "2026-11-14T14:27:29.071Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "NFL - 3rd Quarter Lead Refund",
+      "raw_text": "NFL - 3rd Quarter Lead Refund\nSeptember 7, 2026, 4:00 AM - February 14, 2027, 3:02 AM (GMT+4)\nNFL - 3rd Quarter Lead Refund\nTouchdowns, big hits, breakaway runs. The NFL is back, and we couldn’t be more excited about it.\nWe’ve got your back if your team chokes a lead after three quarters. If your selection on the Winner (incl. Overtime) market is leading by 10 or more points after three quarters have been completed, we’ll refund you up to $100 USD if they go on to lose!\nTerms and Conditions\nApplies to pre-match, single bets on either team in the Winner (Incl. Overtime) market for all NFL matches throughout the duration of the promotion\nOnly the first bet per match, per customer, per household qualifies\nBets must be placed before the scheduled time indicated on Stake.com\nMinimum Stake: $5 USD\nMaximum Refund: $100 USD\nRefund up to $100 USD will be credited if your team is leading by 10 or more points at the end of the third quarter,\nNo cashed out or voided bets will be eligible,\nBacking either team in related markets is subject to review and may result in disqualification from the promotion,\nPlease allow up to 48 hours for winnings to be processed and credited,\nStake reserves the right to disqualify any user due to promotion or account abuse, which may also result in a permanent ban,\nAny user deemed to have a conflict of interest such as a professional association with Stake will also be disqualified,\nIn fiat currency view, crypto values use live exchange rates and may differ from your original bet amount. This may impact your eligibility for promotion",
+      "components": [
+        {
+          "type": "money_back_special",
+          "vertical": "sports",
+          "min_stake": 5,
+          "trigger_condition": "If your selection on the Winner (incl. Overtime) market is leading by 10 or more points after three quarters have been completed, we’ll refund you up to $100 USD if they go on to lose!",
+          "max_refund": 100,
+          "sport": "NFL"
+        }
+      ],
+      "currency": "USD",
+      "starts_on": "2026-09-07",
+      "ends_on": "2027-02-14",
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 4933,
+        "output_tokens": 1097,
+        "cache_read_input_tokens": 8511,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"NFL - 3rd Quarter Lead Refund\",\"raw_text\":\"NFL - 3rd Quarter Lead Refund\\nSeptember 7, 2026, 4:00 AM - February 14, 2027, 3:02 AM (GMT+4)\\nNFL - 3rd Quarter Lead Refund\\nTouchdowns, big hits, breakaway runs. The NFL is back, and we couldn’t be more excited about it.\\nWe’ve got your back if your team chokes a lead after three quarters. If your selection on the Winner (incl. Overtime) market is leading by 10 or more points after three quarters have been completed, we’ll refund you up to $100 USD if they go on to lose!\\nTerms and Conditions\\nApplies to pre-match, single bets on either team in the Winner (Incl. Overtime) market for all NFL matches throughout the duration of the promotion\\nOnly the first bet per match, per customer, per household qualifies\\nBets must be placed before the scheduled time indicated on Stake.com\\nMinimum Stake: $5 USD\\nMaximum Refund: $100 USD\\nRefund up to $100 USD will be credited if your team is leading by 10 or more points at the end of the third quarter,\\nNo cashed out or voided bets will be eligible,\\nBacking either team in related markets is subject to review and may result in disqualification from the promotion,\\nPlease allow up to 48 hours for winnings to be processed and credited,\\nStake reserves the right to disqualify any user due to promotion or account abuse, which may also result in a permanent ban,\\nAny user deemed to have a conflict of interest such as a professional association with Stake will also be disqualified,\\nIn fiat currency view, crypto values use live exchange rates and may differ from your original bet amount. This may impact your eligibility for promotion\",\"promotion_fields\":\"{\\\"currency\\\":\\\"USD\\\",\\\"starts_on\\\":\\\"2026-09-07\\\",\\\"ends_on\\\":\\\"2027-02-14\\\"}\",\"components\":[{\"type\":\"money_back_special\",\"vertical\":\"sports\",\"fields\":\"{\\\"sport\\\":\\\"NFL\\\",\\\"max_refund\\\":100,\\\"min_stake\\\":5,\\\"trigger_condition\\\":\\\"If your selection on the Winner (incl. Overtime) market is leading by 10 or more points after three quarters have been completed, we’ll refund you up to $100 USD if they go on to lose!\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.021687099999999997
+}

@@ -13,6 +13,14 @@
           "payout_form": "bonus",
           "boost_ladder": [
             {
+              "legs": 2,
+              "boost_percent": 0
+            },
+            {
+              "legs": 3,
+              "boost_percent": 0
+            },
+            {
               "legs": 4,
               "boost_percent": 10
             },

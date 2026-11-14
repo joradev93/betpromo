@@ -118,3 +118,30 @@ Notes:
 Open questions:
 - G6 for S08: per-competitor egress (IP country and DNS).
 - G7: confirm the S03/S04 thresholds.
+
+## S03 — Parser and taxonomy — 2026-11-14
+Status: blocked (three strikes: a frozen threshold missed in four full-corpus runs)
+Acceptance: `pnpm eval:gate` on the Opus 5.5 recordings → FAIL (field 82.4% < 90%, type 90.8% < 95%, invented 62 > 0; raw_text 100% and truncation 0 on `vbet.com-2026-11-13` met). `pnpm verify:s03` steps not added: the phase did not pass.
+Regression: `pnpm verify` → PASS (S00, S01, S02)
+Runs (28 page fixtures, Message Batches, effort medium):
+- Sonnet 5.5 run 1: field 74.5%, type 79.8%, invented 39 — $0.51
+- Sonnet 5.5 run 2: field 80.9%, type 83.2%, invented 48 — $0.47
+- Sonnet 5.5 run 3: field 81.3%, type 89.1%, invented 40 — $0.52
+- Opus 5.5 (design D2): field 82.4%, type 90.8%, invented 62 — $1.42
+- Endpoint fixtures (separate section, no threshold, D9), Opus: field 84.1%, type 84.4%
+- Phase spend $6.41 of the $10 budget (D6), including sample runs; log in `fixtures/parser-runs/spend.json`.
+Built:
+- `packages/parser`: content reduction (mean 94.8% of page bytes removed, every expected name and raw_text line survives), generated instructions for the active subset, JSON-text output envelope (structured outputs allow at most 24 optional parameters), gate (domain schema, active subset, raw_text traced line by line), one repair, salvage, chunking above 400k chars, Anthropic adapter (streaming with server-side fallback; Message Batches), endpoint mapping for vbet.am, totogaming.am, adjarabet.am.
+- `scripts/eval`: recordings with staleness, offline scorecard (`eval:corpus`, `eval:gate`), live runs (`parse:sample`, `parse:corpus`, `--model`), spend log with the budget stop, active-subset scoring.
+- 3 endpoint fixtures (vbet.am, totogaming.am, adjarabet.am, 2026-11-14), accepted by the owner. Ground-truth correction C2 applied (totogaming.am-2026-11-13-2).
+Tests: 657 unit, 36 corpus
+Confusion (Opus run): mostly `other` against a plausible specific type on thin list cards (wheel → `mystery_reward`, Blackjackpot → `live_table_promo`, Toto League → `leaderboard`), freeroll-and-buy-in tournaments split into `freeroll` + `tournament`, Mecca jackpot and land-based cards listed as promotions, one promotion's components out of page order. Full list: `docs/s03-expert-review.md`.
+Notes:
+- The ground truth is AI-drafted; most disagreements are judgement calls the parser can defend. The scores measure agreement with the drafter (`fixtures/PROVENANCE.md`).
+- D10 planned one full-corpus run; the full corpus was used for development instead (same cost as the sample, better signal). New rule examples are invented, not corpus titles, to limit tuning on the acceptance answers.
+- Not done: active-subset comparison (D7), effort low vs medium, boundary-cases live script.
+- `PARSER_MODEL` is still Sonnet 5.5; the Opus run used `--model opus`.
+To unblock (owner):
+1. Have a gambling-promotions expert answer `docs/s03-expert-review.md`; approve the resulting ground-truth corrections as one batch (D8).
+2. Decide whether components are matched by type instead of by position in the scorer (changes how the frozen thresholds are measured).
+3. Choose the model (Sonnet 5.5 or Opus 5.5), then allow one acceptance run (≈$0.5 Sonnet, ≈$1.4 Opus; $3.59 left).

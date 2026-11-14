@@ -2,6 +2,9 @@
  * Scores parser output against a fixture's expected.json (S01 plan, D6).
  *
  * - Promotions match by normalised name (lowercase, collapsed whitespace); first unused match wins.
+ *   Exception (owner decision D11, 2026-11-14): when the page has exactly one expected promotion
+ *   and the parser returns exactly one, they match by position, and the name is scored as one
+ *   ordinary field — an item page's name is often ambiguous (banner, block headline, title).
  * - Components match by position inside a matched promotion.
  * - A "field" is one key of a promotion or component, except name, raw_text, type and verticals.
  *   Lists of text compare as sets; everything else compares deeply.
@@ -121,6 +124,19 @@ export function score(
   fixtureId: string,
 ): FixtureScore {
   const s = emptyScore();
+  const [onlyExpected] = expected;
+  const [onlyActual] = actual;
+  if (expected.length === 1 && actual.length === 1 && onlyExpected && onlyActual) {
+    s.promotionsExpected = 1;
+    s.promotionsMatched = 1;
+    if (onlyActual.raw_text.trim() !== '') s.rawTextPresent = 1;
+    s.fieldsExpected += 1;
+    if (normaliseName(onlyExpected.name) === normaliseName(onlyActual.name)) s.fieldsCorrect += 1;
+    const prefix = `${fixtureId}/${onlyExpected.name}/`;
+    compareFields(s, onlyExpected, onlyActual, prefix);
+    compareComponents(s, onlyExpected.components, onlyActual.components, prefix);
+    return s;
+  }
   const unused = actual.map((p, index) => ({ p, index, key: normaliseName(p.name) }));
 
   for (const want of expected) {

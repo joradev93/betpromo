@@ -1,0 +1,7 @@
+{
+  "source": "endpoint",
+  "url": "https://api-gw.adjarabet.am/k8s/promotion",
+  "method": "POST",
+  "body": "{\"categoryId\":7,\"language\":\"en\"}",
+  "captured_at": "2026-11-14T12:57:50.000Z"
+}

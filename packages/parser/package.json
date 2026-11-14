@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "@betpromo/domain": "workspace:^"
+    "@anthropic-ai/sdk": "^1.8.0",
+    "@betpromo/domain": "workspace:^",
+    "node-html-parser": "^7"
   }
 }

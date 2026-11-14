@@ -1,6 +1,7 @@
 /**
  * Loads the frozen fixture corpus: fixtures/<domain>-<YYYY-MM-DD>[-n]/
- *   page.html      captured page
+ *   page.html      captured page                       (page fixtures)
+ *   response.json  recorded endpoint response body     (endpoint fixtures, S03 design D4)
  *   meta.json      capture metadata (machine-written)
  *   expected.json  ground truth (human-written, read-only for agents — AGENTS.md rule 4)
  *
@@ -18,7 +19,7 @@ import { z } from 'zod';
 export const FIXTURES_ROOT = fileURLToPath(new URL('../../fixtures', import.meta.url));
 
 /** Directories under fixtures/ that are not fixtures. */
-const NOT_FIXTURES = new Set(['probe']);
+const NOT_FIXTURES = new Set(['probe', 'parser-runs']);
 
 const FIXTURE_ID = /^[a-z0-9.-]+\.[a-z]{2,}-\d{4}-\d{2}-\d{2}(?:-\d+)?$/;
 
@@ -28,16 +29,40 @@ export const expectedFileSchema = z.strictObject({
   promotions: z.array(parsedPromotionInputSchema),
 });
 
-export interface Fixture {
+/** meta.json of an endpoint fixture: the request that produced response.json. */
+export const endpointMetaSchema = z.strictObject({
+  source: z.literal('endpoint'),
+  url: fieldSchema('url'),
+  method: z.enum(['GET', 'POST']),
+  body: z.string().exactOptional(),
+  captured_at: z.iso.datetime(),
+});
+export type EndpointMeta = z.infer<typeof endpointMetaSchema>;
+
+interface FixtureBase {
   readonly id: string;
   readonly dir: string;
-  readonly html: string;
-  readonly meta: Meta;
   readonly expected: {
     readonly human_count: number;
     readonly promotions: readonly ParsedPromotion[];
   };
 }
+
+export interface PageFixture extends FixtureBase {
+  readonly source: 'page';
+  readonly html: string;
+  readonly meta: Meta;
+}
+
+export interface EndpointFixture extends FixtureBase {
+  readonly source: 'endpoint';
+  /** The site the endpoint belongs to: the fixture id without its date. */
+  readonly domain: string;
+  readonly json: unknown;
+  readonly meta: EndpointMeta;
+}
+
+export type Fixture = PageFixture | EndpointFixture;
 
 export interface FixtureProblem {
   readonly id: string;
@@ -85,23 +110,37 @@ function loadOne(id: string, dir: string): Fixture {
     );
   }
 
-  const missing = ['page.html', 'meta.json', 'expected.json'].filter(
-    (f) => !existsSync(join(dir, f)),
-  );
+  const endpoint = existsSync(join(dir, 'response.json'));
+  const missing = ['meta.json', 'expected.json'].filter((f) => !existsSync(join(dir, f)));
+  if (!endpoint && !existsSync(join(dir, 'page.html'))) {
+    missing.unshift('page.html or response.json');
+  }
   if (missing.length > 0) throw new FixtureError(`missing ${missing.join(', ')}`);
 
-  const meta = validate(metaSchema, readJson(dir, 'meta.json'), 'meta.json');
-  const expected = validate(expectedFileSchema, readJson(dir, 'expected.json'), 'expected.json');
+  const parsed = validate(expectedFileSchema, readJson(dir, 'expected.json'), 'expected.json');
+  const expected = {
+    human_count: parsed.human_count,
+    promotions: parsed.promotions.map((p) => parsePromotion(p)),
+  };
 
+  if (endpoint) {
+    return {
+      source: 'endpoint',
+      id,
+      dir,
+      domain: id.replace(/-\d{4}-\d{2}-\d{2}(?:-\d+)?$/, ''),
+      json: readJson(dir, 'response.json'),
+      meta: validate(endpointMetaSchema, readJson(dir, 'meta.json'), 'meta.json'),
+      expected,
+    };
+  }
   return {
+    source: 'page',
     id,
     dir,
     html: readPage(dir),
-    meta,
-    expected: {
-      human_count: expected.human_count,
-      promotions: expected.promotions.map((p) => parsePromotion(p)),
-    },
+    meta: validate(metaSchema, readJson(dir, 'meta.json'), 'meta.json'),
+    expected,
   };
 }
 

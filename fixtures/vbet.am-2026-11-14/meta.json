@@ -1,0 +1,6 @@
+{
+  "source": "endpoint",
+  "url": "https://go-cms.vbet.am/api/public/v1/arm/partners/1/promotions?paginate=1&limit=30&use_webp=1&platform=0&exclude=content&with_meta=1&country=AM",
+  "method": "GET",
+  "captured_at": "2026-11-14T12:57:50.000Z"
+}

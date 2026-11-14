@@ -1,0 +1,56 @@
+{
+  "human_count": 4,
+  "promotions": [
+    {
+      "name": "Zeekr 001, 500.000.000֏ & more",
+      "raw_text": "Zeekr 001, 500.000.000֏ & more",
+      "terms_url": "https://www.adjarabet.am/Promo/bigleague",
+      "currency": "AMD",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Zeekr 001, 500.000.000֏ & more"
+        }
+      ]
+    },
+    {
+      "name": "Weekly share from 2.000.000 AMD",
+      "raw_text": "Weekly share from 2.000.000 AMD",
+      "terms_url": "https://www.adjarabet.am/Promo/maxx10",
+      "currency": "AMD",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Weekly share from 2.000.000 AMD"
+        }
+      ]
+    },
+    {
+      "name": "Sportpot",
+      "raw_text": "Sportpot\n10 Million AMD Prize Pool Throughout the Entire Promotion Period",
+      "terms_url": "https://sports.adjarabet.am/hy/Promo/sportpot11",
+      "currency": "AMD",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "sports",
+          "unclassified_wording": "Sportpot"
+        }
+      ]
+    },
+    {
+      "name": "Turbo Start",
+      "raw_text": "Turbo Start",
+      "terms_url": "https://sports.adjarabet.am/hy/Promo/turbo-start",
+      "components": [
+        {
+          "type": "other",
+          "vertical": "multi",
+          "unclassified_wording": "Turbo Start"
+        }
+      ]
+    }
+  ]
+}

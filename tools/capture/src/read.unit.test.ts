@@ -3,59 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectedFileSchema } from '../../../scripts/eval/fixtures.ts';
-import { readingText, writeReadingFiles } from './read.ts';
-
-describe('readingText', () => {
-  it('drops script, style, noscript, svg and template content', () => {
-    const html =
-      '<html><head><title>T</title><style>.a{}</style></head><body>' +
-      '<script>var token = 1;</script><noscript>enable js</noscript>' +
-      '<svg><text>icon</text></svg><template><p>hidden tpl</p></template>' +
-      '<p>Visible</p></body></html>';
-    expect(readingText(html)).toBe('Visible');
-  });
-
-  it('does not show the doctype as text', () => {
-    expect(readingText('<!doctype html>\n<html><body><p>Visible</p></body></html>')).toBe(
-      'Visible',
-    );
-    expect(readingText('<!DOCTYPE html PUBLIC "x"><p>Visible</p>')).toBe('Visible');
-  });
-
-  it('puts block elements on their own lines and joins inline text', () => {
-    const html = '<div><p>Get <b>10%</b> back</p><p>Max <span>€50</span></p></div>';
-    expect(readingText(html)).toBe('Get 10% back\nMax €50');
-  });
-
-  it('marks headings and list items', () => {
-    const html =
-      '<h1>Welcome</h1><h3>How to qualify?</h3><ul><li>Sign up</li><li>Deposit £10</li></ul>';
-    expect(readingText(html)).toBe('# Welcome\n\n### How to qualify?\n- Sign up\n- Deposit £10');
-  });
-
-  it('decodes HTML entities', () => {
-    expect(readingText('<p>Terms &amp; conditions &euro;5 &lt;18&gt;</p>')).toBe(
-      'Terms & conditions €5 <18>',
-    );
-  });
-
-  it('shows images by alt text, or by file name when alt is empty', () => {
-    const html =
-      '<img src="/a/b/welcome-offer.webp?v=2" alt="Welcome offer"><img src="https://x.com/i/promo-1.png" alt="">';
-    expect(readingText(html)).toBe('[image: Welcome offer]\n[image file: promo-1.png]');
-  });
-
-  it('turns <br> into a line break and collapses whitespace and blank lines', () => {
-    const html = '<p>Line   one<br>Line\n\t two</p>\n\n\n<div></div><div>  </div><p>Three</p>';
-    expect(readingText(html)).toBe('Line one\nLine two\nThree');
-  });
-
-  it('keeps table cells apart', () => {
-    const html =
-      '<table><tr><td>Legs</td><td>Boost</td></tr><tr><td>4</td><td>5%</td></tr></table>';
-    expect(readingText(html)).toBe('Legs | Boost\n4 | 5%');
-  });
-});
+import { writeReadingFiles } from './read.ts';
 
 describe('writeReadingFiles', () => {
   let dir: string;

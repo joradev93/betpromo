@@ -1,0 +1,60 @@
+{
+  "fixtureId": "daznbet.fr-2026-11-13-2",
+  "set": "sample",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "a28681a485447d22b0340acae0571f4fd3196fa0cdd78228d29691ce0565163e",
+  "inputHash": "0979d927b72c40123b7aa01822b1fb3acd5d33464973d21375dd7ea66ef378dc",
+  "createdAt": "2026-11-14T14:20:14.342Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "JUSQU'À 100€ EN BONUSBETS*",
+      "raw_text": "JUSQU'À 100€ EN BONUSBETS*\nTon 1er pari doublé sur DAZN BET jusqu’à 50€ en BonusBets* !\n⚡Bénéficie d'un pari doublé dès ton inscription. Peu importe le résultat (gagné ou perdu), ton 1er pari est remboursé en BonusBets* jusqu’à 50€.\n➕ Et profite également d'un cashback jusqu’à 50€ en BonusBets* !\nComment ça marche pour obtenir ton premier pari doublé ?\nCrée ton compte DAZN Bet\nEffectue un dépôt\nPlace ton 1er pari (cote min. 1.70)\nReçois le montant de ta mise en BonusBets* jusqu’à 50€\n👉 C'est l'avantage du pari doublé : tu reçois ton bonus dans tous les cas, que ton pari soit gagnant ou perdant !\nOffre Cashback (jusqu’à 50€ en BonusBets)*\nEn plus de ton pari doublé initial, valide les différents paliers de mises pour débloquer jusqu’à 50€ de BonusBets*. À chaque palier de mise atteint, tu recevras 10€ de BonusBets* (à condition que le 1er pari soit à une cote min. de 1.70) :\n🎯100€ ■□□□□ ➡️ +10€ BonusBets*\n🎯150€ ■■□□□ ➡️ +10€ BonusBets*\n🎯 200€ ■■■□□ ➡️ +10€ BonusBets*\n🎯 250€ ■■■■□ ➡️ +10€ BonusBets*\n🏆 300€ ■■■■■ ➡️ +10€ BonusBets*\nCes paliers correspondent au total de tes mises (cote min.1.50) effectuées depuis ton inscription. Ils peuvent être atteints en plusieurs paris. La mise du 1er pari est également comptabilisée.\n⚠️ Seules les mises en argent réel avec une cote totale d’au moins 1.50, et placées dans les 30 jours suivants l’inscription seront prises en compte. Tu as donc 30 jours pour compléter les paliers de mises et recevoir la totalité du cashback (50€ en BonusBets*).\n*Les BonusBets sont des crédits de jeu non-retirables.\nExemple :\nTu mises 50€ lors de ton 1er pari (cote min. 1.70)\n✔️ S’il est gagnant :\n➡️ Tu reçois tes gains + 50€ en BonusBets*\n❌ S’il est perdant :\n➡️ Tu reçois 50€ en BonusBets*\n📲 Tu places ensuite un pari de 20€ puis un autre de 30€ (cote min. 1.50)\n️➡️ Tu reçois 10€ en BonusBets*\nL'offre de bienvenue est valable pour tout nouveau joueur (inscrit après le 19 avril 2026), et seulement pendant les 30 jours suivants l'inscription.\nEn jouant en crédits de jeu non-retirables, seul le gain net du pari est crédité sur ton solde.\nTes crédits apparaîtront sur ton solde BonusBets* (B), clique sur B pour voir le montant disponible.",
+      "components": [
+        {
+          "type": "cashback",
+          "vertical": "sports",
+          "min_odds": 1.7,
+          "payout_form": "free_bet",
+          "max_amount": 50,
+          "basis": "stake"
+        },
+        {
+          "type": "cashback",
+          "vertical": "sports",
+          "min_odds": 1.5,
+          "payout_form": "free_bet",
+          "max_amount": 50
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": true,
+      "verticals": [
+        "sports"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 2201,
+        "output_tokens": 1930,
+        "cache_read_input_tokens": 0,
+        "cache_creation_input_tokens": 8482
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"JUSQU'À 100€ EN BONUSBETS*\",\"raw_text\":\"JUSQU'À 100€ EN BONUSBETS*\\nTon 1er pari doublé sur DAZN BET jusqu’à 50€ en BonusBets* !\\n⚡Bénéficie d'un pari doublé dès ton inscription. Peu importe le résultat (gagné ou perdu), ton 1er pari est remboursé en BonusBets* jusqu’à 50€.\\n➕ Et profite également d'un cashback jusqu’à 50€ en BonusBets* !\\nComment ça marche pour obtenir ton premier pari doublé ?\\nCrée ton compte DAZN Bet\\nEffectue un dépôt\\nPlace ton 1er pari (cote min. 1.70)\\nReçois le montant de ta mise en BonusBets* jusqu’à 50€\\n👉 C'est l'avantage du pari doublé : tu reçois ton bonus dans tous les cas, que ton pari soit gagnant ou perdant !\\nOffre Cashback (jusqu’à 50€ en BonusBets)*\\nEn plus de ton pari doublé initial, valide les différents paliers de mises pour débloquer jusqu’à 50€ de BonusBets*. À chaque palier de mise atteint, tu recevras 10€ de BonusBets* (à condition que le 1er pari soit à une cote min. de 1.70) :\\n🎯100€ ■□□□□ ➡️ +10€ BonusBets*\\n🎯150€ ■■□□□ ➡️ +10€ BonusBets*\\n🎯 200€ ■■■□□ ➡️ +10€ BonusBets*\\n🎯 250€ ■■■■□ ➡️ +10€ BonusBets*\\n🏆 300€ ■■■■■ ➡️ +10€ BonusBets*\\nCes paliers correspondent au total de tes mises (cote min.1.50) effectuées depuis ton inscription. Ils peuvent être atteints en plusieurs paris. La mise du 1er pari est également comptabilisée.\\n⚠️ Seules les mises en argent réel avec une cote totale d’au moins 1.50, et placées dans les 30 jours suivants l’inscription seront prises en compte. Tu as donc 30 jours pour compléter les paliers de mises et recevoir la totalité du cashback (50€ en BonusBets*).\\n*Les BonusBets sont des crédits de jeu non-retirables.\\nExemple :\\nTu mises 50€ lors de ton 1er pari (cote min. 1.70)\\n✔️ S’il est gagnant :\\n➡️ Tu reçois tes gains + 50€ en BonusBets*\\n❌ S’il est perdant :\\n➡️ Tu reçois 50€ en BonusBets*\\n📲 Tu places ensuite un pari de 20€ puis un autre de 30€ (cote min. 1.50)\\n️➡️ Tu reçois 10€ en BonusBets*\\nL'offre de bienvenue est valable pour tout nouveau joueur (inscrit après le 19 avril 2026), et seulement pendant les 30 jours suivants l'inscription.\\nEn jouant en crédits de jeu non-retirables, seul le gain net du pari est crédité sur ton solde.\\nTes crédits apparaîtront sur ton solde BonusBets* (B), clique sur B pour voir le montant disponible.\",\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"new_customers_only\\\":true}\",\"components\":[{\"type\":\"cashback\",\"vertical\":\"sports\",\"fields\":\"{\\\"basis\\\":\\\"stake\\\",\\\"max_amount\\\":50,\\\"min_odds\\\":1.7,\\\"payout_form\\\":\\\"free_bet\\\"}\"},{\"type\":\"cashback\",\"vertical\":\"sports\",\"fields\":\"{\\\"max_amount\\\":50,\\\"min_odds\\\":1.5,\\\"payout_form\\\":\\\"free_bet\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.089814
+}

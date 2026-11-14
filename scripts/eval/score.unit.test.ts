@@ -33,6 +33,12 @@ const cashback = parsePromotion({
   components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
 });
 
+/**
+ * On a page with one expected and one returned promotion, the name is scored as one field
+ * (owner decision D11, 2026-11-14).
+ */
+const NAME = 1;
+
 /** Fields in welcomePackage, excluding name, raw_text, type and verticals. */
 const WELCOME_FIELDS = 2 /* promotion */ + 4 /* welcome_bonus */ + 3; /* free_spins */
 
@@ -90,7 +96,7 @@ describe('score', () => {
   it('counts a wrong value as expected but not correct', () => {
     const actual = { ...welcomePackage, min_deposit: 10 };
     const s = score([welcomePackage], [actual], 'f');
-    expect(s.fieldsCorrect).toBe(WELCOME_FIELDS - 1);
+    expect(s.fieldsCorrect).toBe(WELCOME_FIELDS - 1 + NAME);
   });
 
   it('lists a field the source did not state as invented', () => {
@@ -116,7 +122,7 @@ describe('score', () => {
     const s = score([welcomePackage], [actual], 'f');
     expect(s.typesCorrect).toBe(1);
     expect(s.confusion.get('free_spins')?.get('(missing)')).toBe(1);
-    expect(s.fieldsCorrect).toBe(WELCOME_FIELDS - 3);
+    expect(s.fieldsCorrect).toBe(WELCOME_FIELDS - 3 + NAME);
   });
 
   it('lists every field of an extra component as invented', () => {
@@ -158,7 +164,7 @@ describe('score', () => {
         eligible_games: ['Starburst', 'Book of Dead'],
       },
     ]);
-    expect(score([welcomePackage], [actual], 'f').fieldsCorrect).toBe(WELCOME_FIELDS);
+    expect(score([welcomePackage], [actual], 'f').fieldsCorrect).toBe(WELCOME_FIELDS + NAME);
   });
 });
 
@@ -171,7 +177,7 @@ describe('score: list comparison (review finding 1)', () => {
         { ...welcomePackage.components[1], eligible_games: ['Book of Dead', 'Book of Dead'] },
       ],
     } as unknown as ParsedPromotion;
-    expect(score([welcomePackage], [actual], 'f').fieldsCorrect).toBe(WELCOME_FIELDS - 1);
+    expect(score([welcomePackage], [actual], 'f').fieldsCorrect).toBe(WELCOME_FIELDS - 1 + NAME);
   });
 });
 
@@ -298,15 +304,15 @@ describe('score: G2 fields', () => {
 
   it('scores starts_on, ends_on, duration_days and levels as fields', () => {
     const s = score([tiered], [tiered], 'f');
-    expect(s.fieldsExpected).toBe(TIERED_FIELDS);
-    expect(s.fieldsCorrect).toBe(TIERED_FIELDS);
+    expect(s.fieldsExpected).toBe(TIERED_FIELDS + NAME);
+    expect(s.fieldsCorrect).toBe(TIERED_FIELDS + NAME);
   });
 
   it('counts a missing date as not correct and an extra date as invented', () => {
     const { starts_on: _start, ...rest } = tiered;
     void _start;
     const s = score([tiered], [rest], 'f');
-    expect(s.fieldsCorrect).toBe(TIERED_FIELDS - 1);
+    expect(s.fieldsCorrect).toBe(TIERED_FIELDS - 1 + NAME);
     const { ends_on: _end, ...expected } = tiered;
     void _end;
     expect(score([expected], [tiered], 'f').invented).toEqual(['f/Deposit Spins/ends_on']);
@@ -324,7 +330,7 @@ describe('score: G2 fields', () => {
         ],
       },
     ]);
-    expect(score([tiered], [actual], 'f').fieldsCorrect).toBe(TIERED_FIELDS - 1);
+    expect(score([tiered], [actual], 'f').fieldsCorrect).toBe(TIERED_FIELDS - 1 + NAME);
   });
 
   it('scores choice_group like any other component field', () => {
@@ -342,7 +348,42 @@ describe('score: G2 fields', () => {
     ]);
     const s = score([choice], [unlabelled], 'f');
     // Per component: vertical, the value field, choice_group.
-    expect(s.fieldsExpected).toBe(6);
-    expect(s.fieldsCorrect).toBe(4);
+    expect(s.fieldsExpected).toBe(6 + NAME);
+    expect(s.fieldsCorrect).toBe(4 + NAME);
+  });
+});
+
+describe('score: one-promotion pages match by position (owner decision D11, 2026-11-14)', () => {
+  const expected = parsePromotion({
+    name: 'MAXX',
+    raw_text: 'MAXX',
+    components: [{ type: 'leaderboard', vertical: 'casino', places_paid: 10 }],
+  });
+  const renamed = parsePromotion({
+    name: 'maxx10',
+    raw_text: 'MAXX',
+    components: [{ type: 'leaderboard', vertical: 'casino', places_paid: 10 }],
+  });
+
+  it('matches the single promotion despite a different name and scores the name as one field', () => {
+    const s = score([expected], [renamed], 'f');
+    expect(s.promotionsMatched).toBe(1);
+    expect(s.promotionsMissing).toBe(0);
+    expect(s.promotionsExtra).toBe(0);
+    expect(s.invented).toEqual([]);
+    // vertical + places_paid + name; the name is the one wrong field.
+    expect(s.fieldsExpected).toBe(3);
+    expect(s.fieldsCorrect).toBe(2);
+  });
+
+  it('gives the name full credit when it matches, ignoring case and spacing', () => {
+    const s = score([expected], [{ ...renamed, name: ' maxx ' }], 'f');
+    expect(s.fieldsCorrect).toBe(s.fieldsExpected);
+  });
+
+  it('keeps name matching when either side has more than one promotion', () => {
+    const s = score([expected], [renamed, { ...renamed, name: 'Other' }], 'f');
+    expect(s.promotionsMatched).toBe(0);
+    expect(s.promotionsMissing).toBe(1);
   });
 });
