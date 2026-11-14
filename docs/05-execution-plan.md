@@ -56,16 +56,28 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 
 | Phase | Threshold | Confirmed |
 |---|---|---|
-| S03 | field-level accuracy ≥ 90% | ☐ |
-| S03 | type classification accuracy ≥ 95% | ☐ |
-| S03 | `raw_text` coverage = 100% | ☐ |
-| S03 | fields populated that the source does not state = 0 | ☐ |
-| S04 | diffs on an unchanged page = 0 | ☐ |
-| S04 | diffs on one known change = exactly 1 | ☐ |
-| S04 | byte-identical output across 10 repeat runs | ☐ |
+| S03 | field-level accuracy ≥ 90% | ☑ 2026-11-14 |
+| S03 | type classification accuracy ≥ 95% | ☑ 2026-11-14 |
+| S03 | `raw_text` coverage = 100% | ☑ 2026-11-14 |
+| S03 | fields populated that the source does not state = 0 | ☑ 2026-11-14 |
+| S03 | truncation on the longest fixture = 0 | ☑ 2026-11-14 |
+| S03 | the active subset scores higher than the full 43 on the same fixtures (a miss is recorded as a finding) | ☑ 2026-11-14 |
+| S04 | diffs on an unchanged page = 0 | ☑ 2026-11-14 |
+| S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
+| S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |
 | S07 | acquisition completeness ≥ 95% vs human count | ☐ |
 | S08 | 7 consecutive unattended nightly runs | ☐ |
 | all | e2e covers 4 states × 19 screens | ☐ |
+
+S03 and S04 confirmed by the project owner on 2026-11-14. S07, S08 and the e2e row are still a
+proposal.
+
+**Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a
+field the parser fills that `expected.json` lacks may be a drafting miss, not an invention. Such a
+field may be added to `expected.json` only when the page states it, with the sentence quoted in
+the drafting log, and only after the owner approves that specific correction. Corrections never
+touch a threshold; changing ground truth to pass a test without that approval is falsifying the
+result (`AGENTS.md` rule 2).
 
 ---
 

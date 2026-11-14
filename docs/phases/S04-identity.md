@@ -40,6 +40,9 @@ pnpm verify:s04
 ```
 
 ## Thresholds — gate G7
+
+Confirmed by the owner on 2026-11-14.
+
 - diffs on an unchanged page **= 0**
 - diffs on one known change **= exactly 1**
 - byte-identical across **10** repeat runs

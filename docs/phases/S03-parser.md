@@ -48,6 +48,10 @@ pnpm verify:s03
 ```
 
 ## Thresholds — gate G7, do not change them
+
+Confirmed by the owner on 2026-11-14. Ground-truth corrections follow the rule in
+`docs/05-execution-plan.md` ("Ground-truth corrections"): each needs the owner's approval.
+
 - field-level accuracy **≥ 90%**
 - type classification accuracy **≥ 95%**
 - `raw_text` coverage **= 100%**

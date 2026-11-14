@@ -85,6 +85,8 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 
 **Needed:** confirm or change each number once, before the phase that is gated by it starts. After that they are frozen and the agent may never touch them.
 
+**Status 2026-11-14:** S03 and S04 thresholds confirmed by the owner as proposed, plus a rule that every correction to the AI-drafted ground truth needs the owner's approval (`docs/05-execution-plan.md`). S07, S08 and e2e are still open.
+
 ---
 
 ## G8 — Chrome Web Store and enterprise distribution · blocks nothing, has lead time
