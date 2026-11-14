@@ -28,7 +28,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S00` | Foundation and verify harness | agent | — | `pnpm verify:s00` | `done` |
 | `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `done` |
 | `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `done` |
-| `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `blocked` |
+| `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `todo` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `todo` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `todo` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `todo` |
@@ -57,11 +57,13 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | Phase | Threshold | Confirmed |
 |---|---|---|
 | S03 | field-level accuracy ≥ 90% | ☑ 2026-11-14 |
-| S03 | type classification accuracy ≥ 95% | ☑ 2026-11-14 |
+| S03 | type classification accuracy ≥ 95% — superseded by G10 | ☑ 2026-11-14 |
 | S03 | `raw_text` coverage = 100% | ☑ 2026-11-14 |
 | S03 | fields populated that the source does not state = 0 | ☑ 2026-11-14 |
 | S03 | truncation on the longest fixture = 0 | ☑ 2026-11-14 |
-| S03 | the active subset scores higher than the full 43 on the same fixtures (a miss is recorded as a finding) | ☑ 2026-11-14 |
+| S03 | the active subset scores higher than the full 43 on the same fixtures (a miss is recorded as a finding) — superseded by G10 | ☑ 2026-11-14 |
+| S03 | row accuracy ≥ 95% | ☑ 2026-11-14 (G10) |
+| S03 | evidence traceability = 100% | ☑ 2026-11-14 (G10) |
 | S04 | diffs on an unchanged page = 0 | ☑ 2026-11-14 |
 | S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
 | S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |

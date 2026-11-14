@@ -8,9 +8,8 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Zeekr 001, 500.000.000֏ & more"
+          "logic": {}
         }
       ]
     },
@@ -21,9 +20,9 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Weekly share from 2.000.000 AMD"
+          "logic": {},
+          "recurrence": "weekly"
         }
       ]
     },
@@ -34,9 +33,14 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "Sportpot"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "Prize Pool"
+            }
+          },
+          "prize_pool": 10000000
         }
       ]
     },
@@ -46,9 +50,8 @@
       "terms_url": "https://sports.adjarabet.am/hy/Promo/turbo-start",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Turbo Start"
+          "logic": {}
         }
       ]
     }

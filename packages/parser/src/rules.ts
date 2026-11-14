@@ -1,7 +1,7 @@
 /**
- * The extraction rules given to the model. A restatement of CLAUDE.md rules 2-4 and the ratified
- * docs/component-boundaries.md (gate G2, 2026-11-13); if the two ever differ, the document wins
- * and this text is corrected. Keep it stable: it is part of the cached prompt and of the
+ * The extraction rules given to the model. A restatement of CLAUDE.md rules 2-4, the ratified
+ * docs/component-boundaries.md (gate G2, 2026-11-13) and docs/logic-taxonomy.md (gate G10,
+ * 2026-11-14); if they ever differ, the documents win and this text is corrected. Keep it stable: it is part of the cached prompt and of the
  * instructions hash that marks recordings stale.
  */
 
@@ -10,25 +10,45 @@ export interface BoundaryExample {
   readonly components: readonly Record<string, unknown>[];
 }
 
-/** docs/component-boundaries.md section 1, with the components it ratifies. */
+const ans = (value: string, evidence: string) => ({ value, evidence });
+
+/**
+ * docs/component-boundaries.md section 1, with the components it ratifies, restated as logic
+ * answers (gate G10). Only what the example's own words state is answered.
+ */
 export const BOUNDARY_EXAMPLES: readonly BoundaryExample[] = [
   {
     text: '100% up to £100 plus 50 spins',
     components: [
-      { type: 'welcome_bonus', vertical: 'multi', match_percent: 100, max_bonus: 100 },
-      { type: 'free_spins', vertical: 'casino', spins_count: 50 },
+      { vertical: 'multi', logic: {}, match_percent: 100, max_bonus: 100 },
+      {
+        vertical: 'casino',
+        logic: { effect: ans('reward', '50 spins'), reward_form: ans('free_spins', 'spins') },
+        spins_count: 50,
+      },
     ],
   },
   {
     text: '50 spins a day for five days',
-    components: [{ type: 'free_spins', vertical: 'casino', spins_per_day: 50, duration_days: 5 }],
+    components: [
+      {
+        vertical: 'casino',
+        logic: { effect: ans('reward', '50 spins'), reward_form: ans('free_spins', 'spins') },
+        spins_per_day: 50,
+        duration_days: 5,
+      },
+    ],
   },
   {
     text: 'Deposit £20 for 20 spins or £50 for 60',
     components: [
       {
-        type: 'free_spins',
         vertical: 'casino',
+        logic: {
+          attaches_to: ans('deposit', 'Deposit'),
+          effect: ans('reward', '20 spins'),
+          reward_form: ans('free_spins', 'spins'),
+        },
         levels: [
           { condition: 'Deposit £20', spins_count: 20 },
           { condition: 'Deposit £50', spins_count: 60 },
@@ -51,8 +71,8 @@ page) and return every promotion it offers, in page order.
   food or drink menus are not promotions, even when they are shown as promotion cards: betting
   tools (quick bet, bet builder, edit bet, cash out, counter offers, bet sharing), live RTP or game
   data, how-to guides, apps and bots, affiliate programmes and jackpot game categories. Leave them
-  out — "other" is for promotions with an unclear mechanic, never for these. Land-based club
-  offers (prizes, gifts) are promotions.
+  out. A promotion whose logic the card does not state is still listed, with those answers
+  left as not_stated. Land-based club offers (prizes, gifts) are promotions.
 - An item page: only the promotion the page is about counts. Teaser cards, "other promotions"
   links and background lists do not.
 - Hidden content (inactive tabs, closed popups, old templates still in the HTML) is ignored.
@@ -81,7 +101,7 @@ single-percent field when the rate varies (a level list or ladder holds it if th
 
 ## Components
 
-A promotion is one offer with one or more components. Each component has its own type, vertical
+A promotion is one offer with one or more components. Each component has its own logic, vertical
 and terms. List the components in the order the page describes them.
 
 - Parts with their own terms are separate components, even inside one offer.
@@ -93,28 +113,33 @@ and terms. List the components in the order the page describes them.
 - Each way to win a reward is a component. A mechanic that only earns entries for another
   component is a condition of that component, kept in raw_text — not a component and not levels:
   "play £10 and get 10 tickets to the final", "complete missions to earn draw tickets".
-- Use the most specific type whose definition fits the mechanic the page describes. A title alone
-  is enough when it names the mechanic or the reward: "Weekly Cashback" → cashback, "50 Free
-  Spins" → free_spins, "Boost Tokens" → profit_boost_token, "Prize Drops" → prize_drops, "Slots
-  Tournament" → tournament, "Acca Boost up to 50%" → acca_boost. Use "other" (with its wording in
-  unclassified_wording) only when no type's definition fits, or when nothing on the page names the
-  mechanic: a title-only card whose title is a prize, a brand or a catchy name ("Golden Ticket",
-  "Star Club", "Super League") is "other" with that title as its wording. Never force a mechanic
-  into a near neighbour.
-- A title that names several mechanics ("Prize Drops & Tournaments", "Cashback + Free Spins")
-  gets one component per named mechanic.
+- One logic per component: a title that names several mechanics ("Prize Drops & Tournaments",
+  "Cashback + Free Spins") gets one component per named mechanic.
 - An amount in the headline counts as stated ("£2,000 Bingo Race" → prize_pool 2000), but an
   amount shared by several components goes in none of them.
 - The sport counts as stated when the name or heading names it ("NBA - Overtime Refund" → sport NBA).
-- When a type's own field and a common field could hold the same value (sport and
-  eligible_sports, for example), use the type's own field and never set both.
-- payout_form, reward_form and refund_type only when the page states the form of the reward.
+- When two fields could hold the same value (sport and eligible_sports, for example), use the
+  more specific one and never set both.
 - Text fields hold the page's exact wording of the value: the whole clause that states it, not a
   fragment cut out of it, and not the unrelated sentences around it.
 
-Ratified examples (they may use types this operator does not have; use only the types listed
-under "Types you may use"):
+Ratified examples (components as vertical, answers and value fields; answers not listed are
+not_stated):
 ${examples}
+
+## Logic answers
+
+Every component answers four questions (listed under "Questions"). Each answer is one listed
+value, or not_stated when the promotion's text does not say.
+- An answer is the plain meaning of the stated words: "Bet £10 get £30" → earned_when any_result;
+  "50 free spins with your first deposit" → attaches_to deposit, effect reward, reward_form
+  free_spins. Never use outside knowledge and never guess what the text does not say.
+- Every answer carries evidence: the exact words of this promotion's raw_text that state it, copied
+  verbatim (a word or a short phrase). An answer without such words is not_stated.
+- A title counts when its words name the logic: "Acca Boost" → attaches_to accumulator, effect
+  extra_winnings; "Weekly Cashback" → effect share_back. A brand, a prize or a catchy name does not
+  ("Golden Ticket", "Star Club", "Super League"): those answers stay not_stated.
+- reward_form only when the text states the form the reward is paid in.
 
 ## levels and choice_group
 
@@ -142,8 +167,9 @@ Ask from which moment the days are counted.
 The vertical comes from what the page itself shows: the promotion's wording, its heading, the
 page section or tab it sits in, and the URL path. Knowledge about the operator does not count. No
 signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo" or
-"sports" are signals; a type, a prize or a brand name is not ("TV games" is not a vertical).
-Esports is part of the sportsbook → "sports". Every type may only use its allowed verticals.
+"sports" are signals; a mechanic, a prize or a brand name is not ("TV games" is not a vertical).
+Esports is part of the sportsbook → "sports". Use only the verticals listed under "Verticals you
+may use".
 
 ## Promotion period
 

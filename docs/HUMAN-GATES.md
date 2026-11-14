@@ -106,3 +106,21 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 **Why it matters:** the compliance ruleset covers UKGC and MGA. The three named test sites are Armenian operators, and Armenia is neither. If the target customer is Armenian, the shipped regulatory ruleset is the wrong jurisdiction and the internal-rules path becomes the whole compliance product rather than a fallback.
 
 **Needed:** a one-line answer. Are the Armenian sites test fixtures of convenience, or is that the market?
+
+---
+
+## G10 — Logic taxonomy · blocks S03 (restarted)
+
+**What:** promotions are classified by logic — four answers per component and a fixed row table —
+instead of 43 named types (`docs/logic-taxonomy.md`, design
+`docs/superpowers/specs/2026-11-14-logic-classification-design.md`).
+
+**Why a human:** the questions, values and rows decide which competitor offers the operator sees
+as the same; they replace a locked decision (15) and two ratified G7 thresholds.
+
+**Needed:** tick every item in `docs/logic-taxonomy.md` and the two new S03 rows in
+`docs/05-execution-plan.md`, or write the change wanted. A gambling-promotions expert should
+review the same document when one is available.
+
+**Status 2026-11-14:** ratified by the owner, every item as drafted, and the two new S03 threshold
+rows. Expert review still open.

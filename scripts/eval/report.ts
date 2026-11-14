@@ -1,3 +1,4 @@
+import { LOGIC_QUESTION_NAMES } from '@betpromo/domain';
 import type { FixtureProblem } from './fixtures.ts';
 import type { FixtureScore } from './score.ts';
 import { combine } from './score.ts';
@@ -11,9 +12,10 @@ function ratio(n: number, d: number): string {
 function block(s: FixtureScore, indent: string): string[] {
   return [
     `${indent}field accuracy    ${ratio(s.fieldsCorrect, s.fieldsExpected)}`,
-    `${indent}type accuracy     ${ratio(s.typesCorrect, s.componentsExpected)}`,
+    `${indent}row accuracy      ${ratio(s.rowsCorrect, s.componentsExpected)}`,
     `${indent}raw_text coverage ${ratio(s.rawTextPresent, s.promotionsMatched)}`,
     `${indent}promotions        matched ${s.promotionsMatched}/${s.promotionsExpected}, missing ${s.promotionsMissing}, extra ${s.promotionsExtra}`,
+    `${indent}evidence          ${ratio(s.evidenceTraced, s.evidenceTotal)}`,
     `${indent}invented fields   ${s.invented.length}`,
     `${indent}invalid parser output ${s.outputsInvalid.length}`,
   ];
@@ -30,9 +32,14 @@ export function formatScorecard(
   }
 
   const total = combine(perFixture.map(([, s]) => s));
-  lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  '), '');
+  lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  '));
+  lines.push('  answers (reported, not gated)');
+  for (const q of LOGIC_QUESTION_NAMES) {
+    lines.push(`    ${q.padEnd(14)} ${ratio(total.answersCorrect[q], total.answersExpected[q])}`);
+  }
+  lines.push('');
 
-  lines.push('confusion (expected -> actual: count)');
+  lines.push('row confusion (expected row -> actual row: count)');
   const rows = [...total.confusion.entries()].sort(([a], [b]) => a.localeCompare(b));
   if (rows.length === 0) lines.push('  —');
   for (const [expected, cells] of rows) {

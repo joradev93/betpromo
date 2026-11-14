@@ -7,8 +7,17 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "cashback",
           "vertical": "live_casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "for playing Live Casino and TV Games"
+            },
+            "effect": {
+              "value": "share_back",
+              "evidence": "Get 7% back for playing Live Casino and TV Games for 7 days"
+            }
+          },
           "basis": "net_loss",
           "settlement_period": "weekly",
           "recurrence": "weekly"

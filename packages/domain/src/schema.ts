@@ -1,71 +1,30 @@
 /**
- * Component schema (decision 26): one strict object per type, generated from the
- * field tables, combined into a discriminated union on `type`.
+ * Components and promotions (decision 26) under logic classification (gate G10,
+ * docs/logic-taxonomy.md).
  *
- * - Strict: an unknown field, or a field that belongs to another type, is rejected.
- * - Every field except `type` and `vertical` is optional; an unstated field is absent.
- * - The vertical must fit the type's group (ratified 2026-11-13, S01 Q2).
- * - `levels` (G2 §3.1, docs/taxonomy-changes.md): several levels of one reward inside one
- *   component. Each level is `condition` plus fields of the component's own type; a field set
- *   in a level must not also be set on the component.
+ * - A component has a vertical, its logic answers and value fields from one shared catalogue.
+ *   There is no type: the comparison row is computed from the answers (rows.ts).
+ * - Every stated answer carries evidence, an exact phrase of the promotion's raw_text
+ *   (whitespace-normalised); an unstated answer is absent.
+ * - Strict: an unknown field is rejected; an unstated field is absent (never undefined, never null).
+ * - `levels` (G2 §3.1): several levels of one reward inside one component; each level is
+ *   `condition` plus value fields, and a field set in a level is not also set on the component.
+ * - `choice_group` (G2 §2.3) and the promotion period keep their ratified rules.
  */
 import { z } from 'zod';
-import type { PromotionType, TypeGroup, Vertical } from './catalogue.ts';
-import { OTHER_TYPE, TYPE_GROUPS, VERTICALS } from './catalogue.ts';
+import type { Vertical } from './catalogue.ts';
+import { VERTICALS } from './catalogue.ts';
 import type { FieldValue } from './field-kinds.ts';
 import { fieldSchema } from './field-kinds.ts';
-import type { CommonFieldName } from './fields.ts';
-import { COMMON_COMPONENT_FIELD_NAMES, FIELD_KIND, TYPE_FIELD_NAMES } from './fields.ts';
-
-/** Which verticals each type group may appear in. */
-export const ALLOWED_VERTICALS: Readonly<Record<TypeGroup, readonly Vertical[]>> = {
-  cross: VERTICALS,
-  sports: ['sports', 'virtuals'],
-  casino: ['casino'],
-  live_casino: ['live_casino'],
-  poker: ['poker'],
-  bingo: ['bingo'],
-};
-
-function groupOf(type: PromotionType): TypeGroup {
-  for (const [group, types] of Object.entries(TYPE_GROUPS)) {
-    if ((types as readonly string[]).includes(type)) return group as TypeGroup;
-  }
-  throw new Error(`Type ${type} is in no group.`);
-}
-
-export function allowedVerticals(type: PromotionType): readonly Vertical[] {
-  return ALLOWED_VERTICALS[groupOf(type)];
-}
-
-type FieldsOf<T extends PromotionType> = (typeof TYPE_FIELD_NAMES)[T][number] | CommonFieldName;
+import type { ComponentFieldName } from './fields.ts';
+import { COMPONENT_FIELD_NAMES, FIELD_KIND } from './fields.ts';
+import type { LogicAnswers, LogicQuestion } from './logic.ts';
+import { LOGIC_QUESTIONS, LOGIC_QUESTION_NAMES } from './logic.ts';
 
 /** Fields that describe the component as a whole and so never appear inside a level. */
 const NOT_IN_LEVELS = ['choice_group'] as const;
-type LevelFieldsOf<T extends PromotionType> = Exclude<FieldsOf<T>, (typeof NOT_IN_LEVELS)[number]>;
 
-/** One level of a tiered reward: the stated condition plus the values that apply at it. */
-export type Level<T extends PromotionType> = { readonly condition: string } & {
-  readonly [F in LevelFieldsOf<T>]?: FieldValue<(typeof FIELD_KIND)[F]>;
-};
-
-/** A component of type T. Unstated fields are absent (never undefined, never null). */
-export type TypedComponent<T extends PromotionType> = {
-  readonly type: T;
-  readonly vertical: Vertical;
-  readonly levels?: readonly Level<T>[];
-} & { readonly [F in FieldsOf<T>]?: FieldValue<(typeof FIELD_KIND)[F]> };
-
-export interface OtherComponent {
-  readonly type: typeof OTHER_TYPE;
-  readonly vertical: Vertical;
-  readonly unclassified_wording: string;
-  readonly choice_group?: string;
-}
-
-export type Component = { [T in PromotionType]: TypedComponent<T> }[PromotionType] | OtherComponent;
-
-function levelSchema(fields: Readonly<Record<string, z.ZodType>>) {
+export function levelSchema(fields: Readonly<Record<string, z.ZodType>>) {
   const shape: Record<string, z.ZodType> = { condition: fieldSchema('text') };
   for (const [name, schema] of Object.entries(fields)) {
     if (!(NOT_IN_LEVELS as readonly string[]).includes(name)) shape[name] = schema;
@@ -76,7 +35,10 @@ function levelSchema(fields: Readonly<Record<string, z.ZodType>>) {
 }
 
 /** Levels are alternatives of one reward: each has its own condition and sets the same fields. */
-function checkLevelsAlike(levels: readonly Record<string, unknown>[], ctx: z.RefinementCtx): void {
+export function checkLevelsAlike(
+  levels: readonly Record<string, unknown>[],
+  ctx: z.RefinementCtx,
+): void {
   const keysOf = (level: Record<string, unknown>) => Object.keys(level).sort().join(',');
   const first = levels[0];
   const seen = new Set<unknown>();
@@ -99,29 +61,15 @@ function checkLevelsAlike(levels: readonly Record<string, unknown>[], ctx: z.Ref
   });
 }
 
-function strictComponent(type: PromotionType) {
-  const names = [...COMMON_COMPONENT_FIELD_NAMES, ...TYPE_FIELD_NAMES[type]];
-  const fields: Record<string, z.ZodType> = {};
-  // exactOptional: the key may be absent, but never present with the value undefined.
-  for (const name of names) fields[name] = fieldSchema(FIELD_KIND[name]).exactOptional();
-  return z.strictObject({
-    type: z.literal(type),
-    vertical: z.enum(allowedVerticals(type) as [Vertical, ...Vertical[]]),
-    ...fields,
-    levels: z.array(levelSchema(fields)).min(2).superRefine(checkLevelsAlike).exactOptional(),
-  });
-}
-
-/** A field set in a level must not also be set on the component: that would be two values. */
 /**
  * Cross-field checks run with `when: isRecord`, so they also run on input that failed the base
  * schema and every problem is reported in one pass. They therefore read unchecked input.
  */
-const isRecord = (v: unknown): v is Record<string, unknown> =>
+export const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
-const runOnObjects = { when: (payload: { value: unknown }) => isRecord(payload.value) };
+export const runOnObjects = { when: (payload: { value: unknown }) => isRecord(payload.value) };
 
-function checkLevelsAgainstComponent(component: unknown, ctx: z.RefinementCtx): void {
+export function checkLevelsAgainstComponent(component: unknown, ctx: z.RefinementCtx): void {
   if (!isRecord(component) || !Array.isArray(component['levels'])) return;
   component['levels'].forEach((level: unknown, i) => {
     if (!isRecord(level)) return;
@@ -137,26 +85,13 @@ function checkLevelsAgainstComponent(component: unknown, ctx: z.RefinementCtx): 
   });
 }
 
-const otherComponent = z.strictObject({
-  type: z.literal(OTHER_TYPE),
-  vertical: z.enum(VERTICALS),
-  unclassified_wording: fieldSchema('text'),
-  choice_group: fieldSchema(FIELD_KIND.choice_group).exactOptional(),
-});
-
-const variants = (Object.keys(TYPE_FIELD_NAMES) as PromotionType[]).map(strictComponent);
-
-export const componentSchema = z
-  .discriminatedUnion('type', [otherComponent, ...variants])
-  .superRefine(checkLevelsAgainstComponent, runOnObjects) as unknown as z.ZodType<Component>;
-
 /**
  * choice_group (G2 §2.3): components the customer chooses between share a label. Labels are
  * canonical, "A", "B", … in order of first appearance, and each one is used at least twice,
  * so the same offer always gets the same labels.
  */
 /** Compares only valid dates; an invalid date is already reported by the base schema. */
-function checkDateOrder(start: unknown, end: unknown, ctx: z.RefinementCtx): void {
+export function checkDateOrder(start: unknown, end: unknown, ctx: z.RefinementCtx): void {
   const date = fieldSchema('date');
   if (!date.safeParse(start).success || !date.safeParse(end).success) return;
   // YYYY-MM-DD strings sort in date order.
@@ -171,7 +106,7 @@ function checkDateOrder(start: unknown, end: unknown, ctx: z.RefinementCtx): voi
 
 const MAX_CHOICE_GROUPS = 26;
 
-function checkChoiceGroups(components: unknown, ctx: z.RefinementCtx): void {
+export function checkChoiceGroups(components: unknown, ctx: z.RefinementCtx): void {
   if (!Array.isArray(components)) return;
   const counts = new Map<string, number>();
   components.forEach((component: unknown, i) => {
@@ -208,11 +143,72 @@ function checkChoiceGroups(components: unknown, ctx: z.RefinementCtx): void {
   }
 }
 
-/**
- * Promotion-level input (decision 26). Strict: `verticals` is not accepted as input,
- * because it is derived from the components. `starts_on` / `ends_on` (G2 item D) are the
- * stated promotion period, date only.
- */
+/** The distinct component verticals, in VERTICALS order. */
+export function deriveVerticals(
+  components: readonly { readonly vertical: Vertical }[],
+): Vertical[] {
+  const present = new Set(components.map((c) => c.vertical));
+  return VERTICALS.filter((v) => present.has(v));
+}
+
+export type Level = { readonly condition: string } & {
+  readonly [F in Exclude<ComponentFieldName, 'choice_group'>]?: FieldValue<(typeof FIELD_KIND)[F]>;
+};
+
+export type Component = {
+  readonly vertical: Vertical;
+  readonly logic: LogicAnswers;
+  readonly levels?: readonly Level[];
+} & { readonly [F in ComponentFieldName]?: FieldValue<(typeof FIELD_KIND)[F]> };
+
+const answerSchema = (q: LogicQuestion) =>
+  z.strictObject({
+    value: z.enum(LOGIC_QUESTIONS[q] as unknown as [string, ...string[]]),
+    evidence: fieldSchema('text'),
+  });
+
+const logicSchema = z.strictObject(
+  Object.fromEntries(LOGIC_QUESTION_NAMES.map((q) => [q, answerSchema(q).exactOptional()])),
+);
+
+const valueFields: Record<string, z.ZodType> = Object.fromEntries(
+  COMPONENT_FIELD_NAMES.map((f) => [f, fieldSchema(FIELD_KIND[f]).exactOptional()]),
+);
+
+export const componentSchema = z
+  .strictObject({
+    vertical: z.enum(VERTICALS),
+    logic: logicSchema,
+    ...valueFields,
+    levels: z.array(levelSchema(valueFields)).min(2).superRefine(checkLevelsAlike).exactOptional(),
+  })
+  .superRefine(checkLevelsAgainstComponent, runOnObjects);
+
+/** Whitespace-normalised, so evidence may cross line breaks of raw_text. */
+const normalise = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+/** Every stated answer's evidence is a phrase of this promotion's raw_text. */
+function checkEvidence(promotion: Record<string, unknown>, ctx: z.RefinementCtx): void {
+  const raw = promotion['raw_text'];
+  const components = promotion['components'];
+  if (typeof raw !== 'string' || !Array.isArray(components)) return;
+  const text = normalise(raw);
+  components.forEach((component: unknown, i) => {
+    if (!isRecord(component) || !isRecord(component['logic'])) return;
+    for (const [q, answer] of Object.entries(component['logic'])) {
+      if (!isRecord(answer) || typeof answer['evidence'] !== 'string') continue;
+      const evidence = normalise(answer['evidence']);
+      if (evidence !== '' && !text.includes(evidence)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['components', i, 'logic', q, 'evidence'],
+          message: `evidence "${evidence}" is not in this promotion's raw_text`,
+        });
+      }
+    }
+  });
+}
+
 export const parsedPromotionInputSchema = z
   .strictObject({
     name: fieldSchema('text'),
@@ -230,21 +226,19 @@ export const parsedPromotionInputSchema = z
     if (!isRecord(promotion)) return;
     checkDateOrder(promotion['starts_on'], promotion['ends_on'], ctx);
     checkChoiceGroups(promotion['components'], ctx);
+    checkEvidence(promotion, ctx);
   }, runOnObjects);
 
-type PromotionInput = z.infer<typeof parsedPromotionInputSchema>;
+type PromotionInput = Omit<z.infer<typeof parsedPromotionInputSchema>, 'components'> & {
+  readonly components: readonly Component[];
+};
 
 /** A parsed promotion: no id, no timestamps. `verticals` is derived, never stated. */
 export type ParsedPromotion = PromotionInput & { readonly verticals: readonly Vertical[] };
 
-/** The distinct component verticals, in VERTICALS order. */
-export function deriveVerticals(components: readonly Component[]): Vertical[] {
-  const present = new Set(components.map((c) => c.vertical));
-  return VERTICALS.filter((v) => present.has(v));
-}
-
 /** Validates a promotion and adds its derived verticals. Throws ZodError on invalid input. */
 export function parsePromotion(input: unknown): ParsedPromotion {
-  const promotion = parsedPromotionInputSchema.parse(input);
+  // The generated schema has string-keyed shapes; the declared types carry the field kinds.
+  const promotion = parsedPromotionInputSchema.parse(input) as unknown as PromotionInput;
   return { ...promotion, verticals: deriveVerticals(promotion.components) };
 }

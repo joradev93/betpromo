@@ -1,32 +1,43 @@
 /**
- * Scores parser output against a fixture's expected.json (S01 plan, D6).
+ * Scores parser output against a fixture's expected.json (logic classification, gate G10).
  *
  * - Promotions match by normalised name (lowercase, collapsed whitespace); first unused match wins.
  *   Exception (owner decision D11, 2026-11-14): when the page has exactly one expected promotion
  *   and the parser returns exactly one, they match by position, and the name is scored as one
- *   ordinary field — an item page's name is often ambiguous (banner, block headline, title).
- * - Components match by position inside a matched promotion.
- * - A "field" is one key of a promotion or component, except name, raw_text, type and verticals.
- *   Lists of text compare as sets; everything else compares deeply.
- * - "Invented" is a field present in the parser output that expected.json does not contain:
- *   data the source did not state (CLAUDE.md rule 2).
+ *   ordinary field.
+ * - Components match by **row** inside a matched promotion (the row is computed from the logic
+ *   answers); components of the same row pair in order. A component whose row has no partner is
+ *   unmatched: its expected fields and answers count as missing, its stated ones as invented
+ *   (design 5.6). Leftovers are paired by order only to fill the row confusion matrix.
+ * - A "field" is one key of a promotion or component, except name, raw_text, components,
+ *   verticals and logic. Lists of text compare as sets; everything else compares deeply.
+ * - Answers are scored per question: an expected answer is correct when the actual value is the
+ *   same; an actual answer the ground truth leaves out is invented.
+ * - Evidence traceability: every stated evidence phrase of the parser output must be in the page
+ *   text the parser read.
  */
 import { isDeepStrictEqual } from 'node:util';
-import type { Component, ParsedPromotion } from '@betpromo/domain';
-import { parsePromotion } from '@betpromo/domain';
+import type { Component, ParsedPromotion, LogicQuestion, RowId } from '@betpromo/domain';
+import { LOGIC_QUESTION_NAMES, parsePromotion, rowOf } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
 
 export const MISSING = '(missing)';
 export const EXTRA = '(extra)';
 
-/** Rows are expected types (or EXTRA); columns are actual types (or MISSING). */
+/** Rows are expected rows (or EXTRA); columns are actual rows (or MISSING). */
 export type Confusion = Map<string, Map<string, number>>;
+
+type PerQuestion = Record<LogicQuestion, number>;
 
 export interface FixtureScore {
   fieldsExpected: number;
   fieldsCorrect: number;
   componentsExpected: number;
-  typesCorrect: number;
+  rowsCorrect: number;
+  answersExpected: PerQuestion;
+  answersCorrect: PerQuestion;
+  evidenceTotal: number;
+  evidenceTraced: number;
   promotionsExpected: number;
   promotionsMatched: number;
   rawTextPresent: number;
@@ -38,9 +49,34 @@ export interface FixtureScore {
   outputsInvalid: string[];
 }
 
-const NOT_SCORED = new Set(['name', 'raw_text', 'type', 'verticals', 'components']);
+const NOT_SCORED = new Set(['name', 'raw_text', 'components', 'verticals', 'logic']);
 
 const normaliseName = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
+const normaliseText = (text: string): string => text.replace(/\s+/g, ' ').trim();
+
+const perQuestion = (): PerQuestion =>
+  Object.fromEntries(LOGIC_QUESTION_NAMES.map((q) => [q, 0])) as PerQuestion;
+
+export function emptyScore(): FixtureScore {
+  return {
+    fieldsExpected: 0,
+    fieldsCorrect: 0,
+    componentsExpected: 0,
+    rowsCorrect: 0,
+    answersExpected: perQuestion(),
+    answersCorrect: perQuestion(),
+    evidenceTotal: 0,
+    evidenceTraced: 0,
+    promotionsExpected: 0,
+    promotionsMatched: 0,
+    rawTextPresent: 0,
+    promotionsMissing: 0,
+    promotionsExtra: 0,
+    confusion: new Map(),
+    invented: [],
+    outputsInvalid: [],
+  };
+}
 
 function scoredFields(obj: object): [string, unknown][] {
   return Object.entries(obj).filter(([k]) => !NOT_SCORED.has(k));
@@ -62,23 +98,6 @@ function bump(confusion: Confusion, row: string, column: string): void {
   confusion.set(row, cells);
 }
 
-export function emptyScore(): FixtureScore {
-  return {
-    fieldsExpected: 0,
-    fieldsCorrect: 0,
-    componentsExpected: 0,
-    typesCorrect: 0,
-    promotionsExpected: 0,
-    promotionsMatched: 0,
-    rawTextPresent: 0,
-    promotionsMissing: 0,
-    promotionsExtra: 0,
-    confusion: new Map(),
-    invented: [],
-    outputsInvalid: [],
-  };
-}
-
 /** Compares two objects field by field and records correct and invented fields. */
 function compareFields(
   s: FixtureScore,
@@ -97,24 +116,92 @@ function compareFields(
   }
 }
 
+/** Compares the logic answers of two components question by question. */
+function compareAnswers(
+  s: FixtureScore,
+  expected: Component | undefined,
+  actual: Component | undefined,
+  path: string,
+): void {
+  for (const q of LOGIC_QUESTION_NAMES) {
+    const want = expected?.logic[q];
+    const got = actual?.logic[q];
+    if (want !== undefined) {
+      s.answersExpected[q] += 1;
+      if (got?.value === want.value) s.answersCorrect[q] += 1;
+    } else if (got !== undefined) {
+      s.invented.push(`${path}logic.${q}`);
+    }
+  }
+}
+
+function compareComponent(
+  s: FixtureScore,
+  expected: Component | undefined,
+  actual: Component | undefined,
+  path: string,
+): void {
+  compareFields(s, expected, actual, path);
+  compareAnswers(s, expected, actual, path);
+}
+
+interface Indexed {
+  readonly c: Component;
+  readonly index: number;
+  readonly row: RowId;
+}
+
 function compareComponents(
   s: FixtureScore,
   expected: readonly Component[],
   actual: readonly Component[],
   prefix: string,
 ): void {
-  const n = Math.max(expected.length, actual.length);
-  for (let i = 0; i < n; i += 1) {
-    const want = expected[i];
-    const got = actual[i];
-    if (want !== undefined) {
-      s.componentsExpected += 1;
-      if (got?.type === want.type) s.typesCorrect += 1;
-      bump(s.confusion, want.type, got?.type ?? MISSING);
-    } else if (got !== undefined) {
-      bump(s.confusion, EXTRA, got.type);
+  const index = (list: readonly Component[]): Indexed[] =>
+    list.map((c, i) => ({ c, index: i, row: rowOf(c.logic) }));
+  const want = index(expected);
+  const unused = index(actual);
+  const leftWant: Indexed[] = [];
+
+  for (const w of want) {
+    s.componentsExpected += 1;
+    const at = unused.findIndex((u) => u.row === w.row);
+    const got = at === -1 ? undefined : unused.splice(at, 1)[0];
+    if (got === undefined) {
+      leftWant.push(w);
+      continue;
     }
-    compareFields(s, want, got, `${prefix}components[${i}].`);
+    s.rowsCorrect += 1;
+    bump(s.confusion, w.row, got.row);
+    compareComponent(s, w.c, got.c, `${prefix}components[${got.index}].`);
+  }
+
+  // Unmatched on both sides: nothing is credited; leftovers pair by order for the matrix only.
+  leftWant.forEach((w, i) => {
+    bump(s.confusion, w.row, unused[i]?.row ?? MISSING);
+    compareComponent(s, w.c, undefined, `${prefix}components[${w.index}].`);
+  });
+  unused.forEach((u, i) => {
+    if (i >= leftWant.length) bump(s.confusion, EXTRA, u.row);
+    compareComponent(s, undefined, u.c, `${prefix}components[${u.index}].`);
+  });
+}
+
+function countEvidence(
+  s: FixtureScore,
+  promotions: readonly ParsedPromotion[],
+  page: string,
+): void {
+  const text = normaliseText(page);
+  for (const p of promotions) {
+    for (const c of p.components) {
+      for (const q of LOGIC_QUESTION_NAMES) {
+        const answer = c.logic[q];
+        if (answer === undefined) continue;
+        s.evidenceTotal += 1;
+        if (text.includes(normaliseText(answer.evidence))) s.evidenceTraced += 1;
+      }
+    }
   }
 }
 
@@ -122,8 +209,10 @@ export function score(
   expected: readonly ParsedPromotion[],
   actual: readonly ParsedPromotion[],
   fixtureId: string,
+  pageText: string,
 ): FixtureScore {
   const s = emptyScore();
+  countEvidence(s, actual, pageText);
   const [onlyExpected] = expected;
   const [onlyActual] = actual;
   if (expected.length === 1 && actual.length === 1 && onlyExpected && onlyActual) {
@@ -137,7 +226,7 @@ export function score(
     compareComponents(s, onlyExpected.components, onlyActual.components, prefix);
     return s;
   }
-  const unused = actual.map((p, index) => ({ p, index, key: normaliseName(p.name) }));
+  const unused = actual.map((p) => ({ p, key: normaliseName(p.name) }));
 
   for (const want of expected) {
     s.promotionsExpected += 1;
@@ -158,16 +247,8 @@ export function score(
   for (const { p } of unused) {
     s.promotionsExtra += 1;
     const prefix = `${fixtureId}/${p.name}/`;
-    // Counts nothing as expected: every stated field of an extra promotion is invented.
-    const extra = emptyScore();
-    compareFields(extra, undefined, p, prefix);
-    compareComponents(extra, [], p.components, prefix);
-    s.invented.push(...extra.invented);
-    for (const [row, cells] of extra.confusion) {
-      for (const [column, count] of cells) {
-        for (let k = 0; k < count; k += 1) bump(s.confusion, row, column);
-      }
-    }
+    compareFields(s, undefined, p, prefix);
+    compareComponents(s, [], p.components, prefix);
   }
 
   return s;
@@ -179,7 +260,9 @@ export function combine(scores: readonly FixtureScore[]): FixtureScore {
     total.fieldsExpected += s.fieldsExpected;
     total.fieldsCorrect += s.fieldsCorrect;
     total.componentsExpected += s.componentsExpected;
-    total.typesCorrect += s.typesCorrect;
+    total.rowsCorrect += s.rowsCorrect;
+    total.evidenceTotal += s.evidenceTotal;
+    total.evidenceTraced += s.evidenceTraced;
     total.promotionsExpected += s.promotionsExpected;
     total.promotionsMatched += s.promotionsMatched;
     total.rawTextPresent += s.rawTextPresent;
@@ -187,6 +270,10 @@ export function combine(scores: readonly FixtureScore[]): FixtureScore {
     total.promotionsExtra += s.promotionsExtra;
     total.invented.push(...s.invented);
     total.outputsInvalid.push(...s.outputsInvalid);
+    for (const q of LOGIC_QUESTION_NAMES) {
+      total.answersExpected[q] += s.answersExpected[q];
+      total.answersCorrect[q] += s.answersCorrect[q];
+    }
     for (const [row, cells] of s.confusion) {
       for (const [column, count] of cells) {
         const target = total.confusion.get(row) ?? new Map<string, number>();
@@ -220,9 +307,10 @@ export function scoreParserOutput(
   expected: readonly ParsedPromotion[],
   actual: unknown,
   fixtureId: string,
+  pageText: string,
 ): FixtureScore {
   if (!Array.isArray(actual)) {
-    const s = score(expected, [], fixtureId);
+    const s = score(expected, [], fixtureId, pageText);
     s.outputsInvalid.push(`${fixtureId}/output: parser did not return a list`);
     return s;
   }
@@ -243,7 +331,7 @@ export function scoreParserOutput(
     }
   });
 
-  const s = score(expected, valid, fixtureId);
+  const s = score(expected, valid, fixtureId, pageText);
   s.outputsInvalid.push(...invalid);
   return s;
 }

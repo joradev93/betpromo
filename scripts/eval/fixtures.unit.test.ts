@@ -16,7 +16,13 @@ const EXPECTED = {
     {
       name: 'Cashback',
       raw_text: '10% back on net losses',
-      components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
+      components: [
+        {
+          vertical: 'sports',
+          logic: { effect: { value: 'share_back', evidence: '10% back' } },
+          cashback_percent: 10,
+        },
+      ],
     },
   ],
 };
@@ -46,6 +52,14 @@ beforeEach(() => {
 
 afterEach(() => {
   rmSync(root, { recursive: true, force: true });
+});
+
+describe('the corpus', () => {
+  it("every fixture's expected.json parses as a logic promotion", () => {
+    const { fixtures, problems } = loadFixtures();
+    expect(problems.map((p) => `${p.id}: ${p.reason}`)).toEqual([]);
+    expect(fixtures.length).toBe(31);
+  });
 });
 
 describe('loadFixtures', () => {

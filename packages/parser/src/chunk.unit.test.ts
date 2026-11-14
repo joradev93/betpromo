@@ -38,7 +38,7 @@ const promo = (name: string, extra: Record<string, unknown> = {}): ParsedPromoti
   parsePromotion({
     name,
     raw_text: name,
-    components: [{ type: 'cashback', vertical: 'sports', ...extra }],
+    components: [{ vertical: 'sports', logic: {}, ...extra }],
   });
 
 describe('mergePromotions', () => {

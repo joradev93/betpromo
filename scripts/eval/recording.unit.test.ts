@@ -7,10 +7,8 @@ import type { PageFixture } from './fixtures.ts';
 import type { Recording } from './recording.ts';
 import { inputHashOf, isStale, readRecording, recordingPath, writeRecording } from './recording.ts';
 import { runFixtures } from './live.ts';
-import { PROFILES, filterExpected } from './subset.ts';
 import { THRESHOLDS, checkThresholds, ratifiedS03Thresholds } from './thresholds.ts';
 import { emptyScore } from './score.ts';
-import { parsePromotion } from '@betpromo/domain';
 
 let root: string;
 beforeEach(() => {
@@ -66,53 +64,32 @@ describe('thresholds', () => {
     expect(THRESHOLDS).toEqual(ratifiedS03Thresholds());
   });
 
-  const score = (field: number, type: number) => ({
+  const score = (field: number, row: number) => ({
     ...emptyScore(),
     fieldsExpected: 10_000,
     fieldsCorrect: Math.round(field * 10_000),
     componentsExpected: 10_000,
-    typesCorrect: Math.round(type * 10_000),
+    rowsCorrect: Math.round(row * 10_000),
     promotionsMatched: 1,
     rawTextPresent: 1,
+    evidenceTotal: 10,
+    evidenceTraced: 10,
   });
 
   it('passes exactly at the boundary and fails just below, naming each miss', () => {
     expect(checkThresholds(score(0.9, 0.95), { expected: 35, actual: 35 })).toEqual([]);
     const misses = checkThresholds(score(0.8999, 0.9499), { expected: 35, actual: 34 });
     expect(misses.join('\n')).toMatch(/field accuracy/);
-    expect(misses.join('\n')).toMatch(/type accuracy/);
+    expect(misses.join('\n')).toMatch(/row accuracy/);
     expect(misses.join('\n')).toMatch(/truncation/);
   });
 
-  it('fails on any invented field and on missing raw_text', () => {
-    const s = { ...score(1, 1), invented: ['f/x/currency'], rawTextPresent: 0 };
+  it('fails on any invented field, missing raw_text and untraced evidence', () => {
+    const s = { ...score(1, 1), invented: ['f/x/currency'], rawTextPresent: 0, evidenceTraced: 9 };
     const misses = checkThresholds(s, { expected: 1, actual: 1 }).join('\n');
     expect(misses).toMatch(/invented/);
     expect(misses).toMatch(/raw_text/);
-  });
-});
-
-describe('subset profiles', () => {
-  const promo = parsePromotion({
-    name: 'Mixed',
-    raw_text: 'Mixed',
-    components: [
-      { type: 'cashback', vertical: 'sports' },
-      { type: 'free_spins', vertical: 'casino' },
-      { type: 'cashback', vertical: 'multi' },
-    ],
-  });
-  const casinoOnly = parsePromotion({
-    name: 'Spins',
-    raw_text: 'Spins',
-    components: [{ type: 'free_spins', vertical: 'casino' }],
-  });
-
-  it('keeps in-profile components and multi, and drops emptied promotions', () => {
-    const out = filterExpected([promo, casinoOnly], PROFILES.sports.verticals);
-    expect(out).toHaveLength(1);
-    expect(out[0]?.components.map((c) => c.vertical)).toEqual(['sports', 'multi']);
-    expect(out[0]?.verticals).toEqual(['sports', 'multi']);
+    expect(misses).toMatch(/evidence/);
   });
 });
 
@@ -141,7 +118,7 @@ describe('runFixtures', () => {
             {
               name: 'Weekly Cashback',
               raw_text: 'Weekly Cashback\nGet 10% back',
-              components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
+              components: [{ vertical: 'sports', logic: {}, cashback_percent: 10 }],
             },
           ],
         }),

@@ -4,9 +4,9 @@
  * component classification. With `batch`, all fixtures start together so a batching client
  * sends their first requests as one Message Batch.
  */
-import type { ComponentType } from '@betpromo/domain';
+import type { Vertical } from '@betpromo/domain';
 import type { ModelId } from '@betpromo/domain';
-import { PARSER_MODEL, PRODUCTS, activeTypes, costUsd } from '@betpromo/domain';
+import { PARSER_MODEL, PRODUCTS, activeVerticals, costUsd } from '@betpromo/domain';
 import type { Effort, ModelClient, ModelReply, ParseReport } from '@betpromo/parser';
 import {
   classifyEndpoint,
@@ -14,17 +14,21 @@ import {
   instructionsHash,
   mapEndpoint,
   pageTitle,
-  parserTypes,
+  endpointText,
   reduceHtml,
 } from '@betpromo/parser';
 import type { Fixture } from './fixtures.ts';
 import type { Recording, RecordingSet, RunKind } from './recording.ts';
 import { inputHashOf, writeRecording } from './recording.ts';
-import { PROFILES } from './subset.ts';
 
-export function typesFor(runKind: RunKind): ReadonlySet<ComponentType> {
-  if (runKind === 'full') return parserTypes(activeTypes([...PRODUCTS]));
-  return parserTypes(activeTypes(PROFILES[runKind].products));
+/** The verticals every corpus run parses: all products (the corpus spans every vertical). */
+export function verticalsFor(): ReadonlySet<Vertical> {
+  return activeVerticals([...PRODUCTS]);
+}
+
+/** The text the parser reads, which its evidence must come from: reduced page or endpoint items. */
+export function pageTextOf(f: Fixture): string {
+  return f.source === 'page' ? reduceHtml(f.html) : endpointText(mapEndpoint(f.domain, f.json));
 }
 
 /** The page input the parser sees. */
@@ -62,7 +66,7 @@ function recorder(client: ModelClient, replies: unknown[]): ModelClient {
 }
 
 async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
-  const types = typesFor(opts.runKind);
+  const verticals = verticalsFor();
   const replies: unknown[] = [];
   const client = recorder(opts.client, replies);
   const capturedAt = f.meta.captured_at.slice(0, 10);
@@ -72,12 +76,12 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
   if (f.source === 'page') {
     result = await extractPromotions(
       { text: input, url: f.meta.url, capturedAt, title: pageTitle(f.html) },
-      { client, types },
+      { client, verticals },
     );
   } else {
     result = await classifyEndpoint(mapEndpoint(f.domain, f.json), {
       client,
-      types,
+      verticals,
       url: f.meta.url,
       capturedAt,
     });
@@ -93,7 +97,7 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
     runKind: opts.runKind,
     model: opts.model ?? PARSER_MODEL,
     effort: opts.effort,
-    instructionsHash: instructionsHash(types),
+    instructionsHash: instructionsHash(verticals),
     inputHash: inputHashFor(f),
     createdAt: new Date().toISOString(),
     batch: opts.batch,

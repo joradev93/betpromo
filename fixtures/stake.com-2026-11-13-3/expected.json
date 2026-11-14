@@ -8,12 +8,25 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "boosted_odds",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "The boost applies to the favourite only, as determined by Stake"
+            },
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Odds Boost"
+            }
+          },
           "sport": "League of Legends",
           "event": "League of Legends Worlds 2026 Knockout Stage",
           "selection": "the favourite",
-          "max_stake": 15
+          "max_stake": 15,
+          "boost_percent": 10,
+          "markets": [
+            "Map 1 Winner"
+          ]
         }
       ]
     }

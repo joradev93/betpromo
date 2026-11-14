@@ -11,7 +11,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ParsedPromotion } from '@betpromo/domain';
-import { fieldSchema, parsePromotion, parsedPromotionInputSchema } from '@betpromo/domain';
+import { fieldSchema, parsedPromotionInputSchema, parsePromotion } from '@betpromo/domain';
 import type { Meta } from '@betpromo/capture';
 import { metaSchema } from '@betpromo/capture';
 import { z } from 'zod';

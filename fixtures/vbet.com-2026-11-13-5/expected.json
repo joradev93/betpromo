@@ -7,8 +7,21 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "tournament",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play in the freeroll and buy-in tournaments every day"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "FREEROLL & BUY-IN TOURNAMENTS"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "All wager-free prizes are transferred to the winners’ gaming accounts"
+            }
+          },
           "format": "freeroll and buy-in tournaments",
           "prize_pool": 30000,
           "recurrence": "monthly",

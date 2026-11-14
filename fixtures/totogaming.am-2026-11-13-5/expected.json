@@ -8,12 +8,29 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "no_deposit_bonus",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "registration",
+              "evidence": "անհրաժեշտ է նախապես գրանցվել sport.totogaming.am կայքում"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Նույնականացումից հետո Մասնակիցը ստանում է"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ստանում է անվճար խաղադրույք կատարելու հնարավորություն"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "5,000 Դրամ անվճար խաղադրույք"
+            }
+          },
           "reward_amount": 5000,
-          "reward_form": "free_bet",
           "min_odds": 1.5,
-          "expiry_days": 3
+          "expiry_days": 3,
+          "min_legs": 3
         }
       ]
     }

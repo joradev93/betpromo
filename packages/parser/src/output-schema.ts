@@ -1,19 +1,23 @@
 /**
  * The JSON Schema the model's answer must follow (structured outputs). Structured outputs allow
  * at most 24 optional parameters, so the schema is a small envelope with every property
- * required: the type and vertical are enums, and each promotion's and component's stated fields
- * travel as one JSON object written as text. The validation gate decodes those texts and the
- * domain Zod schema checks every value (S03 design 6).
+ * required. Each component answers the four logic questions (gate G10) as {value, evidence},
+ * with "not_stated" when the page does not say; its value fields travel as one JSON object
+ * written as text. The validation gate decodes the texts and the domain schema checks every value.
  */
-import type { ComponentType, FieldName, PromotionType } from '@betpromo/domain';
-import {
-  COMMON_COMPONENT_FIELD_NAMES,
-  OTHER_TYPE,
-  TYPE_FIELD_NAMES,
-  VERTICALS,
-} from '@betpromo/domain';
+import type { Vertical } from '@betpromo/domain';
+import { LOGIC_QUESTIONS, LOGIC_QUESTION_NAMES, VERTICALS } from '@betpromo/domain';
 
 type Json = Record<string, unknown>;
+
+/** The answer to a question the page does not state; the gate leaves it out. */
+export const NOT_STATED = 'not_stated';
+
+/** One logic answer as the model returns it. */
+export interface ModelAnswer {
+  readonly value: string;
+  readonly evidence: string;
+}
 
 /** A promotion as the model returns it, before the validation gate. */
 export interface ModelPromotion {
@@ -21,12 +25,11 @@ export interface ModelPromotion {
   readonly raw_text: string;
   /** JSON object text with the promotion-level fields the page states; "{}" when none. */
   readonly promotion_fields: string;
-  readonly components: readonly {
-    readonly type: string;
+  readonly components: readonly ({
     readonly vertical: string;
-    /** JSON object text with the component's stated fields; "{}" when none. */
+    /** JSON object text with the component's stated value fields; "{}" when none. */
     readonly fields: string;
-  }[];
+  } & Record<(typeof LOGIC_QUESTION_NAMES)[number], ModelAnswer>)[];
 }
 
 /** Every property required, nothing else allowed. */
@@ -37,18 +40,19 @@ const object = (properties: Json): Json => ({
   additionalProperties: false,
 });
 
-/** Common fields first, then the type's own, each once, in a stable order. */
-export function fieldsOf(type: PromotionType): FieldName[] {
-  const own = [...TYPE_FIELD_NAMES[type]].sort();
-  return [...new Set<FieldName>([...COMMON_COMPONENT_FIELD_NAMES, ...own])];
-}
-
-export function outputJsonSchema(types: ReadonlySet<ComponentType>): Json {
-  const typeEnum: string[] = [...types].filter((t) => t !== OTHER_TYPE).sort();
-  if (types.has(OTHER_TYPE)) typeEnum.push(OTHER_TYPE);
+export function outputJsonSchema(verticals: ReadonlySet<Vertical>): Json {
+  const answers = Object.fromEntries(
+    LOGIC_QUESTION_NAMES.map((q) => [
+      q,
+      object({
+        value: { type: 'string', enum: [...LOGIC_QUESTIONS[q], NOT_STATED] },
+        evidence: { type: 'string' },
+      }),
+    ]),
+  );
   const component = object({
-    type: { type: 'string', enum: typeEnum },
-    vertical: { type: 'string', enum: [...VERTICALS] },
+    vertical: { type: 'string', enum: VERTICALS.filter((v) => verticals.has(v)) },
+    ...answers,
     fields: { type: 'string' },
   });
   const promotion = object({

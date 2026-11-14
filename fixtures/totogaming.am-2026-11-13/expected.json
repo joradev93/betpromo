@@ -6,9 +6,8 @@
       "raw_text": "Կազինո\nԿապիտան Սփին Totogaming-ում\nՄասնակցիր Totogaming-ի «Կապիտան Սփին» պրոմո ակցիային: Գնա թաքնված գանձերի հետևից, բացահայտիր մեծ շահումներն ու փորձիր հաղթել միլիոններ: Սկսիր խաղը հիմա:",
       "components": [
         {
-          "type": "other",
           "vertical": "casino",
-          "unclassified_wording": "Կապիտան Սփին Totogaming-ում"
+          "logic": {}
         }
       ]
     },
@@ -17,8 +16,17 @@
       "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -27,9 +35,8 @@
       "raw_text": "Live Կազինո\nԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "other",
           "vertical": "live_casino",
-          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+          "logic": {}
         }
       ]
     },
@@ -38,8 +45,17 @@
       "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -48,8 +64,17 @@
       "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -58,9 +83,8 @@
       "raw_text": "Live Կազինո\nԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "other",
           "vertical": "live_casino",
-          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+          "logic": {}
         }
       ]
     },
@@ -69,9 +93,13 @@
       "raw_text": "Կազինո\nԲոնուս դեպոզիտից\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "other",
           "vertical": "casino",
-          "unclassified_wording": "Բոնուս դեպոզիտից"
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Բոնուս դեպոզիտից"
+            }
+          }
         }
       ]
     },
@@ -80,8 +108,17 @@
       "raw_text": "Կազինո\nՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -90,8 +127,13 @@
       "raw_text": "Կազինո\nՀրավիրիր ընկերոջդ\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "refer_a_friend",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "referral",
+              "evidence": "Հրավիրիր ընկերոջդ"
+            }
+          }
         }
       ]
     },
@@ -100,8 +142,8 @@
       "raw_text": "Կազինո\nՈղջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "welcome_bonus",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {}
         }
       ]
     },
@@ -110,8 +152,8 @@
       "raw_text": "Սպորտ\nՈղջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "welcome_bonus",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {}
         }
       ]
     },
@@ -120,9 +162,17 @@
       "raw_text": "ԲոլորըԿազինոLive ԿազինոՍպորտԽաղերՎիրտուալ ՍպորտԱրագ Խաղեր+4\nToto Լիգա\nԽաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Խաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։"
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Խաղա՛"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ստացի՛ր մրցանակներ"
+            }
+          }
         }
       ]
     },
@@ -131,9 +181,8 @@
       "raw_text": "Վիրտուալ Սպորտ\nՎիրտուոզա\nՄիացի՛ր, խաղա՛ և շահիր...",
       "components": [
         {
-          "type": "other",
           "vertical": "virtuals",
-          "unclassified_wording": "Վիրտուոզա"
+          "logic": {}
         }
       ]
     },
@@ -143,8 +192,21 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "tournament",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "ԱՆՎՃԱՐ ՍՊՈՐՏ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "2.950.000Դ Անվճար Սպորտ Մրցաշարում"
+            }
+          },
           "prize_pool": 2950000
         }
       ]
@@ -154,8 +216,13 @@
       "raw_text": "Սպորտ\nՍպորտի Սուպեր Ակցիաներ\nԲարձրացված գործակիցներ ամեն օր",
       "components": [
         {
-          "type": "boosted_odds",
           "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Բարձրացված գործակիցներ"
+            }
+          },
           "recurrence": "daily"
         }
       ]
@@ -165,9 +232,13 @@
       "raw_text": "Jackpot\nՍպորտ\nSPORT JACKPOT\nԴուք կարող եք շահել 4 մակարդակի աճող Ջեքփոթներ",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "SPORT JACKPOT"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "շահել 4 մակարդակի աճող Ջեքփոթներ"
+            }
+          }
         }
       ]
     },
@@ -176,8 +247,13 @@
       "raw_text": "Սպորտ\nՍպորտ Քեշբեք\nԱմեն շաբաթ 5 տեսակի Քեշբեք",
       "components": [
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "Քեշբեք"
+            }
+          },
           "recurrence": "weekly"
         }
       ]
@@ -187,9 +263,25 @@
       "raw_text": "Վիրտուալ Սպորտ\nԿոմբի Բուսթ\nՍտացիր շահած գումարի մինչև 40% չափով Բոնուս",
       "components": [
         {
-          "type": "acca_boost",
           "vertical": "virtuals",
-          "payout_form": "bonus"
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "Կոմբի Բուսթ"
+            },
+            "earned_when": {
+              "value": "bet_wins",
+              "evidence": "շահած գումարի"
+            },
+            "effect": {
+              "value": "extra_winnings",
+              "evidence": "Կոմբի Բուսթ"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "Բոնուս"
+            }
+          }
         }
       ]
     },
@@ -198,9 +290,28 @@
       "raw_text": "Սպորտ\nԷքսպրես Քեշբեք | Բոնուս\nԸնտրիր՝ Բոնուս, թե՞ Քեշբեք",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "Էքսպրես Քեշբեք | Բոնուս"
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "Էքսպրես"
+            },
+            "effect": {
+              "value": "share_back",
+              "evidence": "Քեշբեք"
+            }
+          },
+          "choice_group": "A"
+        },
+        {
+          "vertical": "sports",
+          "logic": {
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "Բոնուս"
+            }
+          },
+          "choice_group": "A"
         }
       ]
     }

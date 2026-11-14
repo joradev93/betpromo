@@ -9,13 +9,27 @@
       "starts_on": "2026-09-28",
       "components": [
         {
-          "type": "bingo_room_promo",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "play 10 completely free bingo games"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "A share of £10K in prizes every day"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "free bingo with cash prizes"
+            }
+          },
           "room": "Penny Lane",
           "mechanic": "Join the room and play 10 completely free bingo games",
           "prize": "A share of £10K in prizes every day, including a £5K headline game!",
           "schedule": "Every day from 8pm–9pm",
-          "recurrence": "daily"
+          "recurrence": "daily",
+          "prize_pool": 10000
         }
       ]
     }

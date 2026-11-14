@@ -8,8 +8,21 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Simply wager and play on Stake!"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "the top racers will earn prizes"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "the top racers will earn prizes"
+            }
+          },
           "scoring_mechanic": "for every bet you place, you’ll climb our Daily Race Leaderboard",
           "prize_pool": 100000,
           "recurrence": "daily"

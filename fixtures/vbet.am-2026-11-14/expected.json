@@ -7,9 +7,17 @@
       "ends_on": "2026-12-01",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "MERCEDES-BENZ GLS 450, ԱՅԼ ՇԱՀՈւՄՆԵՐ +  ՆՈՐՈւՅԹ ՄԵՋԻՔ ԲՈՔՍՈւՄ"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "ԱՅԼ ՇԱՀՈւՄՆԵՐ"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "MERCEDES-BENZ GLS 450"
+            }
+          }
         }
       ]
     },
@@ -19,9 +27,17 @@
       "ends_on": "2026-12-02",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "«ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»"
+          "logic": {
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "ԱՆԻՎ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ԱՆԻՎ"
+            }
+          }
         }
       ]
     },
@@ -31,9 +47,8 @@
       "ends_on": "2026-11-27",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "«ՍՊՈՐՏ ՌԻԼ»"
+          "logic": {}
         }
       ]
     },
@@ -44,8 +59,17 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "tournament",
           "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱՅՈւՄ"
+            }
+          },
           "prize_pool": 1500000
         }
       ]
@@ -56,9 +80,8 @@
       "ends_on": "2026-11-16",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "«ՏԻԿ-ՏԱԿ» | ԱԿՑԻԱ"
+          "logic": {}
         }
       ]
     },
@@ -67,9 +90,8 @@
       "raw_text": "ՆՈՐ ՄԵՋԻՔ ԲՈՔՍ, ՇԱՀԵԼՈւ ՆՈՐ ՀՆԱՐԱՎՈՐՈւԹՅՈւՆՆԵՐ",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "ՆՈՐ ՄԵՋԻՔ ԲՈՔՍ, ՇԱՀԵԼՈւ ՆՈՐ ՀՆԱՐԱՎՈՐՈւԹՅՈւՆՆԵՐ"
+          "logic": {}
         }
       ]
     },
@@ -79,8 +101,17 @@
       "ends_on": "2027-02-15",
       "components": [
         {
-          "type": "prize_drops",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ"
+            }
+          }
         }
       ]
     },
@@ -90,8 +121,21 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "free_spins",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ՍՓԻՆ ԳԻՖԹՍ"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "ՍՓԻՆ ԳԻՖԹՍ"
+            }
+          }
         }
       ]
     },
@@ -102,9 +146,18 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "20,000,000 ֏ ՖՐԻԲԵԹ | ՊՐԵԴԻԿՏՈՐ | ԵՎՐԱԳԱՎԱԹՆԵՐԻ ՉԵԼԵՆՋ"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "20,000,000 ֏ ՖՐԻԲԵԹ"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "ՖՐԻԲԵԹ"
+            }
+          },
+          "prize_pool": 20000000
         }
       ]
     },
@@ -114,8 +167,17 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "acca_boost",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "ԷՔՍՊՐԵՍ ԲՈՆՈւՍ"
+            },
+            "effect": {
+              "value": "extra_winnings",
+              "evidence": "ՄԻՆՉԵՎ 100% ԷՔՍՊՐԵՍ ԲՈՆՈւՍ"
+            }
+          }
         }
       ]
     },
@@ -126,8 +188,17 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "tournament",
           "vertical": "poker",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ՍԵՐԻԱ"
+            }
+          },
           "prize_pool": 580000000
         }
       ]
@@ -137,12 +208,30 @@
       "raw_text": "«ՆՈՆ-ՍՏՈՊ ԴՐՈՓՍ» ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱ ԵՎ ՄՐՑԱՇԱՐԵՐ",
       "components": [
         {
-          "type": "prize_drops",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ"
+            }
+          }
         },
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐԵՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐԵՐ"
+            }
+          }
         }
       ]
     },
@@ -151,8 +240,13 @@
       "raw_text": "ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ | ՆՈՐՈւՅԹ ՎԲԵԹ ԿԱԶԻՆՈՅՈւՄ",
       "components": [
         {
-          "type": "refer_a_friend",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "referral",
+              "evidence": "ՀՐԱՎԻՐԻՐ ԸՆԿԵՐՈՋԴ"
+            }
+          }
         }
       ]
     },
@@ -161,9 +255,8 @@
       "raw_text": "ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "ԼԱՔԻ ԲՈւՍԹ  | ՆՈՐ ԲՈՆՈւՍ «ՍՊՈՐՏՈւՄ»"
+          "logic": {}
         }
       ]
     },
@@ -173,18 +266,40 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐԵՐ"
+            }
+          }
         },
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ"
+          "logic": {
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱՆԻՎ"
+            }
+          }
         },
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "ՕՐԱԿԱՆ ՇԱՀՈւՄՆԵՐԻ ԱԿՑԻԱՆԵՐ"
+            }
+          },
+          "recurrence": "daily"
         }
       ]
     },
@@ -195,9 +310,10 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏ «ԲԼՈՏ ՍՊՐԻՆՏ» ԱԿՑԻԱՅՈւՄ"
+          "logic": {},
+          "prize_pool": 7500000,
+          "recurrence": "weekly"
         }
       ]
     },
@@ -206,9 +322,8 @@
       "raw_text": "«ՍԱԲ-ՕՆ» / ՓՈԽԱՐԻՆՈւՄ | ՆՈՐ ՖՈւՆԿՑԻԱ ՎԲԵԹ-ՈւՄ",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "«ՍԱԲ-ՕՆ» / ՓՈԽԱՐԻՆՈւՄ | ՆՈՐ ՖՈւՆԿՑԻԱ ՎԲԵԹ-ՈւՄ"
+          "logic": {}
         }
       ]
     },
@@ -218,8 +333,8 @@
       "new_customers_only": true,
       "components": [
         {
-          "type": "welcome_bonus",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {}
         }
       ]
     },
@@ -229,8 +344,17 @@
       "ends_on": "2027-03-01",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐԵՐԻ ԼԻԳԱ"
+            }
+          }
         }
       ]
     },
@@ -240,8 +364,17 @@
       "ends_on": "2027-01-18",
       "components": [
         {
-          "type": "leaderboard",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "LEADERBOARD"
+            }
+          }
         }
       ]
     },
@@ -251,14 +384,32 @@
       "ends_on": "2027-03-03",
       "components": [
         {
-          "type": "tournament",
           "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ԱՄԵՆՕՐՅԱ ՄՐՑԱՇԱՐԵՐ"
+            }
+          },
           "recurrence": "daily"
         },
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "«ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ» ԱԿՑԻԱՆԵՐ ԱՄԵՆ ՇԱԲԱԹ"
+          "logic": {
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ՊԱՏԱՀԱԿԱՆ ՇԱՀՈՒՄՆԵՐԻ ԱՆԻՎ"
+            }
+          },
+          "recurrence": "weekly"
         }
       ]
     },
@@ -267,8 +418,13 @@
       "raw_text": "ՎԱՂԱԺԱՄ ՇԱՀՈւՄ ՏԱՓՕՂԱԿՈՎ ՀՈԿԵՅՈւՄ",
       "components": [
         {
-          "type": "early_payout",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "paid_as_winner",
+              "evidence": "ՎԱՂԱԺԱՄ ՇԱՀՈւՄ"
+            }
+          }
         }
       ]
     },
@@ -277,8 +433,13 @@
       "raw_text": "«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»",
       "components": [
         {
-          "type": "cashback",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "ՔԵՇԲԵՔ"
+            }
+          }
         }
       ]
     },
@@ -287,9 +448,8 @@
       "raw_text": "ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ"
+          "logic": {}
         }
       ]
     },
@@ -299,8 +459,17 @@
       "currency": "AMD",
       "components": [
         {
-          "type": "tournament",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՄՐՑԱՇԱՐԵՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐԵՐ"
+            }
+          },
           "prize_pool": 13000000,
           "recurrence": "monthly"
         }

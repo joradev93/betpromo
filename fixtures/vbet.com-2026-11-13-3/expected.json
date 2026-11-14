@@ -9,10 +9,26 @@
       "starts_on": "2022-09-15",
       "components": [
         {
-          "type": "acca_insurance",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "multiple bets of 3+ selections"
+            },
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "if it loses with all selections"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "Get a Free Bet based on up to 100% of your multiple bet amount"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "get Free Bets!"
+            }
+          },
           "min_legs": 3,
-          "refund_type": "free_bet",
           "expiry_days": 3,
           "min_stake": 2
         }

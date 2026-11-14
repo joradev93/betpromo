@@ -11,8 +11,25 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Կատարիր քո առաջին դեպոզիտը"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Պայմանները կատարելուց հետո Խաղացողը ստանում է 1,000 ՀՀ դրամի բոնուս"
+            },
+            "effect": {
+              "value": "deposit_match",
+              "evidence": "Ստացիր քո դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "Բոնուսի խաղարկում՝ ×5"
+            }
+          },
           "deposits_covered": [
             {
               "deposit_number": 1,

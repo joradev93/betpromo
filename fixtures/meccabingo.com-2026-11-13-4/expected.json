@@ -10,18 +10,51 @@
       "starts_on": "2026-07-21",
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Make your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "unlock a £20 Bingo Bonus"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "£20 Bingo Bonus"
+            }
+          },
           "max_bonus": 20,
           "wagering_requirement": 5,
           "wagering_applies_to": "bonus",
           "expiry_days": 30,
-          "payout_form": "bonus",
           "choice_group": "A"
         },
         {
-          "type": "free_spins",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Make your first deposit and spend £5 or more on selected Slots games to get 50 Free Spins"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "get 50 Free Spins"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "50 Free Spins"
+            }
+          },
           "spins_count": 50,
           "spin_value": 0.1,
           "eligible_games": [
@@ -32,9 +65,26 @@
           "choice_group": "A"
         },
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "£10 Club Voucher"
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Make your first deposit and spend £5 or more on selected Bingo games to unlock a £20 Bingo Bonus and a £10 Club Voucher"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "plus a £10 Club Voucher"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "£10 Mecca Club voucher"
+            }
+          },
+          "reward_amount": 10
         }
       ]
     }

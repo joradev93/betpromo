@@ -7,9 +7,18 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE IN MAGIC BOX"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "MERCEDES-BENZ GLS 450"
+            }
+          },
+          "prize": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE"
         }
       ]
     },
@@ -18,9 +27,8 @@
       "raw_text": "NEW TIK-TAK | PROMOTION",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "NEW TIK-TAK | PROMOTION"
+          "logic": {}
         }
       ]
     },
@@ -29,8 +37,13 @@
       "raw_text": "CASHBACK RESERVE",
       "components": [
         {
-          "type": "cashback",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "CASHBACK"
+            }
+          }
         }
       ]
     },
@@ -39,9 +52,8 @@
       "raw_text": "LUCKY BOOST | NEW BONUS IN SPORTS",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "LUCKY BOOST | NEW BONUS IN SPORTS"
+          "logic": {}
         }
       ]
     },
@@ -50,9 +62,8 @@
       "raw_text": "SPORT REEL",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "SPORT REEL"
+          "logic": {}
         }
       ]
     },
@@ -61,9 +72,8 @@
       "raw_text": "\"POWER BANK\" IN SPORTS",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "\"POWER BANK\" IN SPORTS"
+          "logic": {}
         }
       ]
     },
@@ -72,9 +82,8 @@
       "raw_text": "POWER BANK",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "POWER BANK"
+          "logic": {}
         }
       ]
     },
@@ -84,8 +93,8 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "casino",
+          "logic": {},
           "match_percent": 100,
           "max_bonus": 250
         }
@@ -96,8 +105,13 @@
       "raw_text": "15% DAILY CASHBACK",
       "components": [
         {
-          "type": "cashback",
           "vertical": "multi",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "DAILY CASHBACK"
+            }
+          },
           "cashback_percent": 15,
           "recurrence": "daily"
         }
@@ -109,12 +123,20 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "DAILY CASHBACK"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "FREE BET"
+            }
+          },
           "cashback_percent": 10,
           "max_amount": 100,
-          "recurrence": "daily",
-          "payout_form": "free_bet"
+          "recurrence": "daily"
         }
       ]
     },
@@ -124,8 +146,21 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "prize_drops",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Random Prize Drops"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "Random Prize Drops"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Prize Drops"
+            }
+          },
           "prize_pool": 6000000
         }
       ]
@@ -135,8 +170,17 @@
       "raw_text": "20 + 1 SPINS",
       "components": [
         {
-          "type": "free_spins",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "20 + 1 SPINS"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "SPINS"
+            }
+          }
         }
       ]
     },
@@ -145,9 +189,21 @@
       "raw_text": "GET UP TO 100% EXTRA CASH FOR MULTIPLE BETS",
       "components": [
         {
-          "type": "acca_boost",
           "vertical": "sports",
-          "payout_form": "cash"
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "MULTIPLE BETS"
+            },
+            "effect": {
+              "value": "extra_winnings",
+              "evidence": "UP TO 100% EXTRA CASH"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "EXTRA CASH"
+            }
+          }
         }
       ]
     },
@@ -156,8 +212,21 @@
       "raw_text": "UP TO 100% MULTIPLE INSURANCE",
       "components": [
         {
-          "type": "acca_insurance",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "MULTIPLE"
+            },
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "MULTIPLE INSURANCE"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "MULTIPLE INSURANCE"
+            }
+          }
         }
       ]
     },
@@ -166,8 +235,21 @@
       "raw_text": "UP TO 100% MONEY BACK ON MULTIPLES",
       "components": [
         {
-          "type": "acca_insurance",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "accumulator",
+              "evidence": "MULTIPLES"
+            },
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "MONEY BACK"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "MONEY BACK"
+            }
+          }
         }
       ]
     },
@@ -176,8 +258,13 @@
       "raw_text": "2 GOALS AHEAD",
       "components": [
         {
-          "type": "early_payout",
           "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "2 GOALS AHEAD"
+            }
+          },
           "trigger_condition": "2 GOALS AHEAD"
         }
       ]
@@ -187,8 +274,13 @@
       "raw_text": "20 POINTS AHEAD",
       "components": [
         {
-          "type": "early_payout",
           "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "20 POINTS AHEAD"
+            }
+          },
           "trigger_condition": "20 POINTS AHEAD"
         }
       ]
@@ -198,8 +290,13 @@
       "raw_text": "3 GOALS AHEAD",
       "components": [
         {
-          "type": "early_payout",
           "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "3 GOALS AHEAD"
+            }
+          },
           "trigger_condition": "3 GOALS AHEAD"
         }
       ]
@@ -209,8 +306,13 @@
       "raw_text": "PROFIT BOOSTER",
       "components": [
         {
-          "type": "profit_boost_token",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "extra_winnings",
+              "evidence": "PROFIT BOOSTER"
+            }
+          }
         }
       ]
     },
@@ -219,9 +321,8 @@
       "raw_text": "SUB-ON | NEW IN SPORTS",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "SUB-ON | NEW IN SPORTS"
+          "logic": {}
         }
       ]
     },
@@ -230,8 +331,13 @@
       "raw_text": "THE LAST BATTLE LOYALTY PROGRAM",
       "components": [
         {
-          "type": "loyalty_vip",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "level",
+              "evidence": "LOYALTY PROGRAM"
+            }
+          }
         }
       ]
     },
@@ -241,8 +347,17 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "tournament",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "SLOTS TOURNAMENT"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENT"
+            }
+          },
           "prize_pool": 5000
         }
       ]
@@ -252,8 +367,8 @@
       "raw_text": "DROPS & WINS",
       "components": [
         {
-          "type": "prize_drops",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {}
         }
       ]
     },
@@ -262,8 +377,13 @@
       "raw_text": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES",
       "components": [
         {
-          "type": "cashback",
           "vertical": "live_casino",
+          "logic": {
+            "effect": {
+              "value": "share_back",
+              "evidence": "WEEKLY CASHBACK"
+            }
+          },
           "recurrence": "weekly"
         }
       ]
@@ -273,8 +393,13 @@
       "raw_text": "SPIN GIFTS",
       "components": [
         {
-          "type": "free_spins",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "GIFTS"
+            }
+          }
         }
       ]
     },
@@ -284,12 +409,30 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "prize_drops",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "RANDOM PRIZE DROPS"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "RANDOM PRIZE DROPS"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "PRIZE DROPS"
+            }
+          }
         },
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENTS"
+            }
+          }
         }
       ]
     },
@@ -299,8 +442,13 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "tournament",
           "vertical": "poker",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENT SERIES"
+            }
+          },
           "prize_pool": 1384000
         }
       ]
@@ -311,8 +459,13 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "tournament",
           "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENT LEAGUE"
+            }
+          },
           "prize_pool": 12000000
         }
       ]
@@ -323,8 +476,13 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "LEADERBOARD TOURNAMENT"
+            }
+          },
           "prize_pool": 5000000
         }
       ]
@@ -334,9 +492,8 @@
       "raw_text": "INCREASING BLACKJACKPOT FROM BETCONSTRUCT TO LIVE CASINO",
       "components": [
         {
-          "type": "other",
           "vertical": "live_casino",
-          "unclassified_wording": "INCREASING BLACKJACKPOT FROM BETCONSTRUCT TO LIVE CASINO"
+          "logic": {}
         }
       ]
     },
@@ -345,8 +502,17 @@
       "raw_text": "REFER-A-FRIEND BONUS",
       "components": [
         {
-          "type": "refer_a_friend",
-          "vertical": "multi"
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "referral",
+              "evidence": "REFER-A-FRIEND"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "REFER-A-FRIEND BONUS"
+            }
+          }
         }
       ]
     },
@@ -356,9 +522,8 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "€12,500 IN WEEKLY CASH FEST PROMOTION"
+          "logic": {}
         }
       ]
     },
@@ -367,8 +532,13 @@
       "raw_text": "BOOSTED ODDS",
       "components": [
         {
-          "type": "boosted_odds",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "better_odds",
+              "evidence": "BOOSTED ODDS"
+            }
+          }
         }
       ]
     },
@@ -378,8 +548,13 @@
       "currency": "EUR",
       "components": [
         {
-          "type": "tournament",
           "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "FREEROLL & BUY-IN TOURNAMENTS"
+            }
+          },
           "format": "FREEROLL & BUY-IN TOURNAMENTS",
           "prize_pool": 30000,
           "recurrence": "monthly"
@@ -391,9 +566,8 @@
       "raw_text": "SPORTS JACKPOT",
       "components": [
         {
-          "type": "other",
           "vertical": "sports",
-          "unclassified_wording": "SPORTS JACKPOT"
+          "logic": {}
         }
       ]
     }

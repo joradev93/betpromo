@@ -1,8 +1,7 @@
-import { MODELS, PARSER_MODEL, activeTypes } from '@betpromo/domain';
+import { MODELS, PARSER_MODEL, activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { batchParams, buildParams } from './anthropic.ts';
 import { extractPromotions } from './extract.ts';
-import { parserTypes } from './instructions.ts';
 import type { ModelReply, ModelRequest } from './model-client.ts';
 import { batchingClient } from './model-client.ts';
 
@@ -62,9 +61,7 @@ describe('batchingClient', () => {
     stopReason: 'end_turn',
     usage,
     text: JSON.stringify({
-      promotions: [
-        { name, raw_text: name, components: [{ type: 'cashback', vertical: 'sports' }] },
-      ],
+      promotions: [{ name, raw_text: name, components: [{ vertical: 'sports', logic: {} }] }],
     }),
   });
 
@@ -87,7 +84,7 @@ describe('batchingClient', () => {
         ),
       );
     });
-    const types = parserTypes(activeTypes(['sports_betting']));
+    const verticals = activeVerticals(['sports_betting']);
     const page = (name: string) => ({
       text: `# ${name}`,
       url: 'https://x.test',
@@ -95,8 +92,8 @@ describe('batchingClient', () => {
     });
 
     const [a, b] = await Promise.all([
-      extractPromotions(page('Promo A'), { client, types }),
-      extractPromotions(page('Promo B'), { client, types }),
+      extractPromotions(page('Promo A'), { client, verticals }),
+      extractPromotions(page('Promo B'), { client, verticals }),
     ]);
 
     expect(batches.map((ids) => ids.length)).toEqual([2, 1]);

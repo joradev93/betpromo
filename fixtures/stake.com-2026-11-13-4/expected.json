@@ -8,8 +8,21 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "tournament",
           "vertical": "poker",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Buy in direct, or win your seat for less in a satellite"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "November's tournament series on Stake Poker"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "$2,000,000 guaranteed across the series tournaments and satellites"
+            }
+          },
           "format": "tournament series",
           "prize_pool": 2000000
         }

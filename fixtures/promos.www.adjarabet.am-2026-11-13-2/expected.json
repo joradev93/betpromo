@@ -9,34 +9,111 @@
       "ends_on": "2026-12-10",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Collect Silver Rockets in games"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "More rockets = higher position"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Top 20 + 5 lucky numbers win money prizes each week"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "money prizes each week"
+            }
+          },
           "scoring_mechanic": "Collect Silver Rockets in games",
           "places_paid": 20,
           "recurrence": "weekly"
         },
         {
-          "type": "leaderboard",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Collect Gold Rockets in games"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "More rockets = higher position"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Top 20 + 10 lucky numbers win money prizes at the end of the month"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "money prizes at the end of the month"
+            }
+          },
           "scoring_mechanic": "Collect Gold Rockets in games",
           "places_paid": 20,
           "recurrence": "monthly"
         },
         {
-          "type": "prize_draw",
           "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "draw",
+              "evidence": "the Grand Bonus Draw"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "win a collectible prizes"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "a Zeekr 001 car"
+            }
+          },
           "prize": "a Zeekr 001 car (or the predefined cash value)",
           "draw_date": "2026-12-12"
         },
         {
-          "type": "prize_draw",
           "vertical": "casino",
+          "logic": {
+            "earned_when": {
+              "value": "draw",
+              "evidence": "in the weekly Bonus Draws"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "iPhone 18 Pro (or the predefined cash value) in the weekly Bonus Draws"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "iPhone 18 Pro"
+            }
+          },
           "prize": "iPhone 18 Pro (or the predefined cash value)",
           "recurrence": "weekly"
         },
         {
-          "type": "mystery_reward",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "2 free tries every day"
+            },
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "have a chance to get winnings"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "cash winnings in the promo games"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "cash winnings in the promo games"
+            }
+          },
           "mechanic": "2 free tries every day"
         }
       ]

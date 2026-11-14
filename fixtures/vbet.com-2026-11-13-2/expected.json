@@ -10,14 +10,30 @@
       "starts_on": "2024-11-15",
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "for your first eligible deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "The bonus will be credited automatically on your bonus balance right after you make a qualifying deposit."
+            },
+            "effect": {
+              "value": "deposit_match",
+              "evidence": "Get 100% Welcome Bonus of up to €250 (or equivalent) for your first eligible deposit"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "credited automatically on your bonus balance"
+            }
+          },
           "match_percent": 100,
           "max_bonus": 250,
           "wagering_requirement": 35,
           "wagering_applies_to": "bonus",
           "expiry_days": 5,
-          "payout_form": "bonus",
           "max_stake": 15
         }
       ]

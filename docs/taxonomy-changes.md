@@ -78,3 +78,13 @@ list), `packages/domain/src/schema.ts` (`levels`, `Level<T>`, promotion dates, t
 
 **Compatibility:** all fields are optional. Existing `expected.json` files stay valid; the corpus
 was updated where the new rules apply (`fixtures/PROVENANCE.md`, drafting log).
+
+## 2026-11-14 — logic classification (G10, ratified)
+
+The 43 named types are replaced by four logic answers per component and a fixed row table; see
+`docs/logic-taxonomy.md`. Ratified by the owner on 2026-11-14 (gate G10).
+
+## 2026-11-14 — `bet_and_get` accepts `any_bet` (G10 amendment)
+
+The owner extended row 9 of `docs/logic-taxonomy.md`: a reward for placing a bet whatever the
+result also applies when the offer covers singles and accumulators alike (`any_bet`).

@@ -1,10 +1,9 @@
 /**
  * Offline scorecard over recorded parser runs (S03 design 4.7). Never calls a model.
  *
- *   pnpm eval:corpus [--set acceptance|sample] [--subset] [fixtures-dir]
+ *   pnpm eval:corpus [--set acceptance|sample] [fixtures-dir]
  *       prints the scorecard: page fixtures and endpoint fixtures in separate sections (D9),
- *       recording status (fresh / stale / missing), recorded cost, and with --subset the
- *       active-subset comparison (D7, on the sample)
+ *       recording status (fresh / stale / missing) and recorded cost
  *   pnpm eval:gate
  *       the same for the acceptance set; exits 1 if a frozen threshold is missed or a page
  *       recording is missing or stale
@@ -12,19 +11,16 @@
  * A fixture without a recording is scored as an empty answer (the stub), so the scorecard runs
  * end to end before any live run. eval:corpus exits 0 whenever it measured, whatever the score.
  */
-import type { ParsedPromotion } from '@betpromo/domain';
-import { parsePromotion } from '@betpromo/domain';
 import { instructionsHash } from '@betpromo/parser';
 import type { Fixture } from './fixtures.ts';
 import { loadFixtures } from './fixtures.ts';
-import { inputHashFor, typesFor } from './live.ts';
+import { inputHashFor, pageTextOf, verticalsFor } from './live.ts';
 import type { Recording, RecordingSet } from './recording.ts';
 import { RUNS_ROOT, isStale, readRecording } from './recording.ts';
 import { formatScorecard } from './report.ts';
-import { LONGEST_ID, SAMPLE_IDS } from './sample.ts';
+import { LONGEST_ID } from './sample.ts';
 import type { FixtureScore } from './score.ts';
 import { combine, scoreParserOutput } from './score.ts';
-import { PROFILES, filterExpected } from './subset.ts';
 import { checkThresholds } from './thresholds.ts';
 
 function arg(name: string): string | undefined {
@@ -44,7 +40,7 @@ if (fixtures.length === 0 && problems.length === 0) {
   process.exit(0);
 }
 
-const fullHash = instructionsHash(typesFor('full'));
+const fullHash = instructionsHash(verticalsFor());
 type Status = 'fresh' | 'stale' | 'missing';
 const status = new Map<string, Status>();
 const recordings = new Map<string, Recording>();
@@ -58,7 +54,12 @@ for (const f of fixtures) {
 }
 
 const scoreOf = (f: Fixture): FixtureScore =>
-  scoreParserOutput(f.expected.promotions, recordings.get(f.id)?.promotions ?? [], f.id);
+  scoreParserOutput(
+    f.expected.promotions,
+    recordings.get(f.id)?.promotions ?? [],
+    f.id,
+    pageTextOf(f),
+  );
 
 // The sample set covers a few fixtures only: score those, not the rest as empty answers.
 const scored = set === 'sample' ? fixtures.filter((f) => recordings.has(f.id)) : fixtures;
@@ -87,47 +88,6 @@ console.log(
 for (const id of byStatus('stale'))
   console.log(`  stale: ${id} (re-run: instructions or page changed)`);
 console.log(`  recorded cost $${cost.toFixed(4)}`);
-
-if (process.argv.includes('--subset')) {
-  const parsed = (list: readonly unknown[]): ParsedPromotion[] =>
-    list.flatMap((p) => {
-      try {
-        const { verticals: _v, ...input } = p as ParsedPromotion;
-        void _v;
-        return [parsePromotion(input)];
-      } catch {
-        return [];
-      }
-    });
-  console.log('\nactive-subset comparison (sample set; a finding, not a gate — D7)');
-  for (const kind of ['sports', 'casino'] as const) {
-    const verticals = PROFILES[kind].verticals;
-    const full: FixtureScore[] = [];
-    const subset: FixtureScore[] = [];
-    for (const id of SAMPLE_IDS) {
-      const f = fixtures.find((x) => x.id === id);
-      const recFull = readRecording(RUNS_ROOT, 'sample', 'full', id);
-      const recSub = readRecording(RUNS_ROOT, 'sample', kind, id);
-      if (f === undefined || recFull === undefined || recSub === undefined) continue;
-      const expected = filterExpected(f.expected.promotions, verticals);
-      full.push(
-        scoreParserOutput(expected, filterExpected(parsed(recFull.promotions), verticals), id),
-      );
-      subset.push(
-        scoreParserOutput(expected, filterExpected(parsed(recSub.promotions), verticals), id),
-      );
-    }
-    const typeAcc = (s: FixtureScore) =>
-      s.componentsExpected === 0
-        ? '—'
-        : `${((100 * s.typesCorrect) / s.componentsExpected).toFixed(1)}%`;
-    const a = combine(full);
-    const b = combine(subset);
-    console.log(
-      `  ${kind}: ${full.length} fixtures, type accuracy full 43 ${typeAcc(a)} vs subset ${typeAcc(b)} (${a.componentsExpected} components)`,
-    );
-  }
-}
 
 if (gateMode) {
   const longest = fixtures.find((f) => f.id === LONGEST_ID);

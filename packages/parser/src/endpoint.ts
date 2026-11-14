@@ -3,7 +3,7 @@
  * the promotion-level fields deterministically. The responses carry no promotion type, so the
  * model classifies components only; it never overrides a mapped field (S03 design 4.1).
  */
-import type { ComponentType, ParsedPromotion } from '@betpromo/domain';
+import type { ParsedPromotion, Vertical } from '@betpromo/domain';
 import { parsePromotion } from '@betpromo/domain';
 import type { ParseReport } from './extract.ts';
 import { extractPromotions } from './extract.ts';
@@ -112,6 +112,11 @@ export function mapEndpoint(domain: string, json: unknown): MappedItem[] {
   });
 }
 
+/** The text the model reads for an endpoint: one heading block per mapped item. */
+export function endpointText(items: readonly MappedItem[]): string {
+  return items.map((i) => `# ${i.raw_text}`).join('\n\n');
+}
+
 const nameKey = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export interface EndpointReport extends ParseReport {
@@ -128,15 +133,15 @@ export async function classifyEndpoint(
   items: readonly MappedItem[],
   deps: {
     readonly client: ModelClient;
-    readonly types: ReadonlySet<ComponentType>;
+    readonly verticals: ReadonlySet<Vertical>;
     readonly url: string;
     readonly capturedAt: string;
   },
 ): Promise<{ promotions: ParsedPromotion[]; report: EndpointReport }> {
-  const text = items.map((i) => `# ${i.raw_text}`).join('\n\n');
+  const text = endpointText(items);
   const extracted = await extractPromotions(
     { text, url: deps.url, capturedAt: deps.capturedAt },
-    { client: deps.client, types: deps.types },
+    { client: deps.client, verticals: deps.verticals },
   );
   const report: EndpointReport = { ...extracted.report, notPromotions: [] };
 

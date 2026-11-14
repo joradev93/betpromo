@@ -7,9 +7,8 @@
       "terms_url": "https://totogaming.am/promo/captainspin",
       "components": [
         {
-          "type": "other",
           "vertical": "casino",
-          "unclassified_wording": "Կապիտան Սփին Totogaming-ում"
+          "logic": {}
         }
       ]
     },
@@ -19,8 +18,17 @@
       "terms_url": "https://totogaming.am/promotion/grandioza",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -30,9 +38,8 @@
       "terms_url": "https://totogaming.am/promotion/prag-vibe",
       "components": [
         {
-          "type": "other",
           "vertical": "live_casino",
-          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+          "logic": {}
         }
       ]
     },
@@ -42,8 +49,17 @@
       "terms_url": "https://www.totogaming.am/promotion/slot-marathon",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -53,9 +69,8 @@
       "terms_url": "https://totogaming.am/hy/promotion/live-art",
       "components": [
         {
-          "type": "other",
           "vertical": "live_casino",
-          "unclassified_wording": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+          "logic": {}
         }
       ]
     },
@@ -65,9 +80,13 @@
       "terms_url": "https://totogaming.am/hy/sections/promotion/deposit-bonus",
       "components": [
         {
-          "type": "other",
           "vertical": "casino",
-          "unclassified_wording": "Բոնուս դեպոզիտից"
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Բոնուս դեպոզիտից"
+            }
+          }
         }
       ]
     },
@@ -77,8 +96,17 @@
       "terms_url": "https://totogaming.am/sections/promotion/slot-royale",
       "components": [
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ՄՐՑԱՇԱՐ"
+            }
+          }
         }
       ]
     },
@@ -88,8 +116,13 @@
       "terms_url": "https://totogaming.am/referafriend/invite",
       "components": [
         {
-          "type": "refer_a_friend",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "referral",
+              "evidence": "Հրավիրիր ընկերոջդ"
+            }
+          }
         }
       ]
     },
@@ -99,8 +132,8 @@
       "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=casino",
       "components": [
         {
-          "type": "welcome_bonus",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {}
         }
       ]
     },
@@ -110,8 +143,8 @@
       "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=sport",
       "components": [
         {
-          "type": "welcome_bonus",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {}
         }
       ]
     },
@@ -121,9 +154,17 @@
       "terms_url": "https://totogaming.am/hy/sections/promotion/toto-league",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Խաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։"
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Խաղա՛"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ստացի՛ր մրցանակներ"
+            }
+          }
         }
       ]
     },
@@ -133,9 +174,8 @@
       "terms_url": "https://www.totogaming.am/promotion/virtual-boss",
       "components": [
         {
-          "type": "other",
           "vertical": "virtuals",
-          "unclassified_wording": "Վիրտուոզա"
+          "logic": {}
         }
       ]
     }

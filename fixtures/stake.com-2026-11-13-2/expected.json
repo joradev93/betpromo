@@ -9,12 +9,28 @@
       "ends_on": "2027-02-14",
       "components": [
         {
-          "type": "money_back_special",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "single_bet",
+              "evidence": "single bets"
+            },
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "leading by 10 or more points after three quarters have been completed"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "we’ll refund you up to $100 USD if they go on to lose"
+            }
+          },
           "trigger_condition": "is leading by 10 or more points after three quarters have been completed, we’ll refund you up to $100 USD if they go on to lose",
           "max_refund": 100,
           "sport": "NFL",
-          "min_stake": 5
+          "min_stake": 5,
+          "markets": [
+            "Winner (Incl. Overtime)"
+          ]
         }
       ]
     }

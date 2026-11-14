@@ -1,7 +1,7 @@
 /**
  * Live parser runs — they call the Claude API and cost money (S03 design D6, D10).
  *
- *   pnpm parse:sample [--kind full|sports|casino] [--with-longest] [--effort low|medium|high] [--model opus|sonnet] [--only id,id]
+ *   pnpm parse:sample [--with-longest] [--effort low|medium|high] [--model opus|sonnet] [--only id,id]
  *       development sample: three item pages per site (one promotion each), immediate answers
  *   pnpm parse:corpus [--effort low|medium|high] [--model opus|sonnet]
  *       acceptance: every fixture (page and endpoint) through the Message Batches API (half price)
@@ -22,7 +22,6 @@ import type { RunKind } from './recording.ts';
 import { RUNS_ROOT } from './recording.ts';
 import { LONGEST_ID, SAMPLE_IDS } from './sample.ts';
 import { BUDGET_USD, addSpend, spentUsd } from './spend.ts';
-import { PROFILES, filterExpected } from './subset.ts';
 
 function arg(name: string): string | undefined {
   const i = process.argv.indexOf(`--${name}`);
@@ -58,10 +57,9 @@ if (problems.length > 0) {
 const byId = new Map(fixtures.map((f) => [f.id, f] as const));
 
 let chosen: Fixture[];
-let kind: RunKind = 'full';
+const kind: RunKind = 'full';
 let batch = false;
 if (mode === 'sample') {
-  kind = (arg('kind') ?? 'full') as RunKind;
   const ids: string[] = arg('only')?.split(',') ?? [...SAMPLE_IDS];
   if (process.argv.includes('--with-longest')) ids.push(LONGEST_ID);
   chosen = ids.map((id) => {
@@ -69,10 +67,6 @@ if (mode === 'sample') {
     if (f === undefined) throw new Error(`unknown fixture ${id}`);
     return f;
   });
-  if (kind !== 'full') {
-    const verticals = PROFILES[kind].verticals;
-    chosen = chosen.filter((f) => filterExpected(f.expected.promotions, verticals).length > 0);
-  }
 } else if (mode === 'corpus') {
   chosen = fixtures;
   batch = true;

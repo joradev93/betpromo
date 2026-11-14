@@ -9,14 +9,48 @@
       "new_customers_only": true,
       "components": [
         {
-          "type": "welcome_bonus",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Make your first deposit and get a £20 Bingo Bonus"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "get a £20 Bingo Bonus"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "£20 Bingo Bonus"
+            }
+          },
           "max_bonus": 20,
           "choice_group": "A"
         },
         {
-          "type": "free_spins",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "Make your first deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Make your first deposit and get a £20 Bingo Bonus or 50 Free Spins"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "or 50 Free Spins"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "50 Free Spins"
+            }
+          },
           "spins_count": 50,
           "deposit_required": true,
           "choice_group": "A"
@@ -29,8 +63,25 @@
       "currency": "GBP",
       "components": [
         {
-          "type": "mystery_reward",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "1 free pick daily"
+            },
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "Pick a barrel for your chance to win"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "win cash, Free Spins, Slingo rounds"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "cash, Free Spins, Slingo rounds"
+            }
+          },
           "mechanic": "Pick a barrel",
           "recurrence": "daily"
         }
@@ -44,8 +95,21 @@
       "ends_on": "2027-01-30",
       "components": [
         {
-          "type": "tournament",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play Bingo, collect Championship Tickets"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "CHAMPIONSHIP"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "your share of the prizes"
+            }
+          },
           "prize_pool": 675000
         }
       ]
@@ -56,8 +120,17 @@
       "currency": "GBP",
       "components": [
         {
-          "type": "bingo_room_promo",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "Free bingo every night"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "guaranteed prizes"
+            }
+          },
           "room": "Penny Lane",
           "schedule": "8-9pm",
           "recurrence": "daily"
@@ -71,9 +144,8 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "other",
           "vertical": "bingo",
-          "unclassified_wording": "Bingo’s Best Picks"
+          "logic": {}
         }
       ]
     },
@@ -83,8 +155,13 @@
       "currency": "GBP",
       "components": [
         {
-          "type": "bingo_room_promo",
           "vertical": "bingo",
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "with big prizes"
+            }
+          },
           "room": "Dab & Blab Live",
           "schedule": "8pm-10pm",
           "recurrence": "weekly",
@@ -101,10 +178,28 @@
       "ends_on": "2026-11-26",
       "components": [
         {
-          "type": "prize_draw",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "stake £10 on selected games"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "Black Friday Prize Draw"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "packed with Free Spins and vouchers"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "packed with Free Spins and vouchers"
+            }
+          },
           "entry_mechanic": "deposit £10 and then stake £10 on selected games to grant one prize draw entry",
-          "prize": "£25K prize draw, packed with Free Spins and vouchers"
+          "prize": "£25K prize draw, packed with Free Spins and vouchers",
+          "prize_pool": 25000
         }
       ]
     },
@@ -113,8 +208,21 @@
       "raw_text": "NEW SLOT\nWin the battle\nClaim the prize\nT&Cs Apply.\nOngoing\n99 Royale: The battle is here\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.",
       "components": [
         {
-          "type": "leaderboard",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Build power with every spin"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "climb the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "your share of the Battle Prize"
+            }
+          }
         }
       ]
     },
@@ -126,13 +234,39 @@
       "ends_on": "2027-08-20",
       "components": [
         {
-          "type": "prize_drops",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play selected slots"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "Prize drops"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "A share of £5 MILLION"
+            }
+          },
           "min_stake": 0.1
         },
         {
-          "type": "tournament",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play selected slots"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENT"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "A share of £5 MILLION"
+            }
+          },
           "min_stake": 0.1
         }
       ]
@@ -145,8 +279,21 @@
       "ends_on": "2027-01-17",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Qualifying cash stakes only, on selected games"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "Dive into weekly leaderboards"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "play for a share of an estimated £5,000,000 in prizes"
+            }
+          },
           "scoring_mechanic": "Earn points based on top 25 scores",
           "recurrence": "weekly",
           "is_wager_free": true
@@ -161,12 +308,38 @@
       "ends_on": "2027-03-03",
       "components": [
         {
-          "type": "prize_drops",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Spin your favourite slots"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "Random Weekly Wheel Drops"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "chances to win prizes"
+            }
+          }
         },
         {
-          "type": "tournament",
-          "vertical": "casino"
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Spin your favourite slots"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "TOURNAMENT"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "£25 million to be won"
+            }
+          }
         }
       ]
     },
@@ -177,9 +350,25 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "other",
           "vertical": "bingo",
-          "unclassified_wording": "Everyone’s a Winner is back!"
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Purchase a Main Game"
+            },
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "pick up a winning scratch card"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "exciting prizes waiting to be won"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "Cash prizes and gifts"
+            }
+          }
         }
       ]
     },
@@ -190,9 +379,25 @@
       "ends_on": "2026-11-20",
       "components": [
         {
-          "type": "other",
           "vertical": "bingo",
-          "unclassified_wording": "FREE Candle Advent Calendar gift"
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "purchases a Main Game"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Each customer who purchases a Main Game on Fri Aft or Eve 20th Nov 2026 will receive a FREE Advent Calendar Gift"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "will receive a FREE Advent Calendar Gift"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "FREE Candle Advent Calendar gift"
+            }
+          }
         }
       ]
     }

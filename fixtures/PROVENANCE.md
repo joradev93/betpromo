@@ -163,3 +163,92 @@ Debatable points **not** applied, for the expert reviewer: Assurance Buteur type
 bonus as `max_bonus`; totogaming cashback tiers as one component; per-deposit max win; Big League
 missions; min odds per selection vs overall; vbet Multiple Insurance (pays when all selections lose);
 Monthly Dice recurrence; Kong's Barrel Blast 24-hour prize validity.
+
+## Logic re-draft (2026-11-14, gate G10) — AI-drafted, pending the owner's approval (D8)
+
+The 43 types were retired by gate G10 (`docs/logic-taxonomy.md`). Every component of every
+`expected.json` was re-drafted: `type`, `unclassified_wording` and the reward-form fields
+(`payout_form`, `reward_form`, `bonus_form`, `refund_type`) were removed mechanically; the four
+logic answers were then drafted by AI agents (one per site group) from each promotion's
+`raw_text`, each answer with an evidence phrase copied from that `raw_text`. The comparison row is
+computed by code (`rowOf`) and is not stored. No gambling expert has reviewed the answers.
+
+### Rules applied
+
+- `docs/logic-taxonomy.md` section 2: plain meaning of the stated words, evidence verbatim from
+  the promotion's own `raw_text`, a title counts only when its words name the logic.
+- The same promotion on a list page, an endpoint and its item page gets the same answers where
+  the texts state them; title-only list cards keep only what the title states (they compute to
+  `unclassified`, decision 8 of the design).
+- Reconciled across the four drafts:
+  - `reward_form = cash` only when the words say cash or money ("cash prizes", "money prizes",
+    "EXTRA CASH"); a bare prize amount or "prizes are transferred to the gaming account" states
+    no form (vbet.com Monthly Dice item page: removed).
+  - The word "bonus" inside a promotion's name or card title does not state the reward form
+    (totogaming "Սպորտային բոնուս" [Sports bonus] pays a free bet); only a sentence about receiving
+    a bonus does ("Բոնուս է գումարվում" [bonus is added], "credited ... on your bonus balance").
+    Removed from vbet.am items 10, 14, 18, 24, vbet.com "CASINO WELCOME BONUS" and "REFER-A-FRIEND
+    BONUS" cards, totogaming "Բոնուս դեպոզիտից" [Bonus from deposit] (list and endpoint).
+  - "Express or Single type bet" (adjarabet Turbo Start) and "ton 1er pari" (daznbet, any first
+    bet) are `attaches_to = any_bet`. The owner then extended `bet_and_get` to accept `any_bet`
+    (G10 amendment, 2026-11-14), so both compute to `bet_and_get`.
+
+### Census (165 components)
+
+| Row | Components |
+|---|---|
+| unclassified | 63 |
+| ranked_competition | 35 |
+| cashback | 9 |
+| instant_random_reward | 7 |
+| deposit_offer | 7 |
+| random_drops | 6 |
+| odds_boost | 6 |
+| acca_winnings_boost | 5 |
+| refer_a_friend, prize_draw, paid_as_winner_on_event | 4 each |
+| free_entry_games, acca_loss_refund | 3 each |
+| bet_and_get | 2 |
+| no_matching_row | 1 |
+| stake_back_on_event | 2 |
+| signup_reward, missions, loyalty, bet_loss_refund | 1 each |
+
+`no_matching_row` (1): Mecca "FREE Candle Advent Calendar gift" (play / any_result / reward /
+prize: "buy a Main Game, get a gift").
+
+### Component changes
+
+- Split: totogaming.am-2026-11-13 "Էքսպրես Քեշբեք | Բոնուս" — "Ընտրիր՝ Բոնուս, թե՞ Քեշբեք"
+  [choose: bonus or cashback] is two components with `choice_group` "A" (cashback on accumulators,
+  and a bonus whose logic the card does not state). No merges.
+
+### Value fields added (the shared catalogue gives them a home)
+
+| Fixture | Promotion | Field | Page words |
+|---|---|---|---|
+| totogaming.am-2026-11-13-5 | Սպորտային բոնուս | `min_legs` 3 | "առնվազն 3 իրադարձությունից" [at least 3 events] |
+| daznbet.fr-2026-11-13-2 | stake milestones | `reward_amount` 10 | "À chaque palier de mise atteint, tu recevras 10€ de BonusBets" |
+| adjarabet.am-2026-11-13, -14 | Sportpot | `prize_pool` 10000000 | "10 Million AMD Prize Pool" |
+| adjarabet.am-2026-11-13, -14 | Weekly share | `recurrence` weekly | "Weekly share" |
+| vbet.am-2026-11-14 | Freebet \| Predictor | `prize_pool` 20000000 | "20,000,000 ֏ ՖՐԻԲԵԹ" |
+| vbet.am-2026-11-14 | Blot Sprint | `prize_pool` 7500000, `recurrence` weekly | "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏" [weekly] |
+| vbet.am-2026-11-14 | Autumn Legends (3rd) | `recurrence` daily | "ՕՐԱԿԱՆ" [daily] |
+| vbet.am-2026-11-14 | Drops and Wins wheel | `recurrence` weekly | "ԱՄԵՆ ՇԱԲԱԹ" [every week] |
+| vbet.com-2026-11-13 | Magic Box | `prize` | "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE" |
+| stake.com-2026-11-13 | RO-KO Special | `boost_percent` 50 | "50% boosted odds" |
+| stake.com-2026-11-13-3 | LoL Worlds | `boost_percent` 10, `markets` | "10% uplift", "Map 1 Winner" |
+| stake.com-2026-11-13-2 | NFL 3rd Quarter | `markets` | "Winner (Incl. Overtime)" |
+| meccabingo.com, stake.com | Black Friday, Candy Swipe, Free Power Hour | `prize_pool` 25000, 50000, 10000 | stated amounts |
+| meccabingo.com-2026-11-13-4 | club voucher | `reward_amount` 10 | "£10 Mecca Club voucher" |
+
+### Judgement calls worth an expert's look
+
+- daznbet stake milestones ("Offre Cashback", a fixed €10 per stake level) drafted as `tasks` /
+  `reward` (row missions), not `share_back`.
+- £675K Bingo Blizzard drafted as `rank` ("CHAMPIONSHIP", "compete for your share").
+- Mecca "Everyone's A Winner" drafted as `random_pick` ("pick up a winning scratch card").
+- vbet.com "SPIN GIFTS" drafted without `free_spins` ("spin" may be a wheel spin); vbet.am
+  «ՍՓԻՆ ԳԻՖԹՍ» keeps `free_spins` from the spike.
+- vbet.com "CASHBACK RESERVE" and vbet.am "ՔԵՇԲԵՔ ՌԵԶԵՐՎ" are `share_back` from the word cashback
+  in the title (a title naming the logic, section 2.2).
+- Values the catalogue still cannot hold: vbet "Multiple Insurance" free-bet percent per number of
+  lost selections; vbet "maximum payout x10 your deposit"; totogaming maximum win per deposit.

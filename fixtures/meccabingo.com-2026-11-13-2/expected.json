@@ -9,14 +9,44 @@
       "ends_on": "2027-01-30",
       "components": [
         {
-          "type": "tournament",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play bingo and earn tickets towards the next Bingo Blizzard session"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "compete for your share of £675K in prizes"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "your share of £675K in prizes"
+            }
+          },
           "format": "three Bingo Blizzard Sessions",
           "prize_pool": 675000
         },
         {
-          "type": "free_bingo_tickets",
           "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "with no deposit or play required"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Simply opt in by 8:50pm on 28th November to get 10 FREE tickets"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Get 10 Tickets FREE"
+            },
+            "reward_form": {
+              "value": "tickets",
+              "evidence": "10 FREE tickets"
+            }
+          },
           "tickets_count": 10,
           "room": "Bingo Championship Series",
           "schedule": "9-10pm"

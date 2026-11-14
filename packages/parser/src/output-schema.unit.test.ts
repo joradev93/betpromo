@@ -1,10 +1,9 @@
-import type { ComponentType } from '@betpromo/domain';
-import { VERTICALS, activeTypes } from '@betpromo/domain';
+import type { Vertical } from '@betpromo/domain';
+import { LOGIC_QUESTIONS, activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { parserTypes } from './instructions.ts';
 import { outputJsonSchema } from './output-schema.ts';
 
-const casinoOnly: ReadonlySet<ComponentType> = parserTypes(activeTypes(['casino']));
+const casinoOnly: ReadonlySet<Vertical> = activeVerticals(['casino']);
 
 type Node = Record<string, unknown>;
 const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -24,11 +23,6 @@ const componentNode = (schema: Node): Node =>
 describe('outputJsonSchema', () => {
   const schema = outputJsonSchema(casinoOnly);
 
-  it('is an object envelope with a promotions array', () => {
-    expect(schema['type']).toBe('object');
-    expect(Object.keys(schema['properties'] as Node)).toEqual(['promotions']);
-  });
-
   it('has no optional parameter anywhere (structured outputs allow at most 24)', () => {
     walk(schema, (n) => {
       if (n['type'] === 'object') {
@@ -38,7 +32,7 @@ describe('outputJsonSchema', () => {
     });
   });
 
-  it('carries promotion and component fields as JSON text', () => {
+  it('carries promotion fields as JSON text and asks the four questions per component', () => {
     expect(Object.keys(promotionNode(schema)['properties'] as Node)).toEqual([
       'name',
       'raw_text',
@@ -46,16 +40,28 @@ describe('outputJsonSchema', () => {
       'components',
     ]);
     expect(Object.keys(componentNode(schema)['properties'] as Node)).toEqual([
-      'type',
       'vertical',
+      'attaches_to',
+      'earned_when',
+      'effect',
+      'reward_form',
       'fields',
     ]);
   });
 
-  it('limits types to the active subset plus other, and verticals to the catalogue', () => {
+  it("offers each question's values plus not_stated, with an evidence text", () => {
     const props = componentNode(schema)['properties'] as Node;
-    expect(new Set((props['type'] as Node)['enum'] as string[])).toEqual(new Set(casinoOnly));
-    expect((props['vertical'] as Node)['enum']).toEqual([...VERTICALS]);
+    for (const q of Object.keys(LOGIC_QUESTIONS) as (keyof typeof LOGIC_QUESTIONS)[]) {
+      const answer = props[q] as Node;
+      const answerProps = answer['properties'] as Node;
+      expect((answerProps['value'] as Node)['enum']).toEqual([...LOGIC_QUESTIONS[q], 'not_stated']);
+      expect((answerProps['evidence'] as Node)['type']).toBe('string');
+    }
+  });
+
+  it('limits verticals to the active ones', () => {
+    const props = componentNode(schema)['properties'] as Node;
+    expect((props['vertical'] as Node)['enum']).toEqual(['casino', 'multi']);
   });
 
   it('uses no numeric or length constraints', () => {

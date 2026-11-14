@@ -1,7 +1,6 @@
-import { activeTypes } from '@betpromo/domain';
+import { activeVerticals, rowOf } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { classifyEndpoint, mapEndpoint } from './endpoint.ts';
-import { parserTypes } from './instructions.ts';
 import type { ModelClient, ModelReply } from './model-client.ts';
 
 const vbet = {
@@ -72,7 +71,7 @@ describe('mapEndpoint', () => {
 });
 
 describe('classifyEndpoint', () => {
-  const types = parserTypes(activeTypes(['sports_betting', 'casino']));
+  const verticals = activeVerticals(['sports_betting', 'casino']);
   const usage = { input_tokens: 1, output_tokens: 1 };
   const reply = (promotions: unknown[]): ModelReply => ({
     ok: true,
@@ -90,15 +89,39 @@ describe('classifyEndpoint', () => {
         name: 'ՍԼՈԹ ՄՐՑԱՇԱՐ',
         raw_text: 'ՍԼՈԹ ՄՐՑԱՇԱՐ',
         terms_url: 'https://evil.example/elsewhere',
-        components: [{ type: 'tournament', vertical: 'casino' }],
+        components: [
+          { vertical: 'casino', logic: { earned_when: { value: 'rank', evidence: 'ՄՐՑԱՇԱՐ' } } },
+        ],
       },
     ]);
-    const { promotions } = await classifyEndpoint(items, { ...page, client: client(model), types });
+    const { promotions } = await classifyEndpoint(items, {
+      ...page,
+      client: client(model),
+      verticals,
+    });
     expect(promotions).toHaveLength(1);
     expect(promotions[0]?.name).toBe('ՍԼՈԹ ՄՐՑԱՇԱՐ');
     expect(promotions[0]?.terms_url).toBe('https://totogaming.am/promotion/grandioza');
     expect(promotions[0]?.raw_text).toBe(items[0]?.raw_text);
-    expect(promotions[0]?.components[0]?.type).toBe('tournament');
+    expect(promotions[0]?.components[0]?.logic.earned_when?.value).toBe('rank');
+  });
+
+  it('keeps a title-only endpoint item as unclassified', async () => {
+    const items = mapEndpoint('vbet.am', vbet);
+    const model = reply([
+      {
+        name: '«ՍՊՈՐՏ ՌԻԼ»',
+        raw_text: '«ՍՊՈՐՏ ՌԻԼ»',
+        components: [{ vertical: 'sports', logic: {} }],
+      },
+    ]);
+    const { promotions } = await classifyEndpoint(items, {
+      ...page,
+      client: client(model),
+      verticals,
+    });
+    expect(promotions).toHaveLength(1);
+    expect(rowOf(promotions[0]?.components[0]?.logic ?? {})).toBe('unclassified');
   });
 
   it('drops an item the model leaves out as not a promotion, and reports it', async () => {
@@ -107,13 +130,13 @@ describe('classifyEndpoint', () => {
       {
         name: '«ՍՊՈՐՏ ՌԻԼ»',
         raw_text: '«ՍՊՈՐՏ ՌԻԼ»',
-        components: [{ type: 'other', vertical: 'sports', unclassified_wording: '«ՍՊՈՐՏ ՌԻԼ»' }],
+        components: [{ vertical: 'sports', logic: {} }],
       },
     ]);
     const { promotions, report } = await classifyEndpoint(items, {
       ...page,
       client: client(model),
-      types,
+      verticals,
     });
     expect(promotions.map((p) => p.name)).toEqual(['«ՍՊՈՐՏ ՌԻԼ»']);
     expect(promotions[0]?.ends_on).toBe('2026-11-27');
@@ -126,13 +149,13 @@ describe('classifyEndpoint', () => {
       {
         name: 'Made Up',
         raw_text: 'Made Up',
-        components: [{ type: 'cashback', vertical: 'sports' }],
+        components: [{ vertical: 'sports', logic: {} }],
       },
     ]);
     const { promotions, report } = await classifyEndpoint(items, {
       ...page,
       client: client(model),
-      types,
+      verticals,
     });
     expect(promotions).toEqual([]);
     expect(report.dropped.map((d) => d.name)).toContain('Made Up');

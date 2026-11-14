@@ -1,0 +1,179 @@
+# Logic taxonomy
+
+**RATIFIED — 2026-11-14, by the project owner (gate G10), every item as drafted.** Drafted by an AI
+from the approved design (`docs/superpowers/specs/2026-11-14-logic-classification-design.md`), the
+industry research (`reports/iGaming promotion types taxonomy check.md`) and a 44-component spike
+(`docs/superpowers/specs/2026-11-14-logic-spike-cases.md`). A gambling-promotions expert has not
+reviewed it yet.
+
+Promotions are compared by their **logic**, not by their name. Every component answers four
+factual questions from its page text; code computes the comparison **row** from the answers with
+the fixed rules below. Two components with the same logic sit in the same row on every site and in
+every language, whatever each operator calls them. This replaces the 43 named types (decision 15).
+Verticals (decision 16), product scoping (decision 18) and the component model (decision 26) stay.
+
+
+---
+
+## 1. The four questions
+
+Each answer is **one** value from its list. An answer the page does not state is left out (never
+`null`, never a filler value).
+
+### 1.1 `attaches_to` — what the offer is attached to
+
+| Value | Meaning |
+|---|---|
+| `single_bet` | one bet on one selection |
+| `accumulator` | one bet combining several selections (acca, multiple, express, parlay) |
+| `any_bet` | singles and accumulators alike |
+| `bet_builder` | a same-game multiple built by the customer |
+| `selection` | a market or selection the operator picks |
+| `customer_bet` | a bet the customer chooses to apply the offer to |
+| `deposit` | a deposit |
+| `play` | play over a period (wagering, spins, hands, tickets) |
+| `registration` | signing up |
+| `referral` | bringing in a new customer |
+| `free_entry` | entry that costs nothing |
+
+Ratified: ☑ 2026-11-14 (owner)
+
+### 1.2 `earned_when` — when the reward is earned
+
+| Value | Meaning |
+|---|---|
+| `any_result` | for doing it, whatever the result |
+| `bet_wins` | when the bet wins |
+| `bet_loses` | when the bet loses |
+| `match_event` | when a stated event happens in the match (a lead, a substitute scoring, a 0-0) |
+| `rank` | by place in a ranking |
+| `random_in_play` | at random while playing |
+| `random_pick` | at random when the player spins, opens or picks |
+| `draw` | in a draw at a set time |
+| `tasks` | by completing tasks |
+| `level` | by reaching a loyalty level or points |
+
+Ratified: ☑ 2026-11-14 (owner)
+
+### 1.3 `effect` — what the player gets
+
+| Value | Meaning |
+|---|---|
+| `better_odds` | a higher price on the selection |
+| `extra_winnings` | a percentage added to the winnings |
+| `paid_as_winner` | the bet is settled as a winner |
+| `stake_back` | the stake is returned |
+| `share_back` | a percentage back over a period |
+| `deposit_match` | a percentage of the deposit |
+| `reward` | a separate reward |
+
+Ratified: ☑ 2026-11-14 (owner)
+
+### 1.4 `reward_form` — the form the reward is paid in
+
+`cash`, `bonus`, `free_bet`, `free_spins`, `tickets`, `prize` (a physical or named prize), `points`,
+`mixed` (one reward paid in several forms). A choice between forms uses `choice_group`.
+
+This answer replaces the fields `payout_form`, `reward_form`, `bonus_form` and `refund_type`;
+the old value `physical` becomes `prize`.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+## 2. Answer rules
+
+### 2.1 Plain meaning, with evidence
+
+An answer is allowed when it is the direct meaning of words in the promotion's text, and it carries
+those words as **evidence** — an exact phrase from the promotion's `raw_text`. No outside
+knowledge; no guessing what the page does not say.
+
+- "Bet £10 get £30" → `earned_when = any_result` (the reward is for placing the bet).
+- "50 free spins with your first deposit" → `attaches_to = deposit`, `effect = reward`,
+  `reward_form = free_spins`.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+### 2.2 Titles
+
+A title counts as evidence when its words name the logic: "Acca Boost" → `attaches_to =
+accumulator`, `effect = extra_winnings`. A brand or catchy name does not ("Golden Ticket", "Magic
+Box"): those answers stay unstated.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+### 2.3 One logic per component
+
+Two different logics on one page are two components (the ratified boundary rules,
+`docs/component-boundaries.md`). A choice between rewards uses `choice_group`.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+## 3. Rows
+
+The first rule whose conditions all hold names the row. Rows are tried in this order.
+
+| # | Row id | Name | Conditions |
+|---|---|---|---|
+| 1 | `odds_boost` | Odds boost on a selection | effect = better_odds |
+| 2 | `acca_winnings_boost` | Accumulator winnings boost | effect = extra_winnings, attaches_to = accumulator |
+| 3 | `bet_builder_boost` | Bet builder boost | effect = extra_winnings, attaches_to = bet_builder |
+| 4 | `profit_boost` | Profit boost the customer applies | effect = extra_winnings, attaches_to = customer_bet |
+| 5 | `paid_as_winner_on_event` | Bet paid as winner on a match event | effect = paid_as_winner, earned_when = match_event |
+| 6 | `stake_back_on_event` | Stake back on a match event | effect = stake_back, earned_when = match_event |
+| 7 | `acca_loss_refund` | Accumulator loss refund | effect = stake_back, earned_when = bet_loses, attaches_to = accumulator |
+| 8 | `bet_loss_refund` | Bet refund on loss | effect = stake_back, earned_when = bet_loses |
+| 9 | `bet_and_get` | Bet and get | earned_when = any_result, attaches_to ∈ {single_bet, accumulator, any_bet} ¹ |
+| 10 | `cashback` | Cashback over a period | effect = share_back |
+| 11 | `deposit_offer` | Deposit offer | attaches_to = deposit, effect ∈ {deposit_match, reward} |
+| 12 | `signup_reward` | Reward for signing up | attaches_to = registration, effect = reward |
+| 13 | `ranked_competition` | Ranked competition | earned_when = rank |
+| 14 | `random_drops` | Random prizes during play | earned_when = random_in_play |
+| 15 | `instant_random_reward` | Instant random reward (wheel, box, pick) | earned_when = random_pick |
+| 16 | `prize_draw` | Prize draw | earned_when = draw |
+| 17 | `missions` | Missions | earned_when = tasks |
+| 18 | `loyalty` | Loyalty levels and points | earned_when = level |
+| 19 | `refer_a_friend` | Refer a friend | attaches_to = referral |
+| 20 | `free_entry_games` | Free-entry games with prizes | attaches_to = free_entry |
+
+¹ `any_bet` added by the owner on 2026-11-14, after the ground-truth re-draft found "Express or
+Single type bet" (adjarabet Turbo Start) and "ton 1er pari" (daznbet).
+
+When no rule matches:
+
+| Row id | Name | When |
+|---|---|---|
+| `unclassified` | Not enough information | some answer is unstated; the system needs the promotion's own page |
+| `no_matching_row` | Logic not in the table yet | all four answers are stated; a candidate for a new row (a ratified change to this table) |
+
+Amounts, percentages, legs, odds, audience (new or existing customers) and the reward form are
+compared **inside** a row, as columns — for example, three accumulator boosts paying cash, bonus
+or free bet share one row.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+## 4. Fields
+
+Value fields (amounts, percentages, legs, odds, dates, wagering, expiry, levels, choice groups)
+form **one shared catalogue** that any component may use; the per-type field lists end with the
+types. The field `unclassified_wording` ends too: the wording is in `raw_text`.
+
+Ratified: ☑ 2026-11-14 (owner)
+
+## 5. Acceptance thresholds (S03)
+
+These replace the S03 type-accuracy and active-subset rows of gate G7
+(`docs/05-execution-plan.md`). The other S03 numbers are unchanged.
+
+| Measure | Threshold |
+|---|---|
+| row accuracy | ≥ 95% |
+| field accuracy | ≥ 90% |
+| fields populated that the source does not state | 0 |
+| `raw_text` coverage | 100% |
+| evidence traceability (every evidence phrase is in the promotion's text) | 100% |
+| truncation on the longest fixture | 0 |
+
+Accuracy per question is reported, not gated. The two new rows are ticked in
+`docs/05-execution-plan.md`.
+
+Ratified: ☑ 2026-11-14 (owner)

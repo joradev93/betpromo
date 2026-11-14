@@ -1,12 +1,20 @@
 /**
- * The validation gate (S03): nothing invalid leaves the parser. Every promotion the model returns
- * must pass, in order: the domain schema, the active subset (CLAUDE.md rule 8), and the raw_text
- * check — each raw_text line must appear in the page text the model was given (rule 3).
+ * The validation gate (S03): nothing invalid leaves the parser. Components outside the operator's
+ * active verticals are dropped first (CLAUDE.md rule 8, decision 18); every promotion must then
+ * pass the domain schema (logic answers with evidence in the promotion's raw_text, gate G10) and
+ * the raw_text check — each raw_text line must appear in the page text the model was given
+ * (rule 3).
  */
-import type { ComponentType, ParsedPromotion } from '@betpromo/domain';
-import { parsePromotion } from '@betpromo/domain';
+import type { ParsedPromotion, Vertical } from '@betpromo/domain';
+import { LOGIC_QUESTION_NAMES, parsePromotion } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
+import { NOT_STATED } from './output-schema.ts';
 import { inPageOrder, untraceableLines } from './reduce.ts';
+
+export interface GateContext {
+  readonly verticals: ReadonlySet<Vertical>;
+  readonly text: string;
+}
 
 export interface Rejected {
   readonly index: number;
@@ -90,8 +98,15 @@ function decodeEnvelope(item: Record<string, unknown>): Record<string, unknown> 
   }
   const decoded = (Array.isArray(components) ? components : []).map((c: unknown, i) => {
     if (!isRecord(c) || !('fields' in c)) return c;
-    const { fields, ...head } = c;
-    return { ...decodeObject(fields, `components[${i}].fields`), ...head };
+    const { fields, vertical } = c;
+    const logic: Record<string, unknown> = {};
+    for (const q of LOGIC_QUESTION_NAMES) {
+      const answer = c[q];
+      if (isRecord(answer) && answer['value'] !== NOT_STATED) logic[q] = answer;
+    }
+    const values = decodeObject(fields, `components[${i}].fields`);
+    // The envelope's vertical and answers always win over anything the fields text repeats.
+    return { ...values, vertical, logic };
   });
   return { ...promotionFields, ...rest, components: decoded };
 }
@@ -102,7 +117,29 @@ function decodeEnvelope(item: Record<string, unknown>): Record<string, unknown> 
  * mapped. Throws DecodeError when a fields text is not a JSON object.
  */
 export function toDomainInput(item: unknown): unknown {
-  return clean(isRecord(item) ? decodeEnvelope(item) : item);
+  const out = clean(isRecord(item) ? decodeEnvelope(item) : item);
+  // A component with no stated answer keeps an empty logic object (clean removes empty objects).
+  if (isRecord(out) && Array.isArray(out['components'])) {
+    for (const c of out['components']) if (isRecord(c) && !('logic' in c)) c['logic'] = {};
+  }
+  return out;
+}
+
+/**
+ * Drops the components outside the active verticals. Returns undefined when the promotion had
+ * components and none is in scope: it is not for this operator and is left out, not rejected.
+ */
+function inScope(
+  input: unknown,
+  verticals: ReadonlySet<Vertical>,
+  dropped: (vertical: string) => void = () => undefined,
+): unknown {
+  if (!isRecord(input) || !Array.isArray(input['components'])) return input;
+  const all = input['components'] as unknown[];
+  const kept = all.filter((c) => !isRecord(c) || verticals.has(c['vertical'] as Vertical));
+  for (const c of all) if (isRecord(c) && !kept.includes(c)) dropped(String(c['vertical']));
+  if (all.length > 0 && kept.length === 0) return undefined;
+  return { ...input, components: kept };
 }
 
 /**
@@ -121,10 +158,7 @@ const nameOf = (item: unknown): string =>
     ? item['name']
     : '(no name)';
 
-export function gate(
-  items: readonly unknown[],
-  ctx: { readonly types: ReadonlySet<ComponentType>; readonly text: string },
-): GateResult {
+export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
 
@@ -136,7 +170,9 @@ export function gate(
 
     let promotion: ParsedPromotion;
     try {
-      promotion = parsePromotion(toDomainInput(item));
+      const input = inScope(toDomainInput(item), ctx.verticals);
+      if (input === undefined) return undefined;
+      promotion = parsePromotion(input);
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       if (!(error instanceof ZodError)) throw error;
@@ -144,10 +180,6 @@ export function gate(
     }
 
     const reasons: string[] = [];
-    for (const c of promotion.components) {
-      if (!ctx.types.has(c.type))
-        reasons.push(`component type ${c.type} is not in the active subset`);
-    }
     const traced = traceable(promotion, ctx.text);
     if (Array.isArray(traced)) {
       reasons.push(
@@ -195,10 +227,7 @@ function deleteAt(root: unknown, path: Path): boolean {
  * a value (CLAUDE.md rule 2), and every removal is reported. A promotion whose raw_text is not on
  * the page is never salvaged.
  */
-export function salvage(
-  items: readonly unknown[],
-  ctx: { readonly types: ReadonlySet<ComponentType>; readonly text: string },
-): SalvageResult {
+export function salvage(items: readonly unknown[], ctx: GateContext): SalvageResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
   const removed: string[] = [];
@@ -218,20 +247,11 @@ export function salvage(
       throw error;
     }
 
-    if (Array.isArray(input['components'])) {
-      const components = input['components'] as unknown[];
-      const kept = components.filter(
-        (c) => !isRecord(c) || ctx.types.has(c['type'] as ComponentType),
-      );
-      for (const c of components) {
-        if (isRecord(c) && !kept.includes(c)) {
-          removed.push(
-            `${name}: component of type ${String(c['type'])} (not in the active subset)`,
-          );
-        }
-      }
-      input['components'] = kept;
-    }
+    const scoped = inScope(input, ctx.verticals, (vertical) =>
+      removed.push(`${name}: component in vertical ${vertical} (not an active vertical)`),
+    );
+    if (scoped === undefined) return undefined;
+    input = scoped as Record<string, unknown>;
 
     for (let attempt = 0; attempt < 25; attempt += 1) {
       const result = parsedPromotionGuard(input);
@@ -248,7 +268,9 @@ export function salvage(
       const issue = result.issues[0];
       if (issue === undefined) return reject(['invalid promotion']);
       const keys = issue.code === 'unrecognized_keys' ? issue.keys : undefined;
-      const paths: Path[] = keys === undefined ? [issue.path] : keys.map((k) => [...issue.path, k]);
+      const paths: Path[] = (
+        keys === undefined ? [issue.path] : keys.map((k) => [...issue.path, k])
+      ).map(answerPath);
       const progress = paths.map((p) => deleteAt(input, p)).some(Boolean);
       if (
         !progress ||
@@ -264,6 +286,12 @@ export function salvage(
   });
 
   return { accepted, rejected, removed };
+}
+
+/** An issue inside a logic answer removes the whole answer: a value without evidence is invalid. */
+function answerPath(path: Path): Path {
+  const at = path.indexOf('logic');
+  return at === -1 ? path : path.slice(0, at + 2);
 }
 
 function parsedPromotionGuard(

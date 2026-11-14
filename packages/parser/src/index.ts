@@ -20,10 +20,9 @@ export {
   inPageOrder,
   untraceableLines,
 } from './reduce.ts';
-export { TYPE_DESCRIPTIONS } from './descriptions.ts';
-export { buildInstructions, instructionsHash, parserTypes } from './instructions.ts';
-export { fieldsOf, outputJsonSchema } from './output-schema.ts';
-export type { ModelPromotion } from './output-schema.ts';
+export { buildInstructions, instructionsHash } from './instructions.ts';
+export { NOT_STATED, outputJsonSchema } from './output-schema.ts';
+export type { ModelAnswer, ModelPromotion } from './output-schema.ts';
 export { BOUNDARY_EXAMPLES, RULES } from './rules.ts';
 export { gate, toDomainInput } from './gate.ts';
 export type { GateResult, Rejected } from './gate.ts';
@@ -35,5 +34,5 @@ export { batchingClient } from './model-client.ts';
 export type { BatchItem, BatchRunner } from './model-client.ts';
 export { anthropicBatchRunner, anthropicClient, batchParams, buildParams } from './anthropic.ts';
 export type { AdapterOptions, Effort } from './anthropic.ts';
-export { ENDPOINT_MAPS, classifyEndpoint, mapEndpoint } from './endpoint.ts';
+export { ENDPOINT_MAPS, classifyEndpoint, endpointText, mapEndpoint } from './endpoint.ts';
 export type { EndpointMap, EndpointReport, MappedItem } from './endpoint.ts';

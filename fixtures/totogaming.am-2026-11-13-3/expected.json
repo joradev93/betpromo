@@ -8,8 +8,21 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "յուրաքանչյուր շաբաթվա սպորտային իրադարձությունների վրա կատարած խաղադրույքների"
+            },
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "պարտված խաղադրույքի մասնակի վերադարձ"
+            },
+            "effect": {
+              "value": "share_back",
+              "evidence": "պարտված ընդհանուր գումարի 2-10%-ը"
+            }
+          },
           "basis": "net_loss",
           "settlement_period": "weekly",
           "recurrence": "weekly",

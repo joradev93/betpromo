@@ -7,9 +7,25 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "risk_free_bet",
           "vertical": "sports",
-          "refund_type": "bonus",
+          "logic": {
+            "attaches_to": {
+              "value": "single_bet",
+              "evidence": "Lose your first Stream Fighters 5 bet"
+            },
+            "earned_when": {
+              "value": "bet_loses",
+              "evidence": "Lose your first Stream Fighters 5 bet"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "get up to $10 back"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "back as a bonus"
+            }
+          },
           "max_stake_covered": 10
         }
       ]
@@ -20,8 +36,8 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "tournament",
           "vertical": "poker",
+          "logic": {},
           "prize_pool": 2000000
         }
       ]
@@ -32,9 +48,19 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "boosted_odds",
           "vertical": "sports",
-          "selection": "Kohli or Rohit"
+          "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "on Kohli or Rohit"
+            },
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Odds Boost"
+            }
+          },
+          "selection": "Kohli or Rohit",
+          "boost_percent": 50
         }
       ]
     },
@@ -44,8 +70,13 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "boosted_odds",
-          "vertical": "sports"
+          "vertical": "sports",
+          "logic": {
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Odds Boost"
+            }
+          }
         }
       ]
     },
@@ -55,9 +86,19 @@
       "ends_on": "2026-11-26",
       "components": [
         {
-          "type": "prize_draw",
           "vertical": "multi",
-          "prize": "a share of $50,000"
+          "logic": {
+            "earned_when": {
+              "value": "draw",
+              "evidence": "Raffle"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "shot at a share of $50,000"
+            }
+          },
+          "prize": "a share of $50,000",
+          "prize_pool": 50000
         }
       ]
     },
@@ -67,9 +108,8 @@
       "ends_on": "2027-12-31",
       "components": [
         {
-          "type": "other",
           "vertical": "multi",
-          "unclassified_wording": "Double Max Win Potential!"
+          "logic": {}
         }
       ]
     },
@@ -79,8 +119,17 @@
       "ends_on": "2026-11-15",
       "components": [
         {
-          "type": "boosted_odds",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "Borralho to win in Round 2"
+            },
+            "effect": {
+              "value": "better_odds",
+              "evidence": "Boosted odds"
+            }
+          },
           "sport": "UFC",
           "selection": "Borralho to win in Round 2"
         }
@@ -92,8 +141,17 @@
       "ends_on": "2027-02-14",
       "components": [
         {
-          "type": "money_back_special",
           "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "Leading by 10+ after 3 quarters"
+            },
+            "effect": {
+              "value": "stake_back",
+              "evidence": "Get refunded!"
+            }
+          },
           "trigger_condition": "Leading by 10+ after 3 quarters and losing",
           "sport": "NFL"
         }
@@ -105,8 +163,8 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "tournament",
           "vertical": "multi",
+          "logic": {},
           "entry_cost": 1000
         }
       ]
@@ -117,8 +175,13 @@
       "ends_on": "2027-06-10",
       "components": [
         {
-          "type": "early_payout",
           "vertical": "sports",
+          "logic": {
+            "earned_when": {
+              "value": "match_event",
+              "evidence": "90th Minute Payout"
+            }
+          },
           "sport": "Soccer"
         }
       ]
@@ -129,9 +192,13 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "other",
           "vertical": "poker",
-          "unclassified_wording": "Spin to win! JAQKpot! is a brand-new format on Stake Poker"
+          "logic": {
+            "effect": {
+              "value": "reward",
+              "evidence": "Win up to $1,000,000!"
+            }
+          }
         }
       ]
     },
@@ -141,8 +208,13 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "rank",
+              "evidence": "Stake's Daily Races"
+            }
+          },
           "prize_pool": 100000,
           "recurrence": "daily"
         }

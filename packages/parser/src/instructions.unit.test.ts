@@ -1,70 +1,97 @@
-import type { ComponentType } from '@betpromo/domain';
-import { OTHER_TYPE, activeTypes, parsePromotion } from '@betpromo/domain';
+import {
+  COMPONENT_FIELD_NAMES,
+  LOGIC_QUESTIONS,
+  ROWS,
+  activeVerticals,
+  parsePromotion,
+} from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { buildInstructions, instructionsHash, parserTypes } from './instructions.ts';
+import { buildInstructions, instructionsHash } from './instructions.ts';
 import { BOUNDARY_EXAMPLES, RULES } from './rules.ts';
-import { TYPE_DESCRIPTIONS } from './descriptions.ts';
-import { PROMOTION_TYPES } from '@betpromo/domain';
 
-const sportsOnly: ReadonlySet<ComponentType> = parserTypes(activeTypes(['sports_betting']));
-const all: ReadonlySet<ComponentType> = parserTypes(
-  activeTypes(['sports_betting', 'casino', 'live_casino', 'poker', 'bingo']),
-);
+/** The 43 retired type names (decision 15, superseded by gate G10). */
+const RETIRED_TYPES = [
+  'welcome_bonus',
+  'no_deposit_bonus',
+  'reload_bonus',
+  'refer_a_friend',
+  'loyalty_vip',
+  'prize_draw',
+  'missions_challenges',
+  'calendar_promo',
+  'payment_method_bonus',
+  'happy_hour',
+  'birthday_bonus',
+  'event_promotion',
+  'boosted_odds',
+  'acca_boost',
+  'acca_insurance',
+  'risk_free_bet',
+  'money_back_special',
+  'early_payout',
+  'bet_builder_boost',
+  'live_bet_bonus',
+  'best_odds_guaranteed',
+  'free_bet_club',
+  'profit_boost_token',
+  'free_spins',
+  'deposit_match_spins',
+  'wager_free_reward',
+  'featured_game',
+  'prize_drops',
+  'jackpot_promo',
+  'mystery_reward',
+  'bonus_buy_offer',
+  'high_roller_bonus',
+  'free_play',
+  'game_show_promo',
+  'live_table_promo',
+  'bad_beat_jackpot',
+  'free_bingo_tickets',
+  'bingo_room_promo',
+];
 
-describe('parserTypes', () => {
-  it('adds other to any active subset', () => {
-    expect(sportsOnly.has(OTHER_TYPE)).toBe(true);
-    expect(sportsOnly.size).toBe(26 + 1);
-    expect(all.size).toBe(43 + 1);
-  });
-});
+const all = activeVerticals(['sports_betting', 'casino', 'live_casino', 'poker', 'bingo']);
+const text = buildInstructions(all);
 
 describe('buildInstructions', () => {
-  it('lists every active type with its fields and kinds', () => {
-    const text = buildInstructions(sportsOnly);
-    expect(text).toContain('acca_boost');
-    expect(text).toMatch(/acca_boost[\s\S]*min_legs: count/);
-    expect(text).toContain('cashback');
-    expect(text).toContain('other');
-  });
-
-  it('never offers a type outside the active subset', () => {
-    const text = buildInstructions(sportsOnly);
-    const offered = text.slice(
-      text.indexOf('## Types you may use'),
-      text.indexOf('## Fields every'),
-    );
-    expect(offered).toContain('- acca_boost: ');
-    expect(offered).not.toMatch(/^- free_spins:/m);
-    expect(offered).not.toMatch(/\bbingo_room_promo\b/);
-  });
-
-  it('is byte-identical for the same subset, so the prompt cache and the hash stay stable', () => {
-    expect(buildInstructions(sportsOnly)).toBe(
-      buildInstructions(new Set([...sportsOnly].reverse())),
-    );
-    expect(instructionsHash(sportsOnly)).toBe(instructionsHash(new Set([...sportsOnly].reverse())));
-    expect(instructionsHash(sportsOnly)).not.toBe(instructionsHash(all));
-    expect(instructionsHash(all)).toMatch(/^[0-9a-f]{64}$/);
-  });
-
-  it('gives every offered type its one-line definition', () => {
-    const text = buildInstructions(all);
-    for (const t of PROMOTION_TYPES) expect(text, t).toContain(TYPE_DESCRIPTIONS[t]);
-  });
-
-  it('carries the ratified rules', () => {
-    expect(buildInstructions(all)).toContain(RULES);
-  });
-});
-
-describe('TYPE_DESCRIPTIONS', () => {
-  it('defines all 43 types, each in one non-empty line', () => {
-    expect(Object.keys(TYPE_DESCRIPTIONS).sort()).toEqual([...PROMOTION_TYPES].sort());
-    for (const d of Object.values(TYPE_DESCRIPTIONS)) {
-      expect(d.trim()).not.toBe('');
-      expect(d).not.toContain('\n');
+  it('lists every question and value', () => {
+    for (const [q, values] of Object.entries(LOGIC_QUESTIONS)) {
+      expect(text).toContain(q);
+      for (const v of values) expect(text).toContain(v);
     }
+  });
+
+  it('lists the shared value fields with their kinds', () => {
+    for (const f of COMPONENT_FIELD_NAMES) expect(text).toContain(`${f}: `);
+  });
+
+  it('states the plain-meaning rule and that a title counts when its words name the logic', () => {
+    expect(text).toContain('plain meaning');
+    expect(text).toContain('A title counts');
+    expect(text).toContain('evidence');
+  });
+
+  it('never mentions a row id or a retired type name', () => {
+    const allowed = new Set<string>([
+      ...COMPONENT_FIELD_NAMES,
+      ...Object.values(LOGIC_QUESTIONS).flat(),
+    ]);
+    const banned = [...ROWS.map((r) => r.id), ...RETIRED_TYPES].filter(
+      (n) => n.includes('_') && !allowed.has(n),
+    );
+    for (const name of banned) expect(text, name).not.toMatch(new RegExp(`\\b${name}\\b`));
+  });
+
+  it('offers only the active verticals', () => {
+    const casinoText = buildInstructions(activeVerticals(['casino']));
+    expect(casinoText).toMatch(/Verticals you may use: casino, multi/);
+  });
+
+  it('is byte-identical for the same verticals, so the prompt cache and the hash stay stable', () => {
+    expect(buildInstructions(all)).toBe(text);
+    expect(instructionsHash(all)).toBe(instructionsHash(all));
+    expect(instructionsHash(activeVerticals(['casino']))).not.toBe(instructionsHash(all));
   });
 });
 
@@ -80,10 +107,8 @@ describe('RULES', () => {
     'multi',
     'page title',
     'the Promotion',
-    'most specific type',
     'the whole clause',
     'in the order the page describes them',
-    "type's own field",
     'never 0',
   ])('mentions %s', (phrase) => {
     expect(RULES).toContain(phrase);

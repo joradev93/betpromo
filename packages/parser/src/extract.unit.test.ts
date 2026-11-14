@@ -1,10 +1,9 @@
-import { activeTypes } from '@betpromo/domain';
+import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { extractPromotions } from './extract.ts';
-import { parserTypes } from './instructions.ts';
 import type { ModelClient, ModelReply, ModelRequest } from './model-client.ts';
 
-const types = parserTypes(activeTypes(['sports_betting', 'casino']));
+const verticals = activeVerticals(['sports_betting', 'casino']);
 const usage = { input_tokens: 100, output_tokens: 50 };
 
 /** A fake model that answers from a script and records every request. */
@@ -38,18 +37,18 @@ const page = {
 const cashback = {
   name: 'Weekly Cashback',
   raw_text: 'Weekly Cashback\nGet 10% back on net losses',
-  components: [{ type: 'cashback', vertical: 'sports', cashback_percent: 10 }],
+  components: [{ vertical: 'sports', logic: {}, cashback_percent: 10 }],
 };
 const spins = {
   name: 'Free Spins Friday',
   raw_text: 'Free Spins Friday\n20 spins',
-  components: [{ type: 'free_spins', vertical: 'casino', spins_count: 20 }],
+  components: [{ vertical: 'casino', logic: {}, spins_count: 20 }],
 };
 
 describe('extractPromotions', () => {
   it('returns gated promotions from one call, with the page context in the request', async () => {
     const client = fake([ok([cashback, spins])]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
     expect(report).toMatchObject({ chunks: 1, repairs: 0, dropped: [] });
     expect(report.failed).toBeUndefined();
@@ -64,7 +63,7 @@ describe('extractPromotions', () => {
   it('repairs once when raw_text is not verbatim, then accepts the corrected answer', async () => {
     const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
     const client = fake([ok([paraphrased, spins]), ok([cashback, spins])]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(report.repairs).toBe(1);
     expect(promotions).toHaveLength(2);
     expect(client.requests[1]?.user).toMatch(/raw_text lines not found/);
@@ -73,7 +72,7 @@ describe('extractPromotions', () => {
   it('drops what is still wrong after the one repair, with reasons (Review Focus 2)', async () => {
     const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
     const client = fake([ok([paraphrased, spins]), ok([paraphrased, spins])]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Free Spins Friday']);
     expect(report.dropped[0]?.name).toBe('Weekly Cashback');
     expect(client.requests).toHaveLength(2);
@@ -84,7 +83,7 @@ describe('extractPromotions', () => {
       { ok: true, text: '{"promotions": [', stopReason: 'end_turn', usage },
       ok([cashback]),
     ]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(report.repairs).toBe(1);
     expect(promotions).toHaveLength(1);
   });
@@ -97,7 +96,7 @@ describe('extractPromotions', () => {
       usage,
     };
     const client = fake([cut, ok([cashback]), ok([spins])]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
     expect(report.chunks).toBe(2);
     expect(report.repairs).toBe(0);
@@ -109,7 +108,7 @@ describe('extractPromotions', () => {
     const promoFor = (i: number) => ({
       name: `Promo ${i + 1}`,
       raw_text: `Promo ${i + 1}\nGet ${i + 1}0% back`,
-      components: [{ type: 'cashback', vertical: 'sports' }],
+      components: [{ vertical: 'sports', logic: {} }],
     });
     const client: ModelClient = {
       complete(req) {
@@ -122,7 +121,7 @@ describe('extractPromotions', () => {
     };
     const { promotions, report } = await extractPromotions(
       { ...page, text },
-      { client, types, maxChars: 200 },
+      { client, verticals, maxChars: 200 },
     );
     expect(report.chunks).toBeGreaterThan(1);
     expect(promotions.map((p) => p.name)).toEqual(blocks.map((_, i) => `Promo ${i + 1}`));
@@ -131,14 +130,14 @@ describe('extractPromotions', () => {
   it('marks a refusal or an API error as failed, returns nothing and does not throw (Review Focus 4)', async () => {
     const refusal = await extractPromotions(page, {
       client: fake([{ ok: true, text: '', stopReason: 'refusal', usage }]),
-      types,
+      verticals,
     });
     expect(refusal.promotions).toEqual([]);
     expect(refusal.report.failed).toMatch(/refusal/);
 
     const error = await extractPromotions(page, {
       client: fake([{ ok: false, error: 'HTTP 529 overloaded' }]),
-      types,
+      verticals,
     });
     expect(error.promotions).toEqual([]);
     expect(error.report.failed).toMatch(/529/);
@@ -148,7 +147,7 @@ describe('extractPromotions', () => {
     const paraphrased = { ...cashback, raw_text: 'Weekly Cashback\nTen percent back' };
     const { report } = await extractPromotions(page, {
       client: fake([ok([paraphrased]), ok([cashback])]),
-      types,
+      verticals,
     });
     expect(report.usage).toHaveLength(2);
   });
@@ -156,7 +155,7 @@ describe('extractPromotions', () => {
   it('keeps a long single page in one request: only the answer length forces a split', async () => {
     const long = `# Big League\n${'- rule line\n'.repeat(5_000)}`;
     const client = fake([ok([])]);
-    const { report } = await extractPromotions({ ...page, text: long }, { client, types });
+    const { report } = await extractPromotions({ ...page, text: long }, { client, verticals });
     expect(long.length).toBeGreaterThan(40_000);
     expect(report.chunks).toBe(1);
     expect(client.requests).toHaveLength(1);
@@ -165,7 +164,7 @@ describe('extractPromotions', () => {
   it('salvages a promotion that is still invalid after the repair, reporting the removal', async () => {
     const bad = { ...cashback, currency: 'pounds' };
     const client = fake([ok([bad]), ok([bad])]);
-    const { promotions, report } = await extractPromotions(page, { client, types });
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback']);
     expect(promotions[0]).not.toHaveProperty('currency');
     expect(report.salvaged.join(' ')).toMatch(/currency/);

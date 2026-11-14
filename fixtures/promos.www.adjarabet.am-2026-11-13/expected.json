@@ -9,13 +9,29 @@
       "ends_on": "2026-12-31",
       "components": [
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "Express or Single type bet"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "For the first eligible bet the Participant will get freebets"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "will receive a prize in the form of a Freebet"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "in the form of a Freebet"
+            }
+          },
           "cashback_percent": 100,
           "max_amount": 10000,
           "basis": "stake",
           "min_odds": 1.5,
-          "payout_form": "free_bet",
           "expiry_days": 3,
           "min_stake": 1000
         }

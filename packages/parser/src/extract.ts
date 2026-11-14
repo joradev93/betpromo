@@ -3,7 +3,7 @@
  * request when something fails, and chunking when the page is long or the answer was cut off.
  * Model behaviour never throws: a refusal or an API error marks the page as failed.
  */
-import type { ComponentType, ParsedPromotion } from '@betpromo/domain';
+import type { ParsedPromotion, Vertical } from '@betpromo/domain';
 import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
 import { gate, salvage } from './gate.ts';
 import { buildInstructions } from './instructions.ts';
@@ -32,7 +32,7 @@ export interface ParseReport {
 
 export interface ExtractDeps {
   readonly client: ModelClient;
-  readonly types: ReadonlySet<ComponentType>;
+  readonly verticals: ReadonlySet<Vertical>;
   /** Pages longer than this are split before the first call. */
   readonly maxChars?: number;
 }
@@ -82,8 +82,8 @@ export async function extractPromotions(
   page: PageInput,
   deps: ExtractDeps,
 ): Promise<{ promotions: ParsedPromotion[]; report: ParseReport }> {
-  const system = buildInstructions(deps.types);
-  const schema = outputJsonSchema(deps.types);
+  const system = buildInstructions(deps.verticals);
+  const schema = outputJsonSchema(deps.verticals);
   const report: ParseReport = { chunks: 0, repairs: 0, dropped: [], salvaged: [], usage: [] };
 
   const call = async (user: string): Promise<ModelReply> => {
@@ -111,7 +111,8 @@ export async function extractPromotions(
     if (!first.ok || first.stopReason === 'max_tokens') return { kind: 'cut' };
 
     let parsed = parseItems(first.text);
-    const gated = 'items' in parsed ? gate(parsed.items, { types: deps.types, text }) : undefined;
+    const gated =
+      'items' in parsed ? gate(parsed.items, { verticals: deps.verticals, text }) : undefined;
     if (gated !== undefined && gated.rejected.length === 0)
       return { kind: 'done', promotions: gated.accepted };
 
@@ -139,7 +140,7 @@ export async function extractPromotions(
 
     parsed = parseItems(repair.text);
     if ('error' in parsed) return { kind: 'failed', reason: `repair: ${parsed.error}` };
-    const kept = salvage(parsed.items, { types: deps.types, text });
+    const kept = salvage(parsed.items, { verticals: deps.verticals, text });
     report.salvaged.push(...kept.removed);
     for (const r of kept.rejected) report.dropped.push({ name: r.name, reasons: r.reasons });
     return { kind: 'done', promotions: kept.accepted };

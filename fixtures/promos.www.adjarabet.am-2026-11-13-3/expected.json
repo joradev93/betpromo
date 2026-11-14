@@ -9,8 +9,21 @@
       "ends_on": "2026-11-30",
       "components": [
         {
-          "type": "leaderboard",
           "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "make eligible bets in eligible slots"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "rank among the top 10 on the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "will receive winnings from the announced prize pool"
+            }
+          },
           "scoring_mechanic": "(x) = win ÷ bet — only your highest x counts!",
           "places_paid": 10,
           "duration_days": 6,

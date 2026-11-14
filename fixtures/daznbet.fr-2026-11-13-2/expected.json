@@ -8,20 +8,53 @@
       "new_customers_only": true,
       "components": [
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "Place ton 1er pari (cote min. 1.70)"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Peu importe le résultat (gagné ou perdu)"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Reçois le montant de ta mise en BonusBets* jusqu’à 50€"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "remboursé en BonusBets*"
+            }
+          },
           "max_amount": 50,
           "basis": "stake",
-          "min_odds": 1.7,
-          "payout_form": "free_bet"
+          "min_odds": 1.7
         },
         {
-          "type": "cashback",
           "vertical": "sports",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Ces paliers correspondent au total de tes mises"
+            },
+            "earned_when": {
+              "value": "tasks",
+              "evidence": "valide les différents paliers de mises pour débloquer"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "À chaque palier de mise atteint, tu recevras 10€ de BonusBets*"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "Offre Cashback (jusqu’à 50€ en BonusBets)*"
+            }
+          },
           "max_amount": 50,
           "basis": "stake",
           "min_odds": 1.5,
-          "payout_form": "free_bet"
+          "reward_amount": 10
         }
       ]
     }

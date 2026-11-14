@@ -1,27 +1,83 @@
 /**
- * The system instructions for one active subset, generated from the domain tables and the
- * ratified rules — never hand-copied, so they cannot drift from the schema. The text is stable
- * for a given subset (sorted everywhere): it is prompt-cached, and its hash marks recordings
- * made with other instructions as stale.
+ * The system instructions for one set of active verticals, generated from the domain tables and
+ * the ratified rules — never hand-copied, so they cannot drift from the schema. The text is
+ * stable for given verticals: it is prompt-cached, and its hash marks recordings made with other
+ * instructions as stale. The comparison rows (gate G10) are deliberately not shown: the model
+ * answers facts, code computes the row.
  */
 import { createHash } from 'node:crypto';
-import type { ComponentType, FieldKind, PromotionType } from '@betpromo/domain';
+import type { FieldKind, LogicQuestion, Vertical } from '@betpromo/domain';
 import {
-  COMMON_COMPONENT_FIELD_NAMES,
+  COMPONENT_FIELD_NAMES,
   FIELD_KIND,
-  OTHER_TYPE,
-  TYPE_FIELD_NAMES,
+  LOGIC_QUESTIONS,
+  LOGIC_QUESTION_NAMES,
   VERTICALS,
-  allowedVerticals,
 } from '@betpromo/domain';
-import { TYPE_DESCRIPTIONS } from './descriptions.ts';
-import { outputJsonSchema } from './output-schema.ts';
+import { NOT_STATED, outputJsonSchema } from './output-schema.ts';
 import { RULES } from './rules.ts';
 
-/** The types the parser may return: the operator's active subset, plus `other`. */
-export function parserTypes(active: ReadonlySet<PromotionType>): ReadonlySet<ComponentType> {
-  return new Set<ComponentType>([...active, OTHER_TYPE]);
-}
+/** What each question asks and what each value means (docs/logic-taxonomy.md section 1). */
+const QUESTION_HELP: Readonly<
+  Record<LogicQuestion, { ask: string; values: Record<string, string> }>
+> = {
+  attaches_to: {
+    ask: 'what the offer is attached to',
+    values: {
+      single_bet: 'one bet on one selection',
+      accumulator: 'one bet combining several selections (acca, multiple, express, parlay)',
+      any_bet: 'singles and accumulators alike',
+      bet_builder: 'a same-game multiple built by the customer',
+      selection: 'a market or selection the operator picks',
+      customer_bet: 'a bet the customer chooses to apply the offer to',
+      deposit: 'a deposit',
+      play: 'play over a period (wagering, spins, hands, tickets)',
+      registration: 'signing up',
+      referral: 'bringing in a new customer',
+      free_entry: 'entry that costs nothing',
+    },
+  },
+  earned_when: {
+    ask: 'when the reward is earned',
+    values: {
+      any_result: 'for doing it, whatever the result',
+      bet_wins: 'when the bet wins',
+      bet_loses: 'when the bet loses',
+      match_event: 'when a stated event happens in the match (a lead, a substitute scoring, a 0-0)',
+      rank: 'by place in a ranking',
+      random_in_play: 'at random while playing',
+      random_pick: 'at random when the player spins, opens or picks',
+      draw: 'in a draw at a set time',
+      tasks: 'by completing tasks',
+      level: 'by reaching a loyalty level or points',
+    },
+  },
+  effect: {
+    ask: 'what the player gets',
+    values: {
+      better_odds: 'a higher price on the selection',
+      extra_winnings: 'a percentage added to the winnings',
+      paid_as_winner: 'the bet is settled as a winner',
+      stake_back: 'the stake is returned',
+      share_back: 'a percentage back over a period',
+      deposit_match: 'a percentage of the deposit',
+      reward: 'a separate reward',
+    },
+  },
+  reward_form: {
+    ask: 'the form the reward is paid in',
+    values: {
+      cash: 'cash',
+      bonus: 'bonus money',
+      free_bet: 'free bets (bonus bets)',
+      free_spins: 'free spins',
+      tickets: 'tickets (bingo, draw or tournament)',
+      prize: 'a physical or named prize',
+      points: 'points',
+      mixed: 'one reward paid in several forms',
+    },
+  },
+};
 
 const KIND_HELP: Readonly<Record<FieldKind, string>> = {
   money: 'a number in the page currency, no symbol ("£100" → 100)',
@@ -36,8 +92,7 @@ const KIND_HELP: Readonly<Record<FieldKind, string>> = {
   url: 'an absolute http(s) URL shown on the page',
   date: 'YYYY-MM-DD',
   recurrence: 'one of daily, weekly, monthly, one_time',
-  payout_form:
-    'the form the reward is paid in: cash, bonus (bonus money), free_bet (bonus bets), free_spins, physical (a prize)',
+  payout_form: 'one of cash, bonus, free_bet, free_spins, physical',
   wagering_applies_to:
     'what the wagering multiplier applies to: bonus, deposit_and_bonus, winnings (from spins), none',
   cashback_basis: 'one of net_loss, deposit, stake',
@@ -47,47 +102,40 @@ const KIND_HELP: Readonly<Record<FieldKind, string>> = {
   boost_ladder: 'a list of {legs, boost_percent} rungs',
 };
 
-const fieldList = (names: readonly string[]): string =>
-  names.map((n) => `${n}: ${FIELD_KIND[n as keyof typeof FIELD_KIND]}`).join(', ');
-
-export function buildInstructions(types: ReadonlySet<ComponentType>): string {
-  const promotionTypes = [...types].filter((t): t is PromotionType => t !== OTHER_TYPE).sort();
-  const typeLines = promotionTypes.map((t) => {
-    const own = [...TYPE_FIELD_NAMES[t]].sort();
-    return `- ${t}: ${TYPE_DESCRIPTIONS[t]}. Verticals: ${allowedVerticals(t).join(', ')}. Fields: ${fieldList(own)}`;
-  });
-  if (types.has(OTHER_TYPE)) {
-    typeLines.push(
-      `- ${OTHER_TYPE}: a mechanic none of the types above describes. Verticals: ${VERTICALS.join(', ')}. Fields: unclassified_wording: text (required), choice_group: text`,
-    );
-  }
-  const usedKinds = [
-    ...new Set(
-      [...COMMON_COMPONENT_FIELD_NAMES, ...promotionTypes.flatMap((t) => TYPE_FIELD_NAMES[t])].map(
-        (n) => FIELD_KIND[n],
-      ),
-    ),
-  ].sort();
+export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
+  const questions = LOGIC_QUESTION_NAMES.flatMap((q) => [
+    `- ${q} — ${QUESTION_HELP[q].ask}:`,
+    ...LOGIC_QUESTIONS[q].map((v) => `  - ${v}: ${QUESTION_HELP[q].values[v] ?? v}`),
+  ]);
+  const fields = [...COMPONENT_FIELD_NAMES].sort();
+  const kinds = [...new Set(fields.map((f) => FIELD_KIND[f]))].sort();
 
   return [
-    'You extract competitor gambling promotions into a fixed taxonomy for BetPromoAI.',
+    'You extract competitor gambling promotions for BetPromoAI: for each component you answer',
+    'factual questions about its logic and copy the values the page states.',
     '',
     RULES,
     '',
-    '## Types you may use',
+    '## Questions',
     '',
-    'Only these types exist for this operator. Each type lists its own fields as name: kind.',
+    `Answer each with one listed value, or ${NOT_STATED} when the promotion's text does not say.`,
     '',
-    ...typeLines,
+    ...questions,
     '',
-    '## Fields every type may also carry',
+    '## Verticals',
     '',
-    fieldList(COMMON_COMPONENT_FIELD_NAMES),
+    `Verticals you may use: ${VERTICALS.filter((v) => verticals.has(v)).join(', ')}.`,
+    '',
+    '## Value fields',
+    '',
+    'Any component may carry any of these fields, as name: kind.',
+    '',
+    fields.map((f) => `${f}: ${FIELD_KIND[f]}`).join(', '),
     'levels: list of levels (see above); choice_group: text label "A", "B", …',
     '',
     '## Field kinds',
     '',
-    ...usedKinds.map((k) => `- ${k}: ${KIND_HELP[k]}`),
+    ...kinds.map((k) => `- ${k}: ${KIND_HELP[k]}`),
     '',
     '## Output',
     '',
@@ -98,19 +146,19 @@ export function buildInstructions(types: ReadonlySet<ComponentType>): string {
     '  states — terms_url, min_deposit, currency, new_customers_only (true when only new customers',
     '  qualify, false when the page says existing customers qualify too), country_restrictions,',
     '  starts_on, ends_on — or "{}" when it states none;',
-    '- components: for each, type, vertical, and fields — a JSON object written as text with the',
-    "  stated fields of that component (common fields, the type's own fields, levels,",
-    '  choice_group; for other: unclassified_wording and choice_group), or "{}" when none.',
+    `- components: for each, vertical; the four answers as {value, evidence} (evidence "" with ${NOT_STATED});`,
+    '  and fields — a JSON object written as text with the stated value fields (levels and',
+    '  choice_group included), or "{}" when none.',
     'Inside the fields texts, write values in their kind, leave out every field the page does not',
-    'state, and never repeat type, vertical, name or raw_text.',
+    'state, and never repeat vertical, the answers, name or raw_text.',
   ].join('\n');
 }
 
 /** Identifies the exact instructions and schema a recording was made with. */
-export function instructionsHash(types: ReadonlySet<ComponentType>): string {
+export function instructionsHash(verticals: ReadonlySet<Vertical>): string {
   return createHash('sha256')
-    .update(buildInstructions(types))
+    .update(buildInstructions(verticals))
     .update('\n')
-    .update(JSON.stringify(outputJsonSchema(types)))
+    .update(JSON.stringify(outputJsonSchema(verticals)))
     .digest('hex');
 }
