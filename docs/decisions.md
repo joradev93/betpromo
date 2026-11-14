@@ -193,9 +193,10 @@ names play no part, so that risk is gone. What remains:
 - **A wrong answer to one question** moves a component to the wrong row. Defence: every answer
   carries evidence that must be in the promotion's own text, and the rows are computed by fixed
   code, so an expert reviews four answers and a rule table rather than a label.
-- **List cards that show only a title** have no answers and stay `unclassified`. Defence: the
-  system reads the promotion's own page (S07/S08). On the S03 corpus, about 70% of list-page
-  components are in this state.
+- **List pages carry little or no logic.** A list page only finds promotions (name, presence,
+  link); logic, amounts and terms come only from each promotion's own page (rule 2.4, owner
+  decision 2026-11-15). Defence: every listed promotion's own page is read (S07/S08). On the S03
+  corpus, 124 promotions are listed and 22 have their own page captured so far.
 - **New mechanics** that fit no row land in `no_matching_row` — this replaces the planned
   `other` type. A stream of them tells you which row to add next (a ratified change to
   `docs/logic-taxonomy.md`).

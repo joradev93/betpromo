@@ -161,7 +161,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
   <div class="panel"><h4 class="sh">2 — Boundary disputes between near-neighbour types</h4>
     <p style="font-size:13px;line-height:19px">Welcome bonus with spins or <code>deposit_match_spins</code>? Leaderboard or tournament? Free bet or risk-free bet? The type list forced the model to compress an offer into one word, and the hard cases split differently on every run. <strong>Fixed by rows built from the mechanic only</strong>; reward form, amounts and audience are columns compared inside a row.</p></div>
   <div class="panel"><h4 class="sh">3 — Descriptions are often badly written</h4>
-    <p style="font-size:13px;line-height:19px">When the text does not say something, the honest answer is "not stated". A component with an unstated answer is <code>unclassified</code>, shown with what is known, and the system reads the promotion's own page. Guessing from the title is not allowed.</p></div>
+    <p style="font-size:13px;line-height:19px">When the promotion's own page does not say something, the honest answer is "not stated". A component with an unstated answer is <code>unclassified</code>, shown with what is known. Guessing from the title is not allowed.</p></div>
 </section>
 
 <!-- questions -->
@@ -225,7 +225,9 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
   <div class="panel"><h4 class="sh">Plain meaning, with evidence</h4>
     <p style="font-size:13px;line-height:19px">An answer is allowed when it is the direct meaning of words in the promotion's text, and it carries those words as <strong>evidence</strong> — an exact phrase from the promotion's <code>raw_text</code>. No outside knowledge; no guessing what the page does not say. "Bet £10 get £30" → <code>earned_when = any_result</code>. "50 free spins with your first deposit" → <code>attaches_to = deposit</code>, <code>effect = reward</code>, <code>reward_form = free_spins</code>.</p></div>
   <div class="panel"><h4 class="sh">Names are never evidence</h4>
-    <p style="font-size:13px;line-height:19px">Logic answers come only from the description and the terms. The promotion's name, headline or card title, and category labels ("TOURNAMENT", "CHAMPIONSHIP"), are never evidence. A card that shows only a title has no answers: it is <code>unclassified</code>, and the system reads the promotion's own page.</p></div>
+    <p style="font-size:13px;line-height:19px">Logic answers come only from the description and the terms. The promotion's name or headline, and category labels ("TOURNAMENT", "CHAMPIONSHIP"), are never evidence.</p></div>
+  <div class="panel"><h4 class="sh">List pages only find promotions <span class="b new">2026-11-15</span></h4>
+    <p style="font-size:13px;line-height:19px">A list page or list endpoint is only a way to find promotions. From a card the system keeps the name, its presence (new or removed) and the link to the promotion's own page. Logic answers, amounts and terms come <strong>only</strong> from the promotion's own page — never from a card, even one with a full description.</p></div>
   <div class="panel"><h4 class="sh">One logic per component</h4>
     <p style="font-size:13px;line-height:19px">Two different logics on one page are two components (the ratified boundary rules, <code>docs/component-boundaries.md</code>). A choice between rewards uses <code>choice_group</code>.</p></div>
 </section>
@@ -257,7 +259,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
       <tr><td>18</td><td class="key">Loyalty levels and points</td><td class="f">earned_when = level</td></tr>
       <tr><td>19</td><td class="key">Refer a friend</td><td class="f">attaches_to = referral</td></tr>
       <tr><td>20</td><td class="key">Free-entry games with prizes</td><td class="f">attaches_to = free_entry</td></tr>
-      <tr><td>—</td><td class="key">Not enough information</td><td class="f"><code>unclassified</code> — some answer is unstated; the system needs the promotion's own page</td></tr>
+      <tr><td>—</td><td class="key">Not enough information</td><td class="f"><code>unclassified</code> — some answer is unstated: the promotion's own page does not say</td></tr>
       <tr><td>—</td><td class="key">Logic not in the table yet</td><td class="f"><code>no_matching_row</code> — all four answers stated, no rule matches; a candidate for a new row (a ratified change)</td></tr>
     </tbody>
   </table>
@@ -374,8 +376,8 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
   <div class="shead"><h2>Risks worth naming</h2></div>
   <div class="panel"><h4 class="sh">1 — A wrong answer moves a component to the wrong row</h4>
     <p style="font-size:13px;line-height:19px">Names no longer matter, so the near-neighbour type risk is gone. What remains is a wrong answer to one question. Defences: every answer carries evidence that must be in the promotion's own text, rows are computed by fixed code, and a test corpus measures row accuracy instead of hoping for it.</p></div>
-  <div class="panel"><h4 class="sh">2 — Title-only cards <span class="b new">own pages are mandatory</span></h4>
-    <p style="font-size:13px;line-height:19px">Many list cards show only a title. Names are never evidence, so such a card is <code>unclassified</code> until the system reads the promotion's own page. On the S03 corpus about 70% of list-page components are in this state. Capturing and fetching each promotion's own page is therefore mandatory in S07 and S08 (owner decision, 2026-11-14).</p></div>
+  <div class="panel"><h4 class="sh">2 — List pages carry no logic <span class="b new">own pages are mandatory</span></h4>
+    <p style="font-size:13px;line-height:19px">A list page only finds promotions; their logic is read from each promotion's own page. On the S03 corpus 124 promotions are listed and 22 have their own page captured. Capturing and fetching each promotion's own page is therefore mandatory in S07 and S08 (owner decisions, 2026-11-14 and 2026-11-15).</p></div>
   <div class="panel"><h4 class="sh">3 — Component boundaries need judgement <span class="b new">decided, with a caveat</span></h4>
     <p style="font-size:13px;line-height:19px">The model is settled — one promotion, many components. What remains is where one component ends and the next begins. "100% up to £100 plus 50 spins" is clearly two. "50 spins a day for five days" is one component with a rate, not five. "Deposit £20 for 20 spins or £50 for 60" is one component with tiers, not two. These cases are in the extraction instructions and the test corpus (<code>docs/component-boundaries.md</code>), so the same offer splits the same way on every run.</p></div>
   <div class="panel"><h4 class="sh">4 — The row table will need extending</h4>

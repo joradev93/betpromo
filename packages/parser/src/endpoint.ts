@@ -3,10 +3,9 @@
  * the promotion-level fields deterministically. The responses carry no promotion type, so the
  * model classifies components only; it never overrides a mapped field (S03 design 4.1).
  */
-import type { ParsedPromotion, Vertical } from '@betpromo/domain';
-import { parsePromotion } from '@betpromo/domain';
+import type { ListedPromotion } from '@betpromo/domain';
 import type { ParseReport } from './extract.ts';
-import { extractPromotions } from './extract.ts';
+import { listPromotions } from './extract.ts';
 import type { ModelClient } from './model-client.ts';
 import { reduceHtml } from './reduce.ts';
 
@@ -120,49 +119,49 @@ export function endpointText(items: readonly MappedItem[]): string {
 const nameKey = (name: string): string => name.trim().replace(/\s+/g, ' ').toLowerCase();
 
 export interface EndpointReport extends ParseReport {
-  /** Items the model left out: by the extraction rules, not promotions (guides, features). */
+  /** Items the model left out: by the list rules, not promotions (guides, features). */
   notPromotions: string[];
 }
 
 /**
- * Components from the model, everything else from the mapping. An item the model leaves out is
- * not a promotion (the rules exclude features and guides) and is dropped; a promotion the model
- * names that is not in the response is invented and dropped.
+ * A list endpoint only finds promotions (list-pages design, 2026-11-15). The model reads the mapped
+ * items in list mode and names the promotions; name and link come from the mapping, never from the
+ * model. An item the model leaves out is not a promotion and is dropped; a name the model gives that
+ * is not an item is dropped and reported.
  */
-export async function classifyEndpoint(
+export async function listEndpoint(
   items: readonly MappedItem[],
   deps: {
     readonly client: ModelClient;
-    readonly verticals: ReadonlySet<Vertical>;
     readonly url: string;
     readonly capturedAt: string;
   },
-): Promise<{ promotions: ParsedPromotion[]; report: EndpointReport }> {
+): Promise<{ promotions: ListedPromotion[]; report: EndpointReport }> {
   const text = endpointText(items);
-  const extracted = await extractPromotions(
+  const listed = await listPromotions(
     { text, url: deps.url, capturedAt: deps.capturedAt },
-    { client: deps.client, verticals: deps.verticals },
+    { client: deps.client },
   );
-  const report: EndpointReport = { ...extracted.report, notPromotions: [] };
+  const report: EndpointReport = { ...listed.report, notPromotions: [] };
 
-  const byName = new Map(extracted.promotions.map((p) => [nameKey(p.name), p] as const));
+  const named = new Set(listed.promotions.map((p) => nameKey(p.name)));
   const known = new Set(items.map((i) => nameKey(i.name)));
-  for (const p of extracted.promotions) {
+  for (const p of listed.promotions) {
     if (!known.has(nameKey(p.name))) {
       report.dropped.push({ name: p.name, reasons: ['not in the endpoint response'] });
     }
   }
 
-  const promotions: ParsedPromotion[] = [];
+  const promotions: ListedPromotion[] = [];
   for (const item of items) {
-    const model = byName.get(nameKey(item.name));
-    if (model === undefined) {
+    if (!named.has(nameKey(item.name))) {
       report.notPromotions.push(item.name);
       continue;
     }
-    const { verticals: _derived, ...fromModel } = model;
-    void _derived;
-    promotions.push(parsePromotion({ ...fromModel, ...item }));
+    promotions.push({
+      name: item.name,
+      ...(item.terms_url === undefined ? {} : { url: item.terms_url }),
+    });
   }
   return { promotions, report };
 }

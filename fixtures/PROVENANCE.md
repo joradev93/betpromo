@@ -272,3 +272,39 @@ in the promotion's `raw_text` outside the lines that repeat its name.
   `random_drops`, `stake_back_on_event` 2 each, `missions`, `no_matching_row`, `bet_loss_refund`,
   `signup_reward`, `acca_loss_refund` 1 each. Most list-page cards are now `unclassified` with
   `needs_item_page`: their logic is only on the promotions' own pages.
+
+## Name lines compared by words (2026-11-14, final review) — approved by the owner 2026-11-14 (D8)
+
+The final review found that the name check matched only lines exactly equal to the name, so a
+name line with a marker or punctuation ("FREE Candle Advent Calendar gift!") still counted as
+evidence. Name lines are now compared by their words. One answer was affected:
+
+- `meccabingo.com-2026-11-13`, "FREE Candle Advent Calendar gift": `reward_form = prize` keeps its
+  value; its evidence moves from the name line to the terms ("FREE Advent Calendar Gift", in "will
+  receive a FREE Advent Calendar Gift").
+
+## List pages only find promotions (2026-11-15, G10 amendment) — approved by the owner 2026-11-15 (D8)
+
+A list page or list endpoint is only a way to find promotions; logic, amounts and terms come only
+from each promotion's own page (`docs/superpowers/specs/2026-11-15-list-pages-design.md`). Every
+`expected.json` now states `"page": "list"` or `"page": "item"`.
+
+- The 9 list fixtures (`adjarabet.am-2026-11-13`, `adjarabet.am-2026-11-14`,
+  `daznbet.fr-2026-11-13`, `meccabingo.com-2026-11-13`, `stake.com-2026-11-13`,
+  `totogaming.am-2026-11-13`, `totogaming.am-2026-11-14`, `vbet.am-2026-11-14`,
+  `vbet.com-2026-11-13`) keep `human_count` and one `{ "name" }` per promotion, in page order (124
+  promotions). Removed: 124 `raw_text`, 132 components with 69 logic answers and 76 value fields,
+  and 95 promotion-level fields. Names are unchanged.
+- The 22 item fixtures gain `"page": "item"` and are otherwise unchanged: 32 components, 16 with
+  all four answers, 16 with some answers.
+- Mecca's list cards carried full descriptions; under the rule they are not used. 10 of the 13
+  Mecca promotions have no item page in the corpus yet (S07 human task).
+
+## Evidence made only of name words (2026-11-15, G10 amendment) — approved by the owner 2026-11-15 (D8)
+
+Rule 2.2 now also rejects evidence that consists only of words of the promotion's name. One item
+answer was affected:
+
+- `stake.com-2026-11-13-3`, "LoL Worlds - Odds Boost": `effect = better_odds` keeps its value; its
+  evidence moves from the name words "Odds Boost" to the description ("boosting the favourite’s
+  Map 1 Winner odds by 10%").

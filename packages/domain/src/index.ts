@@ -13,7 +13,7 @@ export type { ComponentFieldName, FieldName } from './fields.ts';
 
 export { LOGIC_QUESTIONS, LOGIC_QUESTION_NAMES } from './logic.ts';
 export type { Answer, LogicAnswers, LogicQuestion, LogicValue } from './logic.ts';
-export { ROWS, ROW_NAMES, needsItemPage, rowOf } from './rows.ts';
+export { ROWS, ROW_NAMES, rowOf } from './rows.ts';
 export type { RowId, RowRule, RuleRowId } from './rows.ts';
 
 export {
@@ -23,5 +23,8 @@ export {
   parsedPromotionInputSchema,
 } from './schema.ts';
 export type { Component, Level, ParsedPromotion } from './schema.ts';
+
+export { listedPromotionSchema, parseListed } from './listed.ts';
+export type { ListedPromotion } from './listed.ts';
 
 export type { PromotionRecord } from './record.ts';

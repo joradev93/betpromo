@@ -108,6 +108,38 @@ describe('gate', () => {
     expect(accepted[0]?.components.map((c) => c.vertical)).toEqual(['multi']);
   });
 
+  it('drops an out-of-scope component the model labelled in its envelope', () => {
+    const { accepted, rejected } = gate([envelope({ vertical: 'sports' })], ctx);
+    expect({ accepted, rejected }).toEqual({ accepted: [], rejected: [] });
+  });
+
+  it('rejects a promotion with no components, saying a title-only card is one component', () => {
+    const { rejected } = gate(
+      [envelope({}, '{}')].map((e) => ({ ...e, components: [] })),
+      ctx,
+    );
+    expect(rejected[0]?.reasons.join(' ')).toMatch(
+      /at least one component.*every answer not_stated/,
+    );
+  });
+
+  it("checks evidence against raw_text in page order, never against the model's order", () => {
+    const page = 'Cash Week\nGet 10% back\non Mondays\non net losses\nCLAIM';
+    const item = {
+      name: 'Cash Week',
+      raw_text: 'Cash Week\non net losses\nGet 10% back',
+      components: [
+        { vertical: 'casino', logic: { effect: { value: 'share_back', evidence: 'losses Get' } } },
+      ],
+    };
+    const strict = gate([item], { verticals: casino, text: page });
+    expect(strict.accepted).toEqual([]);
+    expect(strict.rejected[0]?.reasons.join(' ')).toMatch(/evidence/);
+    const kept = salvage([item], { verticals: casino, text: page });
+    expect(kept.accepted[0]?.raw_text).toBe('Cash Week\nGet 10% back\non net losses');
+    expect(kept.removed.join(' ')).toMatch(/logic\.effect/);
+  });
+
   it('drops a promotion with no component in the active verticals, without a rejection', () => {
     const item = { ...cashback(), components: [{ vertical: 'sports', logic: shareBack }] };
     expect(gate([item], ctx)).toEqual({ accepted: [], rejected: [] });

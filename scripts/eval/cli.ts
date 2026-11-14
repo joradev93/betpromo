@@ -2,11 +2,12 @@
  * Offline scorecard over recorded parser runs (S03 design 4.7). Never calls a model.
  *
  *   pnpm eval:corpus [--set acceptance|sample] [fixtures-dir]
- *       prints the scorecard: page fixtures and endpoint fixtures in separate sections (D9),
- *       recording status (fresh / stale / missing) and recorded cost
+ *       prints the item-page scorecard (logic, values, evidence), the list scorecard (promotions
+ *       found by name — reported, not gated; list-pages design, 2026-11-15), recording status
+ *       (fresh / stale / missing) and recorded cost
  *   pnpm eval:gate
- *       the same for the acceptance set; exits 1 if a frozen threshold is missed or a page
- *       recording is missing or stale
+ *       the same for the acceptance set; exits 1 if a frozen threshold is missed on the item pages,
+ *       the longest list page is truncated, or a page recording is missing or stale
  *
  * A fixture without a recording is scored as an empty answer (the stub), so the scorecard runs
  * end to end before any live run. eval:corpus exits 0 whenever it measured, whatever the score.
@@ -14,13 +15,13 @@
 import { instructionsHash } from '@betpromo/parser';
 import type { Fixture } from './fixtures.ts';
 import { loadFixtures } from './fixtures.ts';
-import { inputHashFor, pageTextOf, verticalsFor } from './live.ts';
+import { inputHashFor, pageTextOf } from './live.ts';
 import type { Recording, RecordingSet } from './recording.ts';
 import { RUNS_ROOT, isStale, readRecording } from './recording.ts';
-import { formatScorecard } from './report.ts';
+import { formatListScorecard, formatScorecard } from './report.ts';
 import { LONGEST_ID } from './sample.ts';
 import type { FixtureScore } from './score.ts';
-import { combine, scoreParserOutput } from './score.ts';
+import { combine, scoreList, scoreParserOutput } from './score.ts';
 import { checkThresholds } from './thresholds.ts';
 
 function arg(name: string): string | undefined {
@@ -40,7 +41,7 @@ if (fixtures.length === 0 && problems.length === 0) {
   process.exit(0);
 }
 
-const fullHash = instructionsHash(verticalsFor());
+const fullHash = instructionsHash();
 type Status = 'fresh' | 'stale' | 'missing';
 const status = new Map<string, Status>();
 const recordings = new Map<string, Recording>();
@@ -53,31 +54,28 @@ for (const f of fixtures) {
   }
 }
 
-const scoreOf = (f: Fixture): FixtureScore =>
-  scoreParserOutput(
-    f.expected.promotions,
-    recordings.get(f.id)?.promotions ?? [],
-    f.id,
-    pageTextOf(f),
-  );
+const output = (f: Fixture): unknown[] => recordings.get(f.id)?.promotions ?? [];
 
 // The sample set covers a few fixtures only: score those, not the rest as empty answers.
 const scored = set === 'sample' ? fixtures.filter((f) => recordings.has(f.id)) : fixtures;
 const pages = scored.filter((f) => f.source === 'page');
-const endpoints = scored.filter((f) => f.source === 'endpoint');
-const pageScores = pages.map((f) => [f.id, scoreOf(f)] as const);
+const itemScores: (readonly [string, FixtureScore])[] = [];
+const listScores = [];
+for (const f of scored) {
+  if (f.expected.page === 'item') {
+    itemScores.push([
+      f.id,
+      scoreParserOutput(f.expected.promotions, output(f), f.id, pageTextOf(f)),
+    ] as const);
+  } else {
+    listScores.push([f.id, scoreList(f.expected.promotions, output(f), f.id)] as const);
+  }
+}
 
 console.log(`recording set: ${set}`);
-console.log(formatScorecard(pageScores, problems));
-if (endpoints.length > 0) {
-  console.log('\n=== endpoint fixtures (separate section, no threshold — D9) ===\n');
-  console.log(
-    formatScorecard(
-      endpoints.map((f) => [f.id, scoreOf(f)] as const),
-      [],
-    ),
-  );
-}
+console.log('=== item pages: logic, values, evidence (gated) ===\n');
+console.log(formatScorecard(itemScores, problems));
+if (listScores.length > 0) console.log(`\n${formatListScorecard(listScores)}`);
 
 const byStatus = (s: Status) => fixtures.filter((f) => status.get(f.id) === s).map((f) => f.id);
 const cost = [...recordings.values()].reduce((sum, r) => sum + r.costUsd, 0);
@@ -91,7 +89,7 @@ console.log(`  recorded cost $${cost.toFixed(4)}`);
 
 if (gateMode) {
   const longest = fixtures.find((f) => f.id === LONGEST_ID);
-  const misses = checkThresholds(combine(pageScores.map(([, s]) => s)), {
+  const misses = checkThresholds(combine(itemScores.map(([, s]) => s)), {
     expected: longest?.expected.promotions.length ?? 0,
     actual: recordings.get(LONGEST_ID)?.promotions.length ?? 0,
   });

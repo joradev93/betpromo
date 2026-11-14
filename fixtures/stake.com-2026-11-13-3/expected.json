@@ -1,5 +1,6 @@
 {
   "human_count": 1,
+  "page": "item",
   "promotions": [
     {
       "name": "LoL Worlds - Odds Boost",
@@ -16,7 +17,7 @@
             },
             "effect": {
               "value": "better_odds",
-              "evidence": "Odds Boost"
+              "evidence": "boosting the favourite’s Map 1 Winner odds by 10%"
             }
           },
           "sport": "League of Legends",

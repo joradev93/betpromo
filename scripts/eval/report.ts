@@ -1,7 +1,7 @@
 import { LOGIC_QUESTION_NAMES } from '@betpromo/domain';
 import type { FixtureProblem } from './fixtures.ts';
-import type { FixtureScore } from './score.ts';
-import { combine } from './score.ts';
+import type { FixtureScore, ListScore } from './score.ts';
+import { combine, combineLists } from './score.ts';
 
 /** A ratio as "n/d  p%". With nothing to measure it is an em-dash, never 0% (CLAUDE.md rule 6). */
 function ratio(n: number, d: number): string {
@@ -33,6 +33,11 @@ export function formatScorecard(
 
   const total = combine(perFixture.map(([, s]) => s));
   lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  '));
+  lines.push(
+    '  rows (reported, not gated)',
+    `    classified     ${ratio(total.classifiedCorrect, total.classifiedExpected)}`,
+    `    unclassified   ${ratio(total.unclassifiedCorrect, total.unclassifiedExpected)}`,
+  );
   lines.push('  answers (reported, not gated)');
   for (const q of LOGIC_QUESTION_NAMES) {
     lines.push(`    ${q.padEnd(14)} ${ratio(total.answersCorrect[q], total.answersExpected[q])}`);
@@ -63,5 +68,26 @@ export function formatScorecard(
   if (problems.length === 0) lines.push('  —');
   for (const p of problems) lines.push(`  ${p.id}: ${p.reason.replace(/\n/g, '\n    ')}`);
 
+  return lines.join('\n');
+}
+
+function listBlock(s: ListScore, indent: string): string[] {
+  return [
+    `${indent}found             ${ratio(s.found, s.expected)}`,
+    `${indent}missing ${s.missing.length}, extra ${s.extra}, invalid ${s.invalid.length}`,
+  ];
+}
+
+/**
+ * List pages and list endpoints only find promotions: they are scored by name, reported and not
+ * gated (list-pages design, 2026-11-15). Logic is scored on item pages only.
+ */
+export function formatListScorecard(perFixture: readonly (readonly [string, ListScore])[]): string {
+  const lines: string[] = ['list pages — promotions found (reported, not gated)', ''];
+  for (const [id, s] of perFixture) lines.push(id, ...listBlock(s, '  '), '');
+  const total = combineLists(perFixture.map(([, s]) => s));
+  lines.push(`total (${perFixture.length} list fixtures)`, ...listBlock(total, '  '));
+  for (const m of total.missing) lines.push(`  missing: ${m}`);
+  for (const e of total.extraNames) lines.push(`  extra: ${e}`);
   return lines.join('\n');
 }

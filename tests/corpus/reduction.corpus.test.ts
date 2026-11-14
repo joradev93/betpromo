@@ -1,6 +1,7 @@
 /**
- * Content reduction keeps every promotion-bearing part of each page (S03 phase test):
- * the name and every raw_text line of every expected promotion survive reduction.
+ * Content reduction keeps every promotion-bearing part of each page (S03 phase test): every
+ * expected name survives reduction, and on an item page every raw_text line too (a list page
+ * holds names only — list-pages design, 2026-11-15).
  */
 import { normaliseSpace, reduceHtml, reductionStats, untraceableLines } from '@betpromo/parser';
 import { describe, expect, it } from 'vitest';
@@ -19,9 +20,11 @@ describe('content reduction on the corpus', () => {
         expect(text.toLowerCase(), `${f.id}: name "${p.name}"`).toContain(
           normaliseSpace(p.name).toLowerCase(),
         );
-        expect(untraceableLines(p.raw_text, reduced), `${f.id}: raw_text of "${p.name}"`).toEqual(
-          [],
-        );
+        if ('raw_text' in p) {
+          expect(untraceableLines(p.raw_text, reduced), `${f.id}: raw_text of "${p.name}"`).toEqual(
+            [],
+          );
+        }
       }
     },
   );

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { LogicAnswers } from './logic.ts';
 import type { RowId } from './rows.ts';
-import { ROWS, ROW_NAMES, needsItemPage, rowOf } from './rows.ts';
+import { ROWS, ROW_NAMES, rowOf } from './rows.ts';
 
 /** An answer with placeholder evidence: rowOf reads only the value. */
 const a = <V extends string>(value: V) => ({ value, evidence: 'e' });
@@ -308,14 +308,6 @@ describe('rowOf', () => {
 
   it('an empty answer set is unclassified', () => {
     expect(rowOf({})).toBe('unclassified');
-  });
-});
-
-describe('needsItemPage', () => {
-  it('is true only for unclassified', () => {
-    expect(needsItemPage('unclassified')).toBe(true);
-    expect(needsItemPage('no_matching_row')).toBe(false);
-    expect(needsItemPage('cashback')).toBe(false);
   });
 });
 

@@ -96,14 +96,27 @@ Ratified: ☑ 2026-11-14 (owner)
 ### 2.2 Names are never evidence
 
 Logic answers come only from the description and the terms: the text that says what the player
-does and what the player gets. The promotion's name, headline or card title, and category labels
+does and what the player gets. The promotion's name or headline, and category labels
 ("TOURNAMENT", "CHAMPIONSHIP"), are never evidence — names differ per market and per site, and the
-logic is what is compared. A card that shows only a title has no answers: it is `unclassified`, and
-the system reads the promotion's own page (decision 8 of the design).
+logic is what is compared. Name lines are recognised by their words (markers, quotes and
+punctuation ignored). Evidence made only of words of the name is not evidence either, even where
+the description repeats the name ("our 90th Minute Payout promotion" states no logic); the evidence
+must be words that say what happens.
 
 Ratified: ☑ 2026-11-14 (owner) — amended the same day by the owner: the first version let a title
 count when its words named the logic ("Acca Boost"); it was replaced because it brought back
-classification by name (acceptance runs 1 and 2, `PROGRESS.md`).
+classification by name (acceptance runs 1 and 2, `PROGRESS.md`). Amended again on 2026-11-15 by
+the owner (final review, option A): evidence made only of name words is rejected.
+
+### 2.4 List pages only find promotions
+
+A list page or list endpoint is only a way to find promotions. From a card the system keeps the
+promotion's name (identity, display), its presence (new or removed) and, where the source gives
+it, the link to the promotion's own page. **Logic answers, amounts and terms come only from the
+promotion's own page.** A card never feeds an answer, even when it carries a full description.
+Every listed promotion's own page is read (S07, S08).
+
+Ratified: ☑ 2026-11-15 (owner) — design `docs/superpowers/specs/2026-11-15-list-pages-design.md`.
 
 ### 2.3 One logic per component
 
@@ -146,7 +159,7 @@ When no rule matches:
 
 | Row id | Name | When |
 |---|---|---|
-| `unclassified` | Not enough information | some answer is unstated; the system needs the promotion's own page |
+| `unclassified` | Not enough information | some answer is unstated: the promotion's own page does not say |
 | `no_matching_row` | Logic not in the table yet | all four answers are stated; a candidate for a new row (a ratified change to this table) |
 
 Amounts, percentages, legs, odds, audience (new or existing customers) and the reward form are
@@ -179,5 +192,9 @@ These replace the S03 type-accuracy and active-subset rows of gate G7
 
 Accuracy per question is reported, not gated. The two new rows are ticked in
 `docs/05-execution-plan.md`.
+
+From 2026-11-15 (rule 2.4) the thresholds above, except truncation, are measured on item pages
+only. List pages and list endpoints are scored by name — promotions found, missing, extra —
+reported, not gated; truncation stays a list-page check.
 
 Ratified: ☑ 2026-11-14 (owner)

@@ -33,6 +33,16 @@ const issuePaths = (input: unknown): string[] => {
   }
 };
 
+const issueMessages = (input: unknown): string[] => {
+  try {
+    parsePromotion(input);
+    return [];
+  } catch (error) {
+    const issues = (error as { issues?: { message: string }[] }).issues ?? [];
+    return issues.map((i) => i.message);
+  }
+};
+
 describe('parsePromotion', () => {
   it('accepts a component with answers, evidence and shared fields', () => {
     const p = parsePromotion(
@@ -89,6 +99,43 @@ describe('parsePromotion', () => {
     expect(
       issuePaths(promotion({ vertical: 'sports', logic: {} }, { raw_text: 'Acca Boost' })),
     ).toEqual([]);
+  });
+
+  it('treats a name line with a marker, quotes or punctuation as the name', () => {
+    const c = accaBoost({
+      logic: { attaches_to: { value: 'accumulator', evidence: 'Acca Boost' } },
+    });
+    for (const line of ['# Acca Boost', 'Acca Boost!', '«Acca Boost»', '- ACCA BOOST -']) {
+      const raw = `${line}\nPlace a bet with 3 legs.`;
+      expect(issuePaths(promotion(c, { raw_text: raw })), line).toContain(
+        'components.0.logic.attaches_to.evidence',
+      );
+    }
+  });
+
+  it('rejects evidence made only of words of the name, even where the description repeats them', () => {
+    const raw = 'Soccer 90th Minute Payout\nWe bring back our 90th Minute Payout promotion today.';
+    for (const evidence of ['90th Minute Payout', 'Minute Payout', 'Payout']) {
+      const c = {
+        vertical: 'sports',
+        logic: { earned_when: { value: 'match_event', evidence } },
+      };
+      const issues = issueMessages(
+        promotion(c, { name: 'Soccer 90th Minute Payout', raw_text: raw }),
+      );
+      expect(issues.join(' '), evidence).toMatch(/only words of the name/);
+    }
+  });
+
+  it('accepts evidence that goes beyond the name words, or contains part of a name word', () => {
+    const raw = 'Soccer 90th Minute Payout\nWe pay out if your team leads at the 90th minute.';
+    for (const evidence of ['leads at the 90th minute', 'pay out']) {
+      const c = { vertical: 'sports', logic: { earned_when: { value: 'match_event', evidence } } };
+      expect(
+        issuePaths(promotion(c, { name: 'Soccer 90th Minute Payout', raw_text: raw })),
+        evidence,
+      ).toEqual([]);
+    }
   });
 
   it('accepts name words that the description repeats', () => {

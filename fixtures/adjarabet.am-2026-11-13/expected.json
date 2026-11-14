@@ -1,55 +1,18 @@
 {
   "human_count": 4,
+  "page": "list",
   "promotions": [
     {
-      "name": "Zeekr 001, 500.000.000֏ & more",
-      "raw_text": "Zeekr 001, 500.000.000֏ & more",
-      "currency": "AMD",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "Zeekr 001, 500.000.000֏ & more"
     },
     {
-      "name": "Weekly share from 2.000.000 AMD",
-      "raw_text": "Weekly share from 2.000.000 AMD",
-      "currency": "AMD",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {},
-          "recurrence": "weekly"
-        }
-      ]
+      "name": "Weekly share from 2.000.000 AMD"
     },
     {
-      "name": "Sportpot",
-      "raw_text": "Sportpot10 Million AMD Prize Pool Throughout the Entire Promotion Period",
-      "currency": "AMD",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {
-            "effect": {
-              "value": "reward",
-              "evidence": "Prize Pool"
-            }
-          },
-          "prize_pool": 10000000
-        }
-      ]
+      "name": "Sportpot"
     },
     {
-      "name": "Turbo Start",
-      "raw_text": "Turbo Start",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "Turbo Start"
     }
   ]
 }

@@ -1,7 +1,7 @@
-import { activeVerticals, rowOf } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { classifyEndpoint, mapEndpoint } from './endpoint.ts';
-import type { ModelClient, ModelReply } from './model-client.ts';
+import { listEndpoint, mapEndpoint } from './endpoint.ts';
+import { listOutputJsonSchema } from './list-mode.ts';
+import type { ModelClient, ModelReply, ModelRequest } from './model-client.ts';
 
 const vbet = {
   data: {
@@ -70,8 +70,7 @@ describe('mapEndpoint', () => {
   });
 });
 
-describe('classifyEndpoint', () => {
-  const verticals = activeVerticals(['sports_betting', 'casino']);
+describe('listEndpoint', () => {
   const usage = { input_tokens: 1, output_tokens: 1 };
   const reply = (promotions: unknown[]): ModelReply => ({
     ok: true,
@@ -79,85 +78,49 @@ describe('classifyEndpoint', () => {
     usage,
     text: JSON.stringify({ promotions }),
   });
-  const client = (r: ModelReply): ModelClient => ({ complete: () => Promise.resolve(r) });
-  const page = { url: 'https://totogaming.am/hy/promotions/all', capturedAt: '2026-11-14' };
+  const page = { url: 'https://www.vbet.am/hy/promotions', capturedAt: '2026-11-14' };
 
-  it('takes components from the model and keeps the mapped fields', async () => {
-    const items = mapEndpoint('totogaming.am', toto);
-    const model = reply([
-      {
-        name: 'ՍԼՈԹ ՄՐՑԱՇԱՐ',
-        raw_text: 'ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր և շահիր',
-        terms_url: 'https://evil.example/elsewhere',
-        components: [
-          { vertical: 'casino', logic: { effect: { value: 'reward', evidence: 'շահիր' } } },
-        ],
+  it('uses list mode only: the model is asked for names, never for logic', async () => {
+    const seen: ModelRequest[] = [];
+    const client: ModelClient = {
+      complete: (req) => {
+        seen.push(req);
+        return Promise.resolve(reply([{ name: '«ՍՊՈՐՏ ՌԻԼ»' }]));
       },
-    ]);
-    const { promotions } = await classifyEndpoint(items, {
-      ...page,
-      client: client(model),
-      verticals,
-    });
-    expect(promotions).toHaveLength(1);
-    expect(promotions[0]?.name).toBe('ՍԼՈԹ ՄՐՑԱՇԱՐ');
-    expect(promotions[0]?.terms_url).toBe('https://totogaming.am/promotion/grandioza');
-    expect(promotions[0]?.raw_text).toBe(items[0]?.raw_text);
-    expect(promotions[0]?.components[0]?.logic.effect?.value).toBe('reward');
+    };
+    await listEndpoint(mapEndpoint('vbet.am', vbet), { ...page, client });
+    expect(seen[0]?.schema).toEqual(listOutputJsonSchema());
   });
 
-  it('keeps a title-only endpoint item as unclassified', async () => {
+  it('keeps the mapped name and link of every item the model names as a promotion', async () => {
     const items = mapEndpoint('vbet.am', vbet);
-    const model = reply([
-      {
-        name: '«ՍՊՈՐՏ ՌԻԼ»',
-        raw_text: '«ՍՊՈՐՏ ՌԻԼ»',
-        components: [{ vertical: 'sports', logic: {} }],
-      },
+    const client: ModelClient = {
+      complete: () => Promise.resolve(reply([{ name: '«ՍՊՈՐՏ ՌԻԼ»' }, { name: 'ԲՈՆՈՒՍ' }])),
+    };
+    const { promotions } = await listEndpoint(items, { ...page, client });
+    expect(promotions).toEqual([
+      { name: '«ՍՊՈՐՏ ՌԻԼ»' },
+      { name: 'ԲՈՆՈՒՍ', url: 'https://www.vbet.am/hy/promotions/x' },
     ]);
-    const { promotions } = await classifyEndpoint(items, {
-      ...page,
-      client: client(model),
-      verticals,
-    });
-    expect(promotions).toHaveLength(1);
-    expect(rowOf(promotions[0]?.components[0]?.logic ?? {})).toBe('unclassified');
   });
 
   it('drops an item the model leaves out as not a promotion, and reports it', async () => {
     const items = mapEndpoint('vbet.am', vbet);
-    const model = reply([
-      {
-        name: '«ՍՊՈՐՏ ՌԻԼ»',
-        raw_text: '«ՍՊՈՐՏ ՌԻԼ»',
-        components: [{ vertical: 'sports', logic: {} }],
-      },
-    ]);
-    const { promotions, report } = await classifyEndpoint(items, {
-      ...page,
-      client: client(model),
-      verticals,
-    });
+    const client: ModelClient = {
+      complete: () => Promise.resolve(reply([{ name: '«ՍՊՈՐՏ ՌԻԼ»' }])),
+    };
+    const { promotions, report } = await listEndpoint(items, { ...page, client });
     expect(promotions.map((p) => p.name)).toEqual(['«ՍՊՈՐՏ ՌԻԼ»']);
-    expect(promotions[0]?.ends_on).toBe('2026-11-27');
     expect(report.notPromotions).toEqual(['ԲՈՆՈՒՍ']);
   });
 
-  it('drops a promotion the model invented that is not in the response', async () => {
+  it('never lets the model add a promotion that is not in the response', async () => {
     const items = mapEndpoint('vbet.am', vbet);
-    const model = reply([
-      {
-        name: 'Made Up',
-        raw_text: 'Made Up',
-        components: [{ vertical: 'sports', logic: {} }],
-      },
-    ]);
-    const { promotions, report } = await classifyEndpoint(items, {
-      ...page,
-      client: client(model),
-      verticals,
-    });
-    expect(promotions).toEqual([]);
+    const client: ModelClient = {
+      complete: () => Promise.resolve(reply([{ name: 'Made Up' }, { name: '«ՍՊՈՐՏ ՌԻԼ»' }])),
+    };
+    const { promotions, report } = await listEndpoint(items, { ...page, client });
+    expect(promotions.map((p) => p.name)).toEqual(['«ՍՊՈՐՏ ՌԻԼ»']);
     expect(report.dropped.map((d) => d.name)).toContain('Made Up');
   });
 });

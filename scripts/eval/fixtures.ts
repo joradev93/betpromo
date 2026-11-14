@@ -11,7 +11,13 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import type { ParsedPromotion } from '@betpromo/domain';
-import { fieldSchema, parsedPromotionInputSchema, parsePromotion } from '@betpromo/domain';
+import type { ListedPromotion } from '@betpromo/domain';
+import {
+  fieldSchema,
+  listedPromotionSchema,
+  parsedPromotionInputSchema,
+  parsePromotion,
+} from '@betpromo/domain';
 import type { Meta } from '@betpromo/capture';
 import { metaSchema } from '@betpromo/capture';
 import { z } from 'zod';
@@ -23,11 +29,24 @@ const NOT_FIXTURES = new Set(['probe', 'parser-runs']);
 
 const FIXTURE_ID = /^[a-z0-9.-]+\.[a-z]{2,}-\d{4}-\d{2}-\d{2}(?:-\d+)?$/;
 
-/** expected.json. human_count is the number of promotions a person counted on the page (D2). */
-export const expectedFileSchema = z.strictObject({
-  human_count: fieldSchema('count'),
-  promotions: z.array(parsedPromotionInputSchema),
-});
+/**
+ * expected.json. human_count is the number of promotions a person counted on the page (D2).
+ * `page` says what the page is (list-pages design, 2026-11-15): an item page (one promotion's own
+ * page) holds full parsed promotions; a list page or list endpoint only finds promotions, so it
+ * holds names only — a card never feeds promotion logic.
+ */
+export const expectedFileSchema = z.discriminatedUnion('page', [
+  z.strictObject({
+    human_count: fieldSchema('count'),
+    page: z.literal('item'),
+    promotions: z.array(parsedPromotionInputSchema),
+  }),
+  z.strictObject({
+    human_count: fieldSchema('count'),
+    page: z.literal('list'),
+    promotions: z.array(listedPromotionSchema),
+  }),
+]);
 
 /** meta.json of an endpoint fixture: the request that produced response.json. */
 export const endpointMetaSchema = z.strictObject({
@@ -39,13 +58,23 @@ export const endpointMetaSchema = z.strictObject({
 });
 export type EndpointMeta = z.infer<typeof endpointMetaSchema>;
 
+/** The ground truth of one fixture: full promotions for an item page, names for a list. */
+export type Expected =
+  | {
+      readonly human_count: number;
+      readonly page: 'item';
+      readonly promotions: readonly ParsedPromotion[];
+    }
+  | {
+      readonly human_count: number;
+      readonly page: 'list';
+      readonly promotions: readonly ListedPromotion[];
+    };
+
 interface FixtureBase {
   readonly id: string;
   readonly dir: string;
-  readonly expected: {
-    readonly human_count: number;
-    readonly promotions: readonly ParsedPromotion[];
-  };
+  readonly expected: Expected;
 }
 
 export interface PageFixture extends FixtureBase {
@@ -118,10 +147,10 @@ function loadOne(id: string, dir: string): Fixture {
   if (missing.length > 0) throw new FixtureError(`missing ${missing.join(', ')}`);
 
   const parsed = validate(expectedFileSchema, readJson(dir, 'expected.json'), 'expected.json');
-  const expected = {
-    human_count: parsed.human_count,
-    promotions: parsed.promotions.map((p) => parsePromotion(p)),
-  };
+  const expected: Expected =
+    parsed.page === 'item'
+      ? { ...parsed, promotions: parsed.promotions.map((p) => parsePromotion(p)) }
+      : parsed;
 
   if (endpoint) {
     return {

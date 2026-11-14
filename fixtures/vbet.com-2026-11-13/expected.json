@@ -1,390 +1,111 @@
 {
   "human_count": 35,
+  "page": "list",
   "promotions": [
     {
-      "name": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE IN MAGIC BOX",
-      "raw_text": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE IN MAGIC BOX",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {},
-          "prize": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE"
-        }
-      ]
+      "name": "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE IN MAGIC BOX"
     },
     {
-      "name": "NEW TIK-TAK | PROMOTION",
-      "raw_text": "NEW TIK-TAK | PROMOTION",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "NEW TIK-TAK | PROMOTION"
     },
     {
-      "name": "CASHBACK RESERVE",
-      "raw_text": "CASHBACK RESERVE",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "CASHBACK RESERVE"
     },
     {
-      "name": "LUCKY BOOST | NEW BONUS IN SPORTS",
-      "raw_text": "LUCKY BOOST | NEW BONUS IN SPORTS",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "LUCKY BOOST | NEW BONUS IN SPORTS"
     },
     {
-      "name": "SPORT REEL",
-      "raw_text": "SPORT REEL",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "SPORT REEL"
     },
     {
-      "name": "\"POWER BANK\" IN SPORTS",
-      "raw_text": "\"POWER BANK\" IN SPORTS",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "\"POWER BANK\" IN SPORTS"
     },
     {
-      "name": "POWER BANK",
-      "raw_text": "POWER BANK",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "POWER BANK"
     },
     {
-      "name": "100% CASINO WELCOME BONUS OF UP TO €250",
-      "raw_text": "100% CASINO WELCOME BONUS OF UP TO €250",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {},
-          "match_percent": 100,
-          "max_bonus": 250
-        }
-      ]
+      "name": "100% CASINO WELCOME BONUS OF UP TO €250"
     },
     {
-      "name": "15% DAILY CASHBACK",
-      "raw_text": "15% DAILY CASHBACK",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {},
-          "cashback_percent": 15,
-          "recurrence": "daily"
-        }
-      ]
+      "name": "15% DAILY CASHBACK"
     },
     {
-      "name": "10% DAILY CASHBACK ON SPORTS - UP TO €100 FREE BET",
-      "raw_text": "10% DAILY CASHBACK ON SPORTS - UP TO €100 FREE BET",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {},
-          "cashback_percent": 10,
-          "max_amount": 100,
-          "recurrence": "daily"
-        }
-      ]
+      "name": "10% DAILY CASHBACK ON SPORTS - UP TO €100 FREE BET"
     },
     {
-      "name": "€6,000,000 PLAY PARADE Random Prize Drops",
-      "raw_text": "€6,000,000 PLAY PARADE Random Prize Drops",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {},
-          "prize_pool": 6000000
-        }
-      ]
+      "name": "€6,000,000 PLAY PARADE Random Prize Drops"
     },
     {
-      "name": "20 + 1 SPINS",
-      "raw_text": "20 + 1 SPINS",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "20 + 1 SPINS"
     },
     {
-      "name": "GET UP TO 100% EXTRA CASH FOR MULTIPLE BETS",
-      "raw_text": "GET UP TO 100% EXTRA CASH FOR MULTIPLE BETS",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "GET UP TO 100% EXTRA CASH FOR MULTIPLE BETS"
     },
     {
-      "name": "UP TO 100% MULTIPLE INSURANCE",
-      "raw_text": "UP TO 100% MULTIPLE INSURANCE",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "UP TO 100% MULTIPLE INSURANCE"
     },
     {
-      "name": "UP TO 100% MONEY BACK ON MULTIPLES",
-      "raw_text": "UP TO 100% MONEY BACK ON MULTIPLES",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "UP TO 100% MONEY BACK ON MULTIPLES"
     },
     {
-      "name": "2 GOALS AHEAD",
-      "raw_text": "2 GOALS AHEAD",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {},
-          "trigger_condition": "2 GOALS AHEAD"
-        }
-      ]
+      "name": "2 GOALS AHEAD"
     },
     {
-      "name": "20 POINTS AHEAD",
-      "raw_text": "20 POINTS AHEAD",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {},
-          "trigger_condition": "20 POINTS AHEAD"
-        }
-      ]
+      "name": "20 POINTS AHEAD"
     },
     {
-      "name": "3 GOALS AHEAD",
-      "raw_text": "3 GOALS AHEAD",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {},
-          "trigger_condition": "3 GOALS AHEAD"
-        }
-      ]
+      "name": "3 GOALS AHEAD"
     },
     {
-      "name": "PROFIT BOOSTER",
-      "raw_text": "PROFIT BOOSTER",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "PROFIT BOOSTER"
     },
     {
-      "name": "SUB-ON | NEW IN SPORTS",
-      "raw_text": "SUB-ON | NEW IN SPORTS",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "SUB-ON | NEW IN SPORTS"
     },
     {
-      "name": "THE LAST BATTLE LOYALTY PROGRAM",
-      "raw_text": "THE LAST BATTLE LOYALTY PROGRAM",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "THE LAST BATTLE LOYALTY PROGRAM"
     },
     {
-      "name": "€5000 WIN SEASON SLOTS TOURNAMENT",
-      "raw_text": "€5000 WIN SEASON SLOTS TOURNAMENT",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {},
-          "prize_pool": 5000
-        }
-      ]
+      "name": "€5000 WIN SEASON SLOTS TOURNAMENT"
     },
     {
-      "name": "DROPS & WINS",
-      "raw_text": "DROPS & WINS",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "DROPS & WINS"
     },
     {
-      "name": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES",
-      "raw_text": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES",
-      "components": [
-        {
-          "vertical": "live_casino",
-          "logic": {},
-          "recurrence": "weekly"
-        }
-      ]
+      "name": "7% WEEKLY CASHBACK LIVE CASINO & TV GAMES"
     },
     {
-      "name": "SPIN GIFTS",
-      "raw_text": "SPIN GIFTS",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "SPIN GIFTS"
     },
     {
-      "name": "€25,000,000 NON-STOP DROPS | RANDOM PRIZE DROPS + TOURNAMENTS",
-      "raw_text": "€25,000,000 NON-STOP DROPS | RANDOM PRIZE DROPS + TOURNAMENTS",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        },
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "€25,000,000 NON-STOP DROPS | RANDOM PRIZE DROPS + TOURNAMENTS"
     },
     {
-      "name": "€1,384,000 | WORLD POKER LEAGUE TOURNAMENT SERIES",
-      "raw_text": "€1,384,000 | WORLD POKER LEAGUE TOURNAMENT SERIES",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "poker",
-          "logic": {},
-          "prize_pool": 1384000
-        }
-      ]
+      "name": "€1,384,000 | WORLD POKER LEAGUE TOURNAMENT SERIES"
     },
     {
-      "name": "€12,000,000 SPINOLEAGUE 2026 | TOURNAMENT LEAGUE",
-      "raw_text": "€12,000,000 SPINOLEAGUE 2026 | TOURNAMENT LEAGUE",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {},
-          "prize_pool": 12000000
-        }
-      ]
+      "name": "€12,000,000 SPINOLEAGUE 2026 | TOURNAMENT LEAGUE"
     },
     {
-      "name": "€5,000,000 GLOBAL LUCKY RUSH LEADERBOARD TOURNAMENT",
-      "raw_text": "€5,000,000 GLOBAL LUCKY RUSH LEADERBOARD TOURNAMENT",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {},
-          "prize_pool": 5000000
-        }
-      ]
+      "name": "€5,000,000 GLOBAL LUCKY RUSH LEADERBOARD TOURNAMENT"
     },
     {
-      "name": "INCREASING BLACKJACKPOT FROM BETCONSTRUCT TO LIVE CASINO",
-      "raw_text": "INCREASING BLACKJACKPOT FROM BETCONSTRUCT TO LIVE CASINO",
-      "components": [
-        {
-          "vertical": "live_casino",
-          "logic": {}
-        }
-      ]
+      "name": "INCREASING BLACKJACKPOT FROM BETCONSTRUCT TO LIVE CASINO"
     },
     {
-      "name": "REFER-A-FRIEND BONUS",
-      "raw_text": "REFER-A-FRIEND BONUS",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "REFER-A-FRIEND BONUS"
     },
     {
-      "name": "€12,500 IN WEEKLY CASH FEST PROMOTION",
-      "raw_text": "€12,500 IN WEEKLY CASH FEST PROMOTION",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {}
-        }
-      ]
+      "name": "€12,500 IN WEEKLY CASH FEST PROMOTION"
     },
     {
-      "name": "BOOSTED ODDS",
-      "raw_text": "BOOSTED ODDS",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "BOOSTED ODDS"
     },
     {
-      "name": "€ 30,000 | MONTHLY DICE | FREEROLL & BUY-IN TOURNAMENTS",
-      "raw_text": "€ 30,000 | MONTHLY DICE | FREEROLL & BUY-IN TOURNAMENTS",
-      "currency": "EUR",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {},
-          "format": "FREEROLL & BUY-IN TOURNAMENTS",
-          "prize_pool": 30000,
-          "recurrence": "monthly"
-        }
-      ]
+      "name": "€ 30,000 | MONTHLY DICE | FREEROLL & BUY-IN TOURNAMENTS"
     },
     {
-      "name": "SPORTS JACKPOT",
-      "raw_text": "SPORTS JACKPOT",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "SPORTS JACKPOT"
     }
   ]
 }

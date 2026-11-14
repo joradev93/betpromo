@@ -1,12 +1,13 @@
 /**
- * The system instructions for one set of active verticals, generated from the domain tables and
- * the ratified rules — never hand-copied, so they cannot drift from the schema. The text is
- * stable for given verticals: it is prompt-cached, and its hash marks recordings made with other
- * instructions as stale. The comparison rows (gate G10) are deliberately not shown: the model
- * answers facts, code computes the row.
+ * The system instructions, generated from the domain tables and the ratified rules — never
+ * hand-copied, so they cannot drift from the schema. The text is the same for every operator: it
+ * is prompt-cached, and its hash marks recordings made with other instructions as stale. Scoping
+ * to the operator's verticals happens after the model, in the gate. Row ids are never shown: the
+ * model answers facts and code computes the row; the "Preferred fields" section names only the
+ * value fields per answer pattern.
  */
 import { createHash } from 'node:crypto';
-import type { FieldKind, LogicQuestion, Vertical } from '@betpromo/domain';
+import type { FieldKind, LogicQuestion } from '@betpromo/domain';
 import {
   COMPONENT_FIELD_NAMES,
   FIELD_KIND,
@@ -16,6 +17,7 @@ import {
   VERTICALS,
 } from '@betpromo/domain';
 import { NOT_STATED, outputJsonSchema } from './output-schema.ts';
+import { buildListInstructions, listOutputJsonSchema } from './list-mode.ts';
 import { RULES } from './rules.ts';
 
 /** What each question asks and what each value means (docs/logic-taxonomy.md section 1). */
@@ -117,7 +119,7 @@ function preferredFields(): string[] {
   });
 }
 
-export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
+export function buildInstructions(): string {
   const questions = LOGIC_QUESTION_NAMES.flatMap((q) => [
     `- ${q} — ${QUESTION_HELP[q].ask}:`,
     ...LOGIC_QUESTIONS[q].map((v) => `  - ${v}: ${QUESTION_HELP[q].values[v] ?? v}`),
@@ -139,7 +141,7 @@ export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
     '',
     '## Verticals',
     '',
-    `Verticals you may use: ${VERTICALS.filter((v) => verticals.has(v)).join(', ')}.`,
+    `Verticals: ${VERTICALS.join(', ')}.`,
     '',
     '## Value fields',
     '',
@@ -174,11 +176,16 @@ export function buildInstructions(verticals: ReadonlySet<Vertical>): string {
   ].join('\n');
 }
 
-/** Identifies the exact instructions and schema a recording was made with. */
-export function instructionsHash(verticals: ReadonlySet<Vertical>): string {
+/** Identifies the exact instructions and schemas (item and list mode) a recording was made with. */
+export function instructionsHash(): string {
   return createHash('sha256')
-    .update(buildInstructions(verticals))
-    .update('\n')
-    .update(JSON.stringify(outputJsonSchema(verticals)))
+    .update(
+      [
+        buildInstructions(),
+        JSON.stringify(outputJsonSchema()),
+        buildListInstructions(),
+        JSON.stringify(listOutputJsonSchema()),
+      ].join('\n'),
+    )
     .digest('hex');
 }

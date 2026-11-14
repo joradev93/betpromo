@@ -34,6 +34,12 @@ export interface FixtureScore {
   fieldsCorrect: number;
   componentsExpected: number;
   rowsCorrect: number;
+  /** Row accuracy split by the expected row (reported, not gated): a rule row ... */
+  classifiedExpected: number;
+  classifiedCorrect: number;
+  /** ... or `unclassified` (the ground truth states too little). */
+  unclassifiedExpected: number;
+  unclassifiedCorrect: number;
   answersExpected: PerQuestion;
   answersCorrect: PerQuestion;
   evidenceTotal: number;
@@ -63,6 +69,10 @@ export function emptyScore(): FixtureScore {
     fieldsCorrect: 0,
     componentsExpected: 0,
     rowsCorrect: 0,
+    classifiedExpected: 0,
+    classifiedCorrect: 0,
+    unclassifiedExpected: 0,
+    unclassifiedCorrect: 0,
     answersExpected: perQuestion(),
     answersCorrect: perQuestion(),
     evidenceTotal: 0,
@@ -165,6 +175,9 @@ function compareComponents(
 
   for (const w of want) {
     s.componentsExpected += 1;
+    const unclassified = w.row === 'unclassified';
+    if (unclassified) s.unclassifiedExpected += 1;
+    else s.classifiedExpected += 1;
     const at = unused.findIndex((u) => u.row === w.row);
     const got = at === -1 ? undefined : unused.splice(at, 1)[0];
     if (got === undefined) {
@@ -172,6 +185,8 @@ function compareComponents(
       continue;
     }
     s.rowsCorrect += 1;
+    if (unclassified) s.unclassifiedCorrect += 1;
+    else s.classifiedCorrect += 1;
     bump(s.confusion, w.row, got.row);
     compareComponent(s, w.c, got.c, `${prefix}components[${got.index}].`);
   }
@@ -254,6 +269,80 @@ export function score(
   return s;
 }
 
+/** A list page or list endpoint: did the parser find every promotion it lists? (reported only) */
+export interface ListScore {
+  expected: number;
+  found: number;
+  extra: number;
+  /** Expected names not returned, as "<fixture>/<name>". */
+  missing: string[];
+  /** Returned names that are not expected, as "<fixture>/<name>". */
+  extraNames: string[];
+  /** Returned entries that are not a named promotion. */
+  invalid: string[];
+}
+
+/**
+ * Scores a list fixture by name only (list-pages design, 2026-11-15): names match like promotion
+ * names (case and spaces ignored), and each expected card is matched at most once, so repeated
+ * cards count.
+ */
+export function scoreList(
+  expected: readonly { readonly name: string }[],
+  actual: unknown,
+  fixtureId: string,
+): ListScore {
+  const s: ListScore = {
+    expected: expected.length,
+    found: 0,
+    extra: 0,
+    missing: [],
+    extraNames: [],
+    invalid: [],
+  };
+  const got: string[] = [];
+  (Array.isArray(actual) ? actual : [actual]).forEach((item: unknown, i) => {
+    const name =
+      typeof item === 'object' && item !== null && 'name' in item && typeof item.name === 'string'
+        ? item.name
+        : undefined;
+    if (name === undefined || name.trim() === '') s.invalid.push(`${fixtureId}/output[${i}]`);
+    else got.push(name);
+  });
+  const unused = got.map((name) => ({ name, key: normaliseName(name) }));
+  for (const want of expected) {
+    const at = unused.findIndex((u) => u.key === normaliseName(want.name));
+    if (at === -1) s.missing.push(`${fixtureId}/${want.name}`);
+    else {
+      unused.splice(at, 1);
+      s.found += 1;
+    }
+  }
+  s.extra = unused.length;
+  s.extraNames = unused.map((u) => `${fixtureId}/${u.name}`);
+  return s;
+}
+
+export function combineLists(scores: readonly ListScore[]): ListScore {
+  const total: ListScore = {
+    expected: 0,
+    found: 0,
+    extra: 0,
+    missing: [],
+    extraNames: [],
+    invalid: [],
+  };
+  for (const s of scores) {
+    total.expected += s.expected;
+    total.found += s.found;
+    total.extra += s.extra;
+    total.missing.push(...s.missing);
+    total.extraNames.push(...s.extraNames);
+    total.invalid.push(...s.invalid);
+  }
+  return total;
+}
+
 export function combine(scores: readonly FixtureScore[]): FixtureScore {
   const total = emptyScore();
   for (const s of scores) {
@@ -261,6 +350,10 @@ export function combine(scores: readonly FixtureScore[]): FixtureScore {
     total.fieldsCorrect += s.fieldsCorrect;
     total.componentsExpected += s.componentsExpected;
     total.rowsCorrect += s.rowsCorrect;
+    total.classifiedExpected += s.classifiedExpected;
+    total.classifiedCorrect += s.classifiedCorrect;
+    total.unclassifiedExpected += s.unclassifiedExpected;
+    total.unclassifiedCorrect += s.unclassifiedCorrect;
     total.evidenceTotal += s.evidenceTotal;
     total.evidenceTraced += s.evidenceTraced;
     total.promotionsExpected += s.promotionsExpected;

@@ -2,11 +2,17 @@
  * Extraction (S03, approach A): one model call per page, validated by the gate, with one repair
  * request when something fails, and chunking when the page is long or the answer was cut off.
  * Model behaviour never throws: a refusal or an API error marks the page as failed.
+ *
+ * Two modes (list-pages design, 2026-11-15): item mode reads one promotion's own page into a
+ * ParsedPromotion (logic answers, values, raw_text); list mode only finds the promotions a list
+ * page lists, by name. A list page never feeds logic.
  */
-import type { ParsedPromotion, Vertical } from '@betpromo/domain';
+import type { ListedPromotion, ParsedPromotion, Vertical } from '@betpromo/domain';
 import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
+import type { GateResultOf } from './gate.ts';
 import { gate, salvage } from './gate.ts';
 import { buildInstructions } from './instructions.ts';
+import { buildListInstructions, listGate, listOutputJsonSchema } from './list-mode.ts';
 import type { ModelClient, ModelReply, Usage } from './model-client.ts';
 import { outputJsonSchema } from './output-schema.ts';
 
@@ -60,10 +66,21 @@ export function userMessage(page: PageInput, text: string): string {
   ].join('\n');
 }
 
-type ChunkOutcome =
-  | { kind: 'done'; promotions: ParsedPromotion[] }
-  | { kind: 'cut' }
-  | { kind: 'failed'; reason: string };
+type ChunkOutcome<T> =
+  { kind: 'done'; promotions: T[] } | { kind: 'cut' } | { kind: 'failed'; reason: string };
+
+/** What differs between item mode and list mode; the call, repair and chunking loop is shared. */
+interface Mode<T> {
+  readonly system: string;
+  readonly schema: Readonly<Record<string, unknown>>;
+  readonly gate: (items: readonly unknown[], text: string) => GateResultOf<T>;
+  /** After a failed repair: keep what can be kept, reporting each removal. */
+  readonly salvage: (
+    items: readonly unknown[],
+    text: string,
+  ) => GateResultOf<T> & { readonly removed: readonly string[] };
+  readonly merge: (lists: readonly (readonly T[])[]) => T[];
+}
 
 function parseItems(text: string): { items: unknown[] } | { error: string } {
   try {
@@ -78,19 +95,18 @@ function parseItems(text: string): { items: unknown[] } | { error: string } {
   }
 }
 
-export async function extractPromotions(
+async function run<T>(
   page: PageInput,
-  deps: ExtractDeps,
-): Promise<{ promotions: ParsedPromotion[]; report: ParseReport }> {
-  const system = buildInstructions(deps.verticals);
-  const schema = outputJsonSchema(deps.verticals);
+  deps: { readonly client: ModelClient; readonly maxChars?: number },
+  mode: Mode<T>,
+): Promise<{ promotions: T[]; report: ParseReport }> {
   const report: ParseReport = { chunks: 0, repairs: 0, dropped: [], salvaged: [], usage: [] };
 
   const call = async (user: string): Promise<ModelReply> => {
     const reply = await deps.client.complete({
-      system,
+      system: mode.system,
       user,
-      schema,
+      schema: mode.schema,
       maxTokens: MAX_OUTPUT_TOKENS,
     });
     if (reply.usage !== undefined) report.usage.push(reply.usage);
@@ -103,7 +119,7 @@ export async function extractPromotions(
     return undefined;
   };
 
-  const extractChunk = async (text: string): Promise<ChunkOutcome> => {
+  const extractChunk = async (text: string): Promise<ChunkOutcome<T>> => {
     const user = userMessage(page, text);
     const first = await call(user);
     const failed = failure(first);
@@ -111,8 +127,7 @@ export async function extractPromotions(
     if (!first.ok || first.stopReason === 'max_tokens') return { kind: 'cut' };
 
     let parsed = parseItems(first.text);
-    const gated =
-      'items' in parsed ? gate(parsed.items, { verticals: deps.verticals, text }) : undefined;
+    const gated = 'items' in parsed ? mode.gate(parsed.items, text) : undefined;
     if (gated !== undefined && gated.rejected.length === 0)
       return { kind: 'done', promotions: gated.accepted };
 
@@ -140,17 +155,14 @@ export async function extractPromotions(
 
     parsed = parseItems(repair.text);
     if ('error' in parsed) return { kind: 'failed', reason: `repair: ${parsed.error}` };
-    const kept = salvage(parsed.items, { verticals: deps.verticals, text });
+    const kept = mode.salvage(parsed.items, text);
     report.salvaged.push(...kept.removed);
     for (const r of kept.rejected) report.dropped.push({ name: r.name, reasons: r.reasons });
     return { kind: 'done', promotions: kept.accepted };
   };
 
-  const extractAll = async (
-    texts: readonly string[],
-    depth: number,
-  ): Promise<ParsedPromotion[][] | string> => {
-    const results: ParsedPromotion[][] = [];
+  const extractAll = async (texts: readonly string[], depth: number): Promise<T[][] | string> => {
+    const results: T[][] = [];
     for (const text of texts) {
       const outcome = await extractChunk(text);
       if (outcome.kind === 'failed') return outcome.reason;
@@ -178,5 +190,34 @@ export async function extractPromotions(
     report.failed = outcome;
     return { promotions: [], report };
   }
-  return { promotions: mergePromotions(outcome), report };
+  return { promotions: mode.merge(outcome), report };
+}
+
+/** Item mode: one promotion's own page into ParsedPromotions (logic answers, values, raw_text). */
+export async function extractPromotions(
+  page: PageInput,
+  deps: ExtractDeps,
+): Promise<{ promotions: ParsedPromotion[]; report: ParseReport }> {
+  const ctx = (text: string) => ({ verticals: deps.verticals, text });
+  return run(page, deps, {
+    system: buildInstructions(),
+    schema: outputJsonSchema(),
+    gate: (items, text) => gate(items, ctx(text)),
+    salvage: (items, text) => salvage(items, ctx(text)),
+    merge: mergePromotions,
+  });
+}
+
+/** List mode: the names of the promotions a list page lists. Never logic, terms or values. */
+export async function listPromotions(
+  page: PageInput,
+  deps: { readonly client: ModelClient; readonly maxChars?: number },
+): Promise<{ promotions: ListedPromotion[]; report: ParseReport }> {
+  return run(page, deps, {
+    system: buildListInstructions(),
+    schema: listOutputJsonSchema(),
+    gate: listGate,
+    salvage: (items, text) => ({ ...listGate(items, text), removed: [] }),
+    merge: (lists) => lists.flat(),
+  });
 }

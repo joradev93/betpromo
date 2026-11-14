@@ -188,19 +188,31 @@ export const componentSchema = z
 const normalise = (text: string): string => text.replace(/\s+/g, ' ').trim();
 
 /**
+ * A line compared by its words only: markers ("# ", "- "), quotes and punctuation removed,
+ * lowercased. "# Acca Boost!" and "«Acca Boost»" are the name line "Acca Boost".
+ */
+const lineKey = (text: string): string =>
+  text
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .toLowerCase();
+
+/**
  * Every stated answer's evidence is a phrase of this promotion's raw_text outside the lines that
- * repeat its name: names are never evidence (gate G10, rule 2.2).
+ * repeat its name (compared by words: markers, quotes and punctuation ignored), and it is more than
+ * words of the name: a description that only repeats the name states no logic. Names are never
+ * evidence (gate G10, rule 2.2).
  */
 function checkEvidence(promotion: Record<string, unknown>, ctx: z.RefinementCtx): void {
   const raw = promotion['raw_text'];
   const name = promotion['name'];
   const components = promotion['components'];
   if (typeof raw !== 'string' || !Array.isArray(components)) return;
-  const nameKey = typeof name === 'string' ? normalise(name).toLowerCase() : undefined;
+  const nameKey = typeof name === 'string' ? lineKey(name) : undefined;
   const text = normalise(
     raw
       .split('\n')
-      .filter((line) => normalise(line).toLowerCase() !== nameKey)
+      .filter((line) => lineKey(line) !== nameKey)
       .join('\n'),
   );
   components.forEach((component: unknown, i) => {
@@ -208,11 +220,19 @@ function checkEvidence(promotion: Record<string, unknown>, ctx: z.RefinementCtx)
     for (const [q, answer] of Object.entries(component['logic'])) {
       if (!isRecord(answer) || typeof answer['evidence'] !== 'string') continue;
       const evidence = normalise(answer['evidence']);
-      if (evidence !== '' && !text.includes(evidence)) {
+      if (evidence === '') continue;
+      const path = ['components', i, 'logic', q, 'evidence'];
+      if (!text.includes(evidence)) {
         ctx.addIssue({
           code: 'custom',
-          path: ['components', i, 'logic', q, 'evidence'],
+          path,
           message: `evidence "${evidence}" is not in this promotion's description (its raw_text without the name; names are never evidence)`,
+        });
+      } else if (nameKey !== undefined && ` ${nameKey} `.includes(` ${lineKey(evidence)} `)) {
+        ctx.addIssue({
+          code: 'custom',
+          path,
+          message: `evidence "${evidence}" is only words of the name; quote the words of the description that state the answer (names are never evidence)`,
         });
       }
     }

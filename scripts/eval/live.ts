@@ -1,17 +1,19 @@
 /**
- * Runs the real parser over fixtures and records the results (S03 design 4.7). Page fixtures go
- * through content reduction and extraction; endpoint fixtures through the domain map and
- * component classification. With `batch`, all fixtures start together so a batching client
- * sends their first requests as one Message Batch.
+ * Runs the real parser over fixtures and records the results (S03 design 4.7). An item page goes
+ * through content reduction and extraction (item mode); a list page through content reduction and
+ * list mode (names only); a list endpoint through the domain map and list mode (list-pages design,
+ * 2026-11-15). With `batch`, all fixtures start together so a batching client sends their first
+ * requests as one Message Batch.
  */
 import type { Vertical } from '@betpromo/domain';
 import type { ModelId } from '@betpromo/domain';
 import { PARSER_MODEL, PRODUCTS, activeVerticals, costUsd } from '@betpromo/domain';
 import type { Effort, ModelClient, ModelReply, ParseReport } from '@betpromo/parser';
 import {
-  classifyEndpoint,
   extractPromotions,
   instructionsHash,
+  listEndpoint,
+  listPromotions,
   mapEndpoint,
   pageTitle,
   endpointText,
@@ -73,18 +75,19 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
   const input = inputOf(f);
 
   let result: { promotions: unknown[]; report: ParseReport };
-  if (f.source === 'page') {
-    result = await extractPromotions(
-      { text: input, url: f.meta.url, capturedAt, title: pageTitle(f.html) },
-      { client, verticals },
-    );
-  } else {
-    result = await classifyEndpoint(mapEndpoint(f.domain, f.json), {
+  if (f.source === 'endpoint') {
+    if (f.expected.page !== 'list') throw new Error(`${f.id}: only list endpoints are supported`);
+    result = await listEndpoint(mapEndpoint(f.domain, f.json), {
       client,
-      verticals,
       url: f.meta.url,
       capturedAt,
     });
+  } else {
+    const page = { text: input, url: f.meta.url, capturedAt, title: pageTitle(f.html) };
+    result =
+      f.expected.page === 'list'
+        ? await listPromotions(page, { client })
+        : await extractPromotions(page, { client, verticals });
   }
 
   const cost = result.report.usage.reduce(
@@ -97,7 +100,7 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
     runKind: opts.runKind,
     model: opts.model ?? PARSER_MODEL,
     effort: opts.effort,
-    instructionsHash: instructionsHash(verticals),
+    instructionsHash: instructionsHash(),
     inputHash: inputHashFor(f),
     createdAt: new Date().toISOString(),
     batch: opts.batch,

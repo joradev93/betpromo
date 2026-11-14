@@ -61,12 +61,15 @@ Evidence behind the decision:
 2. "Deposit match" (a % of the deposit) and "a fixed reward for a deposit" (e.g. 50 free spins) are
    **one row**: "Deposit offer". The difference shows in the columns.
 3. When a list page shows only a title, the system **opens the promotion's own page** to read its
-   logic.
+   logic. *(Superseded 2026-11-15: a list page never feeds logic; every listed promotion's own page
+   is read — `docs/logic-taxonomy.md` rule 2.4, `2026-11-15-list-pages-design.md`.)*
 4. **Answers are the plain meaning of the stated words.** An answer is allowed when it is the
    direct meaning of words on the page ("Bet £10 get £30" → `earned_when = any_result`; "50 free
    spins with your first deposit" → `effect = reward`). No outside knowledge, no guessing what the
    page does not say. A title counts as evidence when its words name the logic ("Acca Boost" →
    `attaches_to = accumulator`, `effect = extra_winnings`); a brand or catchy name does not.
+   *(Superseded 2026-11-14 by the owner: names are never evidence — `docs/logic-taxonomy.md`
+   rule 2.2.)*
 5. **The ground truth is re-drafted in full**: the four answers with evidence, the value fields
    (the shared catalogue allows fields that had no home under the types), and component splits
    where the rows change them. One batch for the owner's approval (D8).
@@ -81,7 +84,9 @@ Evidence behind the decision:
    and asks before going beyond.
 8. **Item pages are not needed before acceptance.** In a list-page fixture, a title-only card's
    expected result is `unclassified` with `needs_item_page`, and the parser giving that is correct.
-   Capturing item pages belongs to S07/S08.
+   Capturing item pages belongs to S07/S08. *(Superseded 2026-11-15: list fixtures hold names only
+   and are scored by name, reported and not gated; logic is scored on item pages only;
+   `needs_item_page` is removed — `2026-11-15-list-pages-design.md`.)*
 
 ## 5. Design
 
@@ -168,6 +173,10 @@ vertical). Extra stated fields are kept but not shown as columns.
 - Active-subset scoping (decision 18) stays: by vertical.
 
 ### 5.5 Following item pages (decision 3)
+
+*Superseded 2026-11-15 (`2026-11-15-list-pages-design.md`): every listed promotion's own page is
+read, and only it gives logic — the card's answers never "win" or combine with it. The text below is
+kept as the record.*
 
 - When a list-page component ends `unclassified` (or with `not_stated` answers) and the card links
   to its own page, capture fetches that page and the parser reads it; the item page's answers win.

@@ -1,146 +1,42 @@
 {
   "human_count": 12,
+  "page": "list",
   "promotions": [
     {
-      "name": "Կապիտան Սփին Totogaming-ում",
-      "raw_text": "Կապիտան Սփին Totogaming-ում\nՄասնակցիր Totogaming-ի «Կապիտան Սփին» պրոմո ակցիային: Գնա թաքնված գանձերի հետևից, բացահայտիր մեծ շահումներն ու փորձիր հաղթել միլիոններ: Սկսիր խաղը հիմա:\nԿազինո",
-      "terms_url": "https://totogaming.am/promo/captainspin",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "Կապիտան Սփին Totogaming-ում"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
-      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://totogaming.am/promotion/grandioza",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
     },
     {
-      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
-      "raw_text": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...\nLive Կազինո",
-      "terms_url": "https://totogaming.am/promotion/prag-vibe",
-      "components": [
-        {
-          "vertical": "live_casino",
-          "logic": {}
-        }
-      ]
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
-      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://www.totogaming.am/promotion/slot-marathon",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
     },
     {
-      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
-      "raw_text": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\nՄիացի՛ր, խաղա՛ և շահիր...\nLive Կազինո",
-      "terms_url": "https://totogaming.am/hy/promotion/live-art",
-      "components": [
-        {
-          "vertical": "live_casino",
-          "logic": {}
-        }
-      ]
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
     },
     {
-      "name": "Բոնուս դեպոզիտից",
-      "raw_text": "Բոնուս դեպոզիտից\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://totogaming.am/hy/sections/promotion/deposit-bonus",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "Բոնուս դեպոզիտից"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
-      "raw_text": "ՍԼՈԹ ՄՐՑԱՇԱՐ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://totogaming.am/sections/promotion/slot-royale",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
     },
     {
-      "name": "Հրավիրիր ընկերոջդ",
-      "raw_text": "Հրավիրիր ընկերոջդ\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://totogaming.am/referafriend/invite",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "Հրավիրիր ընկերոջդ"
     },
     {
-      "name": "Ողջույնի Բոնուս",
-      "raw_text": "Ողջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...\nԿազինո",
-      "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=casino",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {}
-        }
-      ]
+      "name": "Ողջույնի Բոնուս"
     },
     {
-      "name": "Ողջույնի Բոնուս",
-      "raw_text": "Ողջույնի Բոնուս\nՄիացի՛ր, խաղա՛ և շահիր...\nՍպորտ",
-      "terms_url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=sport",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {}
-        }
-      ]
+      "name": "Ողջույնի Բոնուս"
     },
     {
-      "name": "Toto Լիգա",
-      "raw_text": "Toto Լիգա\nԽաղա՛, կուտակի՛ր միավորներ, ստացի՛ր մրցանակներ։\nԲոլորըԿազինոLive ԿազինոՍպորտԽաղերՎիրտուալ ՍպորտԱրագ Խաղեր",
-      "terms_url": "https://totogaming.am/hy/sections/promotion/toto-league",
-      "components": [
-        {
-          "vertical": "multi",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "Խաղա՛"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "ստացի՛ր մրցանակներ"
-            }
-          }
-        }
-      ]
+      "name": "Toto Լիգա"
     },
     {
-      "name": "Վիրտուոզա",
-      "raw_text": "Վիրտուոզա\nՄիացի՛ր, խաղա՛ և շահիր...\nՎիրտուալ Սպորտ",
-      "terms_url": "https://www.totogaming.am/promotion/virtual-boss",
-      "components": [
-        {
-          "vertical": "virtuals",
-          "logic": {}
-        }
-      ]
+      "name": "Վիրտուոզա"
     }
   ]
 }

@@ -1,9 +1,6 @@
-import type { Vertical } from '@betpromo/domain';
-import { LOGIC_QUESTIONS, activeVerticals } from '@betpromo/domain';
+import { LOGIC_QUESTIONS, VERTICALS } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { outputJsonSchema } from './output-schema.ts';
-
-const casinoOnly: ReadonlySet<Vertical> = activeVerticals(['casino']);
 
 type Node = Record<string, unknown>;
 const isNode = (v: unknown): v is Node => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -21,7 +18,7 @@ const componentNode = (schema: Node): Node =>
   ((promotionNode(schema)['properties'] as Node)['components'] as Node)['items'] as Node;
 
 describe('outputJsonSchema', () => {
-  const schema = outputJsonSchema(casinoOnly);
+  const schema = outputJsonSchema();
 
   it('has no optional parameter anywhere (structured outputs allow at most 24)', () => {
     walk(schema, (n) => {
@@ -59,9 +56,9 @@ describe('outputJsonSchema', () => {
     }
   });
 
-  it('limits verticals to the active ones', () => {
+  it('offers every vertical, so an out-of-scope component is labelled honestly (the gate drops it)', () => {
     const props = componentNode(schema)['properties'] as Node;
-    expect((props['vertical'] as Node)['enum']).toEqual(['casino', 'multi']);
+    expect((props['vertical'] as Node)['enum']).toEqual([...VERTICALS]);
   });
 
   it('uses no numeric or length constraints', () => {

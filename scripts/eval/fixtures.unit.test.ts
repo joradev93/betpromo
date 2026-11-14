@@ -12,6 +12,7 @@ const META = {
 
 const EXPECTED = {
   human_count: 1,
+  page: 'item',
   promotions: [
     {
       name: 'Cashback',
@@ -60,6 +61,23 @@ describe('the corpus', () => {
     expect(problems.map((p) => `${p.id}: ${p.reason}`)).toEqual([]);
     expect(fixtures.length).toBe(31);
   });
+
+  it('marks the 9 list pages and list endpoints as lists; the rest are item pages', () => {
+    const lists = loadFixtures()
+      .fixtures.filter((f) => f.expected.page === 'list')
+      .map((f) => f.id);
+    expect(lists).toEqual([
+      'adjarabet.am-2026-11-13',
+      'adjarabet.am-2026-11-14',
+      'daznbet.fr-2026-11-13',
+      'meccabingo.com-2026-11-13',
+      'stake.com-2026-11-13',
+      'totogaming.am-2026-11-13',
+      'totogaming.am-2026-11-14',
+      'vbet.am-2026-11-14',
+      'vbet.com-2026-11-13',
+    ]);
+  });
 });
 
 describe('loadFixtures', () => {
@@ -75,7 +93,10 @@ describe('loadFixtures', () => {
     expect(f?.source === 'page' ? f.html : '').toContain('Cashback');
     expect(f?.meta.url).toBe(META.url);
     expect(f?.expected.human_count).toBe(1);
-    expect(f?.expected.promotions[0]?.verticals).toEqual(['sports']);
+    const expected = f?.expected;
+    expect(expected?.page === 'item' ? expected.promotions[0]?.verticals : undefined).toEqual([
+      'sports',
+    ]);
   });
 
   it('returns nothing and no problems for an empty corpus', () => {
@@ -118,9 +139,29 @@ describe('loadFixtures', () => {
     expect(p?.reason).toContain('min_deposit');
   });
 
+  it('loads a list fixture as names only', () => {
+    const list = { human_count: 2, page: 'list', promotions: [{ name: 'A' }, { name: 'B' }] };
+    writeFixture('vbet.am-2026-11-13', { expected: JSON.stringify(list) });
+    const [f] = loadFixtures(root).fixtures;
+    expect(f?.expected).toEqual(list);
+  });
+
+  it('rejects logic, terms or values on a list fixture: a card never feeds logic', () => {
+    const list = { human_count: 1, page: 'list', promotions: [EXPECTED.promotions[0]] };
+    writeFixture('vbet.am-2026-11-13', { expected: JSON.stringify(list) });
+    expect(loadFixtures(root).problems[0]?.reason).toMatch(/raw_text|components/);
+  });
+
+  it('reports a missing page kind', () => {
+    const { page: _page, ...noKind } = EXPECTED;
+    void _page;
+    writeFixture('vbet.am-2026-11-13', { expected: JSON.stringify(noKind) });
+    expect(loadFixtures(root).problems[0]?.reason).toContain('page');
+  });
+
   it('reports a missing human_count', () => {
     writeFixture('vbet.am-2026-11-13', {
-      expected: JSON.stringify({ promotions: EXPECTED.promotions }),
+      expected: JSON.stringify({ page: 'item', promotions: EXPECTED.promotions }),
     });
     expect(loadFixtures(root).problems[0]?.reason).toContain('human_count');
   });

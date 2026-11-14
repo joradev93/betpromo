@@ -2,7 +2,8 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PARSER_MODEL, PRICES } from '@betpromo/domain';
-import type { ModelClient } from '@betpromo/parser';
+import type { ModelClient, ModelRequest } from '@betpromo/parser';
+import { listOutputJsonSchema } from '@betpromo/parser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageFixture } from './fixtures.ts';
 import type { Recording } from './recording.ts';
@@ -106,7 +107,7 @@ describe('runFixtures', () => {
       captured_at: '2026-11-13T09:00:00.000Z',
       viewport: { width: 1, height: 1 },
     },
-    expected: { human_count: 1, promotions: [] },
+    expected: { human_count: 1, page: 'item', promotions: [] },
   };
   const client: ModelClient = {
     complete: () =>
@@ -141,6 +142,37 @@ describe('runFixtures', () => {
     expect(r?.replies).toHaveLength(1);
     expect(r?.costUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
     expect(r?.batch).toBe(false);
+  });
+
+  it('reads a list fixture in list mode and records names only', async () => {
+    const seen: ModelRequest[] = [];
+    const listClient: ModelClient = {
+      complete: (req) => {
+        seen.push(req);
+        return Promise.resolve({
+          ok: true,
+          stopReason: 'end_turn',
+          usage: { input_tokens: 1, output_tokens: 1 },
+          text: JSON.stringify({ promotions: [{ name: 'Weekly Cashback' }] }),
+        });
+      },
+    };
+    const list: PageFixture = {
+      ...fixture,
+      expected: { human_count: 1, page: 'list', promotions: [{ name: 'Weekly Cashback' }] },
+    };
+    await runFixtures([list], {
+      client: listClient,
+      root,
+      set: 'sample',
+      runKind: 'full',
+      effort: 'medium',
+      batch: false,
+    });
+    expect(seen[0]?.schema).toEqual(listOutputJsonSchema());
+    expect(readRecording(root, 'sample', 'full', list.id)?.promotions).toEqual([
+      { name: 'Weekly Cashback' },
+    ]);
   });
 
   it('halves the recorded cost for a batch run', async () => {

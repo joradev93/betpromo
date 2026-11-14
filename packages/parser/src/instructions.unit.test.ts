@@ -2,11 +2,14 @@ import {
   COMPONENT_FIELD_NAMES,
   LOGIC_QUESTIONS,
   ROWS,
-  activeVerticals,
+  VERTICALS,
   parsePromotion,
 } from '@betpromo/domain';
+import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import { buildInstructions, instructionsHash } from './instructions.ts';
+import { buildListInstructions, listOutputJsonSchema } from './list-mode.ts';
+import { outputJsonSchema } from './output-schema.ts';
 import { BOUNDARY_EXAMPLES, RULES } from './rules.ts';
 
 /** The 43 retired type names (decision 15, superseded by gate G10). */
@@ -51,8 +54,7 @@ const RETIRED_TYPES = [
   'bingo_room_promo',
 ];
 
-const all = activeVerticals(['sports_betting', 'casino', 'live_casino', 'poker', 'bingo']);
-const text = buildInstructions(all);
+const text = buildInstructions();
 
 describe('buildInstructions', () => {
   it('lists every question and value', () => {
@@ -70,6 +72,7 @@ describe('buildInstructions', () => {
     expect(text).toContain('plain meaning');
     expect(text).toContain('never evidence');
     expect(text).not.toContain('A title counts');
+    expect(text).toContain('only repeats the name');
     expect(text).toContain('evidence');
   });
 
@@ -92,15 +95,35 @@ describe('buildInstructions', () => {
     expect(line).not.toContain('min_selections');
   });
 
-  it('offers only the active verticals', () => {
-    const casinoText = buildInstructions(activeVerticals(['casino']));
-    expect(casinoText).toMatch(/Verticals you may use: casino, multi/);
+  it("is for one promotion's own page: list pages and cards never feed logic", () => {
+    expect(text).not.toMatch(/a list page/i);
+    expect(text).not.toContain('each card');
+    expect(text).not.toContain('A card that shows only a title');
+    expect(text).toContain("one promotion's own page");
   });
 
-  it('is byte-identical for the same verticals, so the prompt cache and the hash stay stable', () => {
-    expect(buildInstructions(all)).toBe(text);
-    expect(instructionsHash(all)).toBe(instructionsHash(all));
-    expect(instructionsHash(activeVerticals(['casino']))).not.toBe(instructionsHash(all));
+  it('lists every vertical and asks for the true one; scoping happens after the model', () => {
+    expect(text).toContain(`Verticals: ${VERTICALS.join(', ')}.`);
+    expect(text).not.toContain('Verticals you may use');
+  });
+
+  it('hashes both modes, so a change to the list instructions also marks recordings stale', () => {
+    const expected = createHash('sha256')
+      .update(
+        [
+          buildInstructions(),
+          JSON.stringify(outputJsonSchema()),
+          buildListInstructions(),
+          JSON.stringify(listOutputJsonSchema()),
+        ].join('\n'),
+      )
+      .digest('hex');
+    expect(instructionsHash()).toBe(expected);
+  });
+
+  it('is byte-identical on every call, so the prompt cache and the hash stay stable', () => {
+    expect(buildInstructions()).toBe(text);
+    expect(instructionsHash()).toBe(instructionsHash());
   });
 });
 

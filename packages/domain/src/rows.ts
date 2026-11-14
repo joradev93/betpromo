@@ -183,8 +183,3 @@ export function rowOf(logic: LogicAnswers): RowId {
   const allAnswered = LOGIC_QUESTION_NAMES.every((q) => logic[q] !== undefined);
   return allAnswered ? 'no_matching_row' : 'unclassified';
 }
-
-/** A component whose logic the page does not state needs the promotion's own page. */
-export function needsItemPage(row: RowId): boolean {
-  return row === 'unclassified';
-}

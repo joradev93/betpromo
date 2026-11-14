@@ -5,7 +5,6 @@
  * with "not_stated" when the page does not say; its value fields travel as one JSON object
  * written as text. The validation gate decodes the texts and the domain schema checks every value.
  */
-import type { Vertical } from '@betpromo/domain';
 import { LOGIC_QUESTIONS, LOGIC_QUESTION_NAMES, VERTICALS } from '@betpromo/domain';
 
 type Json = Record<string, unknown>;
@@ -40,7 +39,12 @@ const object = (properties: Json): Json => ({
   additionalProperties: false,
 });
 
-export function outputJsonSchema(verticals: ReadonlySet<Vertical>): Json {
+/**
+ * Every vertical is offered, not only the operator's: a component outside the operator's products
+ * must be labelled honestly so the gate can drop it (CLAUDE.md rule 8). Restricting the enum would
+ * push the model to relabel it as an active vertical or `multi`, and it would leak through.
+ */
+export function outputJsonSchema(): Json {
   const answers = Object.fromEntries(
     LOGIC_QUESTION_NAMES.map((q) => [
       q,
@@ -51,7 +55,7 @@ export function outputJsonSchema(verticals: ReadonlySet<Vertical>): Json {
     ]),
   );
   const component = object({
-    vertical: { type: 'string', enum: VERTICALS.filter((v) => verticals.has(v)) },
+    vertical: { type: 'string', enum: [...VERTICALS] },
     ...answers,
     fields: { type: 'string' },
   });

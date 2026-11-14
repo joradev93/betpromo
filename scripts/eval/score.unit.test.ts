@@ -3,18 +3,19 @@ import { parsePromotion } from '@betpromo/domain';
 import { stubParser } from '@betpromo/parser';
 import { describe, expect, it } from 'vitest';
 import { formatScorecard } from './report.ts';
-import { combine, score, scoreParserOutput } from './score.ts';
+import { formatListScorecard } from './report.ts';
+import { combine, score, scoreList, scoreParserOutput } from './score.ts';
 
 const ans = (value: string, evidence: string) => ({ value, evidence });
 
 const PAGE =
-  'Welcome Package: deposit and get 100% up to £100 + 50 spins on Book of Dead, Starburst. ' +
+  'Welcome Package: deposit and get 100% up to £100 in bonus + 50 spins on Book of Dead, Starburst. ' +
   'Weekly Leaderboard: top 20 win. Monthly Leaderboard: top 10 win. Daily wheel: 2 free tries.';
 
 const welcomePackage = parsePromotion({
   name: 'Welcome Package',
   raw_text:
-    'Welcome Package: deposit and get 100% up to £100 + 50 spins on Book of Dead, Starburst.',
+    'Welcome Package: deposit and get 100% up to £100 in bonus + 50 spins on Book of Dead, Starburst.',
   min_deposit: 20,
   currency: 'GBP',
   components: [
@@ -23,7 +24,7 @@ const welcomePackage = parsePromotion({
       logic: {
         attaches_to: ans('deposit', 'deposit'),
         effect: ans('deposit_match', '100% up to £100'),
-        reward_form: ans('bonus', 'Welcome Package'),
+        reward_form: ans('bonus', 'in bonus'),
       },
       match_percent: 100,
       max_bonus: 100,
@@ -130,6 +131,22 @@ describe('score: components by row', () => {
     expect(s.confusion.get('instant_random_reward')?.get('prize_draw')).toBe(1);
   });
 
+  it('splits row accuracy into classified and unclassified components (reported, not gated)', () => {
+    const titleOnly = parsePromotion({
+      name: 'Mystery',
+      raw_text: 'Mystery',
+      components: [{ vertical: 'casino', logic: {} }],
+    });
+    const silent = withComponents(
+      league,
+      league.components.map((c) => ({ ...c, logic: {} })),
+    );
+    const s = score([league, titleOnly], [silent, titleOnly], 'f', PAGE);
+    expect(s.rowsCorrect).toBe(1);
+    expect([s.classifiedCorrect, s.classifiedExpected]).toEqual([0, 3]);
+    expect([s.unclassifiedCorrect, s.unclassifiedExpected]).toEqual([1, 1]);
+  });
+
   it('records a missing component as row -> (missing)', () => {
     const fewer = withComponents(league, [league.components[0], league.components[1]]);
     const s = score([league], [fewer], 'f', PAGE);
@@ -144,7 +161,7 @@ describe('score: answers and evidence', () => {
         ...welcomePackage.components[0],
         logic: {
           ...welcomePackage.components[0]?.logic,
-          reward_form: ans('cash', 'Welcome Package'),
+          reward_form: ans('cash', 'in bonus'),
         },
       },
       welcomePackage.components[1],
@@ -224,6 +241,9 @@ describe('formatScorecard', () => {
       [{ id: 'bad.com-2026-11-13', reason: 'missing expected.json' }],
     );
     expect(text).toMatch(/row accuracy\s+0\/2\s+0\.0%/);
+    expect(text).toMatch(
+      /rows \(reported, not gated\)\n\s+classified\s+0\/2\s+0\.0%\n\s+unclassified\s+0\/0\s+—/,
+    );
     expect(text).toMatch(/attaches_to\s+0\/2/);
     expect(text).toMatch(/evidence\s+0\/0\s+—/);
     expect(text).toMatch(/deposit_offer\s+->\s+\(missing\)\s+2/);
@@ -234,6 +254,32 @@ describe('formatScorecard', () => {
     const text = formatScorecard([], []);
     expect(text).toMatch(/field accuracy\s+0\/0\s+—/);
     expect(text).not.toContain('0.0%');
+  });
+});
+
+describe('scoreList (list pages only find promotions)', () => {
+  it('matches names case- and space-insensitively, counting repeated cards', () => {
+    const s = scoreList(
+      [{ name: 'Acca Boost' }, { name: 'Free Bet' }, { name: 'Free Bet' }],
+      [{ name: 'acca  boost' }, { name: 'Free Bet' }, { name: 'Made Up' }],
+      'f',
+    );
+    expect(s).toMatchObject({ expected: 3, found: 2, extra: 1 });
+    expect(s.missing).toEqual(['f/Free Bet']);
+    expect(s.extraNames).toEqual(['f/Made Up']);
+  });
+
+  it('records output that is not a named promotion as invalid', () => {
+    const s = scoreList([{ name: 'A' }], [{ name: 'A' }, { title: 'B' }, 'C'], 'f');
+    expect(s.found).toBe(1);
+    expect(s.invalid).toHaveLength(2);
+  });
+
+  it('is printed as reported, not gated', () => {
+    const s = scoreList([{ name: 'A' }, { name: 'B' }], [{ name: 'A' }], 'f');
+    const text = formatListScorecard([['f', s]]);
+    expect(text).toMatch(/reported, not gated/);
+    expect(text).toMatch(/found\s+1\/2\s+50\.0%/);
   });
 });
 

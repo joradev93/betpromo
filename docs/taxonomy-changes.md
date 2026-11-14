@@ -95,3 +95,18 @@ The owner replaced rule 2.2 of `docs/logic-taxonomy.md`: a promotion's name, tit
 label is never evidence for a logic answer; only the description and the terms are. Enforced in
 code: an answer's evidence must appear in the promotion's `raw_text` outside the lines that repeat
 its name.
+
+## 2026-11-15 — list pages only find promotions (G10 amendment, rule 2.4)
+
+The owner ruled that a list page or list endpoint only finds promotions: a card gives the name,
+presence and link, never logic, amounts or terms, which come only from each promotion's own page.
+The parser reads list pages in a names-only list mode; `ListedPromotion` holds what a list gives;
+`needsItemPage` is removed (every listed promotion's page is read). The S03 thresholds apply to
+item pages; list pages are scored by name, reported and not gated. Name lines are now recognised by
+their words (final review). Design: `docs/superpowers/specs/2026-11-15-list-pages-design.md`.
+
+## 2026-11-15 — evidence made only of name words (G10 amendment, rule 2.2)
+
+The owner chose option A from the final review: evidence that consists only of words of the
+promotion's name is rejected, even where the description repeats the name. Enforced in
+`packages/domain/src/schema.ts` and stated in the parser rules.

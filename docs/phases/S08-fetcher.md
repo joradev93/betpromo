@@ -5,9 +5,10 @@
 
 The manifest says where the data is. This phase goes and gets it, on a schedule, with nobody present.
 
-**Changed under G10 (2026-11-14):** fetching each promotion's **own page** is mandatory. A
-promotion read only from its list card usually has no logic answers (names are never evidence,
-`docs/logic-taxonomy.md` § 2.2) and stays `unclassified`. Owner decision, 2026-11-14.
+**Changed under G10 (2026-11-14, 2026-11-15):** fetching each promotion's **own page** is
+mandatory. A list page only finds promotions (name, presence, link); logic, amounts and terms come
+only from the promotion's own page (`docs/logic-taxonomy.md` rule 2.4). Owner decisions,
+2026-11-14 and 2026-11-15.
 
 ## Read first
 - `packages/manifest` — the format
@@ -21,7 +22,7 @@ promotion read only from its list card usually has no logic answers (names are n
 - [ ] **Requests spread over time**, never fired as one burst. A burst measures the rate limiter
 - [ ] Regional egress configuration — see G6. Two of three known targets refuse by IP country, and that is not solvable by fetching better
 - [ ] **Re-read the list page every run.** It is the only way a new promotion becomes visible
-- [ ] **Fetch every promotion's own page** (or its detail endpoint) every run, and parse it together with its card; the item page's answers win over the card's. A promotion whose own page failed to load counts toward an incomplete scan for that resource, never as a change of logic
+- [ ] **Fetch every promotion's own page** (or its detail endpoint) every run and parse it in item mode; the list page is read in list mode for names and presence only. A promotion whose own page failed to load counts toward an incomplete scan for that resource, never as a change of logic
 - [ ] Scan classification: complete or incomplete. Only a complete scan across all active verticals may generate removals
 - [ ] Resource health states: working / stale / needs-browser, and a re-reconnaissance prompt
 - [ ] Vertical scoping honoured — inactive verticals are never fetched
@@ -31,8 +32,8 @@ promotion read only from its list card usually has no logic answers (names are n
 - **integration:** a resource failing at `endpoint` demotes to `browser` and is marked, and the scan continues
 - **integration:** one failed resource does **not** fail the whole scan, and an incomplete scan produces **0 removals**
 - **integration:** a promotion added to the fixture list page appears in the next run
-- **integration:** a title-only card on the fixture list page is followed to its own page and parsed with a row other than `unclassified`
-- **integration:** an item page that fails to load does not turn its promotion's components `unclassified` in the diff; the scan is marked incomplete for that resource
+- **integration:** every promotion on the fixture list page is followed to its own page, and its logic comes from that page only — never from the card
+- **integration:** an item page that fails to load does not change its promotion's logic in the diff; the scan is marked incomplete for that resource
 - **integration:** a deliberately broken manifest marks the resource stale and produces 0 removals
 - **unit:** request spacing — assert on the scheduler, not on wall-clock timing
 - **unit:** `ssr` and `endpoint` resources are fetched with **no browser launched**. Assert the Playwright client is never constructed

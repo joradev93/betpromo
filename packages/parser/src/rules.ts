@@ -64,17 +64,12 @@ const examples = BOUNDARY_EXAMPLES.map(
 
 export const RULES = `## What to extract
 
-You read the text of one competitor promotions page (a list of promotions, or one promotion's own
-page) and return every promotion it offers, in page order.
+You read the text of one promotion's own page on a competitor site and return the promotion the
+page is about. (List pages are read separately and only to find promotions; they never feed what
+you return.)
 
-- A list page: every promotion card counts. Product features, apps, guides, charity appeals and
-  food or drink menus are not promotions, even when they are shown as promotion cards: betting
-  tools (quick bet, bet builder, edit bet, cash out, counter offers, bet sharing), live RTP or game
-  data, how-to guides, apps and bots, affiliate programmes and jackpot game categories. Leave them
-  out. A promotion whose logic the card does not state is still listed, with those answers
-  left as not_stated. Land-based club offers (prizes, gifts) are promotions.
-- An item page: only the promotion the page is about counts. Teaser cards, "other promotions"
-  links and background lists do not.
+- Only the promotion the page is about counts. Teaser cards, "other promotions" links and
+  background lists do not.
 - Hidden content (inactive tabs, closed popups, old templates still in the HTML) is ignored.
 
 ## Never infer
@@ -92,8 +87,7 @@ single-percent field when the rate varies (a level list or ladder holds it if th
   emoji). In this order: the name its terms give "the Promotion" (The "£675K Bingo Blizzard"
   ("the Promotion")…); otherwise the promotion's headline — the title of its block or banner, not
   a section heading such as "Terms" or "Eligibility"; otherwise the page title without the site
-  name, unless that title is generic ("Promotions | Site") or a URL slug ("maxx10"). On a list
-  page, each card's title.
+  name, unless that title is generic ("Promotions | Site") or a URL slug ("maxx10").
 - raw_text: the page's own wording for this promotion, copied verbatim, line by line, in page
   order. You may leave out image lines, button labels and the "#" or "- " markers of the page
   text, but never reword, translate, summarise or reorder. Every value you return must be
@@ -136,11 +130,13 @@ value, or not_stated when the promotion's text does not say.
   free_spins. Never use outside knowledge and never guess what the text does not say.
 - Every answer carries evidence: the exact words of this promotion's raw_text that state it, copied
   verbatim (a word or a short phrase). An answer without such words is not_stated.
-- Names are never evidence: the promotion's name, headline or card title and category labels
-  ("TOURNAMENT", "CHAMPIONSHIP", "Casino") never answer a question, even when their words sound
-  like a mechanic ("Acca Boost", "Cashback Club", "Lucky Wheel"). Answer only from the description
-  and the terms — the text that says what the player does and what the player gets. A card that
-  shows only a title has every answer not_stated.
+- Names are never evidence: the promotion's name or headline and category labels ("TOURNAMENT",
+  "CHAMPIONSHIP", "Casino") never answer a question, even when their words sound like a mechanic
+  ("Acca Boost", "Cashback Club", "Lucky Wheel"). Answer only from the description and the
+  terms — the text that says what the player does and what the player gets. A sentence that
+  only repeats the name ("our 90th Minute Payout promotion") states nothing: quote the words that
+  say what happens, or answer not_stated. A page that states only a name has every answer
+  not_stated.
 - reward_form only when the text states the form the reward is paid in.
 
 ## levels and choice_group
@@ -170,8 +166,9 @@ The vertical comes from what the page itself shows: the promotion's wording, its
 page section or tab it sits in, and the URL path. Knowledge about the operator does not count. No
 signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo" or
 "sports" are signals; a mechanic, a prize or a brand name is not ("TV games" is not a vertical).
-Esports is part of the sportsbook → "sports". Use only the verticals listed under "Verticals you
-may use".
+Esports is part of the sportsbook → "sports". Give every component its true vertical from the
+list under "Verticals", whatever the operator sells; components outside the operator's verticals
+are removed after you answer.
 
 ## Promotion period
 

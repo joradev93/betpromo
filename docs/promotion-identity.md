@@ -68,9 +68,10 @@ old and 2 unmatched new deposit offers — which, if any, are the same offer ren
 
 ### `unclassified` is not a row for matching (G10)
 
-A component is `unclassified` when some logic answer is not stated — typically a list card that
-shows only a title. When the system later reads the promotion's own page, the same component
-gets its real row. That is new information, not a new promotion. So:
+A list page only finds promotions (`docs/logic-taxonomy.md` rule 2.4): a promotion seen only on its
+list has a name and no components yet, and components with rows come from its own page. A
+component is `unclassified` when its own page does not state some logic answer; a later version of
+that page may state it. That is new information, not a new promotion. So:
 
 - in tier 2, a signature that contains `unclassified` is stored in `known_fingerprints` like any
   other, and the new signature is added when the row becomes known;

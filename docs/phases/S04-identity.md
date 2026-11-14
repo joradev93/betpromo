@@ -36,7 +36,8 @@ Identity is **assigned once and carried forward, never recomputed**. A fingerpri
 - **unit:** a rejected pair is never re-queried
 - **unit:** when uncertain, the engine leans to "same, changed" — assert on a constructed borderline pair
 - **unit:** a promotion that was X, became Y, and reverted to X still matches, via `known_fingerprints`
-- **unit:** a component that was `unclassified` (title-only card) and gets a real row once its own page is read keeps its promotion id and is reported as a logic change, not as removed + added
+- **unit:** a component that was `unclassified` and gets a real row when its own page states more keeps its promotion id and is reported as a logic change, not as removed + added
+- **unit:** a promotion seen only on its list page (name, no components yet) and later read from its own page keeps its id
 
 ## Acceptance
 ```

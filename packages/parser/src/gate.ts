@@ -22,10 +22,12 @@ export interface Rejected {
   readonly reasons: readonly string[];
 }
 
-export interface GateResult {
-  readonly accepted: ParsedPromotion[];
+export interface GateResultOf<T> {
+  readonly accepted: T[];
   readonly rejected: Rejected[];
 }
+
+export type GateResult = GateResultOf<ParsedPromotion>;
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -143,14 +145,31 @@ function inScope(
 }
 
 /**
- * The promotion with raw_text in page order, or the raw_text lines that are not on the page.
- * Lines that are all on the page but out of order are sorted, never reworded.
+ * The input with raw_text in page order. Lines that are all on the page but out of order are
+ * sorted (never reworded) BEFORE validation, so evidence is checked against the text as the page
+ * has it, not against the model's order.
  */
-function traceable(promotion: ParsedPromotion, text: string): ParsedPromotion | string[] {
-  const missing = untraceableLines(promotion.raw_text, text);
-  if (missing.length === 0) return promotion;
-  const ordered = inPageOrder(promotion.raw_text, text);
-  return ordered === undefined ? missing : { ...promotion, raw_text: ordered };
+function inOrder(input: unknown, text: string): unknown {
+  if (!isRecord(input) || typeof input['raw_text'] !== 'string') return input;
+  const raw = input['raw_text'];
+  if (untraceableLines(raw, text).length === 0) return input;
+  const ordered = inPageOrder(raw, text);
+  return ordered === undefined ? input : { ...input, raw_text: ordered };
+}
+
+/** The raw_text lines of a validated promotion that are not on the page. */
+const notOnPage = (promotion: ParsedPromotion, text: string): string[] =>
+  untraceableLines(promotion.raw_text, text);
+
+/** A promotion must have a component; a card that states no logic is one with no answers. */
+function noComponents(input: unknown): string | undefined {
+  if (!isRecord(input)) return undefined;
+  const components = input['components'];
+  if (Array.isArray(components) && components.length > 0) return undefined;
+  return (
+    'components is empty: a promotion has at least one component — a card that states no ' +
+    'logic is one component with every answer not_stated'
+  );
 }
 
 const nameOf = (item: unknown): string =>
@@ -170,24 +189,25 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
 
     let promotion: ParsedPromotion;
     try {
-      const input = inScope(toDomainInput(item), ctx.verticals);
+      const decoded = toDomainInput(item);
+      const empty = noComponents(decoded);
+      if (empty !== undefined) return reject([empty]);
+      const input = inScope(decoded, ctx.verticals);
       if (input === undefined) return undefined;
-      promotion = parsePromotion(input);
+      promotion = parsePromotion(inOrder(input, ctx.text));
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       if (!(error instanceof ZodError)) throw error;
       return reject([z.prettifyError(error).replace(/\n/g, ' ')]);
     }
 
-    const reasons: string[] = [];
-    const traced = traceable(promotion, ctx.text);
-    if (Array.isArray(traced)) {
-      reasons.push(
-        `raw_text lines not found on the page: ${traced.map((l) => `"${l}"`).join(', ')}`,
-      );
+    const missing = notOnPage(promotion, ctx.text);
+    if (missing.length > 0) {
+      return reject([
+        `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,
+      ]);
     }
-    if (reasons.length > 0 || Array.isArray(traced)) return reject(reasons);
-    accepted.push(traced);
+    accepted.push(promotion);
     return undefined;
   });
 
@@ -223,7 +243,7 @@ function deleteAt(root: unknown, path: Path): boolean {
 
 /**
  * The last resort after a failed repair: remove only the values the domain rejects (and
- * components of a type outside the active subset), then validate again. Removing never invents
+ * components outside the active verticals), then validate again. Removing never invents
  * a value (CLAUDE.md rule 2), and every removal is reported. A promotion whose raw_text is not on
  * the page is never salvaged.
  */
@@ -241,11 +261,13 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
 
     let input: Record<string, unknown>;
     try {
-      input = structuredClone(toDomainInput(item)) as Record<string, unknown>;
+      input = structuredClone(inOrder(toDomainInput(item), ctx.text)) as Record<string, unknown>;
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       throw error;
     }
+    const empty = noComponents(input);
+    if (empty !== undefined) return reject([empty]);
 
     const scoped = inScope(input, ctx.verticals, (vertical) =>
       removed.push(`${name}: component in vertical ${vertical} (not an active vertical)`),
@@ -256,13 +278,13 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     for (let attempt = 0; attempt < 25; attempt += 1) {
       const result = parsedPromotionGuard(input);
       if (result.ok) {
-        const traced = traceable(result.promotion, ctx.text);
-        if (Array.isArray(traced)) {
+        const missing = notOnPage(result.promotion, ctx.text);
+        if (missing.length > 0) {
           return reject([
-            `raw_text lines not found on the page: ${traced.map((l) => `"${l}"`).join(', ')}`,
+            `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,
           ]);
         }
-        accepted.push(traced);
+        accepted.push(result.promotion);
         return undefined;
       }
       const issue = result.issues[0];
