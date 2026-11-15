@@ -308,3 +308,26 @@ answer was affected:
 - `stake.com-2026-11-13-3`, "LoL Worlds - Odds Boost": `effect = better_odds` keeps its value; its
   evidence moves from the name words "Odds Boost" to the description ("boosting the favourite’s
   Map 1 Winner odds by 10%").
+
+## Same-day capture set (2026-11-14 UTC / 2026-11-15 Armenia time) — AI-drafted, approved by the owner 2026-11-15 (D8)
+
+Captured by Claude in the owner's Chrome, logged out, each site's list page together with its
+promotions' own pages: vbet.am (list + 7), totogaming.am (list + 6), meccabingo.com (list + 7),
+daznbet.fr (list + 3), adjarabet.am (list + 1, item on promos.www.adjarabet.am). Not captured:
+vbet.com (HTTP 403 from Armenian IPs; vbet.am used instead), sport.totogaming.am (no local-network
+permission), stake.com (skipped by the owner). No personal data: only public operator and
+regulator contact addresses and a public Sentry key, as in the earlier captures.
+
+Ground truth drafted by four Claude agents (one per site group) under the same rules (G10 incl.
+rules 2.2 and 2.4, component boundaries, the three reconciliation rules of the logic re-draft),
+checked for schema, names on the page and traceable `raw_text`; every judgement call is in
+`.superpowers/sdd/2026-11-14-logic-classification/draft-notes-*-2026-11-15.md`.
+
+- Lists hold names only. The daznbet list states its card titles only in images, so it lists no
+  name (`human_count` 5), as on 2026-11-13.
+- Item pages with no promotion text: totogaming grandioza and prag-vibe (terms in images only)
+  list no promotion; daznbet BonusBets (an explanation of the bonus currency) and BetEdit (a
+  betting tool) are not promotions.
+- New item components: 43 (corpus: 46 item pages, 75 components, 35 with all four answers).
+- `totogaming.am-2026-11-14-6` (Toto League) has an 81,211-character `raw_text`, ten times the
+  longest so far.

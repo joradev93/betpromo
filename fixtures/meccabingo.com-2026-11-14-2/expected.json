@@ -1,0 +1,58 @@
+{
+  "human_count": 1,
+  "page": "item",
+  "promotions": [
+    {
+      "name": "Kong’s Barrel Blast",
+      "raw_text": "Every day\nKong’s Barrel Blast\nSwing into the jungle, blow open a barrel, and discover what prize awaits.\nWIN:\nCash, Free Spins, Slingo rounds or entries into our £250 weekly cash prize draw, with ten draw winners every week.\nHOW:\nBlast open one of King Kong’s barrels to reveal your prize\nReady to head into the jungle and reveal today's reward?\nTERMS AND CONDITIONS\nThis promotion is open to fully verified and registered players of Mecca Bingo who are aged 18 years or over and can view the promotion in the “Promos” section of their account.\nThe \"Kong’s Barrel Blast\" promotion will be available to play for free between 00:00 – 23:59 every day until further notice.\nPlayers who have never made a deposit will be able to play \"Kong’s Barrel Blast\" a maximum of seven (7) times. After that, they will not be eligible until they make their first deposit.\nNon eligible players who make a successful first deposit will be able to play the following day from 8:00am.\nOverall, Mechanics:\nEach eligible player will receive one (1) free pick per day throughout the promotional period.\nWhen the player makes their pick, their prize will be revealed.\nThe game outcome of \"Kong’s Barrel Blast\" is determined at random.\nPlayers will have a chance to win one (1) of the following prizes daily:\nFree Spins\nSlingo Rounds\nCash\nPrize Draw Ticket\nNo Win\nClaiming a prize:\nOnce won, prizes must be claimed in the Winning Pop-Up message by clicking “ACCEPT”, prizes are then allocated to your account accordingly.\nBy clicking “ACCEPT” you acknowledge and agree that you are accepting the prize in accordance with the terms and conditions.\nAll prize types must be claimed by 23:59 on the same day.\nWe will endeavour to credit all prizes in a timely manner, however if any difficulty occurs, technical or otherwise, prizes will be credited within 72 hours.\nThere is no alternative to the stated or awarded prize, in whole or in part.\nPrize Terms and Conditions:\nFree Spins\nFree Spins are valid on the game listed in the winning message.\nThe number of allocated Free Spins are listed in the winning message.\nFree Spins value is 0.10p per spin.\nTo receive the Free Spins, players must launch the game listed in the winning message.\nPlayers have 24 hours to click “claim” after launching the game.\nAfter clicking \"claim\" players will have three (3) days to use their Free Spins before they expire.\nIf you have an active cash balance all Free Spins will be used before the cash.\nAny funds won using the Free Spins (the “Winnings”) will be credited as cash.\nFree Spins do not guarantee winnings.\nSlingo Rounds\nSlingo Rounds are valid on the game listed in the winning message.\nThe number of allocated Slingo Rounds are listed in the winning message.\nTo receive the Slingo Rounds, players must launch the game listed in the winning message.\nPlayers have 24 hours to click “claim” after launching the game.\nAfter clicking \"claim\" players will have three (3) days to use their Slingo Rounds before they expire.\nIf you have an active cash balance all Slingo Rounds will be used before the cash.\nAny funds won using the Slingo Rounds (the “Winnings”) will be credited as cash.\nSlingo Rounds do not guarantee winnings.\nCash\nCash value is listed in the winning message.\nCash prizes do not have wagering requirement and are playable on all games.\nOnce the prize has been accepted; the cash will be allocated to the winners account accordingly.\nWeekly Prize Draw\nWhen a player wins a Prize Draw Ticket, they will be awarded one (1) Prize Draw Ticket.\nEach Prize Draw Ticket provides one (1) entry into the prize draw.\nThe qualifying period for each weekly Prize Draw runs from Monday (00:00) to Sunday (23:59). Any Prize Draw Tickets awarded during this period will be entered into the Prize Draw taking place the following week.\nPlayers may accumulate Prize Draw Tickets for the prize draw, up to a maximum of seven (7) Tickets per player.\nThe prize draw will take place on the Wednesday of the following week at 1:00pm, with ten (10) cash prize of £25 awarded each week.\nThe prize draw will be conducted at random under appropriate supervision to ensure fairness and integrity.\nThe cash prize will be credited to the winning player’s account within 72 hours of the draw.\nNo Win\nNot all barrel selections result in a prize.\nGeneral Terms and Conditions:\nThe promoter is Rank Interactive (Gibraltar) Limited (referred herein as 'us', 'our' and 'we').\nUnless stated otherwise, any reward is non-exchangeable, non-transferable and no cash alternative is offered.\nOur decision regarding any aspect of the Promotion is final and binding.\nWe accept no responsibility for entries not successfully completed due to a technical fault or malfunction, computer hardware or software failure, satellite, network or server failure of any kind.\nThe Promotion is not available in conjunction with any other offer or promotion on this website.\nShould it be required as part of our normal regulatory obligations, we may at any point before, during or after the Promotion, ask you for a valid proof of identity, such as a passport and/ or proof of address, to verify your identity, age and residency. If, following review of your documents it is identified that you have breached the general terms and conditions of our website(s), you will automatically be excluded from the Promotion and we will forfeit any prizes that have already been allocated or awarded to you, without compensation.\nParticipants whose accounts with us have been closed or suspended or who are found to have multiple accounts when the Promotion has ended will have their prize forfeited.\nPlayers who have been previously advised that they are not entitled to receive bonuses will not be able to participate in this promotion. If a player is able to participate as the result of an error, we will remove any bonus and associated winnings.\nWe may be required to place restrictions on your account as part of our regulatory obligations, which may in turn affect your ability to take part in new promotions or offers. If you have already opted in or is wagering towards completion of a bonus, your ability to complete the bonus will not be affected by these restrictions.\nWe will remove any bonus and associated winnings from a player found to be in breach of these terms and conditions or suspected of fraud.\nWe reserve the right to void, withdraw, cancel, suspend, or amend the Promotion where it becomes necessary to do so. This will be without prejudice to any participant who has already placed a qualifying bet.\nWe will remove bonus funds and associated winnings should gaming patterns indicating promotional abuse be identified. These include but are not limited to, using manipulating game mechanics to circumvent wagering restrictions of bonus funds by switching games during bonus pounds or placing bets to delay the credit of winnings; “stashing” of bonus stage progression prior to completion of wagering; taking advantage of game mechanic flaws; “parking” cash funds in any product vertical or games to complete bonus wagering with minimal risk to cash funds.\nWe will also remove bonus funds and associated winnings should gaming patterns indicating other prohibited practices be identified. This includes using promotional funds in conjunction with other players as part of syndicate play; and colluding with other players.\nThese terms and conditions and the Promotion are governed by English law. If any entrants to the promotion wish to take court proceedings, then they must do this within the courts in England.\nThe Promotion is also subject to our General Terms and Conditions, and all communications subject to our Privacy Policy which can be found here.",
+      "currency": "GBP",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "available to play for free"
+            },
+            "earned_when": {
+              "value": "random_pick",
+              "evidence": "The game outcome of \"Kong’s Barrel Blast\" is determined at random"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Blast open one of King Kong’s barrels to reveal your prize"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "Cash, Free Spins, Slingo rounds"
+            }
+          },
+          "mechanic": "Blast open one of King Kong’s barrels to reveal your prize",
+          "recurrence": "daily"
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "earned_when": {
+              "value": "draw",
+              "evidence": "The prize draw will be conducted at random"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "ten (10) cash prize of £25 awarded each week"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "cash prize of £25"
+            }
+          },
+          "prize_pool": 250,
+          "winners_count": 10,
+          "reward_amount": 25,
+          "recurrence": "weekly",
+          "recurrence_day": "Wednesday"
+        }
+      ]
+    }
+  ]
+}
