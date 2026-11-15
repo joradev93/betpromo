@@ -1,6 +1,9 @@
 import js from '@eslint/js';
 import prettier from 'eslint-config-prettier';
+import nextPlugin from '@next/eslint-plugin-next';
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
+import betpromo from './eslint-rules/index.ts';
 
 /**
  * Tests that are focused or disabled hide failures. AGENTS.md rule 3 forbids them,
@@ -30,6 +33,7 @@ export default tseslint.config(
       'docs/**',
       'fixtures/**',
       '.idea/**',
+      'apps/web/next-env.d.ts',
     ],
   },
   js.configs.recommended,
@@ -55,6 +59,26 @@ export default tseslint.config(
         setTimeout: 'readonly',
       },
     },
+  },
+  {
+    // React hooks rules and Next.js's own rules for the web app (S10a final review).
+    files: ['apps/web/**/*.{ts,tsx}'],
+    ...reactHooks.configs.flat.recommended,
+    plugins: { ...reactHooks.configs.flat.recommended.plugins, '@next/next': nextPlugin },
+    settings: { next: { rootDir: 'apps/web/' } },
+    rules: {
+      ...reactHooks.configs.flat.recommended.rules,
+      ...nextPlugin.configs['core-web-vitals'].rules,
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'error',
+    },
+  },
+  {
+    // Design brief §7a em-dash rule: a missing history never renders as a zero (S10a).
+    files: ['apps/web/src/**/*.{ts,tsx}'],
+    ignores: ['**/*.test.ts', '**/*.test.tsx'],
+    plugins: { betpromo },
+    rules: { 'betpromo/no-zero-fallback': 'error' },
   },
   {
     files: ['**/*.test.ts', '**/*.test.tsx', '**/*.spec.ts', 'e2e/**/*.ts'],

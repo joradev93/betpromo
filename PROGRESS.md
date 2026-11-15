@@ -173,3 +173,43 @@ Notes:
 - Run 1 recordings are kept in `fixtures/parser-runs/archive/opus-5-5-logic-run1/`. The two runs give the same rows for 140 of 146 promotions (96%): Opus is stable.
 - In 13 promotions both runs agree with each other and differ from the ground truth. They are thin cards and boundary cases where the ratified rules allow two readings (a title that names a mechanic, "insurance", "wheel", a freeroll plus buy-in split) or where the drafts are inconsistent across sites (Drops & Wins). They are the first candidates for a rules clarification and a ground-truth correction batch (owner, D8).
 To unblock (owner): decide the 13 stable disagreements (rule or ground truth), then budget for the third and last acceptance attempt.
+
+## S03 — Parser and taxonomy (note, still blocked) — 2026-11-15
+Status: blocked (strike 2 of 3; owner rewriting the ground truth)
+Since run 2: list pages only find promotions (G10 rule 2.4, list mode); evidence made only of name words is rejected (rule 2.2, option A); 29 same-day fixtures captured and approved (D8; corpus 60: 46 item pages, 14 lists); the parser returns `raw_lines` and code builds `raw_text` (`docs/superpowers/specs/2026-11-15-raw-text-line-ranges-design.md`).
+Proxy run (no API balance): `pnpm parse:agent` answers each model call with a Claude Code subagent; recording set `agent`. Item row 94.7% (71/75), field 81.5%, invented 163, raw_text and evidence 100%; lists 176/178. Not the acceptance and not strike 3.
+To unblock (owner): finish the expected.json review; then an acceptance run (API budget) or a decision on the proxy.
+
+## S10a — Design system and honesty primitives — 2026-11-15 22:44
+Status: done
+Acceptance: `pnpm verify:s10a` → PASS (typecheck, lint with `betpromo/no-zero-fallback`, format, browsers, unit, e2e 8/8)
+Regression: `pnpm verify` → PASS (S00, S01, S02, S10a)
+Built: Next.js 16 app in `apps/web` — §5 tokens as the only colour source (Tailwind default palette, shadows and blurs off; radii 4/6/8); shadcn/ui button, dialog and command re-tokenised; layout shell (top bar 48, sidebar 240↔56, sub-header banner, desktop-only gate at 1280, ⌘K/Ctrl+K palette, skeletons); the six §7a primitives (`HistoricValue`, `NotAssessedRow`, `AbsentVertical`, `ProvisionalMatch`, `DestructiveConfirm`, `SoonBadge`); review route `/primitives`.
+Tests: 179 unit (components, ESLint rule, guards: design audit, colour roles, one implementation per convention, spinner, vertical/status separation), 8 e2e
+Notes:
+- Jumped the queue under the S10a exception while S03 waits on the owner.
+- Plan `docs/superpowers/plans/2026-11-15-s10a-design-system.md`; rulings and the final review (Opus, with fixes: 5 fixed test-first, minors deferred) in the plan's ledger.
+- No shadows anywhere (CLAUDE.md outranks the brief's popover shadow). Fonts are local (no network at build).
+Open questions:
+- Colour for the `virtuals` vertical (neutral like `multi` for now).
+- The brief's 1px accent/40 focus outline is about 2.5:1 contrast; WCAG 1.4.11 asks 3:1.
+
+## S10a — follow-up after owner review — 2026-11-15
+Status: done (still)
+Acceptance: `pnpm verify:s10a` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S10a)
+Changed:
+- Focus outline stronger than the brief's accent/40 (owner decision): accent at 60%, at least 3:1 on every surface (WCAG 1.4.11), in `@layer base`; removing the outline is banned.
+- Below 1280px the app is unmounted after hydration, so nothing in it runs.
+- Sub-header banner: dismissal in a session cookie read by the server (no flash on reload), a labelled region, served from the `@banner` parallel route of the app layout.
+- Sidebar toggle states, single "Not assessed" for screen readers, hover states on the project link and account button.
+- ESLint: React hooks and Next.js rules for `apps/web`.
+- `virtuals` stays neutral (owner).
+Tests: unit 670 in total, e2e 9
+Notes: the brief (§9) still says accent/40; the code follows the owner's decision. The brief is locked, so the text was not changed.
+
+## S10a — second follow-up (all review minors) — 2026-11-15
+Status: done (still)
+Acceptance: `pnpm verify:s10a` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S10a)
+Changed: design audit also catches inline styles, non-px radii, named colours, JavaScript files and weights outside 400/500/600; the honesty guard decodes HTML entities; Inter loads latin-ext, cyrillic and greek faces only when the page uses them; the palette shortcut reads "Ctrl K" off macOS; the dialog's initial focus is driven by `data-initial-focus`; one import style with a guard; the web typecheck generates Next route types first; local `.claude` files are ignored.
+Spec: `docs/design-brief.md` §9 updated by the owner — focus outline `accent/60` (at least 3:1), never removed.
+Tests: unit 706 in total, e2e 11

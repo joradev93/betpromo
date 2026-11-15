@@ -1,0 +1,56 @@
+/*
+ * Design tokens — docs/design-brief.md §5, verbatim. The only file under apps/web/src that may
+ * hold a colour literal (S10a; tests/guards/ui-design-audit.unit.test.ts).
+ */
+:root {
+  /* Surfaces */
+  --bg-base: #0A0A0B;
+  --bg-surface: #111113;
+  --bg-elevated: #18181B;
+  --bg-overlay: #1F1F23;
+
+  /* Borders */
+  --border-subtle: rgba(255,255,255,0.06);
+  --border-default: rgba(255,255,255,0.10);
+  --border-strong: rgba(255,255,255,0.16);
+
+  /* Text */
+  --text-primary: #F4F4F5;
+  --text-secondary: #A1A1AA;
+  --text-tertiary: #71717A;
+  --text-disabled: #52525B;
+
+  /* Accent — used sparingly */
+  --accent-primary: #3DD68C;
+  --accent-primary-hover: #34C478;
+  --accent-primary-muted: rgba(61,214,140,0.12);
+
+  /* Semantic (status only — never a vertical) */
+  --success: #3DD68C;
+  --warning: #F5A524;
+  --danger: #F43F5E;
+  --info: #3B82F6;
+
+  /* Vertical colours (verticals only — never status). cross/multi and virtuals are neutral. */
+  --vertical-sports: #3DD68C;
+  --vertical-casino: #A78BFA;
+  --vertical-live-casino: #22D3EE;
+  --vertical-poker: #F5A524;
+  --vertical-bingo: #F43F5E;
+
+  /* Focus outline: accent at 60%, stronger than the brief's accent/40 (about 2.5:1) so it
+     reaches WCAG 1.4.11's 3:1 on every surface (owner, 2026-11-15; design brief §9). */
+  --focus-outline: rgba(61,214,140,0.6);
+
+  /* Named in the brief §7 but not tokenised in §5 (plan ruling R4). */
+  --on-accent: #000000; /* primary button text, "text-black" */
+  --backdrop: rgba(0,0,0,0.6); /* modal backdrop, "bg-black/60" */
+}
+
+/* Radii — §5. Nothing above 8px exists. */
+@theme {
+  --radius-*: initial;
+  --radius-sm: 4px; /* buttons, inputs, badges, most things */
+  --radius-md: 6px; /* cards, panels */
+  --radius-lg: 8px; /* modals only */
+}

@@ -14,7 +14,15 @@ export default defineConfig({
   forbidOnly: true,
   fullyParallel: true,
   reporter: 'list',
+  // The web app, built and served as in production (apps/web). Next telemetry is off.
+  webServer: {
+    command: 'pnpm --filter @betpromo/web build && pnpm --filter @betpromo/web start',
+    url: 'http://localhost:3100/primitives',
+    reuseExistingServer: false,
+    timeout: 240_000,
+  },
   use: {
+    baseURL: 'http://localhost:3100',
     viewport: { width: 1280, height: 800 },
     colorScheme: 'dark',
   },

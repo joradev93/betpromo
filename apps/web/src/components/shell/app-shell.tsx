@@ -1,0 +1,65 @@
+'use client';
+
+import { usePathname } from 'next/navigation';
+import { type ReactNode, useEffect, useState } from 'react';
+import { CommandPalette } from './command-palette.tsx';
+import { Sidebar } from './sidebar.tsx';
+import { TopBar } from './top-bar.tsx';
+
+/**
+ * The app layout (design brief §6): top bar 48, the sub-header banner slot beneath it, the
+ * sidebar 240 collapsing to 56, content max-width 1440. ⌘K (Ctrl+K off macOS) opens the command
+ * palette; Esc closes any overlay (Radix). DOM order gives the tab order: top bar, banner,
+ * sidebar, content.
+ */
+export function AppShell({
+  projectName,
+  avatarInitials,
+  unread = false,
+  banner,
+  children,
+}: {
+  readonly projectName: string;
+  readonly avatarInitials: string;
+  readonly unread?: boolean;
+  readonly banner?: ReactNode;
+  readonly children: ReactNode;
+}) {
+  const pathname = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  const [paletteOpen, setPaletteOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setPaletteOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  return (
+    <div className="flex h-screen flex-col bg-canvas">
+      <TopBar
+        projectName={projectName}
+        avatarInitials={avatarInitials}
+        unread={unread}
+        onOpenPalette={() => setPaletteOpen(true)}
+      />
+      {banner}
+      <div className="flex min-h-0 flex-1">
+        <Sidebar
+          collapsed={collapsed}
+          activeHref={pathname}
+          onToggle={() => setCollapsed((c) => !c)}
+        />
+        <main className="min-w-0 flex-1 overflow-y-auto">
+          <div className="mx-auto max-w-[1440px] px-6 py-6">{children}</div>
+        </main>
+      </div>
+      <CommandPalette open={paletteOpen} onOpenChange={setPaletteOpen} />
+    </div>
+  );
+}

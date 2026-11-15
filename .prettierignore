@@ -11,3 +11,6 @@ pnpm-lock.yaml
 
 # Local agent workspaces (ledgers, subagent request/reply exchange); git-ignored scratch.
 .superpowers/
+
+# Design tokens are copied verbatim from docs/design-brief.md §5 (S10a); keep them byte-for-byte.
+apps/web/src/styles/tokens.css

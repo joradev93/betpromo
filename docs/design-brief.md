@@ -299,9 +299,14 @@ at the time. Check every promise against the V1 Specification.
 
 150ms ease-out hover, 200ms drawers and modals. No bounce, no spring. Every interactive
 element has a hover state — ~4% lightness shift or a border step. Focus is visible but not
-ringed: border colour change plus a 1px offset outline in `accent/40`. Skeletons over
-spinners. Empty states are copy plus one action, no illustration, no icon over 20px. ⌘K opens
-the command palette, Esc closes any overlay, tab order is logical.
+ringed: border colour change plus a 1px offset outline in `accent/60` (token `--focus-outline`),
+which keeps at least 3:1 contrast against every surface (WCAG 1.4.11). Never remove the outline
+(`outline-none`) without this replacement. Skeletons over spinners. Empty states are copy plus
+one action, no illustration, no icon over 20px. ⌘K (Ctrl K off macOS) opens the command palette,
+Esc closes any overlay, tab order is logical.
+
+> Changed 15 November 2026 by the owner: the outline was `accent/40`, about 2.5:1 against
+> `--bg-base` — below the WCAG 3:1 minimum for a focus indicator.
 
 ## 10. Accessibility
 

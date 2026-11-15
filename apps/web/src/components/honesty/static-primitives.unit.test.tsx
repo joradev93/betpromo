@@ -1,0 +1,75 @@
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { AbsentVertical } from './absent-vertical.tsx';
+import { NotAssessedRow } from './not-assessed-row.tsx';
+import { SoonBadge } from './soon-badge.tsx';
+
+const text = (html: string): string => html.replace(/<[^>]+>/g, '');
+
+/** Design brief §7a "Not assessed ≠ passed (30)". */
+describe('NotAssessedRow', () => {
+  const html = renderToStaticMarkup(
+    <NotAssessedRow subject="Curaçao" reason="rules not yet covered" />,
+  );
+
+  it('says "Not assessed" explicitly, with the subject and the reason', () => {
+    expect(text(html)).toContain('Not assessed');
+    expect(text(html)).toContain('Curaçao');
+    expect(text(html)).toContain('rules not yet covered');
+  });
+
+  it('says "Not assessed" once, also to screen readers (the dot is decorative here)', () => {
+    expect(html.match(/Not assessed/g)).toHaveLength(1);
+  });
+
+  it('shows a grey neutral dot, never a green tick', () => {
+    expect(html).toMatch(/data-status="neutral"/);
+    expect(html).not.toMatch(/success/);
+    expect(html).not.toMatch(/lucide-check|lucide-circle-check/);
+  });
+});
+
+/** Design brief §7a "Absent ≠ not offered (19)". */
+describe('AbsentVertical', () => {
+  it.each([
+    ['casino', 'no casino'],
+    ['live_casino', 'no live casino'],
+    ['sports', 'no sports'],
+  ] as const)('%s reads "%s" in a small tertiary label', (vertical, label) => {
+    const html = renderToStaticMarkup(<AbsentVertical vertical={vertical} />);
+    expect(text(html)).toBe(label);
+    expect(html).toMatch(/text-xs/);
+    expect(html).toMatch(/text-tertiary/);
+  });
+
+  it('is never an empty circle', () => {
+    const html = renderToStaticMarkup(<AbsentVertical vertical="poker" />);
+    expect(text(html)).not.toMatch(/[○◯]/);
+    expect(html).not.toMatch(/lucide-circle/);
+  });
+});
+
+/** Design brief §7a "Unavailable features are visible, not hidden (33)". */
+describe('SoonBadge', () => {
+  const html = renderToStaticMarkup(<SoonBadge>Open Jira ticket</SoonBadge>);
+
+  it('keeps the option in position at 40% opacity, disabled, with a "soon" badge', () => {
+    expect(text(html)).toContain('Open Jira ticket');
+    expect(text(html)).toContain('soon');
+    expect(html).toMatch(/opacity-40/);
+    expect(html).toMatch(/aria-disabled="true"/);
+  });
+
+  it('makes the wrapped option inert, so it cannot be focused or clicked', () => {
+    const withButton = renderToStaticMarkup(
+      <SoonBadge>
+        <button type="button">Send webhook</button>
+      </SoonBadge>,
+    );
+    expect(withButton).toMatch(/<span[^>]*\binert=""[^>]*>\s*<button/);
+  });
+
+  it('gives no date', () => {
+    expect(text(html)).not.toMatch(/\d/);
+  });
+});

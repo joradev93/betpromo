@@ -1,0 +1,89 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import './tokens.css';
+
+/*
+ * Tailwind theme generated from the tokens. The default palette, shadows and blurs are switched
+ * off, so a class that is not built from a token does not exist (design brief §5, §12;
+ * CLAUDE.md "no shadows, no backdrop-blur").
+ */
+@theme inline {
+  --color-*: initial;
+  --shadow-*: initial;
+  --inset-shadow-*: initial;
+  --drop-shadow-*: initial;
+  --text-shadow-*: initial;
+  --blur-*: initial;
+
+  /* §5: weights 600 headings, 500 labels and nav, 400 body. No 700. */
+  --font-weight-*: initial;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 600;
+
+  --color-canvas: var(--bg-base); /* not "base": text-base is a font size */
+  --color-surface: var(--bg-surface);
+  --color-elevated: var(--bg-elevated);
+  --color-overlay: var(--bg-overlay);
+
+  --color-subtle: var(--border-subtle);
+  --color-default: var(--border-default);
+  --color-strong: var(--border-strong);
+
+  --color-primary: var(--text-primary);
+  --color-secondary: var(--text-secondary);
+  --color-tertiary: var(--text-tertiary);
+  --color-disabled: var(--text-disabled);
+
+  --color-accent: var(--accent-primary);
+  --color-accent-hover: var(--accent-primary-hover);
+  --color-accent-muted: var(--accent-primary-muted);
+
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-danger: var(--danger);
+  --color-info: var(--info);
+
+  --color-vertical-sports: var(--vertical-sports);
+  --color-vertical-casino: var(--vertical-casino);
+  --color-vertical-live-casino: var(--vertical-live-casino);
+  --color-vertical-poker: var(--vertical-poker);
+  --color-vertical-bingo: var(--vertical-bingo);
+
+  --color-on-accent: var(--on-accent);
+  --color-backdrop: var(--backdrop);
+
+  --font-sans:
+    var(--font-inter), var(--font-inter-latin-ext), var(--font-inter-cyrillic),
+    var(--font-inter-greek), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* §5 typography: small 13/18 (labels, metadata), mono-data 13/18. */
+  --text-small: 0.8125rem;
+  --text-small--line-height: 1.125rem;
+}
+
+/*
+ * Base styles sit in the base layer, so utilities can refine them. The outline utilities that
+ * remove focus (`outline-none`, `outline-hidden`) are banned by the design audit, so this focus
+ * outline always shows.
+ */
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    background: var(--bg-base);
+    color: var(--text-primary);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+  }
+
+  /* §9: focus is visible but not ringed — a 1px offset outline in the accent (WCAG 1.4.11). */
+  :focus-visible {
+    outline: 1px solid var(--focus-outline);
+    outline-offset: 1px;
+  }
+}

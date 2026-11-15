@@ -1,9 +1,10 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vitest/config';
 
 /**
  * Three separately runnable test layers (AGENTS.md "Test policy").
  * File suffix decides the layer:
- *   *.unit.test.ts         pure functions, no network, no database
+ *   *.unit.test.ts(x)      pure functions and static React markup, no network, no database
  *   *.integration.test.ts  real Postgres, no mocks of our own code
  *   *.corpus.test.ts       frozen fixtures, offline
  * End-to-end tests are Playwright, see playwright.config.ts.
@@ -11,17 +12,23 @@ import { defineConfig } from 'vitest/config';
 const exclude = ['**/node_modules/**', '**/dist/**', '**/.next/**', 'e2e/**'];
 
 export default defineConfig({
+  // React components are unit-tested with renderToStaticMarkup (apps/web, S10a).
+  esbuild: { jsx: 'automatic' },
+  // The web app's `@/` import alias (apps/web/tsconfig.json paths).
+  resolve: { alias: { '@/': fileURLToPath(new URL('./apps/web/src/', import.meta.url)) } },
   test: {
     projects: [
       {
+        extends: true,
         test: {
           name: 'unit',
-          include: ['**/*.unit.test.ts'],
+          include: ['**/*.unit.test.{ts,tsx}'],
           exclude,
           environment: 'node',
         },
       },
       {
+        extends: true,
         test: {
           name: 'integration',
           include: ['**/*.integration.test.ts'],
@@ -35,6 +42,7 @@ export default defineConfig({
         },
       },
       {
+        extends: true,
         test: {
           name: 'corpus',
           include: ['**/*.corpus.test.ts'],

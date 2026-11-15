@@ -35,7 +35,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
 | `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
-| `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `todo` |
+| `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
 | `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `todo` |
 | `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `todo` |

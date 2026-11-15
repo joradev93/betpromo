@@ -121,4 +121,28 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'test:corpus'],
     },
   ],
+  S10a: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label: 'unit tests (web components, ESLint rules, design and honesty guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/web',
+        'eslint-rules',
+        'tests/guards',
+      ],
+    },
+    {
+      label: 'e2e: design system and honesty primitives (builds and serves apps/web)',
+      command: ['pnpm', 'exec', 'playwright', 'test', 'e2e/s10a-design-system.spec.ts'],
+    },
+  ],
 };
