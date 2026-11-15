@@ -1,0 +1,59 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-14-5",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "dd4105d580bbf54c9d25ae10213afd5db29fa9c1515dc3bd5193753fb6b14b50",
+  "createdAt": "2026-11-15T17:56:50.866Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "99 Royale: The battle is here",
+      "raw_text": "99 Royale: The battle is here\n99 players. One arena. One Battle Prize.\nPick your hero and enter the arena. Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.\nOnly the strongest heroes will rise to the top.\nHow To Play:\nSTEP 1\nEvery win adds to your balance and builds Attack Power.\nSTEP 2\nChoose a rival and use your Attack Power to strike.\nSTEP 3\nStay in the battle for your chance to win prizes.",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Build power with every spin"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "climb the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "your share of the Battle Prize"
+            }
+          },
+          "scoring_mechanic": "Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize."
+        }
+      ],
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"99 Royale: The battle is here\",\"raw_lines\":[{\"from\":6,\"to\":10},{\"from\":12,\"to\":13},{\"from\":15,\"to\":16},{\"from\":18,\"to\":19},{\"from\":21,\"to\":21}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"Build power with every spin\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"climb the leaderboard\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"your share of the Battle Prize\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"scoring_mechanic\\\":\\\"Build power with every spin, attack rival players, score knockouts and climb the leaderboard for your share of the Battle Prize.\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0
+}

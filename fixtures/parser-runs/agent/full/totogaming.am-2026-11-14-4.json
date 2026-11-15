@@ -1,0 +1,31 @@
+{
+  "fixtureId": "totogaming.am-2026-11-14-4",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "fb827fec52f7fab91cea385fd67189981217bb96f578bde20f2aae3e69d240f4",
+  "createdAt": "2026-11-15T17:56:51.009Z",
+  "batch": false,
+  "promotions": [],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": []}"
+    }
+  ],
+  "costUsd": 0
+}

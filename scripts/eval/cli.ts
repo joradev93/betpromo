@@ -5,6 +5,8 @@
  *       prints the item-page scorecard (logic, values, evidence), the list scorecard (promotions
  *       found by name — reported, not gated; list-pages design, 2026-11-15), recording status
  *       (fresh / stale / missing) and recorded cost
+ *   pnpm eval:corpus --set agent
+ *       the same for the subagent proxy run (agent-cli.ts): no API, not the acceptance
  *   pnpm eval:gate
  *       the same for the acceptance set; exits 1 if a frozen threshold is missed on the item pages,
  *       the longest list page is truncated, or a page recording is missing or stale

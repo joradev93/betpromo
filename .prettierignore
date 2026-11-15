@@ -8,3 +8,6 @@ fixtures/
 
 pnpm-lock.yaml
 .idea/
+
+# Local agent workspaces (ledgers, subagent request/reply exchange); git-ignored scratch.
+.superpowers/

@@ -1,0 +1,66 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-13-3",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "ed79ca112b366ec8d100edb413ab78effee7a061bb957417675c5cd3de5ee8da",
+  "createdAt": "2026-11-15T17:56:50.842Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "£10K Free Power Hour",
+      "raw_text": "Every day\nPlay bingo for free\nNo deposit or stake needed. Just an hour of free bingo with cash prizes!\nWIN:\nA share of £10K in prizes every day, including a £5K headline game!\nWHEN:\nEvery day from 8pm–9pm\nWHERE:\nPenny Lane\nHOW:\nJoin the room and play 10 completely free bingo games\nYou could win cash without spending a penny.\nTERMS AND CONDITIONS\nThe Mecca Bingo “£10K Free Power Hour” promotion (the “Promotion”) is part of the bingo schedule – bingo terms and conditions apply.\nThe Promotion is available to all new and existing Mecca Bingo customers.\nThe Promotion will run from Monday 28th September 2026 until further notice, every day from 8pm-9pm UK time in the Penny Lane bingo room (the “Promotional period”).\nThere will be 10 free bingo games per evening (every 6 minutes) and we will use the Prize Rush Feature on the first 9 out of the 10 games.\nPrizes for each of the 9 Prize Rush games will be:\n3 x one-line prizes of £25 (£75 in total)\n3 x two-line prizes of £50 (£150 in total)\n3 x Full House prizes of £115 (£345 in total)\nPrizes for the last £5,000 game will be:\n1 x one-line prize of £500\n1 x two-line prize of £1,500\n1 x Full House prize of £3,000\nTotal prizes for each daily free bingo session will be £10,130.\nGeneral Terms & Conditions\nThe promoter is Rank Interactive (Gibraltar) Limited (referred herein as 'us', 'our' and 'we').\nUnless stated otherwise, any reward is non-exchangeable, non-transferable and no cash alternative is offered.\nOur decision regarding any aspect of the Promotion is final and binding.\nWe accept no responsibility for entries not successfully completed due to a technical fault or malfunction, computer hardware or software failure, satellite, network or server failure of any kind.\nThe Promotion is not available in conjunction with any other offer or promotion on this website.\nShould it be required as part of our normal regulatory obligations, we may at any point before, during or after the Promotion, ask you for a valid proof of identity, such as a passport and/ or proof of address, to verify your identity, age and residency. If, following review of your documents it is identified that you have breached the general terms and conditions of our website(s), you will automatically be excluded from the Promotion and we will forfeit any prizes that have already been allocated or awarded to you, without compensation.\nParticipants whose accounts with us have been closed or suspended or who are found to have multiple accounts when the Promotion has ended will have their prize forfeited.\nCustomers who have been previously advised that they are not entitled to receive bonuses will not be able to participate in this promotion. If a customer is able to participate as the result of an error, we will remove any bonus and associated winnings.\nWe may be required to place restrictions on your account as part of our regulatory obligations, which may in turn affect your ability to take part in new promotions or offers. If you have already opted in or is wagering towards completion of a bonus, your ability to complete the bonus will not be affected by these restrictions.\nWe will remove any bonus and associated winnings from a Player found to be in breach of these terms and conditions or suspected of fraud.\nWe reserve the right to void, withdraw, cancel, suspend, or amend the Promotion where it becomes necessary to do so. This will be without prejudice to any participant who has already placed a qualifying bet.\nWe will remove bonus funds and associated winnings should gaming patterns indicating promotional abuse be identified. These include but are not limited to, using promotional funds in conjunction with other players as part of syndicate play; manipulating game mechanics to circumvent wagering restrictions of bonus funds by switching games during bonus rounds or placing bets to delay the credit of winnings; “stashing” of bonus stage progression prior to completion of wagering; colluding with other players; taking advantage of game mechanic flaws; “parking” cash funds in any product vertical or games to complete bonus wagering with minimal risk to cash funds.\nWe will also remove bonus funds and associated winnings should gaming patterns indicating other prohibited practices be identified. This includes using promotional funds in conjunction with other players as part of syndicate play; and colluding with other players.\nThese terms and conditions and the Promotion are governed by English law. If any entrants to the Promotion wish to take court proceedings, then they must do this within the courts in England.\nThe Promotion is also subject to our General Terms and Conditions, and all communications subject to our Privacy Policy which can be found here.",
+      "components": [
+        {
+          "vertical": "bingo",
+          "logic": {
+            "attaches_to": {
+              "value": "free_entry",
+              "evidence": "completely free bingo games"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "cash prizes"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "cash prizes"
+            }
+          },
+          "recurrence": "daily",
+          "prize_pool": 10130,
+          "deposit_required": false,
+          "schedule": "Every day from 8pm–9pm",
+          "room": "Penny Lane"
+        }
+      ],
+      "currency": "GBP",
+      "new_customers_only": false,
+      "starts_on": "2026-09-28",
+      "verticals": [
+        "bingo"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"£10K Free Power Hour\",\"raw_lines\":[{\"from\":4,\"to\":4},{\"from\":6,\"to\":7},{\"from\":9,\"to\":10},{\"from\":12,\"to\":13},{\"from\":15,\"to\":16},{\"from\":18,\"to\":20},{\"from\":22,\"to\":51}],\"promotion_fields\":\"{\\\"currency\\\":\\\"GBP\\\",\\\"new_customers_only\\\":false,\\\"starts_on\\\":\\\"2026-09-28\\\"}\",\"components\":[{\"vertical\":\"bingo\",\"attaches_to\":{\"value\":\"free_entry\",\"evidence\":\"completely free bingo games\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"cash prizes\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"cash prizes\"},\"fields\":\"{\\\"prize_pool\\\":10130,\\\"schedule\\\":\\\"Every day from 8pm–9pm\\\",\\\"room\\\":\\\"Penny Lane\\\",\\\"recurrence\\\":\\\"daily\\\",\\\"deposit_required\\\":false}\"}]}]}"
+    }
+  ],
+  "costUsd": 0
+}

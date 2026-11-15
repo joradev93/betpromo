@@ -1,0 +1,44 @@
+{
+  "fixtureId": "adjarabet.am-2026-11-13",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "aaf665da1ee3f12cfe58825893cf73f026d210314243c4772f353065c8ffe617",
+  "createdAt": "2026-11-15T17:56:50.767Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Zeekr 001, 500.000.000֏ & more"
+    },
+    {
+      "name": "Weekly share from 2.000.000 AMD"
+    },
+    {
+      "name": "Sportpot"
+    },
+    {
+      "name": "Turbo Start"
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"Zeekr 001, 500.000.000֏ & more\"}, {\"name\": \"Weekly share from 2.000.000 AMD\"}, {\"name\": \"Sportpot\"}, {\"name\": \"Turbo Start\"}]}"
+    }
+  ],
+  "costUsd": 0
+}

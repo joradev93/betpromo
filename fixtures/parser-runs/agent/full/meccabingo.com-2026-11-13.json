@@ -1,0 +1,83 @@
+{
+  "fixtureId": "meccabingo.com-2026-11-13",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "3fe08fa64c492f990005a27485a15c928b56d5b06aa7ee1c3738c801a5c74b82",
+  "createdAt": "2026-11-15T17:56:50.831Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Welcome Offer"
+    },
+    {
+      "name": "Kong’s Barrel Blast"
+    },
+    {
+      "name": "£675K Bingo Blizzard"
+    },
+    {
+      "name": "£10K Free Power Hour"
+    },
+    {
+      "name": "Bingo’s Best Picks"
+    },
+    {
+      "name": "Big Money Live Shows"
+    },
+    {
+      "name": "Premiere Jackpots"
+    },
+    {
+      "name": "Black Friday Prize Draw"
+    },
+    {
+      "name": "99 Royale: The battle is here"
+    },
+    {
+      "name": "Rewards Burst"
+    },
+    {
+      "name": "Lucky Rush"
+    },
+    {
+      "name": "Drops & Wins"
+    },
+    {
+      "name": "Everyone's A Winner"
+    },
+    {
+      "name": "FREE Candle Advent Calendar gift"
+    },
+    {
+      "name": "Jackpot Session"
+    },
+    {
+      "name": "Mecca Max Promise"
+    },
+    {
+      "name": "National Bingo Game"
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"Welcome Offer\"}, {\"name\": \"Kong’s Barrel Blast\"}, {\"name\": \"£675K Bingo Blizzard\"}, {\"name\": \"£10K Free Power Hour\"}, {\"name\": \"Bingo’s Best Picks\"}, {\"name\": \"Big Money Live Shows\"}, {\"name\": \"Premiere Jackpots\"}, {\"name\": \"Black Friday Prize Draw\"}, {\"name\": \"99 Royale: The battle is here\"}, {\"name\": \"Rewards Burst\"}, {\"name\": \"Lucky Rush\"}, {\"name\": \"Drops & Wins\"}, {\"name\": \"Everyone's A Winner\"}, {\"name\": \"FREE Candle Advent Calendar gift\"}, {\"name\": \"Jackpot Session\"}, {\"name\": \"Mecca Max Promise\"}, {\"name\": \"National Bingo Game\"}]}"
+    }
+  ],
+  "costUsd": 0
+}

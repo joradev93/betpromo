@@ -43,7 +43,8 @@
     "capture": "tsx tools/capture/src/cli.ts",
     "eval:gate": "tsx scripts/eval/cli.ts --gate",
     "parse:sample": "tsx scripts/eval/live-cli.ts sample",
-    "parse:corpus": "tsx scripts/eval/live-cli.ts corpus"
+    "parse:corpus": "tsx scripts/eval/live-cli.ts corpus",
+    "parse:agent": "tsx scripts/eval/agent-cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",

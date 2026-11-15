@@ -13,7 +13,8 @@ export const RUNS_ROOT = fileURLToPath(new URL('../../fixtures/parser-runs', imp
 
 export const RUN_KINDS = ['full', 'sports', 'casino'] as const;
 export type RunKind = (typeof RUN_KINDS)[number];
-export const RECORDING_SETS = ['sample', 'acceptance'] as const;
+/** `agent`: answered by Claude Code subagents (agent-cli.ts) — a proxy, never the acceptance. */
+export const RECORDING_SETS = ['sample', 'acceptance', 'agent'] as const;
 export type RecordingSet = (typeof RECORDING_SETS)[number];
 
 const hash = z.string().regex(/^[0-9a-f]{64}$/);

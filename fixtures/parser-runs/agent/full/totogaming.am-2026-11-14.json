@@ -1,0 +1,81 @@
+{
+  "fixtureId": "totogaming.am-2026-11-14",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "inputHash": "a1980f0f8e2ec14a67bac1c28cc50eac91dad9b9c89903f4b248a8346a8e9e88",
+  "createdAt": "2026-11-15T17:56:51.000Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Կապիտան Սփին Totogaming-ում",
+      "url": "https://totogaming.am/promo/captainspin"
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://totogaming.am/promotion/grandioza"
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "url": "https://totogaming.am/promotion/prag-vibe"
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://www.totogaming.am/promotion/slot-marathon"
+    },
+    {
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "url": "https://totogaming.am/hy/promotion/live-art"
+    },
+    {
+      "name": "Բոնուս դեպոզիտից",
+      "url": "https://totogaming.am/hy/sections/promotion/deposit-bonus"
+    },
+    {
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://totogaming.am/sections/promotion/slot-royale"
+    },
+    {
+      "name": "Հրավիրիր ընկերոջդ",
+      "url": "https://totogaming.am/referafriend/invite"
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=casino"
+    },
+    {
+      "name": "Ողջույնի Բոնուս",
+      "url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=sport"
+    },
+    {
+      "name": "Toto Լիգա",
+      "url": "https://totogaming.am/hy/sections/promotion/toto-league"
+    },
+    {
+      "name": "Վիրտուոզա",
+      "url": "https://www.totogaming.am/promotion/virtual-boss"
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ],
+    "notPromotions": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Կապիտան Սփին Totogaming-ում\"},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},{\"name\":\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},{\"name\":\"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"},{\"name\":\"Բոնուս դեպոզիտից\"},{\"name\":\"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},{\"name\":\"Հրավիրիր ընկերոջդ\"},{\"name\":\"Ողջույնի Բոնուս\"},{\"name\":\"Ողջույնի Բոնուս\"},{\"name\":\"Toto Լիգա\"},{\"name\":\"Վիրտուոզա\"}]}"
+    }
+  ],
+  "costUsd": 0
+}
