@@ -102,6 +102,14 @@ describe('buildInstructions', () => {
     expect(text).toContain("one promotion's own page");
   });
 
+  it('asks for raw_lines as line ranges and says line numbers are not page text', () => {
+    expect(text).toContain('raw_lines');
+    expect(text).toMatch(/"12\| text"/);
+    expect(text).toMatch(/never copy them into a name, evidence or a field/);
+    expect(text).not.toMatch(/raw_text: the page's own wording/);
+    expect(text).not.toMatch(/name or raw_text/);
+  });
+
   it('lists every vertical and asks for the true one; scoping happens after the model', () => {
     expect(text).toContain(`Verticals: ${VERTICALS.join(', ')}.`);
     expect(text).not.toContain('Verticals you may use');

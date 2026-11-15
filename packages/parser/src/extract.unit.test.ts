@@ -1,6 +1,7 @@
 import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { extractPromotions } from './extract.ts';
+import { numberLines } from './lines.ts';
 import type { ModelClient, ModelReply, ModelRequest } from './model-client.ts';
 
 const verticals = activeVerticals(['sports_betting', 'casino']);
@@ -55,9 +56,35 @@ describe('extractPromotions', () => {
     const req = client.requests[0];
     expect(req?.user).toContain('https://example.com/promotions');
     expect(req?.user).toContain('2026-11-13');
-    expect(req?.user).toContain(TEXT);
+    expect(req?.user).toContain(numberLines(TEXT));
     expect(req?.user).toContain('Page title: Promotions | Example');
     expect(req?.maxTokens).toBe(64_000);
+  });
+
+  it('builds raw_text from the raw_lines the model gives', async () => {
+    const envelope = {
+      name: 'Weekly Cashback',
+      raw_lines: [{ from: 1, to: 2 }],
+      promotion_fields: '{}',
+      components: [
+        {
+          vertical: 'sports',
+          ...Object.fromEntries(
+            ['attaches_to', 'earned_when', 'effect', 'reward_form'].map((q) => [
+              q,
+              { value: 'not_stated', evidence: '' },
+            ]),
+          ),
+          fields: '{"cashback_percent": 10}',
+        },
+      ],
+    };
+    const { promotions, report } = await extractPromotions(page, {
+      client: fake([ok([envelope])]),
+      verticals,
+    });
+    expect(report.repairs).toBe(0);
+    expect(promotions[0]?.raw_text).toBe('Weekly Cashback\nGet 10% back on net losses');
   });
 
   it('repairs once when raw_text is not verbatim, then accepts the corrected answer', async () => {
@@ -99,6 +126,7 @@ describe('extractPromotions', () => {
     const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
     expect(report.chunks).toBe(2);
+    expect(client.requests[2]?.user).toContain('4| # Free Spins Friday\n5| - 20 spins');
     expect(report.repairs).toBe(0);
   });
 
@@ -114,7 +142,7 @@ describe('extractPromotions', () => {
       complete(req) {
         const found = blocks
           .map((b, i) => [b, i] as const)
-          .filter(([b]) => req.user.includes(b))
+          .filter(([b]) => req.user.includes(`| ${b.split('\n')[0] ?? ''}\n`))
           .map(([, i]) => promoFor(i));
         return Promise.resolve(ok(found));
       },

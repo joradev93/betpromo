@@ -32,7 +32,7 @@ describe('outputJsonSchema', () => {
   it('carries promotion fields as JSON text and asks the four questions per component', () => {
     expect(Object.keys(promotionNode(schema)['properties'] as Node)).toEqual([
       'name',
-      'raw_text',
+      'raw_lines',
       'promotion_fields',
       'components',
     ]);
@@ -44,6 +44,14 @@ describe('outputJsonSchema', () => {
       'reward_form',
       'fields',
     ]);
+  });
+
+  it('asks for raw_lines as whole-number line ranges, never for the text itself', () => {
+    const rawLines = (promotionNode(schema)['properties'] as Node)['raw_lines'] as Node;
+    expect(rawLines['type']).toBe('array');
+    const range = rawLines['items'] as Node;
+    expect(range['properties']).toEqual({ from: { type: 'integer' }, to: { type: 'integer' } });
+    expect(JSON.stringify(schema)).not.toContain('raw_text');
   });
 
   it("offers each question's values plus not_stated, with an evidence text", () => {

@@ -81,17 +81,21 @@ state: a stated value left out is an error too. "Up to N" money goes in the matc
 field. A value given as a range or "from X" goes in no single-value field. "Up to N%" goes in no
 single-percent field when the rate varies (a level list or ladder holds it if the page gives one).
 
-## name and raw_text
+## name and raw_lines
+
+The page text gives every line a number, as in "12| text". The number and "| " are not page text:
+never copy them into a name, evidence or a field.
 
 - name: the promotion's own name, exactly as the page writes it (keep capitals, symbols and
   emoji). In this order: the name its terms give "the Promotion" (The "£675K Bingo Blizzard"
   ("the Promotion")…); otherwise the promotion's headline — the title of its block or banner, not
   a section heading such as "Terms" or "Eligibility"; otherwise the page title without the site
   name, unless that title is generic ("Promotions | Site") or a URL slug ("maxx10").
-- raw_text: the page's own wording for this promotion, copied verbatim, line by line, in page
-  order. You may leave out image lines, button labels and the "#" or "- " markers of the page
-  text, but never reword, translate, summarise or reorder. Every value you return must be
-  traceable to a sentence in raw_text.
+- raw_lines: where this promotion's own wording is on the page, as inclusive line ranges in page
+  order, [{"from": 12, "to": 40}, …]. Cover every line of its text — headline, description and
+  terms — and leave out other content (other promotions, menus, image lines, button labels) by
+  gaps between ranges. The system copies these lines verbatim as the promotion's raw_text. Every
+  value you return must be traceable to a sentence in those lines.
 
 ## Components
 
@@ -128,8 +132,9 @@ value, or not_stated when the promotion's text does not say.
 - An answer is the plain meaning of the stated words: "Bet £10 get £30" → earned_when any_result;
   "50 free spins with your first deposit" → attaches_to deposit, effect reward, reward_form
   free_spins. Never use outside knowledge and never guess what the text does not say.
-- Every answer carries evidence: the exact words of this promotion's raw_text that state it, copied
-  verbatim (a word or a short phrase). An answer without such words is not_stated.
+- Every answer carries evidence: the exact words of this promotion's raw_text (the lines of its
+  raw_lines) that state it, copied verbatim (a word or a short phrase). An answer without such
+  words is not_stated.
 - Names are never evidence: the promotion's name or headline and category labels ("TOURNAMENT",
   "CHAMPIONSHIP", "Casino") never answer a question, even when their words sound like a mechanic
   ("Acca Boost", "Cashback Club", "Lucky Wheel"). Answer only from the description and the

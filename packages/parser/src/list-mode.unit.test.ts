@@ -84,6 +84,7 @@ describe('listPromotions', () => {
     expect(promotions).toEqual([{ name: 'Weekly Cashback' }, { name: 'Acca Boost' }]);
     expect(seen[0]?.system).toBe(buildListInstructions());
     expect(seen[0]?.schema).toEqual(listOutputJsonSchema());
+    expect(seen[0]?.user).toContain(PAGE);
     expect(report.repairs).toBe(0);
   });
 

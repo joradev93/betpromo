@@ -3,7 +3,9 @@
  * at most 24 optional parameters, so the schema is a small envelope with every property
  * required. Each component answers the four logic questions (gate G10) as {value, evidence},
  * with "not_stated" when the page does not say; its value fields travel as one JSON object
- * written as text. The validation gate decodes the texts and the domain schema checks every value.
+ * written as text. The promotion's wording is not copied: raw_lines gives its line ranges on the
+ * numbered page and code builds raw_text (design 2026-11-15). The validation gate decodes the
+ * texts and the domain schema checks every value.
  */
 import { LOGIC_QUESTIONS, LOGIC_QUESTION_NAMES, VERTICALS } from '@betpromo/domain';
 
@@ -21,7 +23,8 @@ export interface ModelAnswer {
 /** A promotion as the model returns it, before the validation gate. */
 export interface ModelPromotion {
   readonly name: string;
-  readonly raw_text: string;
+  /** Where the promotion's wording is on the numbered page; code copies it as raw_text. */
+  readonly raw_lines: readonly { readonly from: number; readonly to: number }[];
   /** JSON object text with the promotion-level fields the page states; "{}" when none. */
   readonly promotion_fields: string;
   readonly components: readonly ({
@@ -61,7 +64,10 @@ export function outputJsonSchema(): Json {
   });
   const promotion = object({
     name: { type: 'string' },
-    raw_text: { type: 'string' },
+    raw_lines: {
+      type: 'array',
+      items: object({ from: { type: 'integer' }, to: { type: 'integer' } }),
+    },
     promotion_fields: { type: 'string' },
     components: { type: 'array', items: component },
   });

@@ -1,7 +1,8 @@
 import type { ParsedPromotion } from '@betpromo/domain';
 import { parsePromotion } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { mergePromotions, splitAtHeadings } from './chunk.ts';
+import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
+import { numberLines, pageLines } from './lines.ts';
 
 const page = (n: number): string =>
   Array.from({ length: n }, (_, i) => `# Promo ${i + 1}\nGet ${i + 1}0% back\n- terms apply`).join(
@@ -24,6 +25,16 @@ describe('splitAtHeadings', () => {
 
   it('starts every chunk after the first at a heading', () => {
     for (const c of splitAtHeadings(page(10), 100).slice(1)) expect(c.startsWith('#')).toBe(true);
+  });
+
+  it('splits numbered text before headings, every chunk keeping the global line numbers', () => {
+    const text = numberLines(page(10));
+    const chunks = splitAtHeadings(text, 150);
+    expect(chunks.length).toBeGreaterThan(1);
+    for (const c of chunks.slice(1)) expect(c).toMatch(/^\d+\| # Promo/);
+    const numbers = chunks.flatMap((c) => [...pageLines(c).keys()]);
+    expect(numbers).toEqual([...pageLines(text).keys()]);
+    for (const half of halve(text).slice(1)) expect(half).toMatch(/^\d+\| # Promo/);
   });
 
   it('splits a block larger than the limit by lines, never inside a line', () => {

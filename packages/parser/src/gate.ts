@@ -3,16 +3,19 @@
  * active verticals are dropped first (CLAUDE.md rule 8, decision 18); every promotion must then
  * pass the domain schema (logic answers with evidence in the promotion's raw_text, gate G10) and
  * the raw_text check — each raw_text line must appear in the page text the model was given
- * (rule 3).
+ * (rule 3). The model gives raw_text as line ranges of the numbered page (raw_lines); the gate
+ * builds raw_text from those lines (design 2026-11-15), so it is verbatim by construction.
  */
 import type { ParsedPromotion, Vertical } from '@betpromo/domain';
 import { LOGIC_QUESTION_NAMES, parsePromotion } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
 import { NOT_STATED } from './output-schema.ts';
+import { pageLines, plainText, textOfRanges } from './lines.ts';
 import { inPageOrder, untraceableLines } from './reduce.ts';
 
 export interface GateContext {
   readonly verticals: ReadonlySet<Vertical>;
+  /** The page text the model was given: numbered lines in item mode (lines.ts). */
   readonly text: string;
 }
 
@@ -85,10 +88,27 @@ const PROMOTION_FIELDS = new Set([
   'ends_on',
 ]);
 
+/** raw_text from the envelope's raw_lines; throws DecodeError when the ranges are wrong. */
+function rawTextOf(item: Record<string, unknown>, lines: ReadonlyMap<number, string>): string {
+  if (!('raw_lines' in item)) {
+    throw new DecodeError("raw_lines is missing: give the line ranges of the promotion's text");
+  }
+  const built = textOfRanges(item['raw_lines'], lines);
+  if (!built.ok) throw new DecodeError(`raw_lines: ${built.reason}`);
+  return built.text;
+}
+
 /** The JSON-text envelope (output-schema.ts) back to flat domain fields; flat input passes through. */
-function decodeEnvelope(item: Record<string, unknown>): Record<string, unknown> {
+function decodeEnvelope(
+  item: Record<string, unknown>,
+  lines: ReadonlyMap<number, string>,
+): Record<string, unknown> {
   if (!('promotion_fields' in item)) return item;
+  const raw_text = rawTextOf(item, lines);
   const { promotion_fields: pf, components, ...rest } = item;
+  // raw_text is only ever the text of the ranges, never a copy the answer carries.
+  Reflect.deleteProperty(rest, 'raw_lines');
+  Reflect.deleteProperty(rest, 'raw_text');
   const promotionFields = decodeObject(pf, 'promotion_fields');
   const misplaced = Object.keys(promotionFields).filter(
     (k) => !PROMOTION_FIELDS.has(k) && !['name', 'raw_text', 'components'].includes(k),
@@ -110,16 +130,20 @@ function decodeEnvelope(item: Record<string, unknown>): Record<string, unknown> 
     // The envelope's vertical and answers always win over anything the fields text repeats.
     return { ...values, vertical, logic };
   });
-  return { ...promotionFields, ...rest, components: decoded };
+  return { ...promotionFields, ...rest, raw_text, components: decoded };
 }
 
 /**
- * The model's answer in domain shape: the JSON-text envelope decoded (type, vertical, name and
- * raw_text always from the envelope), text trimmed, unstated values removed, contribution pairs
- * mapped. Throws DecodeError when a fields text is not a JSON object.
+ * The model's answer in domain shape: the JSON-text envelope decoded (vertical and name from the
+ * envelope, raw_text built from its raw_lines on the numbered page `lines`), text trimmed,
+ * unstated values removed, contribution pairs mapped. Throws DecodeError when a fields text is not
+ * a JSON object or the raw_lines are wrong.
  */
-export function toDomainInput(item: unknown): unknown {
-  const out = clean(isRecord(item) ? decodeEnvelope(item) : item);
+export function toDomainInput(
+  item: unknown,
+  lines: ReadonlyMap<number, string> = new Map(),
+): unknown {
+  const out = clean(isRecord(item) ? decodeEnvelope(item, lines) : item);
   // A component with no stated answer keeps an empty logic object (clean removes empty objects).
   if (isRecord(out) && Array.isArray(out['components'])) {
     for (const c of out['components']) if (isRecord(c) && !('logic' in c)) c['logic'] = {};
@@ -177,9 +201,16 @@ const nameOf = (item: unknown): string =>
     ? item['name']
     : '(no name)';
 
+/** Added to an evidence rejection when raw_text was built from the model's ranges. */
+const RANGES_HINT =
+  'raw_text is built from your raw_lines: the raw_lines must cover every evidence phrase, and ' +
+  'evidence never includes the line numbers';
+
 export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
+  const lines = pageLines(ctx.text);
+  const plain = plainText(ctx.text);
 
   items.forEach((item, index) => {
     const reject = (reasons: string[]): void => {
@@ -189,19 +220,23 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
 
     let promotion: ParsedPromotion;
     try {
-      const decoded = toDomainInput(item);
+      const decoded = toDomainInput(item, lines);
       const empty = noComponents(decoded);
       if (empty !== undefined) return reject([empty]);
       const input = inScope(decoded, ctx.verticals);
       if (input === undefined) return undefined;
-      promotion = parsePromotion(inOrder(input, ctx.text));
+      promotion = parsePromotion(inOrder(input, plain));
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       if (!(error instanceof ZodError)) throw error;
-      return reject([z.prettifyError(error).replace(/\n/g, ' ')]);
+      const reasons = [z.prettifyError(error).replace(/\n/g, ' ')];
+      if ('raw_lines' in item && error.issues.some((i) => /evidence/i.test(i.message))) {
+        reasons.push(RANGES_HINT);
+      }
+      return reject(reasons);
     }
 
-    const missing = notOnPage(promotion, ctx.text);
+    const missing = notOnPage(promotion, plain);
     if (missing.length > 0) {
       return reject([
         `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,
@@ -251,6 +286,8 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
   const removed: string[] = [];
+  const lines = pageLines(ctx.text);
+  const plain = plainText(ctx.text);
 
   items.forEach((item, index) => {
     const name = nameOf(item);
@@ -261,7 +298,10 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
 
     let input: Record<string, unknown>;
     try {
-      input = structuredClone(inOrder(toDomainInput(item), ctx.text)) as Record<string, unknown>;
+      input = structuredClone(inOrder(toDomainInput(item, lines), plain)) as Record<
+        string,
+        unknown
+      >;
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       throw error;
@@ -278,7 +318,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     for (let attempt = 0; attempt < 25; attempt += 1) {
       const result = parsedPromotionGuard(input);
       if (result.ok) {
-        const missing = notOnPage(result.promotion, ctx.text);
+        const missing = notOnPage(result.promotion, plain);
         if (missing.length > 0) {
           return reject([
             `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,

@@ -1,10 +1,13 @@
 import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { gate, salvage, toDomainInput } from './gate.ts';
+import { numberLines, pageLines } from './lines.ts';
 
 const casino = activeVerticals(['casino']);
 const TEXT = '# Weekly Cashback\n- Get 10% back on net losses\n[image: banner]\nCLAIM';
-const ctx = { verticals: casino, text: TEXT };
+/** The gate is given the numbered page text, as the model is. */
+const ctx = { verticals: casino, text: numberLines(TEXT) };
+const LINES = pageLines(ctx.text);
 
 const shareBack = { effect: { value: 'share_back', evidence: '10% back' } };
 
@@ -20,7 +23,7 @@ const notStated = { value: 'not_stated', evidence: '' };
 /** The same promotion as the model returns it (JSON-text envelope). */
 const envelope = (component: Record<string, unknown> = {}, promotionFields = '{}') => ({
   name: 'Weekly Cashback',
-  raw_text: 'Weekly Cashback\nGet 10% back on net losses',
+  raw_lines: [{ from: 1, to: 2 }] as unknown,
   promotion_fields: promotionFields,
   components: [
     {
@@ -57,20 +60,21 @@ describe('toDomainInput', () => {
   });
 
   it('decodes the envelope into vertical, logic answers and flat value fields', () => {
-    expect(toDomainInput(envelope({}, '{"currency": "GBP", "terms_url": null}'))).toEqual({
+    expect(toDomainInput(envelope({}, '{"currency": "GBP", "terms_url": null}'), LINES)).toEqual({
       ...cashback(),
       currency: 'GBP',
     });
   });
 
   it('drops not_stated answers', () => {
-    const out = toDomainInput(envelope()) as { components: { logic: object }[] };
+    const out = toDomainInput(envelope(), LINES) as { components: { logic: object }[] };
     expect(Object.keys(out.components[0]?.logic ?? {})).toEqual(['effect']);
   });
 
   it('never lets fields text override vertical or logic', () => {
     const out = toDomainInput(
       envelope({ fields: '{"vertical": "sports", "logic": {}, "cashback_percent": 10}' }),
+      LINES,
     ) as { components: { vertical: string; logic: object }[] };
     expect(out.components[0]?.vertical).toBe('casino');
     expect(out.components[0]?.logic).toEqual(shareBack);
@@ -78,6 +82,32 @@ describe('toDomainInput', () => {
 });
 
 describe('gate', () => {
+  it('builds raw_text from raw_lines, verbatim from the numbered page, without markers', () => {
+    const { accepted, rejected } = gate([envelope()], ctx);
+    expect(rejected).toEqual([]);
+    expect(accepted[0]?.raw_text).toBe('Weekly Cashback\nGet 10% back on net losses');
+  });
+
+  it('rejects raw_lines that are not on the page, with the reason', () => {
+    const item = { ...envelope(), raw_lines: [{ from: 3, to: 9 }] };
+    expect(gate([item], ctx).rejected[0]?.reasons.join(' ')).toMatch(
+      /raw_lines: line 5 is not in the page text/,
+    );
+  });
+
+  it('rejects an envelope without raw_lines', () => {
+    const item = Object.fromEntries(Object.entries(envelope()).filter(([k]) => k !== 'raw_lines'));
+    expect(gate([item], ctx).rejected[0]?.reasons.join(' ')).toMatch(/raw_lines is missing/);
+  });
+
+  it('says the ranges must cover the evidence when the evidence is outside them', () => {
+    const item = { ...envelope(), raw_lines: [{ from: 1, to: 1 }] };
+    const reasons = gate([item], ctx).rejected[0]?.reasons.join(' ') ?? '';
+    expect(reasons).toMatch(/evidence/);
+    expect(reasons).toMatch(/raw_lines must cover every evidence phrase/);
+    expect(reasons).toMatch(/never includes the line numbers/);
+  });
+
   it('accepts a valid promotion and derives its verticals', () => {
     const { accepted, rejected } = gate([envelope()], ctx);
     expect(rejected).toEqual([]);
@@ -193,6 +223,15 @@ describe('salvage', () => {
     const out = salvage([item], ctx);
     expect(out.accepted[0]?.components[0]?.logic).toEqual(shareBack);
     expect(out.removed.join(' ')).toMatch(/logic\.reward_form/);
+  });
+
+  it('builds raw_text from raw_lines, and never salvages bad raw_lines', () => {
+    expect(salvage([envelope()], ctx).accepted[0]?.raw_text).toBe(
+      'Weekly Cashback\nGet 10% back on net losses',
+    );
+    const out = salvage([{ ...envelope(), raw_lines: [{ from: 2, to: 1 }] }], ctx);
+    expect(out.accepted).toEqual([]);
+    expect(out.rejected[0]?.reasons.join(' ')).toMatch(/raw_lines/);
   });
 
   it('never salvages a promotion whose raw_text is not on the page', () => {

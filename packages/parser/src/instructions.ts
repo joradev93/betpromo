@@ -163,7 +163,7 @@ export function buildInstructions(): string {
     '',
     'Return one JSON object {"promotions": [...]} that follows the response schema. Return',
     '{"promotions": []} when the page offers no promotion. For each promotion:',
-    '- name and raw_text as described above;',
+    '- name and raw_lines as described above;',
     '- promotion_fields: a JSON object written as text with every promotion-level field the page',
     '  states — terms_url, min_deposit, currency, new_customers_only (true when only new customers',
     '  qualify, false when the page says existing customers qualify too), country_restrictions,',
@@ -172,7 +172,7 @@ export function buildInstructions(): string {
     '  and fields — a JSON object written as text with the stated value fields (levels and',
     '  choice_group included), or "{}" when none.',
     'Inside the fields texts, write values in their kind, leave out every field the page does not',
-    'state, and never repeat vertical, the answers, name or raw_text.',
+    'state, and never repeat vertical, the answers, name or raw_lines.',
   ].join('\n');
 }
 

@@ -4,12 +4,16 @@
  * each promotion's text together; a block larger than the limit is split by lines.
  */
 import type { ParsedPromotion } from '@betpromo/domain';
+import { plainText } from './lines.ts';
 
-/** The text as heading blocks: a new block starts at every line beginning with "#". */
+/**
+ * The text as heading blocks: a new block starts at every line beginning with "#" (after its line
+ * number, on numbered text — the numbers stay with their lines, so every part keeps them).
+ */
 export function headingBlocks(text: string): string[] {
   const blocks: string[][] = [];
   for (const line of text.split('\n')) {
-    if (line.startsWith('#') || blocks.length === 0) blocks.push([line]);
+    if (plainText(line).startsWith('#') || blocks.length === 0) blocks.push([line]);
     else blocks[blocks.length - 1]?.push(line);
   }
   return blocks.map((b) => b.join('\n'));

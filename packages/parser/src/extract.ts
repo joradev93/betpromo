@@ -11,6 +11,7 @@ import type { ListedPromotion, ParsedPromotion, Vertical } from '@betpromo/domai
 import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
 import type { GateResultOf } from './gate.ts';
 import { gate, salvage } from './gate.ts';
+import { numberLines } from './lines.ts';
 import { buildInstructions } from './instructions.ts';
 import { buildListInstructions, listGate, listOutputJsonSchema } from './list-mode.ts';
 import type { ModelClient, ModelReply, Usage } from './model-client.ts';
@@ -193,13 +194,17 @@ async function run<T>(
   return { promotions: mode.merge(outcome), report };
 }
 
-/** Item mode: one promotion's own page into ParsedPromotions (logic answers, values, raw_text). */
+/**
+ * Item mode: one promotion's own page into ParsedPromotions (logic answers, values, raw_text).
+ * The page is numbered once, before any split, so every chunk keeps the global line numbers the
+ * model's raw_lines refer to.
+ */
 export async function extractPromotions(
   page: PageInput,
   deps: ExtractDeps,
 ): Promise<{ promotions: ParsedPromotion[]; report: ParseReport }> {
   const ctx = (text: string) => ({ verticals: deps.verticals, text });
-  return run(page, deps, {
+  return run({ ...page, text: numberLines(page.text) }, deps, {
     system: buildInstructions(),
     schema: outputJsonSchema(),
     gate: (items, text) => gate(items, ctx(text)),
