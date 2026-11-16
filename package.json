@@ -19,6 +19,7 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:migrate": "tsx db/cli.ts",
+    "worker:night": "tsx apps/worker/src/cli.ts",
     "check:browsers": "tsx scripts/check-browsers.ts",
     "verify": "tsx scripts/verify/cli.ts",
     "verify:s00": "tsx scripts/verify/cli.ts S00",

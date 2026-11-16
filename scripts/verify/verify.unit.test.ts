@@ -194,6 +194,22 @@ describe('runPhases', () => {
     expect((PHASE_STEPS['S04'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S08 acceptance: offline only, worker unit and integration against a local site', () => {
+    const steps = PHASE_STEPS['S08'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm exec vitest run --project unit apps/worker scripts/verify tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/worker db',
+    ]);
+    // Real sites are S08b; S08 never touches the live network.
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines S07 acceptance: static checks, build, unit, integration, e2e, live replays, then the G4 check', () => {
     const steps = PHASE_STEPS['S07'] ?? [];
     const commands = steps.map((s) => s.command.join(' '));
