@@ -163,6 +163,70 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'report:s04'],
     },
   ],
+  S07: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    {
+      label: 'lint (incl. betpromo/no-zero-fallback on the manifest and the extension)',
+      command: ['pnpm', 'lint'],
+    },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label: 'build the extension (unpacked folder and zip)',
+      command: ['pnpm', 'extension:build'],
+    },
+    {
+      label:
+        'unit tests (manifest format, item rules, replay, reconnaissance, intake, G4 check, one-format guard)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/manifest',
+        'apps/extension',
+        'apps/web/src/lib',
+        'apps/web/src/app/(app)/extension',
+        'scripts/manifest',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (manifest store; server-side replay against a local fixture server)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'packages/manifest',
+        'apps/worker',
+      ],
+    },
+    {
+      label:
+        'e2e (the extension in Chromium learns a local site and reports its manifest; /extension states)',
+      command: ['pnpm', 'test:e2e'],
+    },
+    ...(['vbet.am', 'totogaming.am', 'adjarabet.am', 'daznbet.fr'] as const).map(
+      (domain): Step => ({
+        label: `G4: replay the recorded ${domain} manifest 5 times (live network, owner's machine)`,
+        command: ['pnpm', '-s', 'manifest', 'replay', domain, '--times', '5'],
+        liveOnly: true,
+      }),
+    ),
+    {
+      label:
+        'G4/G7: completeness ≥ 95%, 5 equal replays, item-page coverage 100% on every live site',
+      command: ['pnpm', '-s', 'manifest', 'check'],
+    },
+  ],
   S10a: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },

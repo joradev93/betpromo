@@ -45,14 +45,18 @@
     "parse:sample": "tsx scripts/eval/live-cli.ts sample",
     "parse:corpus": "tsx scripts/eval/live-cli.ts corpus",
     "parse:agent": "tsx scripts/eval/agent-cli.ts",
-    "report:s04": "tsx scripts/identity/report.ts"
+    "report:s04": "tsx scripts/identity/report.ts",
+    "extension:build": "pnpm --filter @betpromo/extension build",
+    "manifest": "tsx scripts/manifest/cli.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",
     "@next/eslint-plugin-next": "16.4.6",
     "@playwright/test": "1.56.1",
+    "@types/chrome": "^0.3.7",
     "@types/node": "^22",
     "@types/pg": "^8",
+    "esbuild": "^0.28.2",
     "eslint": "^9",
     "eslint-config-prettier": "^10",
     "eslint-plugin-react-hooks": "7.1.1",
@@ -67,7 +71,9 @@
     "@betpromo/capture": "workspace:^",
     "@betpromo/domain": "workspace:^",
     "@betpromo/identity": "workspace:^",
+    "@betpromo/manifest": "workspace:^",
     "@betpromo/parser": "workspace:^",
+    "@betpromo/worker": "workspace:^",
     "pg": "^8",
     "zod": "^4"
   }

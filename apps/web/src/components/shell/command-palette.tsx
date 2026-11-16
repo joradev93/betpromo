@@ -38,7 +38,7 @@ export function CommandPalette({
               <CommandItem
                 key={item.href}
                 value={item.label}
-                disabled={item.soon}
+                disabled={item.soon === true}
                 onSelect={() => {
                   if (item.soon) return;
                   onOpenChange(false);

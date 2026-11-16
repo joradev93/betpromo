@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Test casino — promotions (client-rendered)</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      fetch('/api/promotions', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{"lang":"en"}' })
+        .then((r) => r.json())
+        .then((data) => {
+          const grid = document.createElement('div');
+          grid.className = 'cards';
+          for (const p of data.items) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const a = document.createElement('a');
+            a.href = p.url;
+            a.textContent = p.title;
+            card.appendChild(a);
+            grid.appendChild(card);
+          }
+          document.getElementById('root').appendChild(grid);
+        });
+    </script>
+  </body>
+</html>

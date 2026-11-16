@@ -180,6 +180,31 @@ describe('runPhases', () => {
     expect((PHASE_STEPS['S04'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S07 acceptance: static checks, build, unit, integration, e2e, live replays, then the G4 check', () => {
+    const steps = PHASE_STEPS['S07'] ?? [];
+    const commands = steps.map((s) => s.command.join(' '));
+    expect(commands).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm extension:build',
+      'pnpm exec vitest run --project unit packages/manifest apps/extension apps/web/src/lib apps/web/src/app/(app)/extension scripts/manifest scripts/verify tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration packages/manifest apps/worker',
+      'pnpm test:e2e',
+      'pnpm -s manifest replay vbet.am --times 5',
+      'pnpm -s manifest replay totogaming.am --times 5',
+      'pnpm -s manifest replay adjarabet.am --times 5',
+      'pnpm -s manifest replay daznbet.fr --times 5',
+      'pnpm -s manifest check',
+    ]);
+    // Only the replays reach real sites; the G4 check itself is offline and always runs.
+    expect(steps.filter((s) => s.liveOnly === true).map((s) => s.command.join(' '))).toEqual(
+      commands.filter((c) => c.includes('manifest replay')),
+    );
+  });
+
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });

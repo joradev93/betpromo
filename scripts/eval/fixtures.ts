@@ -25,7 +25,7 @@ import { z } from 'zod';
 export const FIXTURES_ROOT = fileURLToPath(new URL('../../fixtures', import.meta.url));
 
 /** Directories under fixtures/ that are not fixtures. */
-const NOT_FIXTURES = new Set(['probe', 'parser-runs']);
+const NOT_FIXTURES = new Set(['probe', 'parser-runs', 'recon']);
 
 const FIXTURE_ID = /^[a-z0-9.-]+\.[a-z]{2,}-\d{4}-\d{2}-\d{2}(?:-\d+)?$/;
 

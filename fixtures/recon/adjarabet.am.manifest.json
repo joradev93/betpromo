@@ -1,0 +1,69 @@
+{
+  "version": 1,
+  "domain": "adjarabet.am",
+  "learned_at": "2026-11-16T14:32:35.229Z",
+  "lists": [
+    {
+      "id": "slots",
+      "page_url": "https://www.adjarabet.am/en?modal=promotions&selectedCategory=9",
+      "vertical": "casino",
+      "tier": "endpoint",
+      "request": {
+        "method": "POST",
+        "url": "https://api-gw.adjarabet.am/k8s/promotion",
+        "body": "{\"categoryId\":7,\"language\":\"en\"}",
+        "content_type": "application/json"
+      },
+      "items": {
+        "kind": "json",
+        "list_at": "list",
+        "key_at": "route",
+        "name_at": "title",
+        "vertical_at": "route"
+      },
+      "item": {
+        "page_url": "{route}",
+        "fetch": {
+          "tier": "ssr",
+          "request": {
+            "method": "GET",
+            "url": "{route}"
+          },
+          "content": {
+            "kind": "html"
+          }
+        }
+      },
+      "observed_count": 4,
+      "patterns": [
+        "tab_filter",
+        "modal",
+        "client_rendered",
+        "login_gated"
+      ]
+    }
+  ],
+  "scope": [
+    "sports",
+    "casino",
+    "live_casino",
+    "poker",
+    "bingo",
+    "virtuals",
+    "multi"
+  ],
+  "skipped": [],
+  "no_own_page": [],
+  "log": [
+    "Opened adjarabet.am/en",
+    "Found 2 tabs: Slots, Sports",
+    "The list comes from the site's own data feed",
+    "Read 2 pages of the list",
+    "Found 4 promotions",
+    "Each promotion's page can be read directly",
+    "The list comes from the site's own data feed",
+    "Read 2 pages of the list",
+    "Found 4 promotions",
+    "Each promotion's page can be read directly"
+  ]
+}

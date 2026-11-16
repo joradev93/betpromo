@@ -182,7 +182,10 @@ test.describe('S10a design system', () => {
         }),
     );
     await expect.poll(width).toBe(56);
-    await expect(nav.getByRole('link', { name: 'Compliance' })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Compare' })).toBeVisible();
+    // Compliance is on hold (S06 pending): still in place and named, but not a link.
+    await expect(nav.getByLabel('Compliance', { exact: true })).toBeVisible();
+    await expect(nav.getByRole('link', { name: 'Compliance' })).toHaveCount(0);
 
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect.poll(width).toBe(240);

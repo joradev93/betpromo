@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "BetPromoAI",
+  "description": "Learns once how a competitor's promotions page can be read, so BetPromoAI can read it overnight without you.",
+  "version": "0.0.0",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEArQHJC7pfy88vYbsWu/ZJsUcjBxMGQ2pOBi2TQ1HIvq6P9NPGDBANpVnMANN3FzwACmZ5S0xs75lMP/jw3TcEQNygp8YRatvjEWVCWz3tBm+0lXruUa5lvtgOVCVFif5WI3pnFvSJQOo8hZiN3b8IdXdW+socSsRPxzMRUAE138KBMMzitLi6FxKlCVmp7KosNDh9mPZQIsBDDVjBOjJgNn67TS8/wXH7kMOLtkZ5p7pYira+A/hoLRhUCmU1GXIhgbxUaqKTyqJsPyDp9DYiXWpz0QF1t+I6B82gtjrEiXCRso8vUqw2yx4Phov4fQ4WHYgKpW9Dm3GX0o/qXRJs2wIDAQAB",
+  "minimum_chrome_version": "120",
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "permissions": ["debugger", "tabs", "scripting", "storage", "declarativeNetRequest"],
+  "host_permissions": ["<all_urls>"],
+  "externally_connectable": {
+    "matches": []
+  }
+}

@@ -8,6 +8,13 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "build": "tsx build.ts"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^",
+    "@betpromo/manifest": "workspace:^",
+    "node-html-parser": "^7",
+    "zod": "^4"
   }
 }

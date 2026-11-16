@@ -69,12 +69,15 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | S04 | diffs on an unchanged page = 0 | ☑ 2026-11-14 |
 | S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
 | S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |
-| S07 | acquisition completeness ≥ 95% vs human count | ☐ |
+| S07 | acquisition completeness ≥ 95% vs human count, on each of the 4 live sites | ☑ 2026-11-16 |
+| S07 | a recorded manifest re-reads a site to the same promotion count 5 times in a row | ☑ 2026-11-16 |
+| S07 | item-page coverage = 100%: every listed promotion that has its own page has that page in the manifest; a promotion with no own page is recorded as such, never skipped | ☑ 2026-11-16 |
+| S07 | exactly one implementation of the manifest format | ☑ 2026-11-16 |
 | S08 | 7 consecutive unattended nightly runs | ☐ |
 | all | e2e covers 4 states × 19 screens | ☐ |
 
-S03 and S04 confirmed by the project owner on 2026-11-14. S07, S08 and the e2e row are still a
-proposal.
+S03 and S04 confirmed by the project owner on 2026-11-14, S07 on 2026-11-16. S08 and the e2e row
+are still a proposal.
 
 **Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a
 field the parser fills that `expected.json` lacks may be a drafting miss, not an invention. Such a
