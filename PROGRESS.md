@@ -248,6 +248,60 @@ Known limits:
 Deferred minors: equal-signature pairing does not prefer active over `pending_removal` records; `competitor_promotions.id` is a global key (ids must be globally unique); store edge cases (a URL twice in one scan, non-UTC `scanned_at`, jsonb key order); no corpus test of a multi-page scan.
 Open questions: none blocking. The ground truth is AI-drafted and the parser is not yet stable run to run (S03).
 
+## S05 — Alert composition, headless — 2026-11-16
+Status: done (built on S04 `7602ce5`; S03 is still `blocked`)
+Acceptance: `pnpm verify:s05` → PASS (typecheck, lint, format, unit, corpus with the ten emails in `fixtures/alerts/`, noise report)
+Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S05, S10a)
+Built:
+- `packages/alert`: significance policy as data (`significance.json`, D1); change set (first scan sends nothing, D2; new / changed / expired; pills from vertical + row, D4; provisional with "Matched to"; first read of a list-only promotion; each side of a money value in its own scan's currency); template counter-promotion drafts that state only values in the change, "Compliance: not assessed" (D3); dark email-safe HTML whose colours are read from `apps/web/src/styles/tokens.css` (D5, D6), em-dash with caption for an unstated side (D8), "Scan incomplete — removals not checked" (D9), Confirm / Reject links (D7).
+- `pnpm alert render --before <fixture|a.json> --after <b.json> --out <file>`; `pnpm alert scenarios` → the ten scenarios (D10) in `fixtures/alerts/*.html`, file snapshots in `tests/corpus/alert-scenarios.corpus.test.ts`.
+- `pnpm report:s05` → `reports/s05-alert-noise.md` (D11, information only).
+- `betpromo/no-zero-fallback` now also covers `packages/alert/src`; `fixtures/alerts` is not a fixture (`scripts/eval/fixtures.ts`, `NOT_FIXTURES`).
+Owner decisions (2026-11-16): D1–D11 in `docs/superpowers/plans/2026-11-16-s05-alert.md`, all as recommended.
+Tests: alert 94 unit, scripts/alert 26 unit, 11 corpus; suite totals unit 940, corpus 143.
+Noise (D11): the S04 parser-variation replay (50 false diffs) through the policy leaves 27 significant diffs, so 11 of 38 pages would send a false email. Until the parser is stable run to run (S03), alerts will carry this noise.
+Final review (fresh reviewer, Opus): 1 critical and 4 important findings fixed test-first — a provisional match whose only diff was a quiet rename sent no email (decision 40); a competitor with every promotion ended was treated as a first scan forever; the first read of a list-only promotion's page was reported as "components added"; parts sharing a row could not be told apart (s05 claimed a row was gone while another part still had it); the old side of a money value borrowed the new currency.
+Known limits:
+- S04's `component_removed` carries no index, so a removed part is named by its row, not its number (S04 change needs the owner).
+- A real change stated only in a quiet field (free text, lists, terms URL) is not alerted (D1, accepted).
+- "New" entries show the name and pills, not key terms; the spec mock shows terms (candidate for S12).
+- Email-client rendering (Outlook, Gmail dark-mode inversion) is not tested headless (S12).
+Deferred minors: odds rounded to 2 decimals; missing side detected by key presence; draft wording for promotion-level and logic fields; structured values use machine keys; policy `fields` keys not validated; em-dash caption 12px (brief 9–10px); escape test covers only the name; draft-number test is coarse; test-support imports identity's src by path.
+Open questions: one email per competitor (spec mock) or one per night — for S12.
+
+## S05 — follow-up after owner review — 2026-11-16
+Status: done (still)
+Acceptance: `pnpm verify:s05` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S05, S10a)
+Changed (owner decisions 2026-11-16):
+- S04 change, approved by the owner: `component_removed` now carries `index`, the part's position in the earlier promotion (`packages/identity/src/types.ts`, `diff.ts`; tests M6 and `diffPair`; `reports/s04-identity.md` shows "(was #N)"). The email shows "was part N".
+- Odds are never rounded: at least two decimals, every stated digit kept (1.505 stays 1.505).
+- Human field names (`FIELD_LABEL` in `packages/alert/src/format.ts`, guarded: every key is a real field), e.g. "End date", "Maximum bonus", "Earning condition". Promotion-level fields (end date, minimum deposit) are no longer tied to one part's row in drafts.
+- Structured values in human words: "3 legs: 10%", "deposit 1: deposit match 100%, maximum bonus 100 AMD", "Gold: cashback 5%".
+- New and first-read promotions show 2–3 key terms from their rows' columns after the name, only as stated: round the parts in order, one per field, a term over 40 characters skipped (long free text), never cut.
+Tests: suite totals unit 951, corpus 143. Five scenario emails regenerated (s05, s06, s07, s09, s10).
+
+## S05 — second follow-up after owner review — 2026-11-16
+Status: done (still)
+Acceptance: `pnpm verify:s05` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S05, S10a)
+Changed (owner, 2026-11-16):
+- The counter-promotion draft is now a "Recommendation", shown right under the change it answers. The separate "Suggested response" block at the bottom is gone; the recommendation no longer repeats the change written above it.
+- Plain words for readers whose first language is not English, e.g. "Check this on your similar casino offer (bet and get). Theirs is now 1.70." A test bans the old hard words (comparable, consider, featuring, competed, react, draft).
+- D3 kept: every recommendation carries "Not checked for compliance."
+- `packages/alert/src/drafts.ts` → `recommendations.ts` (`recommendationsFor`, `Recommendation` with the index of its change line).
+Tests: suite totals unit 952, corpus 143. All ten scenario emails regenerated.
+
+## S05 — review minors fixed — 2026-11-16
+Status: done (still)
+Acceptance: `pnpm verify:s05` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S05, S10a)
+Changed (owner: "fix all six"):
+- M2: a missing side is found by its value, not by its key; only a real `false` prints "No".
+- M5: keys of the policy's `fields` are validated (every field, `levels`, `logic.*`, each logic question); a single logic question now overrides `logic.*`.
+- M6: the em-dash caption is 10px, as design brief §7a says (s09 regenerated).
+- M7: escaping tests cover "Matched to", level conditions, old and new text values and key terms (mutation-checked: removing value escaping fails the test).
+- M8: the "no invented number" test checks each recommendation against its own change, with exact number tokens (mutation-checked).
+- M9: `@betpromo/identity/test-support` is a package export; the alert tests no longer import identity's src by path.
+Tests: suite totals unit 961, corpus 143.
+
 ## S07 — Extension: reconnaissance and manifest (start, note) — 2026-11-16
 Status: started (note; not an acceptance entry)
 Decision: S07 depends on S02 (`done`) and S03, and S03 is still `blocked`. The owner decided on

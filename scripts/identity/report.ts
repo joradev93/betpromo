@@ -35,7 +35,7 @@ function describeItem(d: DiffItem): string {
     case 'component_added':
       return `component added: ${d.component.vertical}/${d.component.row} (#${d.component.index})`;
     case 'component_removed':
-      return `component removed: ${d.component.vertical}/${d.component.row}`;
+      return `component removed: ${d.component.vertical}/${d.component.row} (was #${d.component.index})`;
     case 'changed': {
       const where =
         d.component === undefined

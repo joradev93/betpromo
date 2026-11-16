@@ -52,7 +52,7 @@ Every diff below is a false diff: the page did not change, the parser read it di
 ### daznbet.fr-2026-11-13-2
 
 - component added: sports/bet_and_get (#1)
-- component removed: sports/loyalty
+- component removed: sports/loyalty (was #1)
 
 ### daznbet.fr-2026-11-13-5
 
@@ -98,9 +98,9 @@ Every diff below is a false diff: the page did not change, the parser read it di
 - changed token_count [casino/signup_reward #1]: 70 → —
 - changed eligible_games [live_casino/signup_reward #2]: ["Toto Blackjack 1","Imagine Live Blackjack","Ultimate Blackjack","Land of Ra... → ["Toto Blackjack 1 Imagine Live Blackjack Ultimate Blackjack Land of Ra Casin...
 - component added: multi/signup_reward (#3)
-- component removed: casino/signup_reward
-- component removed: casino/signup_reward
-- component removed: live_casino/signup_reward
+- component removed: casino/signup_reward (was #3)
+- component removed: casino/signup_reward (was #4)
+- component removed: live_casino/signup_reward (was #5)
 
 ### totogaming.am-2026-11-14-6
 
@@ -111,7 +111,7 @@ Every diff below is a false diff: the page did not change, the parser read it di
 - changed scoring_mechanic [casino/ranked_competition #6]: Ամեն շաբաթ այն խաղացողները, ովքեր նախորդող շաբաթվա ընթացքում հավաքել են ամենա... → Կիրակի ժամը 23։59-ին ամփոփվում են նախորդ շաբաթվա արդյունքները, և ամենաշատ միա...
 - changed wagering_applies_to [casino/ranked_competition #6]: bonus → —
 - component added: casino/loyalty (#1)
-- component removed: casino/instant_random_reward
+- component removed: casino/instant_random_reward (was #4)
 
 ### totogaming.am-2026-11-14-8
 

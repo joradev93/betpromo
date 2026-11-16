@@ -1,0 +1,25 @@
+{
+  "always": ["new", "expired", "component_added", "component_removed"],
+  "kinds": {
+    "money": "alert",
+    "percent": "alert",
+    "multiplier": "alert",
+    "odds": "alert",
+    "count": "alert",
+    "boolean": "alert",
+    "date": "alert",
+    "currency": "alert",
+    "recurrence": "alert",
+    "payout_form": "alert",
+    "wagering_applies_to": "alert",
+    "cashback_basis": "alert",
+    "contribution_map": "alert",
+    "money_range": "alert",
+    "deposit_tiers": "alert",
+    "boost_ladder": "alert",
+    "text": "quiet",
+    "text_list": "quiet",
+    "url": "quiet"
+  },
+  "fields": { "levels": "alert", "logic.*": "alert" }
+}

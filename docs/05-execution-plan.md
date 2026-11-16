@@ -30,7 +30,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `done` |
 | `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `blocked` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
-| `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `todo` |
+| `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
 | `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |

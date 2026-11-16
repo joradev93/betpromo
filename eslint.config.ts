@@ -74,10 +74,11 @@ export default tseslint.config(
     },
   },
   {
-    // Design brief §7a em-dash rule: a missing history never renders as a zero (S10a).
+    // Design brief §7a em-dash rule: a missing history never renders as a zero (S10a, S05).
     // S07: also the manifest format and the extension (a list that failed has no count, never 0).
     files: [
       'apps/web/src/**/*.{ts,tsx}',
+      'packages/alert/src/**/*.ts',
       'packages/manifest/src/**/*.ts',
       'apps/extension/src/**/*.ts',
     ],

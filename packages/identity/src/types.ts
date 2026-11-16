@@ -87,7 +87,8 @@ export type DiffItem =
   | {
       readonly kind: 'component_removed';
       readonly promotion_id: string;
-      readonly component: ComponentRef;
+      /** `index` is the removed part's position in the earlier promotion. */
+      readonly component: ComponentRef & { readonly index: number };
     };
 
 /** A match the engine is not sure of: reported as "same, changed", provisional (decision 40). */

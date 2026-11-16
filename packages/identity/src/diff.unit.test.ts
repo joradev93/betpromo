@@ -123,7 +123,8 @@ describe('diffPair', () => {
         promotion_id: 'p1',
         component: { row: 'ranked_competition', vertical: 'casino', index: 0 },
       },
-      { kind: 'component_removed', promotion_id: 'p1', component: BOOST_REF },
+      // Owner decision 2026-11-16 (S05 review): the removed part's position in the earlier promotion.
+      { kind: 'component_removed', promotion_id: 'p1', component: { ...BOOST_REF, index: 0 } },
     ]);
   });
 });
