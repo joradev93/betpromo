@@ -4,9 +4,9 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "instructionsHash": "fb0aa7a307d7321646ea12157de7d284adc10c37c57f36ca93f296f2db051024",
   "inputHash": "f5d52ca6048e7ff36bbdc78aab2599473aabbc621fda5368954b830f584ec217",
-  "createdAt": "2026-11-15T17:56:50.987Z",
+  "createdAt": "2026-11-16T08:47:20.070Z",
   "batch": false,
   "promotions": [
     {
@@ -27,14 +27,26 @@
             "effect": {
               "value": "extra_winnings",
               "evidence": "մեծացնել շահած գումարը մինչև 40%-ով"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "Բոնուս է գումարվում"
             }
           },
           "eligible_games": [
-            "Կոմբի Բուսթ ֆունկցիան հասանելի է Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում"
+            "Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում"
           ],
           "min_legs": 4,
           "min_odds_per_leg": 1.3,
           "boost_ladder": [
+            {
+              "legs": 2,
+              "boost_percent": 0
+            },
+            {
+              "legs": 3,
+              "boost_percent": 0
+            },
             {
               "legs": 4,
               "boost_percent": 10
@@ -66,6 +78,7 @@
           ]
         }
       ],
+      "currency": "AMD",
       "verticals": [
         "virtuals"
       ]
@@ -86,7 +99,7 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"ՆՈՐՈՒՅԹ ՎԻՐՏՈՒԱԼ ՍՊՈՐՏՈՒՄ Ստացիր շահած գումարի մինչեվ 40% չափով Բոնուս\",\"raw_lines\":[{\"from\":38,\"to\":39},{\"from\":41,\"to\":55},{\"from\":57,\"to\":58},{\"from\":60,\"to\":61}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"virtuals\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Էքսպրես Խաղադրույքներ\"},\"earned_when\":{\"value\":\"bet_wins\",\"evidence\":\"Եթե քո կատարած խաղադրույքը հաղթում է\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"մեծացնել շահած գումարը մինչև 40%-ով\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"boost_ladder\\\":[{\\\"legs\\\":4,\\\"boost_percent\\\":10},{\\\"legs\\\":5,\\\"boost_percent\\\":15},{\\\"legs\\\":6,\\\"boost_percent\\\":20},{\\\"legs\\\":7,\\\"boost_percent\\\":25},{\\\"legs\\\":8,\\\"boost_percent\\\":30},{\\\"legs\\\":9,\\\"boost_percent\\\":35},{\\\"legs\\\":10,\\\"boost_percent\\\":40}],\\\"min_legs\\\":4,\\\"min_odds_per_leg\\\":1.3,\\\"eligible_games\\\":[\\\"Կոմբի Բուսթ ֆունկցիան հասանելի է Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում\\\"]}\"}]}]}"
+      "text": "{\"promotions\":[{\"name\":\"ՆՈՐՈՒՅԹ ՎԻՐՏՈՒԱԼ ՍՊՈՐՏՈՒՄ Ստացիր շահած գումարի մինչեվ 40% չափով Բոնուս\",\"raw_lines\":[{\"from\":38,\"to\":61}],\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\"}\",\"components\":[{\"vertical\":\"virtuals\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Էքսպրես Խաղադրույքներ\"},\"earned_when\":{\"value\":\"bet_wins\",\"evidence\":\"Եթե քո կատարած խաղադրույքը հաղթում է\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"մեծացնել շահած գումարը մինչև 40%-ով\"},\"reward_form\":{\"value\":\"bonus\",\"evidence\":\"Բոնուս է գումարվում\"},\"fields\":\"{\\\"boost_ladder\\\":[{\\\"legs\\\":2,\\\"boost_percent\\\":0},{\\\"legs\\\":3,\\\"boost_percent\\\":0},{\\\"legs\\\":4,\\\"boost_percent\\\":10},{\\\"legs\\\":5,\\\"boost_percent\\\":15},{\\\"legs\\\":6,\\\"boost_percent\\\":20},{\\\"legs\\\":7,\\\"boost_percent\\\":25},{\\\"legs\\\":8,\\\"boost_percent\\\":30},{\\\"legs\\\":9,\\\"boost_percent\\\":35},{\\\"legs\\\":10,\\\"boost_percent\\\":40}],\\\"min_legs\\\":4,\\\"min_odds_per_leg\\\":1.3,\\\"eligible_games\\\":[\\\"Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում\\\"]}\"}]}]}"
     }
   ],
   "costUsd": 0

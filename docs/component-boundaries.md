@@ -157,6 +157,11 @@ events are its schedule. (Originally one `tournament` component.)
 another component (missions that give draw tickets, tries that feed a draw) is a condition of
 that component, not a component of its own; its wording stays in `raw_text`.
 
+**Added 2026-11-16 by the project owner:** several games played with one shared allowance (the
+same tries, spins or credits — here the daily tries from one progress bar, spent on Wheel, 3-Reel
+Slot, Super Wheel and Honey Wins) are one component, even when each game has its own prize list.
+Runs that gave each game its own component made the same page parse differently on every run.
+
 ### 2.7 Tiered percentages → one component with `levels`
 
 > Cashback 2% / 4% / 6% / 8% / 10% by activity level — `totogaming.am-2026-11-13-3`;

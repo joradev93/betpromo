@@ -9,20 +9,24 @@
         {
           "vertical": "sports",
           "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "Sélectionne le pari Vainqueur du match (Assurance abandon)"
+            },
             "earned_when": {
               "value": "match_event",
-              "evidence": "après l’abandon de son adversaire"
+              "evidence": "Son adversaire abandonne"
             },
             "effect": {
               "value": "paid_as_winner",
-              "evidence": "ton pari est gagnant"
+              "evidence": "ton pari est payé"
             }
           },
-          "trigger_condition": "Lorsque ton joueur est officiellement déclaré vainqueur après l’abandon de son adversaire, ton pari est payé.",
-          "sport": "Tennis",
           "markets": [
             "Vainqueur du match (Assurance abandon)"
-          ]
+          ],
+          "sport": "Tennis",
+          "trigger_condition": "Lorsque ton joueur est officiellement déclaré vainqueur après l’abandon de son adversaire, ton pari est payé."
         }
       ]
     }

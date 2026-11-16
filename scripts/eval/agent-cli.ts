@@ -8,6 +8,8 @@
  *       Prints the request files still to answer (also in .superpowers/agent-run/pending.txt).
  *       Repeat after the agents answer: repair requests appear on later passes, exactly where the
  *       API run would make them. Done when nothing is pending; then `pnpm eval:corpus --set agent`.
+ *   pnpm parse:agent --only <fixture-id>[,<fixture-id>…]
+ *       the same for the named fixtures only; the other recordings are left as they are.
  */
 import { existsSync, mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -17,14 +19,25 @@ import { loadFixtures } from './fixtures.ts';
 import { runFixtures } from './live.ts';
 import { RUNS_ROOT } from './recording.ts';
 
-const ROOT = fileURLToPath(new URL('../../.superpowers/agent-run', import.meta.url));
+/** The exchange directory; AGENT_RUN_DIR names another one (a second run of the same requests). */
+const ROOT =
+  process.env['AGENT_RUN_DIR'] ??
+  fileURLToPath(new URL('../../.superpowers/agent-run', import.meta.url));
 const dirs = { requests: join(ROOT, 'requests'), replies: join(ROOT, 'replies') };
 mkdirSync(ROOT, { recursive: true });
 if (!existsSync(join(ROOT, '.gitignore'))) writeFileSync(join(ROOT, '.gitignore'), '*\n');
 
-const { fixtures, problems } = loadFixtures();
-if (problems.length > 0) {
-  console.error(`fixture problems: ${problems.map((p) => p.id).join(', ')}`);
+const loaded = loadFixtures();
+if (loaded.problems.length > 0) {
+  console.error(`fixture problems: ${loaded.problems.map((p) => p.id).join(', ')}`);
+  process.exit(1);
+}
+const onlyAt = process.argv.indexOf('--only');
+const only = onlyAt === -1 ? undefined : new Set((process.argv[onlyAt + 1] ?? '').split(','));
+const fixtures =
+  only === undefined ? loaded.fixtures : loaded.fixtures.filter((f) => only.has(f.id));
+if (only !== undefined && fixtures.length !== only.size) {
+  console.error(`--only: unknown fixture id in ${[...only].join(', ')}`);
   process.exit(1);
 }
 

@@ -3,12 +3,16 @@
   "page": "item",
   "promotions": [
     {
-      "name": "GARANTIE PLUS : le pari qui paie ta sélection avant la fin du match ✅",
+      "name": "GARANTIE PLUS",
       "raw_text": "GARANTIE PLUS : le pari qui paie ta sélection avant la fin du match ✅\n⚽ Foot : ton équipe mène de 2 buts ➡️ ton pari est gagnant !\n🏀 Basket : ton équipe mène de 20 points ➡️ on paie ton pari !\n🏒 Hockey-sur-glace : ton équipe mène de 3 buts ➡️ c'est gagné !\n🤓 Pour en profiter :\nsur le Foot, sélectionne le pari Résultat du match (2 buts d'avance)\nsur le Basket, choisis le pari Vainqueur du match (20 pts d'avance)\nsur le Hockey, place un pari Résultat du match (3 buts d'avance)\nExemple :\nJe choisis Sporting sur le pari Résultat du match (2 buts d'avance) sur le match Sporting vs Paris SG.\nLe Sporting mène 2-0 👉 mon pari est validé comme gagnant direct !\nSi le PSG égalise ou remporte le match, mon pari reste gagnant !",
       "components": [
         {
           "vertical": "sports",
           "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "sélectionne le pari Résultat du match (2 buts d'avance)"
+            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 2 buts"
@@ -18,15 +22,19 @@
               "evidence": "ton pari est gagnant"
             }
           },
-          "trigger_condition": "ton équipe mène de 2 buts",
-          "sport": "Foot",
           "markets": [
             "Résultat du match (2 buts d'avance)"
-          ]
+          ],
+          "sport": "Foot",
+          "trigger_condition": "ton équipe mène de 2 buts"
         },
         {
           "vertical": "sports",
           "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "choisis le pari Vainqueur du match (20 pts d'avance)"
+            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 20 points"
@@ -36,15 +44,19 @@
               "evidence": "on paie ton pari"
             }
           },
-          "trigger_condition": "ton équipe mène de 20 points",
-          "sport": "Basket",
           "markets": [
             "Vainqueur du match (20 pts d'avance)"
-          ]
+          ],
+          "sport": "Basket",
+          "trigger_condition": "ton équipe mène de 20 points"
         },
         {
           "vertical": "sports",
           "logic": {
+            "attaches_to": {
+              "value": "selection",
+              "evidence": "place un pari Résultat du match (3 buts d'avance)"
+            },
             "earned_when": {
               "value": "match_event",
               "evidence": "ton équipe mène de 3 buts"
@@ -54,11 +66,11 @@
               "evidence": "c'est gagné"
             }
           },
-          "trigger_condition": "ton équipe mène de 3 buts",
-          "sport": "Hockey-sur-glace",
           "markets": [
             "Résultat du match (3 buts d'avance)"
-          ]
+          ],
+          "sport": "Hockey-sur-glace",
+          "trigger_condition": "ton équipe mène de 3 buts"
         }
       ]
     }

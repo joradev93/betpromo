@@ -7,7 +7,7 @@
  * value fields per answer pattern.
  */
 import { createHash } from 'node:crypto';
-import type { FieldKind, LogicQuestion } from '@betpromo/domain';
+import type { FieldKind, FieldName, LogicQuestion } from '@betpromo/domain';
 import {
   COMPONENT_FIELD_NAMES,
   FIELD_KIND,
@@ -119,6 +119,106 @@ function preferredFields(): string[] {
   });
 }
 
+/**
+ * The value fields any component may carry, checked one by one for every component (owner
+ * decision, 2026-11-15): runs left stated values out — most often these shared fields, which the
+ * per-pattern preferred fields do not name.
+ */
+export const CHECKLIST_FIELDS = [
+  'min_deposit',
+  'min_stake',
+  'max_stake',
+  'min_odds',
+  'reward_amount',
+  'bonus_value',
+  'free_bet_amount',
+  'spins_count',
+  'spin_value',
+  'max_win',
+  'max_amount',
+  'prize_pool',
+  'wagering_requirement',
+  'wagering_applies_to',
+  'expiry_days',
+  'duration_days',
+  'draw_date',
+  'recurrence',
+  'eligible_games',
+  'game_name',
+  'eligible_sports',
+  'sport',
+  'markets',
+  'choice_group',
+] as const satisfies readonly FieldName[];
+
+/**
+ * Text fields that explain how a mechanic works or restate conditions. Runs filled them with
+ * different sentences, or not at all (owner decision, 2026-11-16): one is written only when the
+ * component's preferred fields name it, and then always; otherwise its wording stays in raw_text.
+ */
+export const EXPLANATION_FIELDS = [
+  'conditions',
+  'mechanic',
+  'entry_mechanic',
+  'drop_mechanic',
+  'scoring_mechanic',
+  'points_system',
+  'earn_rate',
+  'format',
+  'reward_pattern',
+  'qualifying_condition',
+  'entry_condition',
+  'trigger_condition',
+  'trigger',
+  'in_play_condition',
+  'time_limit',
+] as const satisfies readonly FieldName[];
+
+function fieldChecklist(): string[] {
+  return [
+    '## Field checklist',
+    '',
+    'Stated values are often left out by mistake. Before you write the fields of a component,',
+    'check them one by one:',
+    "1. Find the pattern under Preferred fields that matches the component's answers, and look in",
+    "   the promotion's text for a value of each of its fields.",
+    '2. Then look for a value of each of these fields, which any component may carry:',
+    `   ${CHECKLIST_FIELDS.join(', ')}.`,
+    '3. When the text gives a table or list of levels of one reward (places and their prizes, tiers,',
+    '   steps, a number of selections and its percent), write every row of it: levels, or the',
+    '   ladder field the pattern names.',
+    '4. Check the other fields under Value fields the same way when the text has values left over,',
+    '   except the explanation fields below.',
+    '5. Write each field the text states; when it does not state a field, leave it out. Never infer',
+    '   still applies: checking a field is no reason to guess its value.',
+    '',
+    'Explanation fields — text that says how a mechanic works or restates conditions:',
+    `${EXPLANATION_FIELDS.join(', ')}.`,
+    '- Write one only when the pattern under Preferred fields names it for this component (for',
+    '  example scoring_mechanic for a ranking). Then write it whenever the text says it, as the one',
+    '  sentence of the text that says it.',
+    '- Otherwise leave it out, on the component and in levels: that wording is already in raw_text.',
+    '  A level is told apart by its condition and its value fields.',
+    '',
+    'Field notes:',
+    '- tiers: the name of each tier, as the page writes it ("Bronze"), without its points or',
+    '  thresholds.',
+    '- settlement_period: how often a cashback or refund is worked out or paid ("weekly cashback" →',
+    '  weekly); recurrence: how often the offer itself repeats. One period goes in one of them.',
+    '- tier_dependent, deposit_required, progress_visible, dedicated_support: only when a sentence of',
+    '  the text says it; never because levels show that the reward differs by level.',
+    '- mechanic: the first sentence of the text that says what the player does in the game and how a',
+    '  win comes ("spin the wheel and get winnings"). Never a list of games or prizes, and never how',
+    '  the player gets tries or entries.',
+    '- tasks: when the text lists the tasks or missions of a component, every listed task, one item',
+    '  per task, as the page writes it — also when the tasks only earn entries to a draw.',
+    '- eligible_games: one item per game or group of games the text names ("All slot games, Crash',
+    '  games and Galaxsys games" → "All slot games", "Crash games", "Galaxsys games"); games the',
+    '  text excludes are not listed.',
+    'Check the promotion-level fields of promotion_fields (see Output) the same way.',
+  ];
+}
+
 export function buildInstructions(): string {
   const questions = LOGIC_QUESTION_NAMES.flatMap((q) => [
     `- ${q} — ${QUESTION_HELP[q].ask}:`,
@@ -151,9 +251,12 @@ export function buildInstructions(): string {
     'levels: list of levels (see above); choice_group: text label "A", "B", …',
     '',
     "Preferred fields: when a component's answers match a pattern below, put its stated values in",
-    'these fields rather than in a near-synonym (other stated fields are still allowed).',
+    'these fields rather than in a near-synonym (other stated fields are still allowed). When the',
+    "answers match several patterns, only the first of them in this list is the component's pattern.",
     '',
     ...preferredFields(),
+    '',
+    ...fieldChecklist(),
     '',
     '## Field kinds',
     '',

@@ -6,19 +6,25 @@
  *   and the parser returns exactly one, they match by position, and the name is scored as one
  *   ordinary field.
  * - Components match by **row** inside a matched promotion (the row is computed from the logic
- *   answers); components of the same row pair in order. A component whose row has no partner is
- *   unmatched: its expected fields and answers count as missing, its stated ones as invented
- *   (design 5.6). Leftovers are paired by order only to fill the row confusion matrix.
+ *   answers). Components of the same row pair by content (owner decision, 2026-11-15): the pairs
+ *   whose fields and answers agree most are taken first; ties keep page order. A component whose
+ *   row has no partner is unmatched: its expected fields and answers count as missing, its stated
+ *   ones as invented (design 5.6). Leftovers are paired by order only to fill the row confusion
+ *   matrix.
  * - A "field" is one key of a promotion or component, except name, raw_text, components,
- *   verticals and logic. Lists of text compare as sets; everything else compares deeply.
+ *   verticals and logic. Lists of text compare as sets; a text field also counts as correct when
+ *   it is copied verbatim from the expected promotion's raw_text (owner decision, 2026-11-15);
+ *   a table field (a list of rows, such as levels) earns the share of its cells that match
+ *   (owner decision, 2026-11-16);
+ *   everything else compares deeply.
  * - Answers are scored per question: an expected answer is correct when the actual value is the
  *   same; an actual answer the ground truth leaves out is invented.
  * - Evidence traceability: every stated evidence phrase of the parser output must be in the page
  *   text the parser read.
  */
 import { isDeepStrictEqual } from 'node:util';
-import type { Component, ParsedPromotion, LogicQuestion, RowId } from '@betpromo/domain';
-import { LOGIC_QUESTION_NAMES, parsePromotion, rowOf } from '@betpromo/domain';
+import type { Component, FieldName, ParsedPromotion, LogicQuestion, RowId } from '@betpromo/domain';
+import { FIELD_KIND, LOGIC_QUESTION_NAMES, parsePromotion, rowOf } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
 
 export const MISSING = '(missing)';
@@ -108,18 +114,66 @@ function bump(confusion: Confusion, row: string, column: string): void {
   confusion.set(row, cells);
 }
 
+/**
+ * A text field (kind `text`) is correct when it equals the expected value or when it is copied
+ * verbatim from the expected promotion's raw_text (owner decision, 2026-11-15): two faithful
+ * quotes of the same clause should not differ only because each picked other words of it.
+ */
+function sameFieldValue(
+  field: string,
+  expected: unknown,
+  actual: unknown,
+  source: string,
+): boolean {
+  if (sameValue(expected, actual)) return true;
+  if (FIELD_KIND[field as FieldName] !== 'text' || typeof actual !== 'string') return false;
+  const quote = normaliseText(actual);
+  return quote !== '' && normaliseText(source).includes(quote);
+}
+
+const isTable = (v: unknown): v is Record<string, unknown>[] =>
+  Array.isArray(v) &&
+  v.length > 0 &&
+  v.every((row) => typeof row === 'object' && row !== null && !Array.isArray(row));
+
+const isRow = (v: unknown): v is Record<string, unknown> =>
+  typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/**
+ * The credit one field earns, 0..1. A table (levels, boost_ladder, deposits_covered: a list of
+ * rows) earns credit cell by cell (owner decision, 2026-11-16): each expected row is found in the
+ * answer by its `condition` (levels), or else by its position, and earns the share of its cells
+ * with the same value; the table earns the average over its expected rows. A table that leaves out
+ * one column, or has one row wrong, is nearly right, not wrong. Every other field earns 1 or 0.
+ */
+function fieldCredit(field: string, expected: unknown, actual: unknown, source: string): number {
+  if (sameFieldValue(field, expected, actual, source)) return 1;
+  if (!isTable(expected) || !Array.isArray(actual)) return 0;
+  const rows = actual.filter(isRow);
+  let credit = 0;
+  expected.forEach((row, i) => {
+    const key = row['condition'];
+    const other = key === undefined ? rows[i] : rows.find((r) => r['condition'] === key);
+    if (other === undefined) return;
+    const cells = Object.keys(row);
+    credit += cells.filter((c) => isDeepStrictEqual(row[c], other[c])).length / cells.length;
+  });
+  return credit / expected.length;
+}
+
 /** Compares two objects field by field and records correct and invented fields. */
 function compareFields(
   s: FixtureScore,
   expected: object | undefined,
   actual: object | undefined,
   path: string,
+  source: string,
 ): void {
   const want = new Map(expected === undefined ? [] : scoredFields(expected));
   const got = new Map(actual === undefined ? [] : scoredFields(actual));
   s.fieldsExpected += want.size;
   for (const [field, value] of want) {
-    if (got.has(field) && sameValue(value, got.get(field))) s.fieldsCorrect += 1;
+    if (got.has(field)) s.fieldsCorrect += fieldCredit(field, value, got.get(field), source);
   }
   for (const field of got.keys()) {
     if (!want.has(field)) s.invented.push(`${path}${field}`);
@@ -150,8 +204,9 @@ function compareComponent(
   expected: Component | undefined,
   actual: Component | undefined,
   path: string,
+  source: string,
 ): void {
-  compareFields(s, expected, actual, path);
+  compareFields(s, expected, actual, path, source);
   compareAnswers(s, expected, actual, path);
 }
 
@@ -161,16 +216,53 @@ interface Indexed {
   readonly row: RowId;
 }
 
+/** How much two components agree: the scored fields and logic answers with the same value. */
+function agreement(expected: Component, actual: Component): number {
+  const got = new Map(scoredFields(actual));
+  const fields = scoredFields(expected).filter(
+    ([field, value]) => got.has(field) && sameValue(value, got.get(field)),
+  ).length;
+  const answers = LOGIC_QUESTION_NAMES.filter((q) => {
+    const want = expected.logic[q];
+    return want !== undefined && actual.logic[q]?.value === want.value;
+  }).length;
+  return fields + answers;
+}
+
+/**
+ * Pairs expected with actual components of the same row (owner decision, 2026-11-15): the pairs
+ * that agree most are taken first, over the whole promotion, so the order in which the parser
+ * lists same-row components does not decide which ones are compared. Ties keep page order.
+ */
+function pairByRow(want: readonly Indexed[], pool: readonly Indexed[]): Map<number, Indexed> {
+  const candidates = want.flatMap((w) =>
+    pool.filter((u) => u.row === w.row).map((u) => ({ w, u, score: agreement(w.c, u.c) })),
+  );
+  candidates.sort((a, b) => b.score - a.score || a.w.index - b.w.index || a.u.index - b.u.index);
+  const partner = new Map<number, Indexed>();
+  const taken = new Set<number>();
+  for (const { w, u } of candidates) {
+    if (partner.has(w.index) || taken.has(u.index)) continue;
+    partner.set(w.index, u);
+    taken.add(u.index);
+  }
+  return partner;
+}
+
 function compareComponents(
   s: FixtureScore,
   expected: readonly Component[],
   actual: readonly Component[],
   prefix: string,
+  source: string,
 ): void {
   const index = (list: readonly Component[]): Indexed[] =>
     list.map((c, i) => ({ c, index: i, row: rowOf(c.logic) }));
   const want = index(expected);
-  const unused = index(actual);
+  const pool = index(actual);
+  const partner = pairByRow(want, pool);
+  const paired = new Set([...partner.values()].map((u) => u.index));
+  const unused = pool.filter((u) => !paired.has(u.index));
   const leftWant: Indexed[] = [];
 
   for (const w of want) {
@@ -178,8 +270,7 @@ function compareComponents(
     const unclassified = w.row === 'unclassified';
     if (unclassified) s.unclassifiedExpected += 1;
     else s.classifiedExpected += 1;
-    const at = unused.findIndex((u) => u.row === w.row);
-    const got = at === -1 ? undefined : unused.splice(at, 1)[0];
+    const got = partner.get(w.index);
     if (got === undefined) {
       leftWant.push(w);
       continue;
@@ -188,17 +279,17 @@ function compareComponents(
     if (unclassified) s.unclassifiedCorrect += 1;
     else s.classifiedCorrect += 1;
     bump(s.confusion, w.row, got.row);
-    compareComponent(s, w.c, got.c, `${prefix}components[${got.index}].`);
+    compareComponent(s, w.c, got.c, `${prefix}components[${got.index}].`, source);
   }
 
   // Unmatched on both sides: nothing is credited; leftovers pair by order for the matrix only.
   leftWant.forEach((w, i) => {
     bump(s.confusion, w.row, unused[i]?.row ?? MISSING);
-    compareComponent(s, w.c, undefined, `${prefix}components[${w.index}].`);
+    compareComponent(s, w.c, undefined, `${prefix}components[${w.index}].`, source);
   });
   unused.forEach((u, i) => {
     if (i >= leftWant.length) bump(s.confusion, EXTRA, u.row);
-    compareComponent(s, undefined, u.c, `${prefix}components[${u.index}].`);
+    compareComponent(s, undefined, u.c, `${prefix}components[${u.index}].`, source);
   });
 }
 
@@ -237,8 +328,14 @@ export function score(
     s.fieldsExpected += 1;
     if (normaliseName(onlyExpected.name) === normaliseName(onlyActual.name)) s.fieldsCorrect += 1;
     const prefix = `${fixtureId}/${onlyExpected.name}/`;
-    compareFields(s, onlyExpected, onlyActual, prefix);
-    compareComponents(s, onlyExpected.components, onlyActual.components, prefix);
+    compareFields(s, onlyExpected, onlyActual, prefix, onlyExpected.raw_text);
+    compareComponents(
+      s,
+      onlyExpected.components,
+      onlyActual.components,
+      prefix,
+      onlyExpected.raw_text,
+    );
     return s;
   }
   const unused = actual.map((p) => ({ p, key: normaliseName(p.name) }));
@@ -255,15 +352,15 @@ export function score(
     }
 
     const prefix = `${fixtureId}/${want.name}/`;
-    compareFields(s, want, got, prefix);
-    compareComponents(s, want.components, got?.components ?? [], prefix);
+    compareFields(s, want, got, prefix, want.raw_text);
+    compareComponents(s, want.components, got?.components ?? [], prefix, want.raw_text);
   }
 
   for (const { p } of unused) {
     s.promotionsExtra += 1;
     const prefix = `${fixtureId}/${p.name}/`;
-    compareFields(s, undefined, p, prefix);
-    compareComponents(s, [], p.components, prefix);
+    compareFields(s, undefined, p, prefix, '');
+    compareComponents(s, [], p.components, prefix, '');
   }
 
   return s;

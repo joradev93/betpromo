@@ -9,9 +9,13 @@
         {
           "vertical": "sports",
           "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "Լայվ խաղադրույք կատարելուց հետո"
+            },
             "earned_when": {
-              "value": "bet_wins",
-              "evidence": "տվյալ խաղադրույքդ շահելու դեպքում"
+              "value": "random_in_play",
+              "evidence": "կարող է պատահականորեն հայտնվել «Լաքի Բուսթ»-ը"
             },
             "effect": {
               "value": "better_odds",
@@ -19,7 +23,8 @@
             }
           }
         }
-      ]
+      ],
+      "currency": "AMD"
     }
   ]
 }

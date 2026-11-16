@@ -111,6 +111,9 @@ and terms. List the components in the order the page describes them.
 - Each way to win a reward is a component. A mechanic that only earns entries for another
   component is a condition of that component, kept in raw_text — not a component and not levels:
   "play £10 and get 10 tickets to the final", "complete missions to earn draw tickets".
+- Several games played with one shared allowance (the same tries, spins or credits, for example
+  tries from one progress bar) are one component, even when each game has its own prize list:
+  "spend your daily tries on the wheel, the slot or the pick game" is one component.
 - One logic per component: a title that names several mechanics ("Prize Drops & Tournaments",
   "Cashback + Free Spins") gets one component per named mechanic.
 - An amount in the headline counts as stated ("£2,000 Bingo Race" → prize_pool 2000), but an
@@ -142,7 +145,25 @@ value, or not_stated when the promotion's text does not say.
   only repeats the name ("our 90th Minute Payout promotion") states nothing: quote the words that
   say what happens, or answer not_stated. A page that states only a name has every answer
   not_stated.
-- reward_form only when the text states the form the reward is paid in.
+- A spin, pick or coin flip offered only after a bet wins or loses is earned by that result:
+  earned_when is that bet result (bet_loses or bet_wins), not random_pick, because the bet result
+  unlocks the reward; the random size of the reward goes in reward_range.
+- attaches_to is answered whenever the text says what the player does to take part, with words
+  of the text as evidence:
+  sports bets, not limited to singles or accumulators: any_bet (also when only a lost or won
+  sports bet unlocks the reward); wagering, spins or rounds in casino games, or tasks done by
+  playing: play (tasks done only by sports bets: any_bet); a deposit: deposit; signing up:
+  registration; open to every customer with nothing to pay or wager (log in, open the game):
+  free_entry. It is not_stated only when the text says nothing about what the player does.
+- reward_form is answered whenever the text names what the reward is paid in: one named form is
+  that form; a reward that can come in several named forms (free spins, bonus money, points or a
+  prize, by chance or by level) is mixed. A reward the winner may take either as the prize or as
+  its cash value ("the car or its value in cash", "iPhone or 550,000 AMD") is mixed as well, even
+  when that choice is stated in another part of the promotion's text than the reward itself:
+  quote the words that offer the choice as evidence. It is not_stated only when the text names no
+  form.
+  Points, medals or symbols that the player later exchanges for other rewards are points: the
+  form is what the component pays, not what its points buy.
 
 ## levels and choice_group
 
@@ -169,9 +190,11 @@ Ask from which moment the days are counted.
 
 The vertical comes from what the page itself shows: the promotion's wording, its heading, the
 page section or tab it sits in, and the URL path. Knowledge about the operator does not count. No
-signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo" or
-"sports" are signals; a mechanic, a prize or a brand name is not ("TV games" is not a vertical).
-Esports is part of the sportsbook → "sports". Give every component its true vertical from the
+signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo",
+"virtual sports" or "sports" are signals; a mechanic, a prize or a brand name is not ("TV games" is
+not a vertical). Esports is part of the sportsbook → "sports"; virtual sports → "virtuals". A
+component whose own text names the section it is played in takes that section's vertical, not the
+page's. Give every component its true vertical from the
 list under "Verticals", whatever the operator sells; components outside the operator's verticals
 are removed after you answer.
 

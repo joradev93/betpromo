@@ -3,40 +3,52 @@
   "page": "list",
   "promotions": [
     {
-      "name": "Կապիտան Սփին Totogaming-ում"
+      "name": "Կապիտան Սփին Totogaming-ում",
+      "url": "https://totogaming.am/promo/captainspin"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://totogaming.am/promotion/grandioza"
     },
     {
-      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "url": "https://totogaming.am/promotion/prag-vibe"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://www.totogaming.am/promotion/slot-marathon"
     },
     {
-      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ"
+      "name": "ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ",
+      "url": "https://totogaming.am/hy/promotion/live-art"
     },
     {
-      "name": "Բոնուս դեպոզիտից"
+      "name": "Բոնուս դեպոզիտից",
+      "url": "https://totogaming.am/hy/sections/promotion/deposit-bonus"
     },
     {
-      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ"
+      "name": "ՍԼՈԹ ՄՐՑԱՇԱՐ",
+      "url": "https://totogaming.am/sections/promotion/slot-royale"
     },
     {
-      "name": "Հրավիրիր ընկերոջդ"
+      "name": "Հրավիրիր ընկերոջդ",
+      "url": "https://totogaming.am/referafriend/invite"
     },
     {
-      "name": "Ողջույնի Բոնուս"
+      "name": "Ողջույնի Բոնուս",
+      "url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=casino"
     },
     {
-      "name": "Ողջույնի Բոնուս"
+      "name": "Ողջույնի Բոնուս",
+      "url": "https://totogaming.am/hy/sections/promotion/welcome-bonus?tab=sport"
     },
     {
-      "name": "Toto Լիգա"
+      "name": "Toto Լիգա",
+      "url": "https://totogaming.am/hy/sections/promotion/toto-league"
     },
     {
-      "name": "Վիրտուոզա"
+      "name": "Վիրտուոզա",
+      "url": "https://www.totogaming.am/promotion/virtual-boss"
     }
   ]
 }

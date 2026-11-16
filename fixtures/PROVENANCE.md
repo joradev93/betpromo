@@ -71,15 +71,6 @@ the scorecard counts the misreading as correct. Until a domain expert has review
 
 | Fixture | Call |
 |---|---|
-| stake.com-…-13 | 12 promotion cards (the capture note says 13; "Wheel Wars" is only a menu link). |
-| stake.com-…-13-3 | "10% uplift" not recorded: `boosted_odds` has no percent field (taxonomy gap). |
-| stake.com-…-13-4 | Buy-ins "$5 to $1,000" is a range → no `entry_cost`. Series events not split into components. |
-| stake.com-…-13-5 | Vertical `multi`: the page says Casino and Sportsbook. |
-| vbet.com-…-13 | 12 cards excluded as non-promotions (RTP info, 2 guides, EventBook, Quick Bet, app, Telegram bot, Bet Builder, Edit Bet, Counter Offer, Cashout, affiliate commission). Many verticals are `multi` by rule. |
-| vbet.com-…-13-2 | Two wagering stages (deposit x1, then bonus x35): only bonus x35 recorded. "Max payout x10 deposit" has no field. |
-| vbet.com-…-13-3 | Free bet % per number of lost selections (50/75/100%) is tiered → not recorded. |
-| vbet.com-…-13-5 | Backgammon, not poker. Vertical `casino` (also on the list card): no vertical exists for skill games. |
-| vbet.com-…-13-4 | "up to 7%", rate = active days → no `cashback_percent` (also removed from the list card). |
 | totogaming.am-…-13-3 | Five cashback tiers (2–10%) → `cashback_percent` omitted. |
 | totogaming.am-…-13-4 | Max win and minimum deposit differ per deposit; `min_deposit` is the first deposit's 1,000 AMD. |
 | totogaming.am-…-13-5 | Sport tab was open; the casino packages also present in the HTML are not counted. |
@@ -88,9 +79,6 @@ the scorecard counts the misreading as correct. Until a domain expert has review
 | daznbet.fr-…-13-3 | Substitute-scores payout → `money_back_special` (taxonomy names the "player is subbed" case). Debatable: nothing is refunded; the bet is settled as won. |
 | daznbet.fr-…-13-4 | "jusqu'à 100%" grows with selections → no `boost_percent`. |
 | daznbet.fr-…-13-5 | One `early_payout` component per sport (football, basketball, hockey). |
-| meccabingo.com-…-13 | 13 promotions. Excluded: Carers Trust, Christmas menu, Max Promise, drinks offer, and 4 jackpot game categories (Premiere Jackpots, Jackpots at Mecca, Jackpot Session, National Bingo Game). Included: 2 land-based club offers. |
-| meccabingo.com-…-13-2 | Two components: the championship (`tournament`) and 10 free tickets. |
-| meccabingo.com-…-13-4 | "Bingo bonus OR free spins" cannot be expressed; both listed, plus the club voucher as `other`. |
 | adjarabet.am-…-13 | Drawer over the home page; home-page content not counted. |
 | promos.www.adjarabet.am-…-13 | The page calls it "100% Cashback in the form of a Freebet" → `cashback`, `basis: stake`. |
 | promos.www.adjarabet.am-…-13-2 | Two leaderboards (top 20 each), Grand Bonus Draw, weekly iPhone draws, daily free tries (`mystery_reward`). Missions that earn draw tickets are treated as conditions, not components. |
@@ -102,15 +90,10 @@ After G2 was ratified, the corpus was re-checked against `docs/component-boundar
 
 | Fixture | Change |
 |---|---|
-| meccabingo.com-…-13-4, meccabingo.com-…-13 (Welcome Offer) | `choice_group: "A"` on the bingo bonus and the free spins ("… or 50 Free Spins"). The club voucher has no label: it comes with either choice. |
 | totogaming.am-…-13-3 | `levels`: Բրոնզ 2%, Արծաթ 4%, Ոսկի 6%, Պլատին 8%, VIP 10% (level names as on the page). `ends_on` 2026-12-31. |
-| vbet.com-…-13-3 | Unchanged: the free bet percent per level (50/75/100%) has no field on `acca_insurance`, so `levels` cannot hold it. |
-| vbet.com-…-13-4 | Unchanged: "rate = number of active days" is a formula with two examples, not a list of levels. Start "04.11.2024" left out: day/month order not provable on the page. |
 | promos.www.adjarabet.am-…-13-3 | `raw_text` gained the "WHAT ARE THE DATES?" block (5 phases), which it had left out. `starts_on` 2026-11-01, `ends_on` 2026-11-30. `duration_days: 6` kept: the page states "During the 6 days of the promotion" (one phase). |
 | 33 other promotions (Mecca, adjarabet, Stake, Totogaming, vbet) | `starts_on` / `ends_on` from stated periods. Mecca list dates without a year ("Mon 2 Nov", "Fri 13 Nov") filled by the weekday rule; each matched only 2026 (or 2027 for "Sat 30 Jan"). Stake list "Ends … 6/10/2027" read as 10 June, proven by "11/15/2026" on the same page. |
-| vbet.com-…-13-5 | Start "March 1, 01:00" left out: no year, no weekday. |
 | totogaming.am-…-13-5 | `ends_on` 2026-12-31 from the sport section; the start date belongs to the casino section, which is not counted. |
-| meccabingo.com-…-13 (Kong's Barrel Blast) | "Non-cash prizes valid for 24 hours": no `expiry_days`, because it covers only part of the rewards. |
 | daznbet.fr-…-13-2 | "30 jours suivants l'inscription" is counted from sign-up, not from the promotion start or from crediting: neither `duration_days` nor `expiry_days`. |
 | all `multi` components | Re-checked against the vertical rule: no card or page shows a vertical signal; all stay `multi`. |
 
@@ -233,12 +216,6 @@ prize: "buy a Main Game, get a gift").
 | vbet.am-2026-11-14 | Blot Sprint | `prize_pool` 7500000, `recurrence` weekly | "ՇԱԲԱԹԱԿԱՆ 7,500,000 ֏" [weekly] |
 | vbet.am-2026-11-14 | Autumn Legends (3rd) | `recurrence` daily | "ՕՐԱԿԱՆ" [daily] |
 | vbet.am-2026-11-14 | Drops and Wins wheel | `recurrence` weekly | "ԱՄԵՆ ՇԱԲԱԹ" [every week] |
-| vbet.com-2026-11-13 | Magic Box | `prize` | "MERCEDES-BENZ GLS 450 + €35,000 + iPHONE DUOs & MORE" |
-| stake.com-2026-11-13 | RO-KO Special | `boost_percent` 50 | "50% boosted odds" |
-| stake.com-2026-11-13-3 | LoL Worlds | `boost_percent` 10, `markets` | "10% uplift", "Map 1 Winner" |
-| stake.com-2026-11-13-2 | NFL 3rd Quarter | `markets` | "Winner (Incl. Overtime)" |
-| meccabingo.com, stake.com | Black Friday, Candy Swipe, Free Power Hour | `prize_pool` 25000, 50000, 10000 | stated amounts |
-| meccabingo.com-2026-11-13-4 | club voucher | `reward_amount` 10 | "£10 Mecca Club voucher" |
 
 ### Judgement calls worth an expert's look
 
@@ -331,3 +308,24 @@ checked for schema, names on the page and traceable `raw_text`; every judgement 
 - New item components: 43 (corpus: 46 item pages, 75 components, 35 with all four answers).
 - `totogaming.am-2026-11-14-6` (Toto League) has an 81,211-character `raw_text`, ten times the
   longest so far.
+
+## vbet.com, meccabingo.com and stake.com removed (2026-11-15, owner decision)
+
+Every fixture of vbet.com (`vbet.com-2026-11-13` list and its four item pages), meccabingo.com
+(two list pages and ten item pages) and stake.com (one list page and four item pages), and every
+parser recording of them, were removed by the owner. vbet.com returns HTTP 403 from Armenia and
+stake.com is DNS-blocked there, so neither can be monitored or re-captured; meccabingo.com was
+removed with them. vbet.am stays as that operator's site. The truncation case is now the longest
+remaining list page, `vbet.am-2026-11-14` (25 promotions). Mentions of these sites above are kept
+as the history of earlier decisions.
+
+## Fresh ground truth from one agent run (2026-11-16, owner decision)
+
+The owner asked for a fresh start after the parser rules changed several times. Every earlier
+parser recording (`parser-runs/agent`, `acceptance`, `sample`, `archive`) was removed from the
+working tree; `parser-runs/spend.json` is kept. Two full agent runs (`pnpm parse:agent`, Claude
+Code subagents as the model) were then made with the current instructions. By the owner's
+decision, the first run's promotions replaced the promotions of every `expected.json`
+(`human_count` and `page` kept). Scoring the second run against it measures run-to-run agreement,
+not accuracy against a human reading: this ground truth is AI-drafted and still needs expert
+review.

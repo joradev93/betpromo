@@ -6,7 +6,9 @@ import { combine, combineLists } from './score.ts';
 /** A ratio as "n/d  p%". With nothing to measure it is an em-dash, never 0% (CLAUDE.md rule 6). */
 function ratio(n: number, d: number): string {
   const pct = d === 0 ? '—' : `${((100 * n) / d).toFixed(1)}%`;
-  return `${n}/${d}`.padEnd(10) + pct;
+  // A table field earns part of a field (score.ts), so a sum can have a fraction.
+  const count = Number.isInteger(n) ? String(n) : n.toFixed(1);
+  return `${count}/${d}`.padEnd(10) + pct;
 }
 
 function block(s: FixtureScore, indent: string): string[] {

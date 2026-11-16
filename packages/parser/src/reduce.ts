@@ -68,6 +68,100 @@ function imageLabel(el: HTMLElement): string {
   return file === '' ? '[image]' : `[image file: ${file}]`;
 }
 
+/**
+ * A table cell's text on one line: paragraphs, breaks, list items and images inside the cell are
+ * joined by spaces, so one table row stays one "a | b | c" line (owner decision, 2026-11-15:
+ * pages written in Word put every cell in a paragraph, which split rows into loose lines).
+ */
+function cellText(cell: HTMLElement): string {
+  let out = '';
+  const visit = (node: Node): void => {
+    if (node.nodeType === NodeType.TEXT_NODE) {
+      out += node.text;
+      return;
+    }
+    if (node.nodeType !== NodeType.ELEMENT_NODE) return;
+    const el = node as HTMLElement;
+    const tag = el.rawTagName?.toLowerCase() ?? '';
+    if (SKIP.has(tag)) return;
+    if (tag === 'img') {
+      out += ` ${imageLabel(el)} `;
+      return;
+    }
+    const block = tag === 'br' || tag === 'li' || BLOCK.has(tag) || HEADING.test(tag);
+    if (block) out += ' ';
+    el.childNodes.forEach(visit);
+    if (block) out += ' ';
+  };
+  cell.childNodes.forEach(visit);
+  return out.replace(/\s+/g, ' ').trim();
+}
+
+const elements = (node: HTMLElement): HTMLElement[] =>
+  node.childNodes.filter((n): n is HTMLElement => n.nodeType === NodeType.ELEMENT_NODE);
+const tagOf = (el: HTMLElement): string => el.rawTagName?.toLowerCase() ?? '';
+
+/** A table's own rows: <tr> children, also inside <thead>, <tbody> and <tfoot>. */
+function rowsOf(table: HTMLElement): HTMLElement[] {
+  return elements(table).flatMap((el) => {
+    const tag = tagOf(el);
+    if (tag === 'tr') return [el];
+    if (tag === 'thead' || tag === 'tbody' || tag === 'tfoot') {
+      return elements(el).filter((r) => tagOf(r) === 'tr');
+    }
+    return [];
+  });
+}
+
+const cellsOf = (row: HTMLElement): HTMLElement[] =>
+  elements(row).filter((c) => tagOf(c) === 'td' || tagOf(c) === 'th');
+
+const span = (cell: HTMLElement, attribute: 'rowspan' | 'colspan'): number =>
+  Math.max(1, Number.parseInt(cell.getAttribute(attribute) ?? '1', 10) || 1);
+
+const hasMergedRows = (table: HTMLElement): boolean =>
+  rowsOf(table).some((row) => cellsOf(row).some((cell) => span(cell, 'rowspan') > 1));
+
+/**
+ * The lines of a table with merged rows (owner decision, 2026-11-16): a cell with rowspan is shown
+ * on every row it covers, in its own column, as the table is read on the page — so a reader never
+ * has to guess which rows a merged prize or bonus belongs to.
+ */
+function gridLines(table: HTMLElement): string[] {
+  const held = new Map<number, { text: string; left: number }>();
+  const lines: string[] = [];
+  for (const row of rowsOf(table)) {
+    const cells = cellsOf(row);
+    const texts: string[] = [];
+    let next = 0;
+    let col = 0;
+    while (next < cells.length || [...held.keys()].some((k) => k >= col)) {
+      const carried = held.get(col);
+      if (carried !== undefined) {
+        texts.push(carried.text);
+        carried.left -= 1;
+        if (carried.left === 0) held.delete(col);
+        col += 1;
+        continue;
+      }
+      const cell = cells[next];
+      if (cell === undefined) {
+        col += 1;
+        continue;
+      }
+      next += 1;
+      const text = cellText(cell);
+      texts.push(text);
+      const rows = span(cell, 'rowspan');
+      if (rows > 1) held.set(col, { text, left: rows - 1 });
+      col += span(cell, 'colspan');
+    }
+    const line = texts.filter((t) => t !== '').join(' | ');
+    if (line !== '') lines.push(line);
+  }
+  return lines;
+}
+
 /** The visible text of a page as readable lines: the parser's content reduction. */
 export function reduceHtml(html: string): string {
   // The parser keeps the doctype as a text node; it is not page text.
@@ -113,9 +207,14 @@ export function reduceHtml(html: string): string {
       flush();
       return;
     }
+    if (tag === 'table' && hasMergedRows(el)) {
+      flush();
+      lines.push(...gridLines(el));
+      return;
+    }
     if (tag === 'td' || tag === 'th') {
       if (current.trim() !== '') current += ' | ';
-      el.childNodes.forEach(walk);
+      current += cellText(el);
       return;
     }
     if (BLOCK.has(tag)) {

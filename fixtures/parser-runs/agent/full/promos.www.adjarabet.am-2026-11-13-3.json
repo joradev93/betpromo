@@ -4,9 +4,9 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "c3167d58826b538eb9d4cef4098c10c0b05ac0d0f654f6b76374d0c669bf9acb",
+  "instructionsHash": "fb0aa7a307d7321646ea12157de7d284adc10c37c57f36ca93f296f2db051024",
   "inputHash": "b75eeb4e215c424cee49d7cce7531b65f3ae5bbc1c8e33f68a098678bd5ad7b5",
-  "createdAt": "2026-11-15T17:56:50.910Z",
+  "createdAt": "2026-11-16T08:47:20.059Z",
   "batch": false,
   "promotions": [
     {
@@ -18,7 +18,7 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "Play eligible games"
+              "evidence": "make eligible bets in eligible slots"
             },
             "earned_when": {
               "value": "rank",
@@ -26,11 +26,11 @@
             },
             "effect": {
               "value": "reward",
-              "evidence": "Prizes are awarded according to the table below"
+              "evidence": "will receive winnings from the announced prize pool"
             },
             "reward_form": {
               "value": "mixed",
-              "evidence": "choose their preferred prize: iPhone 18 Pro or 578,000 AMD"
+              "evidence": "iPhone 18 Pro or 578,000 AMD"
             }
           },
           "eligible_games": [
@@ -96,10 +96,14 @@
   ],
   "report": {
     "chunks": 1,
-    "repairs": 0,
+    "repairs": 1,
     "dropped": [],
     "salvaged": [],
     "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
       {
         "input_tokens": 0,
         "output_tokens": 0
@@ -109,7 +113,11 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"MAXX\",\"raw_lines\":[{\"from\":12,\"to\":12},{\"from\":37,\"to\":37},{\"from\":43,\"to\":138}],\"promotion_fields\":\"{\\\"currency\\\":\\\"AMD\\\",\\\"starts_on\\\":\\\"2026-11-01\\\",\\\"ends_on\\\":\\\"2026-11-30\\\"}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"Play eligible games\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"rank among the top 10 on the leaderboard\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"Prizes are awarded according to the table below\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"choose their preferred prize: iPhone 18 Pro or 578,000 AMD\"},\"fields\":\"{\\\"min_stake\\\":100,\\\"places_paid\\\":10,\\\"scoring_mechanic\\\":\\\"(x) = win ÷ bet — only your highest x counts!\\\",\\\"duration_days\\\":6,\\\"eligible_games\\\":[\\\"All slot games\\\",\\\"Crash games\\\",\\\"Galaxsys games\\\"],\\\"levels\\\":[{\\\"condition\\\":\\\"1\\\",\\\"prize\\\":\\\"iPhone 18 Pro/578.000 AMD\\\"},{\\\"condition\\\":\\\"2\\\",\\\"prize\\\":\\\"400.000 AMD\\\"},{\\\"condition\\\":\\\"3\\\",\\\"prize\\\":\\\"350.000 AMD\\\"},{\\\"condition\\\":\\\"4\\\",\\\"prize\\\":\\\"275.000 AMD\\\"},{\\\"condition\\\":\\\"5\\\",\\\"prize\\\":\\\"225.000 AMD\\\"},{\\\"condition\\\":\\\"6\\\",\\\"prize\\\":\\\"200.000 AMD\\\"},{\\\"condition\\\":\\\"7\\\",\\\"prize\\\":\\\"175.000 AMD\\\"},{\\\"condition\\\":\\\"8\\\",\\\"prize\\\":\\\"150.000 AMD\\\"},{\\\"condition\\\":\\\"9\\\",\\\"prize\\\":\\\"125.000 AMD\\\"},{\\\"condition\\\":\\\"10\\\",\\\"prize\\\":\\\"100.000 AMD\\\"}]}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"MAXX\", \"raw_lines\": [{\"from\": 12, \"to\": 12}, {\"from\": 37, \"to\": 37}, {\"from\": 43, \"to\": 54}, {\"from\": 55, \"to\": 138}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-01\\\", \\\"ends_on\\\": \\\"2026-11-30\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"make eligible bets in eligible slots\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"rank among the top 10 on the leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"will receive winnings from the announced prize pool\"}, \"reward_form\": {\"value\": \"mixed\", \"evidence\": \"iPhone 18 Pro or 578,000 AMD\"}, \"fields\": \"{\\\"places_paid\\\": 10, \\\"scoring_mechanic\\\": \\\"(x) = win ÷ bet — only your highest x counts!\\\", \\\"min_stake\\\": 100, \\\"eligible_games\\\": [\\\"All slot games\\\", \\\"Crash games\\\", \\\"Galaxsys games\\\"], \\\"duration_days\\\": 6, \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"prize\\\": \\\"iPhone 18 Pro/578.000 AMD\\\"}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 400000}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 350000}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 275000}, {\\\"condition\\\": \\\"5\\\", \\\"reward_amount\\\": 225000}, {\\\"condition\\\": \\\"6\\\", \\\"reward_amount\\\": 200000}, {\\\"condition\\\": \\\"7\\\", \\\"reward_amount\\\": 175000}, {\\\"condition\\\": \\\"8\\\", \\\"reward_amount\\\": 150000}, {\\\"condition\\\": \\\"9\\\", \\\"reward_amount\\\": 125000}, {\\\"condition\\\": \\\"10\\\", \\\"reward_amount\\\": 100000}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"MAXX\", \"raw_lines\": [{\"from\": 12, \"to\": 12}, {\"from\": 37, \"to\": 37}, {\"from\": 43, \"to\": 54}, {\"from\": 55, \"to\": 138}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-01\\\", \\\"ends_on\\\": \\\"2026-11-30\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"make eligible bets in eligible slots\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"rank among the top 10 on the leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"will receive winnings from the announced prize pool\"}, \"reward_form\": {\"value\": \"mixed\", \"evidence\": \"iPhone 18 Pro or 578,000 AMD\"}, \"fields\": \"{\\\"places_paid\\\": 10, \\\"scoring_mechanic\\\": \\\"(x) = win ÷ bet — only your highest x counts!\\\", \\\"min_stake\\\": 100, \\\"eligible_games\\\": [\\\"All slot games\\\", \\\"Crash games\\\", \\\"Galaxsys games\\\"], \\\"duration_days\\\": 6, \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"prize\\\": \\\"iPhone 18 Pro/578.000 AMD\\\"}, {\\\"condition\\\": \\\"2\\\", \\\"prize\\\": \\\"400.000 AMD\\\"}, {\\\"condition\\\": \\\"3\\\", \\\"prize\\\": \\\"350.000 AMD\\\"}, {\\\"condition\\\": \\\"4\\\", \\\"prize\\\": \\\"275.000 AMD\\\"}, {\\\"condition\\\": \\\"5\\\", \\\"prize\\\": \\\"225.000 AMD\\\"}, {\\\"condition\\\": \\\"6\\\", \\\"prize\\\": \\\"200.000 AMD\\\"}, {\\\"condition\\\": \\\"7\\\", \\\"prize\\\": \\\"175.000 AMD\\\"}, {\\\"condition\\\": \\\"8\\\", \\\"prize\\\": \\\"150.000 AMD\\\"}, {\\\"condition\\\": \\\"9\\\", \\\"prize\\\": \\\"125.000 AMD\\\"}, {\\\"condition\\\": \\\"10\\\", \\\"prize\\\": \\\"100.000 AMD\\\"}]}\"}]}]}"
     }
   ],
   "costUsd": 0

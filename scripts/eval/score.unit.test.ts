@@ -107,7 +107,7 @@ describe('score: components by row', () => {
     expect(s.fieldsCorrect).toBe(s.fieldsExpected);
   });
 
-  it('pairs same-row components in order', () => {
+  it('pairs same-row components by content, not by order', () => {
     const swapped = withComponents(league, [
       league.components[1],
       league.components[0],
@@ -115,7 +115,37 @@ describe('score: components by row', () => {
     ]);
     const s = score([league], [swapped], 'f', PAGE);
     expect(s.rowsCorrect).toBe(3);
-    expect(s.fieldsCorrect).toBe(s.fieldsExpected - 2);
+    expect(s.fieldsCorrect).toBe(s.fieldsExpected);
+    expect(s.invented).toEqual([]);
+  });
+
+  it('pairs same-row components in order when their content does not decide', () => {
+    const rank = { earned_when: ans('rank', 'Leaderboard') };
+    const expected = withComponents(league, [
+      { vertical: 'casino', logic: rank, places_paid: 20 },
+      { vertical: 'casino', logic: rank, places_paid: 10 },
+    ]);
+    const actual = withComponents(league, [
+      { vertical: 'sports', logic: rank, min_stake: 1 },
+      { vertical: 'sports', logic: rank, min_stake: 2 },
+    ]);
+    const s = score([expected], [actual], 'f', PAGE);
+    expect(s.rowsCorrect).toBe(2);
+    expect(s.invented).toEqual([
+      'f/Big League/components[0].min_stake',
+      'f/Big League/components[1].min_stake',
+    ]);
+  });
+
+  it('gives each component its best partner over the whole promotion, not first come', () => {
+    const rank = { earned_when: ans('rank', 'Leaderboard') };
+    const weekly = { vertical: 'casino', logic: rank, places_paid: 20, recurrence: 'weekly' };
+    const plain = { vertical: 'casino', logic: rank, places_paid: 20 };
+    const expected = withComponents(league, [plain, weekly]);
+    const actual = withComponents(league, [weekly, plain]);
+    const s = score([expected], [actual], 'f', PAGE);
+    expect(s.fieldsCorrect).toBe(s.fieldsExpected);
+    expect(s.invented).toEqual([]);
   });
 
   it('a component with the wrong row is unmatched', () => {
@@ -169,6 +199,104 @@ describe('score: answers and evidence', () => {
     const s = score([welcomePackage], [cash], 'f', PAGE);
     expect(s.answersCorrect.reward_form).toBe(s.answersExpected.reward_form - 1);
     expect(s.answersCorrect.effect).toBe(s.answersExpected.effect);
+  });
+
+  it('counts a text field copied verbatim from the expected promotion text as correct', () => {
+    const rank = { earned_when: ans('rank', 'Leaderboard') };
+    const expected = withComponents(league, [
+      { vertical: 'casino', logic: rank, scoring_mechanic: 'Weekly Leaderboard: top 20 win.' },
+    ]);
+    const quoted = withComponents(league, [
+      { vertical: 'casino', logic: rank, scoring_mechanic: 'top  20 win' },
+    ]);
+    const made = withComponents(league, [
+      { vertical: 'casino', logic: rank, scoring_mechanic: 'top 50 win' },
+    ]);
+    const ok = score([expected], [quoted], 'f', PAGE);
+    expect(ok.fieldsCorrect).toBe(ok.fieldsExpected);
+    const wrong = score([expected], [made], 'f', PAGE);
+    expect(wrong.fieldsCorrect).toBe(wrong.fieldsExpected - 1);
+  });
+
+  it('still compares fields of other kinds exactly', () => {
+    const rank = { earned_when: ans('rank', 'Leaderboard') };
+    const expected = withComponents(league, [{ vertical: 'casino', logic: rank, places_paid: 20 }]);
+    const other = withComponents(league, [{ vertical: 'casino', logic: rank, places_paid: 10 }]);
+    const s = score([expected], [other], 'f', PAGE);
+    expect(s.fieldsCorrect).toBe(s.fieldsExpected - 1);
+  });
+
+  it('gives a table field (levels) partial credit, cell by cell, rows found by condition', () => {
+    const back = { earned_when: ans('rank', 'Leaderboard') };
+    const level = (condition: string, cashback_percent: number) => ({
+      condition,
+      cashback_percent,
+    });
+    const expected = withComponents(league, [
+      {
+        vertical: 'casino',
+        logic: back,
+        levels: [level('Bronze', 2), level('Silver', 3), level('Gold', 5)],
+      },
+    ]);
+    const actual = withComponents(league, [
+      {
+        vertical: 'casino',
+        logic: back,
+        levels: [level('Gold', 5), level('Bronze', 2), level('Silver', 4)],
+      },
+    ]);
+    const s = score([expected], [actual], 'f', PAGE);
+    // name and vertical are right; levels: Bronze 2/2 cells, Silver 1/2, Gold 2/2.
+    expect(s.fieldsExpected).toBe(3);
+    expect(s.fieldsCorrect).toBeCloseTo(2 + (1 + 0.5 + 1) / 3);
+  });
+
+  it('gives a table that leaves out one column the share of its cells that match', () => {
+    const back = { earned_when: ans('rank', 'Leaderboard') };
+    const row = (condition: string, cashback_percent: number, qualifying_condition: string) => ({
+      condition,
+      cashback_percent,
+      qualifying_condition,
+    });
+    const expected = withComponents(league, [
+      {
+        vertical: 'casino',
+        logic: back,
+        levels: [row('Bronze', 2, 'min 500'), row('Gold', 5, 'min 1000')],
+      },
+    ]);
+    const actual = withComponents(league, [
+      {
+        vertical: 'casino',
+        logic: back,
+        levels: [
+          { condition: 'Bronze', cashback_percent: 2 },
+          { condition: 'Gold', cashback_percent: 5 },
+        ],
+      },
+    ]);
+    const s = score([expected], [actual], 'f', PAGE);
+    // name and vertical are right; every level has 2 of its 3 cells.
+    expect(s.fieldsExpected).toBe(3);
+    expect(s.fieldsCorrect).toBeCloseTo(2 + 2 / 3);
+  });
+
+  it('gives a table field no credit when the other answer has no table', () => {
+    const back = { earned_when: ans('rank', 'Leaderboard') };
+    const expected = withComponents(league, [
+      {
+        vertical: 'casino',
+        logic: back,
+        levels: [
+          { condition: 'Bronze', cashback_percent: 2 },
+          { condition: 'Gold', cashback_percent: 5 },
+        ],
+      },
+    ]);
+    const actual = withComponents(league, [{ vertical: 'casino', logic: back }]);
+    const s = score([expected], [actual], 'f', PAGE);
+    expect(s.fieldsCorrect).toBe(s.fieldsExpected - 1);
   });
 
   it('an answer the parser states that the ground truth leaves absent is invented', () => {

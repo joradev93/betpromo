@@ -19,7 +19,7 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
 const rec = (over: Partial<Recording> = {}): Recording => ({
-  fixtureId: 'vbet.com-2026-11-13-2',
+  fixtureId: 'vbet.am-2026-11-14-2',
   set: 'sample',
   runKind: 'full',
   model: 'm',
@@ -44,7 +44,7 @@ describe('recordings', () => {
 
   it('round-trips through disk, and a missing one reads as undefined', () => {
     writeRecording(root, rec());
-    expect(readRecording(root, 'sample', 'full', 'vbet.com-2026-11-13-2')).toEqual(rec());
+    expect(readRecording(root, 'sample', 'full', 'vbet.am-2026-11-14-2')).toEqual(rec());
     expect(readRecording(root, 'sample', 'full', 'nope.com-2026-11-13')).toBeUndefined();
   });
 

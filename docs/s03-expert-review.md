@@ -17,10 +17,8 @@ from their title or short teaser. Which reading is right?
 | Fixture | Card | Ground truth | Parser |
 |---|---|---|---|
 | totogaming.am-2026-11-13 | Toto Լիգա ("play, collect points, get prizes") | `other` | `leaderboard` |
-| stake.com-2026-11-13 | JAQKpot! Win up to $1,000,000! | `other` | `tournament` |
 | vbet.am-2026-11-14 | «ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ» ("Powerful Wheel") | `other` | `mystery_reward` |
 | vbet.am-2026-11-14 | 20,000,000 ֏ Freebet / Predictor / Euro cups challenge | `other` | `event_promotion` |
-| vbet.com-2026-11-13 | Increasing Blackjackpot from BetConstruct to live casino | `other` | `live_table_promo` |
 | totogaming.am-2026-11-13 | Էքսպրես Քեշբեք \| Բոնուս ("Express cashback / bonus") | `other` | `cashback` + `acca_boost` |
 
 Earlier Sonnet runs also typed these list cards (ground truth `other` in each):
@@ -42,7 +40,6 @@ reads them as `mystery_reward` (a wheel whose reward is a range).
 
 | Fixture | Promotion | Ground truth | Parser |
 |---|---|---|---|
-| vbet.com-2026-11-13 | € 30,000 \| Monthly Dice \| Freeroll & buy-in tournaments | `tournament` | `freeroll` + `tournament` |
 | vbet.am-2026-11-14 | 13,000,000 ֏ \| Monthly dice \| Freeroll and buy-in tournaments | `tournament` | `freeroll` + `tournament` |
 
 Note: `freeroll` is a poker type in the taxonomy; these are dice tournaments.
@@ -53,8 +50,6 @@ The ground truth is not consistent across sites:
 
 | Fixture | Ground truth | Parser |
 |---|---|---|
-| meccabingo.com-2026-11-13 | `prize_drops` + `tournament` | `prize_drops` |
-| vbet.com-2026-11-13 | `prize_drops` | `prize_drops` |
 | vbet.am-2026-11-14 (endpoint) | one component per mechanic in the title | — |
 
 ## 5. Is it a promotion at all?
@@ -64,12 +59,7 @@ and land-based food or drink guarantees are not promotions; product features are
 
 | Fixture | Card | Parser |
 |---|---|---|
-| meccabingo.com-2026-11-13 | Premiere Jackpots | `bingo_room_promo` |
-| meccabingo.com-2026-11-13 | Jackpot Session | `bingo_room_promo` |
-| meccabingo.com-2026-11-13 | National Bingo Game | `bingo_room_promo` |
-| meccabingo.com-2026-11-13 | Mecca Max Promise | `free_bingo_tickets` |
 | vbet.am-2026-11-14 | EventBook / predictor game | `other` |
-| vbet.com-2026-11-13 | 15% commission for your referrals (affiliate programme) | `refer_a_friend` |
 
 The opposite case: the ground truth keeps "«ՍԱԲ-ՕՆ» / Sub-On, new feature" (vbet.am) as a
 promotion (`other`); the parser left it out as a product feature.

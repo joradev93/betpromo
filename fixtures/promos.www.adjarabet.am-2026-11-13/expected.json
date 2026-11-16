@@ -4,10 +4,7 @@
   "promotions": [
     {
       "name": "Turbo Start",
-      "raw_text": "WHAT IS THE “TURBO START” PROMO\nThe \" Turbo Start\" promotion warmly invites both new users and those who have never placed a Sportsbook bet to join the excitement! Start your Sport journey with winning!\nHOW TO OPT-IN TO THE PROMOTION\nAll new users and eligible existing users will be automatically enrolled in the promotion upon registration or once they meet the eligibility criteria.\nWHAT ARE THE DATES OF THE PROMOTION\nThe promotion launches on 28.07.2025, and concludes on 31.12.2026\nHOW IT WORKS\nELIGIBILITY\nNewly registered users\nExisting users, who have never placed a bet in the sportsbook.\nREQUIREMENTS\nThe Participant should make Express or Single type bet with minimum 1.5 odds and 1000 AMD minimum bet amount\nSystem type bets do not participate in the promotion\nFor the first eligible bet the Participant will get freebets – 100% of the bet.\nREWARD\nAfter fulfilling the condition, the Participant will receive a prize in the form of a Freebet, the maximum limit of which is 10,000 AMD.\nExample: The Participant places his first bet in accordance with the terms of the promotion, 3,000 AMD, and receives 100% Cashback in the form of a Freebet, equivalent to 3,000 AMD. If the Participant places a bet equivalent to 30,000 AMD, i.e. the bet amount exceeds the maximum limit of 10,000 AMD, then the Participant will receive a Freebet equivalent to 10,000 AMD, since according to the terms, the maximum limit of the Freebet is 10,000 AMD.\nFREEBET CONDITIONS\nThe FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\nTo redeem your FreeBet, you must place a ticket that includes:\nAt least 3 selections (legs)\nMinimum odds of 1.4 per selection\nThe FreeBet is valid for 72 hours from the time it is credited.\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\nGENERAL RULES\nThe promotion is available for Pre-match and Live bets.\nThe promotion is available for bets made both on Desktop and Mobile versions.\nCash-out and Edited bets tickets are not eligible for promotion.\nBets placed with Freebets are not eligible for the promotion.",
-      "currency": "AMD",
-      "starts_on": "2025-07-28",
-      "ends_on": "2026-12-31",
+      "raw_text": "join the turbo start promo\nfreebet conditions\nThe FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\nMaximum FreeBet value: 10,000 AMD.\nTo redeem your FreeBet, you must place a ticket that includes: At least 3 selections Minimum odds of 1.4 per selection\nThe FreeBet is valid for 72 hours from the time it is credited.\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\nWHAT IS THE “TURBO START” PROMO\nThe \" Turbo Start\" promotion warmly invites both new users and those who have never placed a Sportsbook bet to join the excitement! Start your Sport journey with winning!\nHOW TO OPT-IN TO THE PROMOTION\nAll new users and eligible existing users will be automatically enrolled in the promotion upon registration or once they meet the eligibility criteria.\nWHAT ARE THE DATES OF THE PROMOTION\nThe promotion launches on 28.07.2025, and concludes on 31.12.2026\nHOW IT WORKS\nELIGIBILITY\nNewly registered users\nExisting users, who have never placed a bet in the sportsbook.\nREQUIREMENTS\nThe Participant should make Express or Single type bet with minimum 1.5 odds and 1000 AMD minimum bet amount\nSystem type bets do not participate in the promotion\nFor the first eligible bet the Participant will get freebets – 100% of the bet.\nREWARD\nAfter fulfilling the condition, the Participant will receive a prize in the form of a Freebet, the maximum limit of which is 10,000 AMD.\nExample: The Participant places his first bet in accordance with the terms of the promotion, 3,000 AMD, and receives 100% Cashback in the form of a Freebet, equivalent to 3,000 AMD. If the Participant places a bet equivalent to 30,000 AMD, i.e. the bet amount exceeds the maximum limit of 10,000 AMD, then the Participant will receive a Freebet equivalent to 10,000 AMD, since according to the terms, the maximum limit of the Freebet is 10,000 AMD.\nFREEBET CONDITIONS\nThe FreeBet is automatically credited within 24 hours after your qualifying bet is settled.\nTo redeem your FreeBet, you must place a ticket that includes:\nAt least 3 selections (legs)\nMinimum odds of 1.4 per selection\nThe FreeBet is valid for 72 hours from the time it is credited.\nWinnings from the FreeBet will be credited as withdrawable cash, excluding the FreeBet amount.\nGENERAL RULES\nThe promotion is available for Pre-match and Live bets.\nThe promotion is available for bets made both on Desktop and Mobile versions.\nCash-out and Edited bets tickets are not eligible for promotion.\nBets placed with Freebets are not eligible for the promotion.\nADDITIONAL TERMS AND CONDITIONS\nMulti accounting is strictly prohibited according to the rules of Adjarabet. In cases where the management of Adjarabet determines, at its sole discretion, that a Participant has operated more than one account, we may lock accounts and/or disqualify Participants from ongoing or future promos without prior notice.\nAdjarabet reserves the right to amend the terms for this promo or cancel this promo at any stage notifying all Participants in advance by publishing it on the website.\nIn the event of any dispute, the decision of Adjarabet will be considered full and final. In case the participant does not agree with the decision of Adjarabet, the dispute will be resolved in accordance with the procedure established by the legislation of the Republic of Armenia.\nMalfunction voids the winnings.",
       "components": [
         {
           "vertical": "sports",
@@ -26,17 +23,21 @@
             },
             "reward_form": {
               "value": "free_bet",
-              "evidence": "in the form of a Freebet"
+              "evidence": "Freebet"
             }
           },
-          "cashback_percent": 100,
-          "max_amount": 10000,
-          "basis": "stake",
           "min_odds": 1.5,
           "expiry_days": 3,
-          "min_stake": 1000
+          "min_stake": 1000,
+          "cashback_percent": 100,
+          "max_amount": 10000,
+          "basis": "stake"
         }
-      ]
+      ],
+      "currency": "AMD",
+      "new_customers_only": false,
+      "starts_on": "2025-07-28",
+      "ends_on": "2026-12-31"
     }
   ]
 }

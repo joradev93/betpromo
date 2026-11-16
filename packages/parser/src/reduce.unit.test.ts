@@ -56,6 +56,38 @@ describe('reduceHtml', () => {
       '<table><tr><td>Legs</td><td>Boost</td></tr><tr><td>4</td><td>5%</td></tr></table>';
     expect(reduceHtml(html)).toBe('Legs | Boost\n4 | 5%');
   });
+
+  it('keeps one table row on one line when its cells hold paragraphs, breaks or images', () => {
+    const html =
+      '<table><tr><td><p><b>Level</b></p></td><td><p>Min points</p><p>last week</p></td>' +
+      '<td><p>Rate</p></td></tr><tr><td><p><span>1 (Athlete)</span></p></td>' +
+      '<td><div>min<br>500</div></td><td><img alt="badge"><p>10%</p></td></tr></table>';
+    expect(reduceHtml(html)).toBe(
+      'Level | Min points last week | Rate\n1 (Athlete) | min 500 | [image: badge] 10%',
+    );
+  });
+
+  it('starts a new line after a table, as before', () => {
+    const html = '<p>Before</p><table><tr><td><p>A</p></td><td>B</td></tr></table><p>After</p>';
+    expect(reduceHtml(html)).toBe('Before\nA | B\nAfter');
+  });
+
+  it('repeats a merged cell (rowspan) on every row it covers, in its own column', () => {
+    const html =
+      '<table><tbody><tr><th>Place</th><th>Points</th><th>Bonus</th></tr>' +
+      '<tr><td>1</td><td>2000</td><td rowspan="2"><p>10,000 x3</p></td></tr>' +
+      '<tr><td>2</td><td>1800</td></tr>' +
+      '<tr><td>3</td><td>1600</td><td>5,000 x3</td></tr></tbody></table>';
+    expect(reduceHtml(html)).toBe(
+      'Place | Points | Bonus\n1 | 2000 | 10,000 x3\n2 | 1800 | 10,000 x3\n3 | 1600 | 5,000 x3',
+    );
+  });
+
+  it('keeps a merged first column in front of the row it covers', () => {
+    const html =
+      '<table><tr><td rowspan="2">Level 1</td><td>Task A</td></tr><tr><td>Task B</td></tr></table>';
+    expect(reduceHtml(html)).toBe('Level 1 | Task A\nLevel 1 | Task B');
+  });
 });
 
 describe('reductionStats', () => {

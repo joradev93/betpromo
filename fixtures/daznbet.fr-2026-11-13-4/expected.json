@@ -15,11 +15,11 @@
             },
             "earned_when": {
               "value": "bet_wins",
-              "evidence": "tes gains sont boostés en cash"
+              "evidence": "tes gains sont boostés"
             },
             "effect": {
               "value": "extra_winnings",
-              "evidence": "bonus de gains pouvant aller jusqu’à 100% en CASH"
+              "evidence": "bénéficient automatiquement d’un bonus de gains pouvant aller jusqu’à 100% en CASH"
             },
             "reward_form": {
               "value": "cash",

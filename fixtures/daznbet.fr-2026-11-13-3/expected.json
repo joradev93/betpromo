@@ -10,8 +10,8 @@
           "vertical": "sports",
           "logic": {
             "attaches_to": {
-              "value": "single_bet",
-              "evidence": "Place un pari buteur"
+              "value": "selection",
+              "evidence": "valable sur tous les types de paris buteur avec la mention “ou son remplaçant”"
             },
             "earned_when": {
               "value": "match_event",
@@ -22,8 +22,11 @@
               "evidence": "ton pari sera gagnant"
             }
           },
-          "trigger_condition": "Si son remplaçant marque, ton pari sera gagnant !",
-          "sport": "Football"
+          "markets": [
+            "tous les types de paris buteur avec la mention “ou son remplaçant”"
+          ],
+          "sport": "Football",
+          "trigger_condition": "Si son remplaçant marque, ton pari sera gagnant !"
         }
       ]
     }
