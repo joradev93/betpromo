@@ -289,3 +289,15 @@ Changed (owner, 2026-11-16):
 - D3 kept: every recommendation carries "Not checked for compliance."
 - `packages/alert/src/drafts.ts` → `recommendations.ts` (`recommendationsFor`, `Recommendation` with the index of its change line).
 Tests: suite totals unit 952, corpus 143. All ten scenario emails regenerated.
+
+## S05 — review minors fixed — 2026-11-16
+Status: done (still)
+Acceptance: `pnpm verify:s05` → PASS; Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S05, S10a)
+Changed (owner: "fix all six"):
+- M2: a missing side is found by its value, not by its key; only a real `false` prints "No".
+- M5: keys of the policy's `fields` are validated (every field, `levels`, `logic.*`, each logic question); a single logic question now overrides `logic.*`.
+- M6: the em-dash caption is 10px, as design brief §7a says (s09 regenerated).
+- M7: escaping tests cover "Matched to", level conditions, old and new text values and key terms (mutation-checked: removing value escaping fails the test).
+- M8: the "no invented number" test checks each recommendation against its own change, with exact number tokens (mutation-checked).
+- M9: `@betpromo/identity/test-support` is a package export; the alert tests no longer import identity's src by path.
+Tests: suite totals unit 961, corpus 143.

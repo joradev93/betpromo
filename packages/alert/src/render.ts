@@ -99,7 +99,7 @@ export function renderAlert(
     const caption =
       s.caption === undefined
         ? ''
-        : ` <span style="${text(12, 'text-tertiary', { display: 'inline' })}">(${escapeHtml(s.caption)})</span>`;
+        : ` <span style="${text(10, 'text-tertiary', { display: 'inline' })}">(${escapeHtml(s.caption)})</span>`;
     const colour = s.caption === undefined ? 'text-primary' : 'text-disabled';
     return `<span style="${style({ color: token(colour) })}">${escapeHtml(s.text)}</span>${caption}`;
   };

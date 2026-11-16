@@ -7,7 +7,7 @@ import type { CompetitorState, Scan, ScanPage } from '@betpromo/identity';
 import { applyScan, emptyState } from '@betpromo/identity';
 import type { AlertInput } from './changes.ts';
 
-export { ODDS_BOOST, defined, makePromotion } from '../../identity/src/test-support.ts';
+export { ODDS_BOOST, defined, makePromotion } from '@betpromo/identity/test-support';
 
 export const COMPETITOR = 'x.am';
 export const LIST = 'https://x.am/promotions';

@@ -152,3 +152,17 @@ describe('sideText (D8: em-dash, never zero)', () => {
     });
   });
 });
+
+// Review minor M2: a missing side is found by its value, not by its key; yes/no is strict.
+describe('missing values are never printed as text', () => {
+  it('an explicit undefined side is a dash with its caption, not "undefined"', () => {
+    const line = { kind: 'field', field: 'ends_on', from: undefined, to: undefined } as const;
+    expect(sideText(line, 'from')).toEqual({ text: '—', caption: 'not stated before' });
+    expect(sideText(line, 'to')).toEqual({ text: '—', caption: 'no longer stated' });
+  });
+
+  it('only a real false is "No"', () => {
+    expect(valueText('new_customers_only', false)).toBe('No');
+    expect(valueText('new_customers_only', 'unknown')).toBe('unknown');
+  });
+});

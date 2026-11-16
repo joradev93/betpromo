@@ -4,7 +4,7 @@
  * validates and applies it. A wagering change alerts; a reworded headline does not.
  */
 import type { FieldKind } from '@betpromo/domain';
-import { FIELD_KIND, FIELD_KINDS } from '@betpromo/domain';
+import { FIELD_KIND, FIELD_KINDS, LOGIC_QUESTION_NAMES } from '@betpromo/domain';
 import type { DiffItem, PROMOTION_FIELDS } from '@betpromo/identity';
 import { z } from 'zod';
 import policyFile from './significance.json' with { type: 'json' };
@@ -19,26 +19,6 @@ export interface SignificancePolicy {
   readonly fields: Readonly<Record<string, Verdict>>;
 }
 
-const PRESENCE = ['new', 'expired', 'component_added', 'component_removed'] as const;
-const verdict = z.enum(['alert', 'quiet']);
-
-const policySchema = z.strictObject({
-  always: z
-    .array(z.enum(PRESENCE))
-    .refine(
-      (xs) => xs.length === PRESENCE.length && PRESENCE.every((k) => xs.includes(k)),
-      'always must list the four presence changes',
-    ),
-  kinds: z.strictObject(Object.fromEntries(FIELD_KINDS.map((k) => [k, verdict]))),
-  fields: z.record(z.string(), verdict),
-});
-
-export function parsePolicy(input: unknown): SignificancePolicy {
-  return policySchema.parse(input) as unknown as SignificancePolicy;
-}
-
-export const DEFAULT_POLICY: SignificancePolicy = parsePolicy(policyFile);
-
 /** The kind of each promotion-level field (packages/domain/src/schema.ts). */
 export const PROMOTION_FIELD_KIND: Readonly<Record<(typeof PROMOTION_FIELDS)[number], FieldKind>> =
   {
@@ -52,6 +32,41 @@ export const PROMOTION_FIELD_KIND: Readonly<Record<(typeof PROMOTION_FIELDS)[num
     ends_on: 'date',
   };
 
+const PRESENCE = ['new', 'expired', 'component_added', 'component_removed'] as const;
+const verdict = z.enum(['alert', 'quiet']);
+
+/** Keys "fields" may name: every field, `levels`, `logic.*` and each logic question (review M5). */
+const FIELD_KEYS: ReadonlySet<string> = new Set([
+  ...Object.keys(FIELD_KIND),
+  ...Object.keys(PROMOTION_FIELD_KIND),
+  'levels',
+  'logic.*',
+  ...LOGIC_QUESTION_NAMES.map((q) => `logic.${q}`),
+]);
+
+const policySchema = z.strictObject({
+  always: z
+    .array(z.enum(PRESENCE))
+    .refine(
+      (xs) => xs.length === PRESENCE.length && PRESENCE.every((k) => xs.includes(k)),
+      'always must list the four presence changes',
+    ),
+  kinds: z.strictObject(Object.fromEntries(FIELD_KINDS.map((k) => [k, verdict]))),
+  fields: z.record(z.string(), verdict).superRefine((fields, ctx) => {
+    for (const key of Object.keys(fields)) {
+      if (!FIELD_KEYS.has(key)) {
+        ctx.addIssue({ code: 'custom', message: `unknown field "${key}" in the policy's fields` });
+      }
+    }
+  }),
+});
+
+export function parsePolicy(input: unknown): SignificancePolicy {
+  return policySchema.parse(input) as unknown as SignificancePolicy;
+}
+
+export const DEFAULT_POLICY: SignificancePolicy = parsePolicy(policyFile);
+
 /** The kind of a diffed field, or undefined for `levels` / `logic.*`, which have none. */
 export function kindOf(field: string): FieldKind | undefined {
   return (
@@ -61,7 +76,9 @@ export function kindOf(field: string): FieldKind | undefined {
 }
 
 export function verdictFor(field: string, policy: SignificancePolicy = DEFAULT_POLICY): Verdict {
-  const exact = policy.fields[field.startsWith('logic.') ? 'logic.*' : field];
+  // An exact field wins; a logic question falls back to logic.*.
+  const exact =
+    policy.fields[field] ?? (field.startsWith('logic.') ? policy.fields['logic.*'] : undefined);
   if (exact !== undefined) return exact;
   const kind = kindOf(field);
   if (kind === undefined) throw new Error(`unknown field "${field}"`);

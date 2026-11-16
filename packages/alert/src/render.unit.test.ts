@@ -138,6 +138,13 @@ describe('renderAlert: honesty (design brief §7a)', () => {
     expect(out).not.toMatch(/>0</);
   });
 
+  it('the em-dash caption is 10px, as the design brief §7a says (review M6)', () => {
+    const out = html(
+      setOf([entry({ lines: [{ kind: 'field', field: 'ends_on', to: '2026-12-31' }] })]),
+    );
+    expect(out).toMatch(/font-size:10px[^>]*>\(not stated before\)/);
+  });
+
   it('an incomplete scan says removals were not checked (D9)', () => {
     expect(html(setOf([entry()], { complete: false }))).toContain(
       'Scan incomplete — removals not checked.',
@@ -294,6 +301,38 @@ describe('renderAlert: competitor text is data (Review Focus 1, 2)', () => {
     const out = html(setOf([entry({ name: `<b>A & "B"</b>` })]));
     expect(out).toContain('&lt;b&gt;A &amp; &quot;B&quot;&lt;/b&gt;');
     expect(out).not.toContain('<b>A');
+  });
+
+  it('escapes competitor text in every place it appears (review M7)', () => {
+    const out = html(
+      setOf([
+        entry({
+          provisional: true,
+          matched_to: 'Old <script>',
+          lines: [
+            {
+              kind: 'field',
+              field: 'levels',
+              from: [{ condition: '<b>Gold</b>', cashback_percent: 5 }],
+              to: [{ condition: 'A & "B"', cashback_percent: 6 }],
+            },
+            { kind: 'field', field: 'sport', from: "<i>it's</i>", to: 'Foot' },
+          ],
+        }),
+        entry({
+          promotion_id: 'p-2',
+          status: 'new',
+          lines: [],
+          terms: [{ field: 'sport', value: '<u>x</u>' }],
+        }),
+      ]),
+    );
+    for (const raw of ['<script>', '<b>Gold', '<i>it', '<u>x']) expect(out).not.toContain(raw);
+    expect(out).toContain('Matched to: Old &lt;script&gt;');
+    expect(out).toContain('&lt;b&gt;Gold&lt;/b&gt;: cashback 5%');
+    expect(out).toContain('A &amp; &quot;B&quot;: cashback 6%');
+    expect(out).toContain('&lt;i&gt;it&#39;s&lt;/i&gt;');
+    expect(out).toContain('sport &lt;u&gt;x&lt;/u&gt;');
   });
 
   it('keeps non-Latin text verbatim and declares UTF-8', () => {

@@ -96,3 +96,38 @@ describe('the policy file', () => {
     expect(() => parsePolicy({ ...DEFAULT_POLICY, always: ['new'] })).toThrow();
   });
 });
+
+// Review minor M5: a key in "fields" is a real field, "levels", "logic.*" or one logic question.
+describe('the policy file: field keys', () => {
+  it('rejects a key that is not a field', () => {
+    expect(() =>
+      parsePolicy({ ...DEFAULT_POLICY, fields: { ...DEFAULT_POLICY.fields, levelz: 'alert' } }),
+    ).toThrow('levelz');
+  });
+
+  it('accepts a known field and applies it over its kind', () => {
+    const policy = parsePolicy({
+      ...DEFAULT_POLICY,
+      fields: { ...DEFAULT_POLICY.fields, eligible_games: 'alert' },
+    });
+    expect(verdictFor('eligible_games', policy)).toBe('alert');
+  });
+
+  it('a single logic question overrides logic.*', () => {
+    const policy = parsePolicy({
+      ...DEFAULT_POLICY,
+      fields: { ...DEFAULT_POLICY.fields, 'logic.effect': 'quiet' },
+    });
+    expect(verdictFor('logic.effect', policy)).toBe('quiet');
+    expect(verdictFor('logic.reward_form', policy)).toBe('alert');
+  });
+
+  it('rejects an unknown logic question', () => {
+    expect(() =>
+      parsePolicy({
+        ...DEFAULT_POLICY,
+        fields: { ...DEFAULT_POLICY.fields, 'logic.nope': 'quiet' },
+      }),
+    ).toThrow('logic.nope');
+  });
+});

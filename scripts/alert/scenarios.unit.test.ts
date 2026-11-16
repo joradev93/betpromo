@@ -1,4 +1,4 @@
-import { buildChangeSet, escapeHtml, valueText } from '@betpromo/alert';
+import { buildChangeSet, recommendationsFor, valueText } from '@betpromo/alert';
 import type { ChangeSet } from '@betpromo/alert';
 import { describe, expect, it } from 'vitest';
 import { SCENARIOS, renderScenario } from './scenarios.ts';
@@ -53,6 +53,9 @@ const MUST_SHOW: Readonly<Record<string, readonly string[]>> = {
   ],
 };
 
+/** Every whole number token: "1,000 AMD" → ["1,000"], "1.50 → 1.70" → ["1.50", "1.70"]. */
+const numbers = (text: string): string[] => text.match(/\d[\d,.]*\d|\d/g) ?? [];
+
 describe('the ten alert scenarios (phase S05)', () => {
   it('are exactly the ten of the plan', () => {
     expect(SCENARIOS.map((s) => s.id)).toEqual(IDS);
@@ -78,32 +81,32 @@ describe('the ten alert scenarios (phase S05)', () => {
     expect(scenario?.build().result.provisional).toHaveLength(1);
   });
 
-  // D3: a recommendation states only values that are in the change itself.
-  it.each(IDS)('%s recommendations use no number that is not in the change', (id) => {
+  // D3: a recommendation states only values that are in the change it sits under (review M8:
+  // per recommendation, exact number tokens — "5" does not pass because "50,000" exists).
+  it.each(IDS)('%s recommendations use no number that is not in their own change', (id) => {
     const scenario = SCENARIOS.find((s) => s.id === id);
     if (scenario === undefined) throw new Error(id);
     const set = buildChangeSet(scenario.build());
     if (set === undefined) throw new Error(`${id}: no change set`);
-    const { html } = renderScenario(scenario);
-    const known = set.entries.flatMap((e) =>
-      e.lines.flatMap((l) =>
-        l.kind === 'field'
-          ? [l.from, l.to]
+    const recs = recommendationsFor(set);
+    expect(recs.length).toBeGreaterThan(0);
+    for (const rec of recs) {
+      const entry = set.entries.find((e) => e.promotion_id === rec.promotion_id);
+      const line = rec.line === undefined ? undefined : entry?.lines[rec.line];
+      const allowed = new Set(
+        line?.kind === 'field'
+          ? [line.from, line.to]
               .filter((v) => v !== undefined)
-              .map((v) => escapeHtml(valueText(l.field, v, e.currency)))
+              .flatMap((v) => numbers(valueText(line.field, v, entry?.currency)))
           : [],
-      ),
-    );
-    const drafts = [...html.matchAll(/<span data-rec-text>([^<]*)<\/span>/g)].map(
-      (m) => m[1] ?? '',
-    );
-    expect(drafts.length).toBeGreaterThan(0);
-    for (const draft of drafts) {
-      const names = set.entries.map((e) => escapeHtml(e.name)).filter((n) => draft.includes(n));
-      const rest = names.reduce((text, n) => text.split(n).join(''), draft);
-      for (const n of rest.match(/\d[\d,.]*\d|\d/g) ?? []) {
-        expect(known.some((k) => k.includes(n))).toBe(true);
-      }
+      );
+      for (const n of numbers(rec.text))
+        expect(allowed, `${id}: "${n}" in "${rec.text}"`).toContain(n);
     }
+  });
+
+  it('the number check itself rejects a near match', () => {
+    expect(numbers('Theirs is now 5x.')).toEqual(['5']);
+    expect(new Set(numbers('50,000 AMD'))).not.toContain('5');
   });
 });

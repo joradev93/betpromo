@@ -178,7 +178,7 @@ export function valueText(field: string, value: unknown, currency?: string): str
     case 'count':
       return String(value);
     case 'boolean':
-      return value === true ? 'Yes' : 'No';
+      return value === true ? 'Yes' : value === false ? 'No' : String(value);
     case 'date':
       return dateText(String(value));
     case 'recurrence':
@@ -245,7 +245,7 @@ export function sideText(
   side: 'from' | 'to',
   currency?: string,
 ): SideText {
-  if (!(side in line)) {
+  if (line[side] === undefined) {
     return { text: '—', caption: side === 'from' ? 'not stated before' : 'no longer stated' };
   }
   return { text: valueText(line.field, line[side], currency) };
