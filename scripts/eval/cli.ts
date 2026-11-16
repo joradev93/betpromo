@@ -58,6 +58,14 @@ for (const f of fixtures) {
 
 const output = (f: Fixture): unknown[] => recordings.get(f.id)?.promotions ?? [];
 
+/** ParseReport.notWritten of a recording; recordings made before 2026-11-16 have none. */
+function notWrittenOf(rec: Recording | undefined): string[] {
+  const report: unknown = rec?.report;
+  if (typeof report !== 'object' || report === null || !('notWritten' in report)) return [];
+  const list: unknown = report.notWritten;
+  return Array.isArray(list) ? list.filter((p): p is string => typeof p === 'string') : [];
+}
+
 // The sample set covers a few fixtures only: score those, not the rest as empty answers.
 const scored = set === 'sample' ? fixtures.filter((f) => recordings.has(f.id)) : fixtures;
 const pages = scored.filter((f) => f.source === 'page');
@@ -76,7 +84,8 @@ for (const f of scored) {
 
 console.log(`recording set: ${set}`);
 console.log('=== item pages: logic, values, evidence (gated) ===\n');
-console.log(formatScorecard(itemScores, problems));
+const notWritten = new Map(itemScores.map(([id]) => [id, notWrittenOf(recordings.get(id))]));
+console.log(formatScorecard(itemScores, problems, notWritten));
 if (listScores.length > 0) console.log(`\n${formatListScorecard(listScores)}`);
 
 const byStatus = (s: Status) => fixtures.filter((f) => status.get(f.id) === s).map((f) => f.id);

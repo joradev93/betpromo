@@ -30,29 +30,29 @@
           "choice_group": "A",
           "min_legs": 3,
           "min_odds_per_leg": 1.5,
-          "levels": [
+          "boost_ladder": [
             {
-              "condition": "3-4",
+              "legs": 3,
               "boost_percent": 10
             },
             {
-              "condition": "5-6",
+              "legs": 5,
               "boost_percent": 15
             },
             {
-              "condition": "7",
+              "legs": 7,
               "boost_percent": 20
             },
             {
-              "condition": "8",
+              "legs": 8,
               "boost_percent": 25
             },
             {
-              "condition": "9",
+              "legs": 9,
               "boost_percent": 30
             },
             {
-              "condition": "10–30",
+              "legs": 10,
               "boost_percent": 40
             }
           ]

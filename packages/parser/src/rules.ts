@@ -111,6 +111,9 @@ and terms. List the components in the order the page describes them.
 - Each way to win a reward is a component. A mechanic that only earns entries for another
   component is a condition of that component, kept in raw_text — not a component and not levels:
   "play £10 and get 10 tickets to the final", "complete missions to earn draw tickets".
+- Steps a player passes one after another (a running total of stakes or deposits) are levels
+  only when each step states a fixed reward ("100€ staked → 10€"). Steps that only give tries,
+  spins, kicks or tickets are a condition of the component they feed and stay in raw_text.
 - Several games played with one shared allowance (the same tries, spins or credits, for example
   tries from one progress bar) are one component, even when each game has its own prize list:
   "spend your daily tries on the wheel, the slot or the pick game" is one component.
@@ -119,8 +122,15 @@ and terms. List the components in the order the page describes them.
 - An amount in the headline counts as stated ("£2,000 Bingo Race" → prize_pool 2000), but an
   amount shared by several components goes in none of them.
 - The sport counts as stated when the name or heading names it ("NBA - Overtime Refund" → sport NBA).
-- When two fields could hold the same value (sport and eligible_sports, for example), use the
-  more specific one and never set both.
+- When two fields could hold the same value, use the one the preferred fields name for this
+  component; when they name neither, use the more specific one (sport rather than
+  eligible_sports). Never set both. Fields with different meanings are not such a pair: min_odds
+  and min_odds_per_leg, min_stake and qualifying_stake.
+- When a component has a qualifying bet, the odds and legs fields describe that bet; conditions
+  for using the reward stay in raw_text. When there is no qualifying bet (a free bet for signing
+  up), they describe the use of the reward.
+- When the page names the eligible games for the whole promotion, set eligible_games on every
+  component earned by play (attaches_to play).
 - Text fields hold the page's exact wording of the value: the whole clause that states it, not a
   fragment cut out of it, and not the unrelated sentences around it.
 
@@ -145,16 +155,18 @@ value, or not_stated when the promotion's text does not say.
   only repeats the name ("our 90th Minute Payout promotion") states nothing: quote the words that
   say what happens, or answer not_stated. A page that states only a name has every answer
   not_stated.
-- A spin, pick or coin flip offered only after a bet wins or loses is earned by that result:
-  earned_when is that bet result (bet_loses or bet_wins), not random_pick, because the bet result
-  unlocks the reward; the random size of the reward goes in reward_range.
+- A spin, pick, scratch card or coin flip offered after a bet wins or loses is earned by that
+  result: earned_when is that bet result (bet_loses or bet_wins), not random_pick. One given for
+  reaching a level is earned by that level: earned_when level. One earned by a total of stakes
+  stays random_pick. The random size of the reward goes in reward_range.
 - attaches_to is answered whenever the text says what the player does to take part, with words
   of the text as evidence:
   sports bets, not limited to singles or accumulators: any_bet (also when only a lost or won
   sports bet unlocks the reward); wagering, spins or rounds in casino games, or tasks done by
-  playing: play (tasks done only by sports bets: any_bet); a deposit: deposit; signing up:
-  registration; open to every customer with nothing to pay or wager (log in, open the game):
-  free_entry. It is not_stated only when the text says nothing about what the player does.
+  playing casino games: play (play is casino play; in a sportsbook promotion, icons, points,
+  tries or tasks earned by bets are any_bet, also when a free try is given too); a deposit:
+  deposit; signing up: registration; open to every customer with nothing to pay or wager (log
+  in, open the game): free_entry. It is not_stated only when the text says nothing about what the player does.
 - reward_form is answered whenever the text names what the reward is paid in: one named form is
   that form; a reward that can come in several named forms (free spins, bonus money, points or a
   prize, by chance or by level) is mixed. A reward the winner may take either as the prize or as
@@ -174,6 +186,11 @@ value, or not_stated when the promotion's text does not say.
 - choice_group: components the customer chooses between ("a £20 Bingo Bonus or 50 Free Spins")
   carry the same label. Labels are "A", "B", … in order of first appearance; each label is used by
   at least two components. A component that comes with every choice has no label.
+- An option that bundles several rewards ("50 spins + 50 free bets + £13 bonus" as one of the
+  choices) is one component: reward_form mixed, the option's label, its vertical from what the
+  option names (several verticals → "multi"), and only the values stated for the bundle as a
+  whole. The values of its parts (spins_count, spin_value, free_bet_amount of one part) are not
+  written on it; they stay in raw_text.
 
 ## duration_days and expiry_days
 
@@ -212,7 +229,9 @@ same page proves the order (a day above 12, such as "15.11.2024"). Otherwise omi
 ## Promotion-level fields
 
 currency: set it whenever the promotion's amounts carry a code or an unambiguous symbol (€ → EUR,
-£ → GBP, ֏ or Դ → AMD, "AMD" → AMD); a bare "$" is not enough ("$2,000,000 guaranteed" states no
+£ → GBP, ֏ or Դ → AMD, "AMD" → AMD, or the currency written as a word ("դրամ" → AMD, "euros" →
+EUR), also when only a worked example carries it); a bare "$" is not enough ("$2,000,000 guaranteed" states no
 currency). min_stake / max_stake hold a stated
 single bet limit ("Minimum Stake: $5", "maximum bet €15"); cumulative requirements ("spend £5 or
-more", "wager a min. of €10 per day") are not a single bet and stay in raw_text.`;
+more", "wager a min. of €10 per day") are not a single bet: never min_stake; a total to reach is
+qualifying_stake.`;

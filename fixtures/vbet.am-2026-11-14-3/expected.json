@@ -29,15 +29,15 @@
           "levels": [
             {
               "condition": "ՕՐԱԿԱՆ",
-              "payout_frequency": "daily"
+              "settlement_period": "daily"
             },
             {
               "condition": "ՇԱԲԱԹԱԿԱՆ",
-              "payout_frequency": "weekly"
+              "settlement_period": "weekly"
             },
             {
               "condition": "ԱՄՍԱԿԱՆ",
-              "payout_frequency": "monthly"
+              "settlement_period": "monthly"
             }
           ]
         }

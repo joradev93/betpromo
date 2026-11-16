@@ -4,9 +4,9 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "fb0aa7a307d7321646ea12157de7d284adc10c37c57f36ca93f296f2db051024",
+  "instructionsHash": "38bef9d240e10b2e9b4094da24bfd05cea31ae4c0dd51b780011f28bad1e7c51",
   "inputHash": "0979d927b72c40123b7aa01822b1fb3acd5d33464973d21375dd7ea66ef378dc",
-  "createdAt": "2026-11-16T08:47:20.004Z",
+  "createdAt": "2026-11-16T18:35:34.516Z",
   "batch": false,
   "promotions": [
     {
@@ -26,11 +26,11 @@
             },
             "effect": {
               "value": "stake_back",
-              "evidence": "ton 1er pari est remboursé en BonusBets*"
+              "evidence": "ton 1er pari est remboursé"
             },
             "reward_form": {
               "value": "free_bet",
-              "evidence": "Reçois le montant de ta mise en BonusBets*"
+              "evidence": "remboursé en BonusBets*"
             }
           },
           "min_odds": 1.7,
@@ -45,7 +45,7 @@
             },
             "earned_when": {
               "value": "any_result",
-              "evidence": "À chaque palier de mise atteint"
+              "evidence": "À chaque palier de mise atteint, tu recevras 10€ de BonusBets*"
             },
             "effect": {
               "value": "reward",
@@ -53,7 +53,7 @@
             },
             "reward_form": {
               "value": "free_bet",
-              "evidence": "débloquer jusqu’à 50€ de BonusBets*"
+              "evidence": "tu recevras 10€ de BonusBets*"
             }
           },
           "min_odds": 1.5,
@@ -99,6 +99,7 @@
     "repairs": 1,
     "dropped": [],
     "salvaged": [],
+    "notWritten": [],
     "usage": [
       {
         "input_tokens": 0,
@@ -113,11 +114,11 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"JUSQU'À 100€ EN BONUSBETS*\",\"raw_lines\":[{\"from\":11,\"to\":20},{\"from\":22,\"to\":42}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"new_customers_only\\\":true}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"any_bet\",\"evidence\":\"Place ton 1er pari\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"Peu importe le résultat (gagné ou perdu)\"},\"effect\":{\"value\":\"stake_back\",\"evidence\":\"ton 1er pari est remboursé en BonusBets*\"},\"reward_form\":{\"value\":\"free_bet\",\"evidence\":\"BonusBets\"},\"fields\":\"{\\\"max_amount\\\":50,\\\"min_odds\\\":1.7}\"},{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"any_bet\",\"evidence\":\"Ces paliers correspondent au total de tes mises\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"À chaque palier de mise atteint\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"tu recevras 10€ de BonusBets*\"},\"reward_form\":{\"value\":\"free_bet\",\"evidence\":\"BonusBets\"},\"fields\":\"{\\\"max_amount\\\":50,\\\"min_odds\\\":1.5,\\\"levels\\\":[{\\\"condition\\\":\\\"100€\\\",\\\"qualifying_stake\\\":100,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"150€\\\",\\\"qualifying_stake\\\":150,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"200€\\\",\\\"qualifying_stake\\\":200,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"250€\\\",\\\"qualifying_stake\\\":250,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"300€\\\",\\\"qualifying_stake\\\":300,\\\"reward_amount\\\":10}]}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"JUSQU'À 100€ EN BONUSBETS*\", \"raw_lines\": [{\"from\": 11, \"to\": 20}, {\"from\": 22, \"to\": 42}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": true}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"any_bet\", \"evidence\": \"Place ton 1er pari\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"Peu importe le résultat (gagné ou perdu)\"}, \"effect\": {\"value\": \"stake_back\", \"evidence\": \"ton 1er pari est remboursé\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"BonusBets\"}, \"fields\": \"{\\\"max_amount\\\": 50, \\\"min_odds\\\": 1.7}\"}, {\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"any_bet\", \"evidence\": \"Ces paliers correspondent au total de tes mises\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"À chaque palier de mise atteint, tu recevras 10€ de BonusBets*\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"tu recevras 10€ de BonusBets*\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"BonusBets\"}, \"fields\": \"{\\\"max_amount\\\": 50, \\\"min_odds\\\": 1.5, \\\"levels\\\": [{\\\"condition\\\": \\\"100€\\\", \\\"qualifying_stake\\\": 100, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"150€\\\", \\\"qualifying_stake\\\": 150, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"200€\\\", \\\"qualifying_stake\\\": 200, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"250€\\\", \\\"qualifying_stake\\\": 250, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"300€\\\", \\\"qualifying_stake\\\": 300, \\\"reward_amount\\\": 10}]}\"}]}]}"
     },
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"JUSQU'À 100€ EN BONUSBETS*\",\"raw_lines\":[{\"from\":11,\"to\":20},{\"from\":22,\"to\":42}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"new_customers_only\\\":true}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"any_bet\",\"evidence\":\"Place ton 1er pari\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"Peu importe le résultat (gagné ou perdu)\"},\"effect\":{\"value\":\"stake_back\",\"evidence\":\"ton 1er pari est remboursé en BonusBets*\"},\"reward_form\":{\"value\":\"free_bet\",\"evidence\":\"Reçois le montant de ta mise en BonusBets*\"},\"fields\":\"{\\\"max_amount\\\":50,\\\"min_odds\\\":1.7}\"},{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"any_bet\",\"evidence\":\"Ces paliers correspondent au total de tes mises\"},\"earned_when\":{\"value\":\"any_result\",\"evidence\":\"À chaque palier de mise atteint\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"tu recevras 10€ de BonusBets*\"},\"reward_form\":{\"value\":\"free_bet\",\"evidence\":\"débloquer jusqu’à 50€ de BonusBets*\"},\"fields\":\"{\\\"max_amount\\\":50,\\\"min_odds\\\":1.5,\\\"levels\\\":[{\\\"condition\\\":\\\"100€\\\",\\\"qualifying_stake\\\":100,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"150€\\\",\\\"qualifying_stake\\\":150,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"200€\\\",\\\"qualifying_stake\\\":200,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"250€\\\",\\\"qualifying_stake\\\":250,\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"300€\\\",\\\"qualifying_stake\\\":300,\\\"reward_amount\\\":10}]}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"JUSQU'À 100€ EN BONUSBETS*\", \"raw_lines\": [{\"from\": 11, \"to\": 20}, {\"from\": 22, \"to\": 42}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": true}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"any_bet\", \"evidence\": \"Place ton 1er pari\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"Peu importe le résultat (gagné ou perdu)\"}, \"effect\": {\"value\": \"stake_back\", \"evidence\": \"ton 1er pari est remboursé\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"remboursé en BonusBets*\"}, \"fields\": \"{\\\"max_amount\\\": 50, \\\"min_odds\\\": 1.7}\"}, {\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"any_bet\", \"evidence\": \"Ces paliers correspondent au total de tes mises\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"À chaque palier de mise atteint, tu recevras 10€ de BonusBets*\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"tu recevras 10€ de BonusBets*\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"tu recevras 10€ de BonusBets*\"}, \"fields\": \"{\\\"max_amount\\\": 50, \\\"min_odds\\\": 1.5, \\\"levels\\\": [{\\\"condition\\\": \\\"100€\\\", \\\"qualifying_stake\\\": 100, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"150€\\\", \\\"qualifying_stake\\\": 150, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"200€\\\", \\\"qualifying_stake\\\": 200, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"250€\\\", \\\"qualifying_stake\\\": 250, \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"300€\\\", \\\"qualifying_stake\\\": 300, \\\"reward_amount\\\": 10}]}\"}]}]}"
     }
   ],
   "costUsd": 0

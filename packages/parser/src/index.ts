@@ -20,7 +20,7 @@ export {
   inPageOrder,
   untraceableLines,
 } from './reduce.ts';
-export { buildInstructions, instructionsHash } from './instructions.ts';
+export { NEVER_WRITTEN_FIELDS, buildInstructions, instructionsHash } from './instructions.ts';
 export { NOT_STATED, outputJsonSchema } from './output-schema.ts';
 export type { ModelAnswer, ModelPromotion } from './output-schema.ts';
 export { BOUNDARY_EXAMPLES, RULES } from './rules.ts';

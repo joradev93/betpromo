@@ -91,6 +91,13 @@ the drafting log, and only after the owner approves that specific correction. Co
 touch a threshold; changing ground truth to pass a test without that approval is falsifying the
 result (`AGENTS.md` rule 2).
 
+**Added 2026-11-16 by the project owner:** a correction may also remove a field the owner decided
+the parser never writes, or reshape components to an owner-ratified boundary rule. Each such
+change is listed one by one in `fixtures/PROVENANCE.md` with the decision date and the page
+sentence of what was removed or reshaped, so a reader can see what the corpus stopped measuring.
+The scorecard reports how many never-written fields the gate dropped ("not written by rule");
+that count is reported, not gated: "invented 0" does not mean the model wrote nothing extra.
+
 ---
 
 ## Stack

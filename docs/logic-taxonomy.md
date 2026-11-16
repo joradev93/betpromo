@@ -51,9 +51,14 @@ Ratified: ☑ 2026-11-14 (owner)
 | `random_pick` | at random when the player spins, opens or picks |
 | `draw` | in a draw at a set time |
 | `tasks` | by completing tasks |
-| `level` | by reaching a loyalty level or points |
+| `level` | by reaching a loyalty level or points — not steps of a total stake or deposit ² |
 
 Ratified: ☑ 2026-11-14 (owner)
+
+² Added 2026-11-16 by the project owner: steps of a running total of stakes or deposits with a
+fixed reward each ("each step of total stakes gives 10€") are `any_result`, with the steps as
+`levels`. A spin, pick or kick earned by a stake total stays `random_pick`. Only a loyalty level
+or points is `level`.
 
 ### 1.3 `effect` — what the player gets
 

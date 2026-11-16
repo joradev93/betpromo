@@ -47,11 +47,22 @@ const spins = {
 };
 
 describe('extractPromotions', () => {
+  it('reports the never-written fields the gate dropped, in page order', async () => {
+    const withMechanic = {
+      ...cashback,
+      components: [{ ...cashback.components[0], mechanic: 'bet and get back' }],
+    };
+    const client = fake([ok([withMechanic, spins])]);
+    const { promotions, report } = await extractPromotions(page, { client, verticals });
+    expect(promotions[0]?.components[0]).not.toHaveProperty('mechanic');
+    expect(report.notWritten).toEqual(['Weekly Cashback/components[0].mechanic']);
+  });
+
   it('returns gated promotions from one call, with the page context in the request', async () => {
     const client = fake([ok([cashback, spins])]);
     const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
-    expect(report).toMatchObject({ chunks: 1, repairs: 0, dropped: [] });
+    expect(report).toMatchObject({ chunks: 1, repairs: 0, dropped: [], notWritten: [] });
     expect(report.failed).toBeUndefined();
     const req = client.requests[0];
     expect(req?.user).toContain('https://example.com/promotions');

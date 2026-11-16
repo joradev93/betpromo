@@ -9,6 +9,7 @@
 import type { ParsedPromotion, Vertical } from '@betpromo/domain';
 import { LOGIC_QUESTION_NAMES, parsePromotion } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
+import { NEVER_WRITTEN_FIELDS } from './instructions.ts';
 import { NOT_STATED } from './output-schema.ts';
 import { pageLines, plainText, textOfRanges } from './lines.ts';
 import { inPageOrder, untraceableLines } from './reduce.ts';
@@ -28,6 +29,8 @@ export interface Rejected {
 export interface GateResultOf<T> {
   readonly accepted: T[];
   readonly rejected: Rejected[];
+  /** Never-written fields removed from the accepted promotions, as "<name>/<path>" (dropNeverWritten). */
+  readonly notWritten?: readonly string[];
 }
 
 export type GateResult = GateResultOf<ParsedPromotion>;
@@ -151,6 +154,52 @@ export function toDomainInput(
   return out;
 }
 
+const NEVER_WRITTEN: ReadonlySet<string> = new Set(NEVER_WRITTEN_FIELDS);
+
+/**
+ * Removes the fields the parser never writes (owner decision 2026-11-16: mechanic, drop_mechanic,
+ * points_system, earn_rate, rewards), on each component and inside its levels, and returns their
+ * paths as "<promotion name>/components[i].field"; levels left with only a condition are removed as
+ * well ("…/components[i].levels"). The instructions already say not to write
+ * them; the count is reported in the scorecard, not gated (docs/05-execution-plan.md), so a model
+ * that still writes them stays visible. The input is not changed.
+ */
+export function dropNeverWritten(input: unknown): { input: unknown; dropped: string[] } {
+  const dropped: string[] = [];
+  if (!isRecord(input) || !Array.isArray(input['components'])) return { input, dropped };
+  const name = nameOf(input);
+  const without = (fields: Record<string, unknown>, at: string): Record<string, unknown> => {
+    const out: Record<string, unknown> = {};
+    for (const [key, value] of Object.entries(fields)) {
+      if (NEVER_WRITTEN.has(key)) dropped.push(`${name}/${at}.${key}`);
+      else out[key] = value;
+    }
+    return out;
+  };
+  const components = input['components'].map((c: unknown, i) => {
+    if (!isRecord(c)) return c;
+    const at = `components[${i}]`;
+    const out = without(c, at);
+    if (Array.isArray(out['levels'])) {
+      const before = dropped.length;
+      const levels = out['levels'].map((l: unknown, j) =>
+        isRecord(l) ? without(l, `${at}.levels[${j}]`) : l,
+      );
+      // A level needs a value besides its condition. When the drop leaves every level with only
+      // a condition, the levels say nothing and go too, rather than failing validation.
+      const onlyConditions = levels.every(
+        (l) => isRecord(l) && Object.keys(l).every((k) => k === 'condition'),
+      );
+      if (dropped.length > before && onlyConditions) {
+        Reflect.deleteProperty(out, 'levels');
+        dropped.push(`${name}/${at}.levels`);
+      } else out['levels'] = levels;
+    }
+    return out;
+  });
+  return { input: { ...input, components }, dropped };
+}
+
 /**
  * Drops the components outside the active verticals. Returns undefined when the promotion had
  * components and none is in scope: it is not for this operator and is left out, not rejected.
@@ -209,6 +258,7 @@ const RANGES_HINT =
 export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
+  const notWritten: string[] = [];
   const lines = pageLines(ctx.text);
   const plain = plainText(ctx.text);
 
@@ -219,8 +269,11 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
     if (!isRecord(item)) return reject(['not a promotion object']);
 
     let promotion: ParsedPromotion;
+    let dropped: string[];
     try {
-      const decoded = toDomainInput(item, lines);
+      const written = dropNeverWritten(toDomainInput(item, lines));
+      dropped = written.dropped;
+      const decoded = written.input;
       const empty = noComponents(decoded);
       if (empty !== undefined) return reject([empty]);
       const input = inScope(decoded, ctx.verticals);
@@ -243,10 +296,11 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
       ]);
     }
     accepted.push(promotion);
+    notWritten.push(...dropped);
     return undefined;
   });
 
-  return { accepted, rejected };
+  return { accepted, rejected, notWritten };
 }
 
 export interface SalvageResult extends GateResult {
@@ -286,6 +340,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
   const removed: string[] = [];
+  const notWritten: string[] = [];
   const lines = pageLines(ctx.text);
   const plain = plainText(ctx.text);
 
@@ -297,11 +352,11 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     if (!isRecord(item)) return reject(['not a promotion object']);
 
     let input: Record<string, unknown>;
+    let dropped: string[];
     try {
-      input = structuredClone(inOrder(toDomainInput(item, lines), plain)) as Record<
-        string,
-        unknown
-      >;
+      const written = dropNeverWritten(toDomainInput(item, lines));
+      dropped = written.dropped;
+      input = structuredClone(inOrder(written.input, plain)) as Record<string, unknown>;
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
       throw error;
@@ -325,6 +380,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
           ]);
         }
         accepted.push(result.promotion);
+        notWritten.push(...dropped);
         return undefined;
       }
       const issue = result.issues[0];
@@ -347,7 +403,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     return reject(['too many invalid values to salvage']);
   });
 
-  return { accepted, rejected, removed };
+  return { accepted, rejected, removed, notWritten };
 }
 
 /** An issue inside a logic answer removes the whole answer: a value without evidence is invalid. */

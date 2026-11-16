@@ -33,8 +33,7 @@
             "Galaxsys games"
           ],
           "recurrence": "daily",
-          "min_deposit": 1000,
-          "mechanic": "In the Wheel game, participants have to spin the wheel and get winnings."
+          "min_deposit": 1000
         },
         {
           "vertical": "casino",
@@ -298,10 +297,18 @@
             "Log in and place any wager on at least 5 days.",
             "Wager at least 50,000 AMD on live casino games.",
             "Win any jackpot in Amusnet, Golden Coins or EGT Digital. For EGT Digital and Golden coins only Grand and Major jackpots qualify",
-            "Hit a multiplier of at least 100× in any slot game."
+            "Hit a multiplier of at least 100× in any slot game.",
+            "Wager 500,000 AMD",
+            "Wager 1,500,000 AMD",
+            "Wager 5,000,000 AMD"
           ],
           "entry_mechanic": "After completing 9 missions, the Participant will receive 1 ticket for the weekly Bonus Draw.",
-          "prize": "In each Bonus draw, except Grand Bonus draw, the winning pool consists of 1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD."
+          "prize": "In each Bonus draw, except Grand Bonus draw, the winning pool consists of 1X iPhone 18 Pro, 1X 1.000.000 AMD, 1X 2.000.000 AMD, 1X 3.000.000 AMD and 1X 5.000.000 AMD.",
+          "eligible_games": [
+            "All slot games",
+            "Crash games",
+            "Galaxsys games"
+          ]
         },
         {
           "vertical": "casino",
@@ -336,10 +343,18 @@
             "Log in and place any wager on at least 15 days.",
             "Wager at least 200,000 AMD on live casino games.",
             "Win any jackpot in Amusnet, Golden Coins or EGT Digital. For EGT Digital and Golden coins only Grand and Major jackpots qualify",
-            "Hit a multiplier of at least 200× in any slot game."
+            "Hit a multiplier of at least 200× in any slot game.",
+            "Wager 7,000,000 AMD",
+            "Wager 20,000,000 AMD",
+            "Wager 40,000,000 AMD"
           ],
           "entry_mechanic": "Grand Bonus Draw: Eligible Bonus Tickets accumulated during the whole Promotion and printed for the relevant Bonus Draw(s) will be participating in the Grand Bonus Draw, which will be held on December 12, at 20:00.",
-          "prize": "As for Grand Bonus Draw – 1X Zeekr 001."
+          "prize": "As for Grand Bonus Draw – 1X Zeekr 001.",
+          "eligible_games": [
+            "All slot games",
+            "Crash games",
+            "Galaxsys games"
+          ]
         }
       ],
       "currency": "AMD",

@@ -52,7 +52,8 @@ const QUESTION_HELP: Readonly<
       random_pick: 'at random when the player spins, opens or picks',
       draw: 'in a draw at a set time',
       tasks: 'by completing tasks',
-      level: 'by reaching a loyalty level or points',
+      level:
+        'by reaching a loyalty level or points — not steps of a total stake or deposit (steps with a fixed reward each are any_result, with the steps as levels)',
     },
   },
   effect: {
@@ -106,6 +107,21 @@ const KIND_HELP: Readonly<Record<FieldKind, string>> = {
 };
 
 /**
+ * Fields the parser never writes (owner decision, 2026-11-16): runs filled them with different
+ * wording or not at all, and their wording is already in raw_text. The gate drops them and the
+ * scorecard reports how many it dropped (docs/05-execution-plan.md).
+ */
+export const NEVER_WRITTEN_FIELDS = [
+  'mechanic',
+  'drop_mechanic',
+  'points_system',
+  'earn_rate',
+  'rewards',
+] as const satisfies readonly FieldName[];
+
+const NEVER_WRITTEN: ReadonlySet<string> = new Set(NEVER_WRITTEN_FIELDS);
+
+/**
  * For each answer pattern of the row table, the value fields to use — so a stated value always
  * lands in the same field and near-synonyms (min_legs / min_selections) are not mixed. The row
  * ids are not shown: the model still answers facts.
@@ -115,7 +131,8 @@ function preferredFields(): string[] {
     const when = Object.entries(r.when)
       .map(([q, values]) => `${q} = ${(values as readonly string[]).join(' or ')}`)
       .join(', ');
-    return `- when ${when}: ${r.columns.join(', ')}`;
+    const columns = r.columns.filter((c) => !NEVER_WRITTEN.has(c));
+    return `- when ${when}: ${columns.join(', ')}`;
   });
 }
 
@@ -158,12 +175,8 @@ export const CHECKLIST_FIELDS = [
  */
 export const EXPLANATION_FIELDS = [
   'conditions',
-  'mechanic',
   'entry_mechanic',
-  'drop_mechanic',
   'scoring_mechanic',
-  'points_system',
-  'earn_rate',
   'format',
   'reward_pattern',
   'qualifying_condition',
@@ -185,8 +198,9 @@ function fieldChecklist(): string[] {
     '2. Then look for a value of each of these fields, which any component may carry:',
     `   ${CHECKLIST_FIELDS.join(', ')}.`,
     '3. When the text gives a table or list of levels of one reward (places and their prizes, tiers,',
-    '   steps, a number of selections and its percent), write every row of it: levels, or the',
-    '   ladder field the pattern names.',
+    '   steps, a number of selections and its percent, a table of steps and the fixed reward each',
+    '   gives ("100€ | +10€ BonusBets")), write every row of it: levels, or the ladder field the',
+    '   pattern names.',
     '4. Check the other fields under Value fields the same way when the text has values left over,',
     '   except the explanation fields below.',
     '5. Write each field the text states; when it does not state a field, leave it out. Never infer',
@@ -199,22 +213,52 @@ function fieldChecklist(): string[] {
     '  sentence of the text that says it.',
     '- Otherwise leave it out, on the component and in levels: that wording is already in raw_text.',
     '  A level is told apart by its condition and its value fields.',
+    `Never write: ${NEVER_WRITTEN_FIELDS.join(', ')}. Their wording stays in raw_text.`,
     '',
     'Field notes:',
     '- tiers: the name of each tier, as the page writes it ("Bronze"), without its points or',
-    '  thresholds.',
+    '  thresholds; only on the component earned by level (earned_when level), never on missions.',
     '- settlement_period: how often a cashback or refund is worked out or paid ("weekly cashback" →',
-    '  weekly); recurrence: how often the offer itself repeats. One period goes in one of them.',
+    '  weekly); qualifying_period: the period over which a stake or deposit total is counted ("daily',
+    '  wagered amount" → daily); recurrence: how often the offer itself repeats. One period goes in',
+    '  one of them.',
     '- tier_dependent, deposit_required, progress_visible, dedicated_support: only when a sentence of',
     '  the text says it; never because levels show that the reward differs by level.',
-    '- mechanic: the first sentence of the text that says what the player does in the game and how a',
-    '  win comes ("spin the wheel and get winnings"). Never a list of games or prizes, and never how',
-    '  the player gets tries or entries.',
-    '- tasks: when the text lists the tasks or missions of a component, every listed task, one item',
-    '  per task, as the page writes it — also when the tasks only earn entries to a draw.',
-    '- eligible_games: one item per game or group of games the text names ("All slot games, Crash',
-    '  games and Galaxsys games" → "All slot games", "Crash games", "Galaxsys games"); games the',
-    '  text excludes are not listed.',
+    '- deposit_required: true only when a sentence says a deposit is needed to get the reward; a',
+    '  deposit in a list of steps or tasks is not enough. false only when a sentence says no deposit',
+    '  or money is needed.',
+    '- tasks: one item per list entry or table cell that states the task: the whole entry as the',
+    '  page writes it, with every sentence in it, without the leading list number and without other',
+    '  table columns. A task listed twice is taken from the first list. Also when the tasks only',
+    '  earn entries to a draw. One flat list, never levels.',
+    "- eligible_games: the games the text says count, in the page's exact words; games the text",
+    '  excludes are not listed. (1) Names or groups that each stand on their own, joined by commas',
+    '  or "and", are one item each ("All slot games, Crash games and Galaxsys games" → "All slot',
+    '  games", "Crash games", "Galaxsys games"; "Slots: A, B, C" → "A", "B", "C", without the',
+    '  heading). (2) A phrase in which sections and providers depend on each other is one item, the',
+    '  whole phrase ("all games of provider X in the Virtual Sport section"; "Casino (slots only) and',
+    '  Live Casino games of providers X, Y and Z"). Do not cut it into parts. (3) Names the text does',
+    '  not separate (a table cell with only spaces between them) are one item: the whole cell. Never',
+    '  split names by your own knowledge of games. (4) An item is the name or phrase only, without',
+    '  the words around it ("are eligible", "for").',
+    '- reward_amount: the total value of the reward, in any form. spin_value, free_bet_amount: the',
+    '  value of one spin or one free bet, only when the page gives a count and the value of each.',
+    '  bonus_value: the bonus-money part of a reward paid in several forms; never the total of a',
+    '  single-form reward. token_count: only odds-boost tokens; a number of free bets stays in',
+    '  raw_text.',
+    '- min_odds: odds of the whole bet; min_odds_per_leg: odds of each selection; both when both are',
+    '  stated.',
+    '- match_percent: only a percent of a deposit; a percent of a stake is cashback_percent with',
+    '  basis stake.',
+    '- min_stake: the minimum of one bet; qualifying_stake: a total to reach (a running total of',
+    '  stakes, or the stake total of a step).',
+    '- boost_ladder: a rung for a range ("3-4") is legs 3, the lower bound.',
+    '- reward_range: from a list of prizes only when every prize is money: min the smallest, max the',
+    '  largest.',
+    '- new_customers_only: true only when the text says only new customers or new registrations',
+    '  qualify; a first-deposit condition alone is not enough.',
+    "- country_restrictions: also a restriction to users registered with a country's phone number;",
+    '  write the whole sentence that states it.',
     'Check the promotion-level fields of promotion_fields (see Output) the same way.',
   ];
 }

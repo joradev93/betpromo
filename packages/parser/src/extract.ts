@@ -33,6 +33,11 @@ export interface ParseReport {
   dropped: { name: string; reasons: readonly string[] }[];
   /** Values removed after a failed repair to keep the rest of a promotion (gate.salvage). */
   salvaged: string[];
+  /**
+   * Never-written fields the gate removed from accepted promotions, as "<name>/<path>", in page
+   * order (owner decision 2026-11-16). Reported, not gated (docs/05-execution-plan.md).
+   */
+  notWritten: string[];
   failed?: string;
   usage: Usage[];
 }
@@ -101,7 +106,14 @@ async function run<T>(
   deps: { readonly client: ModelClient; readonly maxChars?: number },
   mode: Mode<T>,
 ): Promise<{ promotions: T[]; report: ParseReport }> {
-  const report: ParseReport = { chunks: 0, repairs: 0, dropped: [], salvaged: [], usage: [] };
+  const report: ParseReport = {
+    chunks: 0,
+    repairs: 0,
+    dropped: [],
+    salvaged: [],
+    notWritten: [],
+    usage: [],
+  };
 
   const call = async (user: string): Promise<ModelReply> => {
     const reply = await deps.client.complete({
@@ -129,8 +141,10 @@ async function run<T>(
 
     let parsed = parseItems(first.text);
     const gated = 'items' in parsed ? mode.gate(parsed.items, text) : undefined;
-    if (gated !== undefined && gated.rejected.length === 0)
+    if (gated !== undefined && gated.rejected.length === 0) {
+      report.notWritten.push(...(gated.notWritten ?? []));
       return { kind: 'done', promotions: gated.accepted };
+    }
 
     const problems =
       gated === undefined
@@ -158,6 +172,7 @@ async function run<T>(
     if ('error' in parsed) return { kind: 'failed', reason: `repair: ${parsed.error}` };
     const kept = mode.salvage(parsed.items, text);
     report.salvaged.push(...kept.removed);
+    report.notWritten.push(...(kept.notWritten ?? []));
     for (const r of kept.rejected) report.dropped.push({ name: r.name, reasons: r.reasons });
     return { kind: 'done', promotions: kept.accepted };
   };

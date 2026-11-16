@@ -162,6 +162,10 @@ same tries, spins or credits — here the daily tries from one progress bar, spe
 Slot, Super Wheel and Honey Wins) are one component, even when each game has its own prize list.
 Runs that gave each game its own component made the same page parse differently on every run.
 
+**Added 2026-11-16 by the project owner:** when the page names the eligible games for the whole
+promotion ("All slot games, Crash games and Galaxsys games are eligible during the promo"),
+`eligible_games` goes on every component earned by play (`attaches_to = play`).
+
 ### 2.7 Tiered percentages → one component with `levels`
 
 > Cashback 2% / 4% / 6% / 8% / 10% by activity level — `totogaming.am-2026-11-13-3`;
@@ -193,6 +197,11 @@ correction that needs the owner's approval (D8, `fixtures/PROVENANCE.md`).
 - Never inside a level (`levels`, `choice_group`). (The original "not used on `other`" ended
   with the `other` type.)
 
+**Added 2026-11-16 by the project owner:** steps a player passes one after another (a running
+total of stakes or deposits) are `levels` only when each step states a fixed reward ("100€
+staked → 10€ BonusBets"). Steps that only give tries, spins, kicks or tickets are a condition of
+the component they feed and stay in `raw_text` (rule 2.6).
+
 **`choice_group`** — "one of" between components.
 
 - Components the customer chooses between carry the same label.
@@ -200,6 +209,13 @@ correction that needs the owner's approval (D8, `fixtures/PROVENANCE.md`).
   always gets the same labels.
 - Each label is used by at least two components; at most 26 groups (`"A"` to `"Z"`). A component that comes with every choice has
   no label. Allowed on every component.
+
+**Added 2026-11-16 by the project owner:** an option that bundles several rewards (totogaming
+welcome bonus: "choose one of 4 packages", the fourth being "50 free spins + 50 free bets +
+1,300 AMD Live Casino bonus") is one component with `reward_form = mixed`, the option's label,
+its vertical from what the option names (several → `multi`), and only the values stated for the
+bundle as a whole (its bonus amount, its total maximum win). Values of its parts stay in
+`raw_text`. Splitting the parts made the data read "choose one of six".
 
 ### 3.2 `duration_days` versus `expiry_days`
 

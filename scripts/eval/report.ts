@@ -11,7 +11,7 @@ function ratio(n: number, d: number): string {
   return `${count}/${d}`.padEnd(10) + pct;
 }
 
-function block(s: FixtureScore, indent: string): string[] {
+function block(s: FixtureScore, indent: string, notWritten: number): string[] {
   return [
     `${indent}field accuracy    ${ratio(s.fieldsCorrect, s.fieldsExpected)}`,
     `${indent}row accuracy      ${ratio(s.rowsCorrect, s.componentsExpected)}`,
@@ -19,22 +19,32 @@ function block(s: FixtureScore, indent: string): string[] {
     `${indent}promotions        matched ${s.promotionsMatched}/${s.promotionsExpected}, missing ${s.promotionsMissing}, extra ${s.promotionsExtra}`,
     `${indent}evidence          ${ratio(s.evidenceTraced, s.evidenceTotal)}`,
     `${indent}invented fields   ${s.invented.length}`,
+    `${indent}not written by rule  ${notWritten}`,
     `${indent}invalid parser output ${s.outputsInvalid.length}`,
   ];
 }
 
+/**
+ * `notWritten`: per fixture, the never-written fields the gate dropped (ParseReport.notWritten,
+ * owner decision 2026-11-16). Reported, not gated (docs/05-execution-plan.md): "invented 0" does
+ * not mean the model wrote nothing extra.
+ */
 export function formatScorecard(
   perFixture: readonly (readonly [string, FixtureScore])[],
   problems: readonly FixtureProblem[],
+  notWritten: ReadonlyMap<string, readonly string[]> = new Map(),
 ): string {
   const lines: string[] = ['corpus scorecard', ''];
+  const dropped = perFixture.flatMap(([id]) =>
+    (notWritten.get(id) ?? []).map((path) => `${id}: ${path}`),
+  );
 
   for (const [id, s] of perFixture) {
-    lines.push(id, ...block(s, '  '), '');
+    lines.push(id, ...block(s, '  ', notWritten.get(id)?.length ?? 0), '');
   }
 
   const total = combine(perFixture.map(([, s]) => s));
-  lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  '));
+  lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  ', dropped.length));
   lines.push(
     '  rows (reported, not gated)',
     `    classified     ${ratio(total.classifiedCorrect, total.classifiedExpected)}`,
@@ -59,6 +69,11 @@ export function formatScorecard(
   lines.push('invented fields (stated by the parser, absent from expected.json)');
   if (total.invented.length === 0) lines.push('  —');
   for (const path of total.invented) lines.push(`  ${path}`);
+  lines.push('');
+
+  lines.push('not written by rule (dropped by the gate; reported, not gated)');
+  if (dropped.length === 0) lines.push('  —');
+  for (const entry of dropped) lines.push(`  ${entry}`);
   lines.push('');
 
   lines.push('invalid parser output (failed the domain schema, not scored)');

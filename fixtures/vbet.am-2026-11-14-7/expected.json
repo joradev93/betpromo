@@ -52,9 +52,9 @@
           "expiry_days": 3,
           "cashback_percent": 100,
           "max_amount": 25000,
-          "qualifying_stake": 5000,
           "min_deposit": 5000,
-          "basis": "stake"
+          "basis": "stake",
+          "min_stake": 5000
         },
         {
           "vertical": "sports",

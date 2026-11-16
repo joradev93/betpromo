@@ -329,3 +329,52 @@ decision, the first run's promotions replaced the promotions of every `expected.
 (`human_count` and `page` kept). Scoring the second run against it measures run-to-run agreement,
 not accuracy against a human reading: this ground truth is AI-drafted and still needs expert
 review.
+
+## Corrections 2026-11-16 (owner decisions after runs R3/R4 and the plan review)
+
+Two more full agent runs (R3, R4) were scored against the ground truth above (R1) and against
+each other. The owner went through the differences one by one and decided each; an independent
+review of the plan followed, and the owner accepted its result in full. The edits below were
+applied by `scripts/eval/fixes-2026-11-16.mts`, which checks every quoted sentence, every added
+text value and every logic evidence of an edited promotion against its `raw_text`, and validates
+each file. Decision numbers refer to `docs/superpowers/plans/2026-11-16-s03-rule-fixes.md`.
+Component numbers are positions before the edits. Removals of never-written fields and the
+bundle reshape follow `docs/05-execution-plan.md` ("Ground-truth corrections (S03)", amended
+2026-11-16).
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E1 | `totogaming.am-2026-11-14-5` | components 3–5 | three part components (50 spins, 50 free bets, 1,300 AMD Live Casino bonus) → one component: `multi`; registration / reward / `mixed`; `choice_group` A; `reward_amount` 6300; `max_win` 6300; `expiry_days` 7; `wagering_applies_to` winnings | decision 1; "ԵՐԵՔԸ ՄԵԿՈՒՄ / 6,300 ԴՐԱՄ ԲՈՆՈՒՍ"; "«Երեքը Մեկում» փաթեթի դեպքում նշված երեք բաժինների համար սահմանված ընդհանուր առավելագույն շահումը 6,300 ՀՀ դրամ է։"; "Բոնուսը ակտիվացնելուց հետո այն կարող է օգտագործվել 7 օրվա ընթացքում"; "Խաղարկման գումարը հաշվարկվում է բոնուսից ստացված շահումից" |
+| E2 | `totogaming.am-2026-11-14-5` | c1 `token_count` | 70 → removed | decision 5a (`token_count` only for odds-boost tokens; a number of free bets stays in `raw_text`) |
+| E3 | `totogaming.am-2026-11-14-5` | `country_restrictions` | absent → ["Բոնուսները հասանելի են միայն հայկական հեռախոսահամարով գրանցված օգտատերերին։"] | decision 9e; that sentence |
+| E4 | `totogaming.am-2026-11-14-5` | c0–c3 `deposit_required` | absent → false | decisions 3b, Q11; "Ակցիային հնարավոր է մասնակցել առանց խաղային հաշվի վրա գումարի առկայության։" |
+| E5 | `totogaming.am-2026-11-14-6` | c4 `logic.earned_when` | random_pick → level ("Ամեն անգամ, երբ հասնես նոր մակարդակ") | decision 2a; "Ամեն անգամ, երբ հասնես նոր մակարդակ, կբացվի ՋՆՋԻՐ-ՇԱՀԻՐ խաղի պատուհանը։" Market-bought cards are not part of this component |
+| E6 | `totogaming.am-2026-11-14-6` | c4 `tiers` | absent → the six tier names | decision 2b-1; tier list "Մարզիկ / 0 - 800 միավոր / Առաջատար / 801 - 1500 միավոր / …" |
+| E7 | `totogaming.am-2026-11-14-6` | c4 `wagering_requirement` | absent → 5 | decision 2a; "1000 դրամ բոնուս Կազինո բաժնում՝ 5 անգամ խաղարկման պայմանով" |
+| E8 | `totogaming.am-2026-11-14-6` | c3, c4, c6 `tier_dependent` | absent → true | decision Q10; c3 "Ինչքան բարձր է մակարդակդ, այնքան ավելի խոշոր են մրցանակները։"; c4 "Յուրաքանչյուր վանդակի տակ, ըստ Խաղացողի մակարդակի, պարտադիր թաքնված է …"; c6 "… Լիգայի Անիվում ներկայացված են տարբեր շահումներ" |
+| E9 | `totogaming.am-2026-11-14-6` | c0 `tiers` | six tier names → removed | decision 2b-1 (`tiers` never on missions) |
+| E10 | `totogaming.am-2026-11-14-6` | c3 `tasks` | the first sentence of each of the six tasks → the whole entry (each continues "Վիրտուալ Սպորտ և TV Խաղեր բաժնի առաջադրանքը հաշվարկվում է …"), from the first list | decision Q13; the six entries of the first task list |
+| E11 | `totogaming.am-2026-11-14-6` | c5 `reward_range` | {min 1, max 100} → removed | decision 9a (medals are points, not money) |
+| E12 | `totogaming.am-2026-11-14-6` | c4 `mechanic` | removed | decision 6 (never written) |
+| E13 | `daznbet.fr-2026-11-13-2` | c1 `logic`, `levels` | earned_when level → any_result ("À chaque palier de mise atteint"); attaches_to evidence → "Ces paliers correspondent au total de tes mises"; effect evidence → "tu recevras 10€ de BonusBets*"; each level gains `qualifying_stake` 100, 150, 200, 250, 300 | decision 3; "À chaque palier de mise atteint, tu recevras 10€ de BonusBets*"; "Ces paliers correspondent au total de tes mises (cote min.1.50) effectuées depuis ton inscription." |
+| E14 | `promos.www.adjarabet.am-2026-11-14` | c0 `levels` | the kick table → removed | decision 4b (steps that only give kicks stay in `raw_text`) |
+| E15 | `promos.www.adjarabet.am-2026-11-14` | c0 `recurrence` | daily → `qualifying_period` daily | decision 4c; "Daily Wagered Amount (AMD) \| Kick Type"; "Daily progress of reached Checkpoints will be reset" |
+| E16 | `promos.www.adjarabet.am-2026-11-14` | c1 `points_system`, `rewards`, `earn_rate` | removed | decision 6 (never written) |
+| E17 | `vbet.am-2026-11-14-7` | c1 `qualifying_stake` | 5000 → `min_stake` 5000 | decision 5d; "Նվազագույնը 1.5 գործակցով առնվազն 5,000 ֏ ցանկացած խաղադրույք" |
+| E18 | `promos.www.adjarabet.am-2026-11-13-2` | c3, c4 `eligible_games` | absent → ["All slot games", "Crash games", "Galaxsys games"] | decision 7; "All slot games, Crash games and Galaxsys games are eligible during the promo excluding the following games:" |
+| E19 | `promos.www.adjarabet.am-2026-11-13-2` | c3 `tasks` | 12 → 15: + "Wager 500,000 AMD", "Wager 1,500,000 AMD", "Wager 5,000,000 AMD" | decision Q11; "Participants are also given 3 additional missions … Wager 500,000 AMD — 1 ticket / Wager 1,500,000 AMD — 3 tickets / Wager 5,000,000 AMD — 5 tickets" |
+| E20 | `promos.www.adjarabet.am-2026-11-13-2` | c4 `tasks` | 13 → 16: + "Wager 7,000,000 AMD", "Wager 20,000,000 AMD", "Wager 40,000,000 AMD" | decision Q11; "However, Participants are also given 3 additional missions … Wager 7,000,000 AMD — 1 ticket …" |
+| E21 | `promos.www.adjarabet.am-2026-11-13-2` | c0 `mechanic` | removed | decision 6 (never written) |
+| E22 | `totogaming.am-2026-11-14-8` | c0 `levels` | levels by legs → `boost_ladder` [{3,10}, {5,15}, {7,20}, {8,25}, {9,30}, {10,40}] (`legs`, `boost_percent`) | decision 8; "Իրադարձությունների ելքերի քանակ \| 3-4 \| 5-6 \| 7 \| 8 \| 9 \| 10–30 / Բոնուսի տոկոս /գործակից/ \| 1.1 (10%) \| 1.15 (15%) \| 1.2 (20%) \| 1.25 (25%) \| 1.3 (30%) \| 1.4 (40%)" |
+| E23 | `vbet.am-2026-11-14-4` | c0, c1 `reward_range` | {max 450000} → {min 450, max 450000} | decision 9a; "450 ֏ Ֆրիբեթ 900 ֏ Ֆրիբեթ 2,250 ֏ Ֆրիբեթ …"; "ստանալ մինչև 450,000 ֏ ՖՐԻԲԵԹԵՐ" |
+| E24 | `vbet.am-2026-11-14-4` | c0 `recurrence` | weekly → `qualifying_period` weekly | decision 4c; "Ստացիր 1 պտույտ՝ ակցիայի յուրաքանչյուր շաբաթվա ընթացքում կատարելով 45,000֏ ընդհանուր խաղադրույք" |
+| E25 | `vbet.am-2026-11-14-4` | c1 `recurrence` | weekly → `qualifying_period` weekly | decision 4c; "Ստացիր 1 պտույտ՝ ակցիայի յուրաքանչյուր շաբաթվա ընթացքում կատարելով 450,000֏ ընդհանուր խաղադրույք" |
+| E26 | `vbet.am-2026-11-14-4` | c0, c1 `mechanic` | removed | decision 6 (never written) |
+| E27 | `vbet.am-2026-11-14-3` | c0 `levels[].payout_frequency` | → `settlement_period` (daily / weekly / monthly unchanged) | decision 9b; "ՕՐԱԿԱՆ \| Օրական 1 անգամ \| 20% …" |
+| E28 | `totogaming.am-2026-11-13-2` | `currency` | absent → AMD | decision 9c; "Օրինակ՝ դու կատարել ես 1000 դրամ խաղադրույք …" |
+| E29 | `totogaming.am-2026-11-14-5` | c2 `eligible_games` | six names → one item, the whole cell "Toto Blackjack 1 Imagine Live Blackjack Ultimate Blackjack Land of Ra Casino Hold'em Lucky Wheelionaire" | decision Q13-eg (the page separates the names only by spaces); "Լայվ Կազինո \| 6,300Դ Բոնուս \| 6,300 ՀՀ դրամ \| Toto Blackjack 1 Imagine Live Blackjack Ultimate Blackjack Land of Ra Casino Hold'em Lucky Wheelionaire" |
+| E30 | `vbet.am-2026-11-14-4` | c1 `eligible_games` | two items → one item, the whole phrase "ՎԲԵԹ Կազինոյի (միայն սլոթեր) և Լայվ Կազինոյի ՓոփՕՔ Գեյմինգ/PopOK Gaming, Պասկալ Գեյմինգ/Pascal Gaming, ՔրիդՌումզ/CreedRoomz և Քիսս Գեյմինգ/Kiss Gaming մատակարարների խաղերում" | decision Q13-eg (owner read the sentence: one phrase); "… կատարելով 450,000֏ ընդհանուր խաղադրույք ՎԲԵԹ Կազինոյի (միայն սլոթեր) և Լայվ Կազինոյի …" |
+
+Not edited, by decision: daznbet 13-2 c0 `deposit_required` (3b); adjarabet 13 c0 `min_stake`
+(5d); vbet 14-7 c1 `min_odds_per_leg` (5b scope); adjarabet 13 / 14 free-bet use conditions (5b
+scope); `scoring_mechanic` and `entry_mechanic` everywhere (6).

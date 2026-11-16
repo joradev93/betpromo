@@ -41,7 +41,8 @@
           "reward_amount": 6300,
           "spin_value": 90,
           "spins_count": 70,
-          "game_name": "Amazons' Battle"
+          "game_name": "Amazons' Battle",
+          "deposit_required": false
         },
         {
           "vertical": "casino",
@@ -66,8 +67,8 @@
           "choice_group": "A",
           "reward_amount": 6300,
           "free_bet_amount": 90,
-          "token_count": 70,
-          "game_name": "Maestro"
+          "game_name": "Maestro",
+          "deposit_required": false
         },
         {
           "vertical": "live_casino",
@@ -90,18 +91,14 @@
           "max_win": 6300,
           "expiry_days": 7,
           "eligible_games": [
-            "Toto Blackjack 1",
-            "Imagine Live Blackjack",
-            "Ultimate Blackjack",
-            "Land of Ra",
-            "Casino Hold'em",
-            "Lucky Wheelionaire"
+            "Toto Blackjack 1 Imagine Live Blackjack Ultimate Blackjack Land of Ra Casino Hold'em Lucky Wheelionaire"
           ],
           "choice_group": "A",
-          "reward_amount": 6300
+          "reward_amount": 6300,
+          "deposit_required": false
         },
         {
-          "vertical": "casino",
+          "vertical": "multi",
           "logic": {
             "attaches_to": {
               "value": "registration",
@@ -109,83 +106,28 @@
             },
             "effect": {
               "value": "reward",
-              "evidence": "50 x 50Դ անվճար պտույտ"
+              "evidence": "6,300 ԴՐԱՄ ԲՈՆՈՒՍ"
             },
             "reward_form": {
-              "value": "free_spins",
-              "evidence": "անվճար պտույտ"
+              "value": "mixed",
+              "evidence": "50x50Դ անվճար պտույտ + 50x50Դ անվճար խաղադրույք + 1,300Դ Լայվ Կազինո Բոնուս"
             }
           },
-          "wagering_requirement": 3,
-          "wagering_applies_to": "winnings",
-          "max_win": 2500,
-          "expiry_days": 7,
           "choice_group": "A",
-          "spin_value": 50,
-          "spins_count": 50,
-          "game_name": "Amazons' Battle"
-        },
-        {
-          "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "registration",
-              "evidence": "Գրանցվիր Totogaming-ում"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "50 x 50Դ անվճար խաղադրույք"
-            },
-            "reward_form": {
-              "value": "free_bet",
-              "evidence": "անվճար խաղադրույք"
-            }
-          },
-          "wagering_requirement": 3,
-          "wagering_applies_to": "winnings",
-          "max_win": 2500,
+          "reward_amount": 6300,
+          "max_win": 6300,
           "expiry_days": 7,
-          "choice_group": "A",
-          "free_bet_amount": 50,
-          "token_count": 50,
-          "game_name": "Maestro"
-        },
-        {
-          "vertical": "live_casino",
-          "logic": {
-            "attaches_to": {
-              "value": "registration",
-              "evidence": "Գրանցվիր Totogaming-ում"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "1,300 դրամ Լայվ Կազինո Բոնուս"
-            },
-            "reward_form": {
-              "value": "bonus",
-              "evidence": "1,300 դրամ Լայվ Կազինո Բոնուս"
-            }
-          },
-          "wagering_requirement": 5,
           "wagering_applies_to": "winnings",
-          "max_win": 1300,
-          "expiry_days": 7,
-          "eligible_games": [
-            "Toto Blackjack 1",
-            "Imagine Live Blackjack",
-            "Ultimate Blackjack",
-            "Land of Ra",
-            "Casino Hold'em",
-            "Lucky Wheelionaire"
-          ],
-          "choice_group": "A",
-          "reward_amount": 1300
+          "deposit_required": false
         }
       ],
       "currency": "AMD",
       "new_customers_only": false,
       "starts_on": "2026-11-13",
-      "ends_on": "2026-12-31"
+      "ends_on": "2026-12-31",
+      "country_restrictions": [
+        "Բոնուսները հասանելի են միայն հայկական հեռախոսահամարով գրանցված օգտատերերին։"
+      ]
     }
   ]
 }

@@ -12,134 +12,107 @@ Every diff below is a false diff: the page did not change, the parser read it di
 | adjarabet.am-2026-11-14 | list | 4 / 4 | 0 | 0 |
 | adjarabet.am-2026-11-14-2 | list | 4 / 4 | 0 | 0 |
 | daznbet.fr-2026-11-13 | list | 0 / 0 | 0 | 0 |
-| daznbet.fr-2026-11-13-2 | item | 1 / 1 | 2 | 0 |
-| daznbet.fr-2026-11-13-3 | item | 1 / 1 | 0 | 0 |
+| daznbet.fr-2026-11-13-2 | item | 1 / 1 | 0 | 0 |
+| daznbet.fr-2026-11-13-3 | item | 1 / 1 | 3 | 0 |
 | daznbet.fr-2026-11-13-4 | item | 1 / 1 | 0 | 0 |
-| daznbet.fr-2026-11-13-5 | item | 1 / 1 | 1 | 0 |
+| daznbet.fr-2026-11-13-5 | item | 1 / 1 | 3 | 0 |
 | daznbet.fr-2026-11-14 | list | 0 / 0 | 0 | 0 |
 | daznbet.fr-2026-11-14-2 | item | 0 / 0 | 0 | 0 |
 | daznbet.fr-2026-11-14-3 | item | 1 / 1 | 0 | 0 |
-| daznbet.fr-2026-11-14-4 | item | 0 / 0 | 0 | 0 |
+| daznbet.fr-2026-11-14-4 | item | 0 / 1 | 1 | 0 |
 | promos.www.adjarabet.am-2026-11-13 | item | 1 / 1 | 0 | 0 |
-| promos.www.adjarabet.am-2026-11-13-2 | item | 1 / 1 | 8 | 0 |
+| promos.www.adjarabet.am-2026-11-13-2 | item | 1 / 1 | 3 | 0 |
 | promos.www.adjarabet.am-2026-11-13-3 | item | 1 / 1 | 1 | 0 |
-| promos.www.adjarabet.am-2026-11-14 | item | 1 / 1 | 7 | 0 |
+| promos.www.adjarabet.am-2026-11-14 | item | 1 / 1 | 2 | 0 |
 | totogaming.am-2026-11-13 | list | 19 / 19 | 0 | 0 |
-| totogaming.am-2026-11-13-2 | item | 1 / 1 | 1 | 0 |
-| totogaming.am-2026-11-13-3 | item | 1 / 1 | 0 | 0 |
+| totogaming.am-2026-11-13-2 | item | 1 / 1 | 0 | 0 |
+| totogaming.am-2026-11-13-3 | item | 1 / 1 | 1 | 0 |
 | totogaming.am-2026-11-13-4 | item | 1 / 1 | 0 | 0 |
-| totogaming.am-2026-11-13-5 | item | 1 / 1 | 1 | 0 |
+| totogaming.am-2026-11-13-5 | item | 1 / 1 | 0 | 0 |
 | totogaming.am-2026-11-14 | list | 12 / 12 | 0 | 0 |
 | totogaming.am-2026-11-14-2 | list | 12 / 12 | 0 | 0 |
 | totogaming.am-2026-11-14-3 | item | 0 / 0 | 0 | 0 |
 | totogaming.am-2026-11-14-4 | item | 0 / 0 | 0 | 0 |
-| totogaming.am-2026-11-14-5 | item | 1 / 1 | 8 | 0 |
-| totogaming.am-2026-11-14-6 | item | 1 / 1 | 8 | 0 |
-| totogaming.am-2026-11-14-7 | item | 1 / 1 | 0 | 0 |
-| totogaming.am-2026-11-14-8 | item | 1 / 1 | 3 | 0 |
+| totogaming.am-2026-11-14-5 | item | 1 / 1 | 2 | 0 |
+| totogaming.am-2026-11-14-6 | item | 1 / 1 | 9 | 0 |
+| totogaming.am-2026-11-14-7 | item | 1 / 1 | 1 | 0 |
+| totogaming.am-2026-11-14-8 | item | 1 / 1 | 2 | 0 |
 | vbet.am-2026-11-14 | list | 25 / 25 | 0 | 0 |
 | vbet.am-2026-11-14-2 | list | 24 / 24 | 0 | 0 |
-| vbet.am-2026-11-14-3 | item | 1 / 1 | 1 | 0 |
-| vbet.am-2026-11-14-4 | item | 1 / 1 | 3 | 0 |
-| vbet.am-2026-11-14-5 | item | 1 / 1 | 1 | 0 |
+| vbet.am-2026-11-14-3 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-4 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-5 | item | 1 / 1 | 0 | 0 |
 | vbet.am-2026-11-14-6 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-7 | item | 1 / 1 | 5 | 0 |
-| vbet.am-2026-11-14-8 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-7 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-8 | item | 1 / 1 | 1 | 0 |
 | vbet.am-2026-11-14-9 | item | 1 / 1 | 0 | 0 |
 
-**Total: 50 false diffs on 14 of 38 pages.**
+**Total: 29 false diffs on 12 of 38 pages.**
 
-### daznbet.fr-2026-11-13-2
+### daznbet.fr-2026-11-13-3
 
-- component added: sports/bet_and_get (#1)
-- component removed: sports/loyalty (was #1)
+- changed name: ASSURANCE BUTEUR : le remplaçant de ton buteur marque ? Ton pari est payé ! ✅ → ASSURANCE BUTEUR
+- changed logic.attaches_to [sports/paid_as_winner_on_event #0]: selection → any_bet
+- changed markets [sports/paid_as_winner_on_event #0]: ["tous les types de paris buteur avec la mention “ou son remplaçant”"] → —
 
 ### daznbet.fr-2026-11-13-5
 
-- changed name: GARANTIE PLUS → GARANTIE PLUS : le pari qui paie ta sélection avant la fin du match ✅
+- changed trigger_condition [sports/paid_as_winner_on_event #0]: ton équipe mène de 2 buts → ⚽ Foot : ton équipe mène de 2 buts ➡️ ton pari est gagnant !
+- changed trigger_condition [sports/paid_as_winner_on_event #1]: ton équipe mène de 20 points → 🏀 Basket : ton équipe mène de 20 points ➡️ on paie ton pari !
+- changed trigger_condition [sports/paid_as_winner_on_event #2]: ton équipe mène de 3 buts → 🏒 Hockey-sur-glace : ton équipe mène de 3 buts ➡️ c'est gagné !
+
+### daznbet.fr-2026-11-14-4
+
+- new: EDIT BET : Complète tes paris en cours !
 
 ### promos.www.adjarabet.am-2026-11-13-2
 
-- changed eligible_games [casino/ranked_competition #1]: ["All slot games","Crash games","Galaxsys games"] → —
-- changed eligible_games [casino/ranked_competition #2]: ["All slot games","Crash games","Galaxsys games"] → —
-- changed eligible_games [casino/prize_draw #3]: — → ["All slot games","Crash games","Galaxsys games"]
-- changed entry_mechanic [casino/prize_draw #3]: After completing 9 missions, the Participant will receive 1 ticket for the we... → Weekly missions: Participants must complete at least 9 out of the 12 missions...
-- changed tasks [casino/prize_draw #3]: ["Make a deposit of at least 2,000 AMD.","Wager at least 5,000 AMD.","Wager a... → ["Make a deposit of at least 2,000 AMD.","Wager at least 5,000 AMD.","Wager a...
-- changed eligible_games [casino/prize_draw #4]: — → ["All slot games","Crash games","Galaxsys games"]
+- changed levels [casino/ranked_competition #2]: [{"condition":"1","prize":"Zeekr 001 or 19,300,000 AMD"},{"condition":"2","pr... → [{"condition":"1","reward_amount":19300000,"prize":"Zeekr 001 or 19,300,000 A...
+- changed entry_mechanic [casino/prize_draw #3]: After completing 9 missions, the Participant will receive 1 ticket for the we... → Participants must complete at least 9 out of the 12 missions presented below ...
 - changed entry_mechanic [casino/prize_draw #4]: Grand Bonus Draw: Eligible Bonus Tickets accumulated during the whole Promoti... → Participants must complete at least 9 out of the 13 missions presented below ...
-- changed tasks [casino/prize_draw #4]: ["Opt-In the promotion","Make a deposit of at least 10,000 AMD.","Wager at le... → ["Opt-In the promotion","Make a deposit of at least 10,000 AMD.","Wager at le...
 
 ### promos.www.adjarabet.am-2026-11-13-3
 
-- changed scoring_mechanic [casino/ranked_competition #0]: Your Multiplier shows how many times your win beats your bet. → (x) = win ÷ bet — only your highest x counts!
+- changed levels [casino/ranked_competition #0]: [{"condition":"1","prize":"iPhone 18 Pro/578.000 AMD"},{"condition":"2","priz... → [{"condition":"1","prize":"iPhone 18 Pro/578.000 AMD"},{"condition":"2","priz...
 
 ### promos.www.adjarabet.am-2026-11-14
 
-- changed mechanic [sports/instant_random_reward #0]: — → Each shot gives a chance to win free bets, cash prizes, Bet Ups, symbols, an ...
-- changed mechanic [sports/instant_random_reward #1]: — → Each shot gives a chance to win free bets, cash prizes, Bet Ups, symbols, an ...
-- changed qualifying_period [sports/instant_random_reward #1]: — → daily
-- changed recurrence [sports/instant_random_reward #1]: daily → —
-- changed tiers [sports/instant_random_reward #1]: — → ["Bronze","Silver","Gold"]
-- changed logic.attaches_to [sports/loyalty #2]: any_bet → play
-- changed rewards [sports/loyalty #2]: There will be 10 grand prizes of 1,000,000 AMD each! → —
+- changed min_odds [sports/loyalty #1]: — → 1.5
+- component removed: sports/instant_random_reward (was #2)
 
-### totogaming.am-2026-11-13-2
+### totogaming.am-2026-11-13-3
 
-- changed currency: — → AMD
-
-### totogaming.am-2026-11-13-5
-
-- changed logic.earned_when [sports/signup_reward #0]: any_result → —
+- changed logic.reward_form [sports/cashback #0]: cash → —
 
 ### totogaming.am-2026-11-14-5
 
-- changed new_customers_only: false → —
-- changed country_restrictions: — → ["Բոնուսները հասանելի են միայն հայկական հեռախոսահամարով գրանցված օգտատերերին։"]
-- changed token_count [casino/signup_reward #1]: 70 → —
-- changed eligible_games [live_casino/signup_reward #2]: ["Toto Blackjack 1","Imagine Live Blackjack","Ultimate Blackjack","Land of Ra... → ["Toto Blackjack 1 Imagine Live Blackjack Ultimate Blackjack Land of Ra Casin...
-- component added: multi/signup_reward (#3)
-- component removed: casino/signup_reward (was #3)
-- component removed: casino/signup_reward (was #4)
-- component removed: live_casino/signup_reward (was #5)
+- changed eligible_games [multi/signup_reward #3]: — → ["Amazons' Battle -Amusnet Maestro Galaxsys Toto Blackjack 1 – Imagine Live B...
+- changed wagering_applies_to [multi/signup_reward #3]: winnings → —
 
 ### totogaming.am-2026-11-14-6
 
-- changed tiers [casino/missions #0]: ["Մարզիկ","Առաջատար","Վարպետ","Աստղ","Չեմպիոն","Հերոս"] → —
+- changed logic.reward_form [casino/missions #0]: mixed → points
+- changed scoring_mechanic [casino/ranked_competition #1]: Ամեն շաբաթ այն խաղացողները, ովքեր նախորդող շաբաթվա ընթացքում հավաքել են ամենա... → Կիրակի ժամը 23։59-ին ամփոփվում են նախորդ շաբաթվա արդյունքները, և ամենաշատ միա...
+- changed wagering_applies_to [casino/ranked_competition #1]: bonus → —
+- changed reward [casino/missions #2]: 200 անվճար պտույտ (յուրաքանչյուրի արժեքը կազմում է 100Դ) Shining Crown խաղում → Փազլի բոլոր 25 (քսանհինգ) առաջադրանքները հաջողությամբ կատարելու և ամբողջական ...
 - changed eligible_games [virtuals/missions #3]: ["Վիրտուալ Սպորտ բաժնի բոլոր խաղերը","TV խաղեր բաժնի բոլոր խաղերը"] → —
-- changed reward [casino/missions #5]: 200 անվճար պտույտ (յուրաքանչյուրի արժեքը կազմում է 100Դ) Shining Crown խաղում → 200 (երկու հարյուր) անվճար պտույտ Shining Crown խաղում
-- changed tasks [casino/missions #5]: ["Համալրիր խաղային հաշիվդ ընդհանուր առնվազն 5000 դրամի չափով մինչ ակցիայի ավա... → ["Համալրիր խաղային հաշիվդ ընդհանուր առնվազն 5000 դրամի չափով մինչ ակցիայի ավա...
-- changed scoring_mechanic [casino/ranked_competition #6]: Ամեն շաբաթ այն խաղացողները, ովքեր նախորդող շաբաթվա ընթացքում հավաքել են ամենա... → Կիրակի ժամը 23։59-ին ամփոփվում են նախորդ շաբաթվա արդյունքները, և ամենաշատ միա...
-- changed wagering_applies_to [casino/ranked_competition #6]: bonus → —
-- component added: casino/loyalty (#1)
-- component removed: casino/instant_random_reward (was #4)
+- changed tier_dependent [virtuals/missions #3]: true → —
+- changed tier_dependent [casino/loyalty #4]: true → —
+- changed min_deposit [casino/instant_random_reward #6]: 100 → —
+- changed tier_dependent [casino/instant_random_reward #6]: true → —
+
+### totogaming.am-2026-11-14-7
+
+- changed levels [casino/ranked_competition #0]: [{"condition":"1","reward_amount":11412500,"winners_count":1},{"condition":"2... → [{"condition":"1","reward_amount":11412500},{"condition":"2","reward_amount":...
 
 ### totogaming.am-2026-11-14-8
 
-- changed name: Էքսպրես Բոնուս → Էքսպրես Բոնուս և Էքսպրես Քեշբեք
-- changed boost_ladder [sports/acca_winnings_boost #0]: — → [{"legs":3,"boost_percent":10},{"legs":5,"boost_percent":15},{"legs":7,"boost...
-- changed levels [sports/acca_winnings_boost #0]: [{"condition":"3-4","boost_percent":10},{"condition":"5-6","boost_percent":15... → —
+- changed name: Էքսպրես Բոնուս → ԷՔՍՊՐԵՍ ԲՈՆՈՒՍ
+- changed basis [sports/acca_loss_refund #1]: — → stake
 
-### vbet.am-2026-11-14-3
+### vbet.am-2026-11-14-8
 
-- changed levels [casino/cashback #0]: [{"condition":"ՕՐԱԿԱՆ","payout_frequency":"daily"},{"condition":"ՇԱԲԱԹԱԿԱՆ","... → [{"condition":"ՕՐԱԿԱՆ","recurrence":"daily"},{"condition":"ՇԱԲԱԹԱԿԱՆ","recurr...
-
-### vbet.am-2026-11-14-4
-
-- changed reward_range [sports/instant_random_reward #0]: {"max":450000} → {"min":450,"max":450000}
-- changed eligible_games [casino/instant_random_reward #1]: ["ՎԲԵԹ Կազինոյի (միայն սլոթեր)","Լայվ Կազինոյի ՓոփՕՔ Գեյմինգ/PopOK Gaming, Պա... → ["ՓոփՕՔ Գեյմինգ/PopOK Gaming","Պասկալ Գեյմինգ/Pascal Gaming","ՔրիդՌումզ/Creed...
-- changed reward_range [casino/instant_random_reward #1]: {"max":450000} → {"min":450,"max":450000}
-
-### vbet.am-2026-11-14-5
-
-- changed reward_range [sports/no_matching_row #0]: — → {"min":200,"max":15000}
-
-### vbet.am-2026-11-14-7
-
-- changed free_bet_amount [sports/signup_reward #0]: — → 1000
-- changed reward_amount [sports/signup_reward #0]: 1000 → —
-- changed basis [sports/bet_and_get #1]: stake → —
-- changed cashback_percent [sports/bet_and_get #1]: 100 → —
-- changed match_percent [sports/bet_and_get #1]: — → 100
+- changed new_customers_only: true → false
 
 ## Day pairs (D11): the same URL captured on two days
 

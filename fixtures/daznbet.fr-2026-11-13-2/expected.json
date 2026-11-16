@@ -34,15 +34,15 @@
           "logic": {
             "attaches_to": {
               "value": "any_bet",
-              "evidence": "valide les différents paliers de mises"
+              "evidence": "Ces paliers correspondent au total de tes mises"
             },
             "earned_when": {
-              "value": "level",
+              "value": "any_result",
               "evidence": "À chaque palier de mise atteint"
             },
             "effect": {
               "value": "reward",
-              "evidence": "tu recevras 10€ de BonusBets"
+              "evidence": "tu recevras 10€ de BonusBets*"
             },
             "reward_form": {
               "value": "free_bet",
@@ -54,23 +54,28 @@
           "levels": [
             {
               "condition": "100€",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 100
             },
             {
               "condition": "150€",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 150
             },
             {
               "condition": "200€",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 200
             },
             {
               "condition": "250€",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 250
             },
             {
               "condition": "300€",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 300
             }
           ]
         }

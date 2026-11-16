@@ -11,6 +11,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CHECKLIST_FIELDS,
   EXPLANATION_FIELDS,
+  NEVER_WRITTEN_FIELDS,
   buildInstructions,
   instructionsHash,
 } from './instructions.ts';
@@ -61,6 +62,8 @@ const RETIRED_TYPES = [
 ];
 
 const text = buildInstructions();
+/** The instructions with every run of whitespace as one space, so a phrase may wrap. */
+const flat = text.replace(/\s+/g, ' ');
 
 describe('buildInstructions', () => {
   it('lists every question and value', () => {
@@ -116,7 +119,7 @@ describe('buildInstructions', () => {
   });
 
   it('answers a pick offered only after a bet result by that result, not random_pick', () => {
-    const rule = text.split('\n').find((l) => l.includes('offered only after a bet wins or loses'));
+    const rule = text.split('\n').find((l) => l.includes('offered after a bet wins or loses'));
     expect(rule).toBeDefined();
     expect(text).toMatch(/earned_when is that bet result \(bet_loses or bet_wins\)/);
     expect(text).toMatch(/random size of the reward goes in reward_range/);
@@ -158,10 +161,51 @@ describe('buildInstructions', () => {
     expect(text).toMatch(/settlement_period: how often a cashback or refund/);
     expect(text).toContain('never because levels show that the reward differs by level');
     expect(text).toContain('not what its points buy');
-    expect(text).toContain('- mechanic: the first sentence of the text that says what the player');
-    expect(text).toContain('Never a list of games or prizes');
-    expect(text).toContain('- tasks: when the text lists the tasks or missions of a component');
-    expect(text).toContain('- eligible_games: one item per game or group of games');
+  });
+
+  it('gives the 2026-11-16 field notes', () => {
+    for (const fragment of [
+      'only on the component earned by level',
+      'one item per list entry or table cell that states the task',
+      'true only when a sentence says a deposit is needed',
+      'qualifying_period: the period over which a stake or deposit total is counted',
+      'reward_amount: the total value of the reward',
+      'bonus_value: the bonus-money part of a reward paid in several forms',
+      'min_odds: odds of the whole bet; min_odds_per_leg: odds of each selection',
+      'match_percent: only a percent of a deposit',
+      'min_stake: the minimum of one bet; qualifying_stake: a total to reach',
+      'boost_ladder: a rung for a range ("3-4") is legs 3',
+      'reward_range: from a list of prizes only when every prize is money',
+      'new_customers_only: true only when',
+      'country_restrictions: also a restriction to users registered with',
+      'Names or groups that each stand on their own',
+      'A phrase in which sections and providers depend on each other is one item',
+      'Names the text does not separate',
+      'An item is the name or phrase only',
+      '"All slot games", "Crash games", "Galaxsys games"',
+    ])
+      expect(flat, fragment).toContain(fragment);
+    expect(text).not.toContain('- mechanic: the first sentence');
+  });
+
+  it('never asks for the fields the parser no longer writes', () => {
+    const preferred = text.slice(
+      text.indexOf('Preferred fields:'),
+      text.indexOf('## Field checklist'),
+    );
+    for (const f of NEVER_WRITTEN_FIELDS)
+      expect(preferred, f).not.toMatch(new RegExp(`\\b${f}\\b`));
+    expect(flat).toContain(`Never write: ${NEVER_WRITTEN_FIELDS.join(', ')}.`);
+    for (const f of NEVER_WRITTEN_FIELDS)
+      expect(EXPLANATION_FIELDS as readonly string[]).not.toContain(f);
+    expect(EXPLANATION_FIELDS).toContain('scoring_mechanic');
+    expect(EXPLANATION_FIELDS).toContain('entry_mechanic');
+  });
+
+  it('defines level against steps of a total', () => {
+    expect(text).toContain(
+      'level: by reaching a loyalty level or points — not steps of a total stake or deposit (steps with a fixed reward each are any_result, with the steps as levels)',
+    );
   });
 
   it('takes the first matching pattern, as the row table does', () => {
@@ -230,8 +274,17 @@ describe('RULES', () => {
     'in the order the page describes them',
     'never 0',
     'Several games played with one shared allowance',
+    'An option that bundles several rewards',
+    'One given for reaching a level is earned by that level',
+    'play is casino play',
+    'Steps a player passes one after another',
+    'use the one the preferred fields name',
+    'When a component has a qualifying bet',
+    'names the eligible games for the whole promotion',
+    'written as a word',
+    'never min_stake; a total to reach is qualifying_stake',
   ])('mentions %s', (phrase) => {
-    expect(RULES).toContain(phrase);
+    expect(RULES.replace(/\s+/g, ' ')).toContain(phrase);
   });
 
   it('contains the three ratified boundary examples', () => {

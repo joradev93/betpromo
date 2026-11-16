@@ -13,102 +13,92 @@ below is one an operator would get although nothing changed. Significance policy
 | adjarabet.am-2026-11-14 | list | 0 | 0 | no |
 | adjarabet.am-2026-11-14-2 | list | 0 | 0 | no |
 | daznbet.fr-2026-11-13 | list | 0 | 0 | no |
-| daznbet.fr-2026-11-13-2 | item | 2 | 2 | **yes** |
-| daznbet.fr-2026-11-13-3 | item | 0 | 0 | no |
+| daznbet.fr-2026-11-13-2 | item | 0 | 0 | no |
+| daznbet.fr-2026-11-13-3 | item | 3 | 1 | **yes** |
 | daznbet.fr-2026-11-13-4 | item | 0 | 0 | no |
-| daznbet.fr-2026-11-13-5 | item | 1 | 0 | no |
+| daznbet.fr-2026-11-13-5 | item | 3 | 0 | no |
 | daznbet.fr-2026-11-14 | list | 0 | 0 | no |
 | daznbet.fr-2026-11-14-2 | item | 0 | 0 | no |
 | daznbet.fr-2026-11-14-3 | item | 0 | 0 | no |
-| daznbet.fr-2026-11-14-4 | item | 0 | 0 | no |
+| daznbet.fr-2026-11-14-4 | item | 1 | 1 | **yes** |
 | promos.www.adjarabet.am-2026-11-13 | item | 0 | 0 | no |
-| promos.www.adjarabet.am-2026-11-13-2 | item | 8 | 0 | no |
-| promos.www.adjarabet.am-2026-11-13-3 | item | 1 | 0 | no |
-| promos.www.adjarabet.am-2026-11-14 | item | 7 | 3 | **yes** |
+| promos.www.adjarabet.am-2026-11-13-2 | item | 3 | 1 | **yes** |
+| promos.www.adjarabet.am-2026-11-13-3 | item | 1 | 1 | **yes** |
+| promos.www.adjarabet.am-2026-11-14 | item | 2 | 2 | **yes** |
 | totogaming.am-2026-11-13 | list | 0 | 0 | no |
-| totogaming.am-2026-11-13-2 | item | 1 | 1 | **yes** |
-| totogaming.am-2026-11-13-3 | item | 0 | 0 | no |
+| totogaming.am-2026-11-13-2 | item | 0 | 0 | no |
+| totogaming.am-2026-11-13-3 | item | 1 | 1 | **yes** |
 | totogaming.am-2026-11-13-4 | item | 0 | 0 | no |
-| totogaming.am-2026-11-13-5 | item | 1 | 1 | **yes** |
+| totogaming.am-2026-11-13-5 | item | 0 | 0 | no |
 | totogaming.am-2026-11-14 | list | 0 | 0 | no |
 | totogaming.am-2026-11-14-2 | list | 0 | 0 | no |
 | totogaming.am-2026-11-14-3 | item | 0 | 0 | no |
 | totogaming.am-2026-11-14-4 | item | 0 | 0 | no |
-| totogaming.am-2026-11-14-5 | item | 8 | 6 | **yes** |
-| totogaming.am-2026-11-14-6 | item | 8 | 3 | **yes** |
-| totogaming.am-2026-11-14-7 | item | 0 | 0 | no |
-| totogaming.am-2026-11-14-8 | item | 3 | 2 | **yes** |
+| totogaming.am-2026-11-14-5 | item | 2 | 1 | **yes** |
+| totogaming.am-2026-11-14-6 | item | 9 | 6 | **yes** |
+| totogaming.am-2026-11-14-7 | item | 1 | 1 | **yes** |
+| totogaming.am-2026-11-14-8 | item | 2 | 1 | **yes** |
 | vbet.am-2026-11-14 | list | 0 | 0 | no |
 | vbet.am-2026-11-14-2 | list | 0 | 0 | no |
-| vbet.am-2026-11-14-3 | item | 1 | 1 | **yes** |
-| vbet.am-2026-11-14-4 | item | 3 | 2 | **yes** |
-| vbet.am-2026-11-14-5 | item | 1 | 1 | **yes** |
+| vbet.am-2026-11-14-3 | item | 0 | 0 | no |
+| vbet.am-2026-11-14-4 | item | 0 | 0 | no |
+| vbet.am-2026-11-14-5 | item | 0 | 0 | no |
 | vbet.am-2026-11-14-6 | item | 0 | 0 | no |
-| vbet.am-2026-11-14-7 | item | 5 | 5 | **yes** |
-| vbet.am-2026-11-14-8 | item | 0 | 0 | no |
+| vbet.am-2026-11-14-7 | item | 0 | 0 | no |
+| vbet.am-2026-11-14-8 | item | 1 | 1 | **yes** |
 | vbet.am-2026-11-14-9 | item | 0 | 0 | no |
 
-**Total: 50 false diffs, 27 significant; 11 of 38 pages would send a false email.**
+**Total: 29 false diffs, 17 significant; 11 of 38 pages would send a false email.**
 
 ## What the false emails would say
 
-### daznbet.fr-2026-11-13-2
+### daznbet.fr-2026-11-13-3
 
-- JUSQU'À 100€ EN BONUSBETS*: component added — Sports · Bet and get
-- JUSQU'À 100€ EN BONUSBETS*: component removed — Sports · Loyalty levels and points
+- ASSURANCE BUTEUR: Qualifying activity: selection → any bet
+
+### daznbet.fr-2026-11-14-4
+
+- new: EDIT BET : Complète tes paris en cours !
+
+### promos.www.adjarabet.am-2026-11-13-2
+
+- BIG LEAGUE: Levels: 1: prize Zeekr 001 or 19,300,000 AMD; 2: prize 12.000.000 AMD; 3: prize 10.00... → 1: reward amount 19,300,000 AMD, prize Zeekr 001 or 19,300,000 AMD; 2: reward...
+
+### promos.www.adjarabet.am-2026-11-13-3
+
+- MAXX: Levels: 1: prize iPhone 18 Pro/578.000 AMD; 2: prize 400.000 AMD; 3: prize 350.000 AM... → 1: prize iPhone 18 Pro/578.000 AMD; 2: prize 400.000 AMD; 3: prize 350.000 AM...
 
 ### promos.www.adjarabet.am-2026-11-14
 
-- Sportpot11: Qualifying period: — → daily
-- Sportpot11: Repeats: daily → —
-- Sportpot11: Qualifying activity: any bet → play
+- Sportpot11: Minimum odds: — → 1.50
+- Sportpot11: component removed — Sports · Instant random reward (wheel, box, pick)
 
-### totogaming.am-2026-11-13-2
+### totogaming.am-2026-11-13-3
 
-- ՆՈՐՈՒՅԹ ՎԻՐՏՈՒԱԼ ՍՊՈՐՏՈՒՄ Ստացիր շահած գումարի մինչեվ 40% չափով Բոնուս: Currency: — → AMD
-
-### totogaming.am-2026-11-13-5
-
-- Սպորտային բոնուս: Earning condition: any result → —
+- Cashback Sport: Reward form: cash → —
 
 ### totogaming.am-2026-11-14-5
 
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: New customers only: No → —
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: Tokens: 70 → —
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: component added — Multi-product · Reward for signing up
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: component removed — Casino · Reward for signing up
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: component removed — Casino · Reward for signing up
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: component removed — Live casino · Reward for signing up
+- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: Wagering applies to: winnings → —
 
 ### totogaming.am-2026-11-14-6
 
+- Toto Լիգա 8: Reward form: mixed → points
 - Toto Լիգա 8: Wagering applies to: bonus → —
-- Toto Լիգա 8: component added — Casino · Loyalty levels and points
-- Toto Լիգա 8: component removed — Casino · Instant random reward (wheel, box, pick)
+- Toto Լիգա 8: Tier dependent: Yes → —
+- Toto Լիգա 8: Tier dependent: Yes → —
+- Toto Լիգա 8: Minimum deposit: 100 AMD → —
+- Toto Լիգա 8: Tier dependent: Yes → —
+
+### totogaming.am-2026-11-14-7
+
+- Սլոթ Ռոյալ: Levels: 1: reward amount 11,412,500 AMD, winners 1; 2: reward amount 6,225,000 AMD, w... → 1: reward amount 11,412,500 AMD; 2: reward amount 6,225,000 AMD; 3: reward am...
 
 ### totogaming.am-2026-11-14-8
 
-- Էքսպրես Բոնուս և Էքսպրես Քեշբեք: Boost by legs: — → 3 legs: 10%; 5 legs: 15%; 7 legs: 20%; 8 legs: 25%; 9 legs: 30%; 10 legs: 40%
-- Էքսպրես Բոնուս և Էքսպրես Քեշբեք: Levels: 3-4: boost 10%; 5-6: boost 15%; 7: boost 20%; 8: boost 25%; 9: boost 30%; 10–... → —
+- ԷՔՍՊՐԵՍ ԲՈՆՈՒՍ: Cashback basis: — → stake
 
-### vbet.am-2026-11-14-3
+### vbet.am-2026-11-14-8
 
-- «ՔԵՇԲԵՔ ՌԵԶԵՐՎ»: Levels: ՕՐԱԿԱՆ: paid out daily; ՇԱԲԱԹԱԿԱՆ: paid out weekly; ԱՄՍԱԿԱՆ: paid out monthly → ՕՐԱԿԱՆ: repeats daily; ՇԱԲԱԹԱԿԱՆ: repeats weekly; ԱՄՍԱԿԱՆ: repeats monthly
-
-### vbet.am-2026-11-14-4
-
-- «ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»: Reward range: up to 450,000 AMD → 450 – 450,000 AMD
-- «ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»: Reward range: up to 450,000 AMD → 450 – 450,000 AMD
-
-### vbet.am-2026-11-14-5
-
-- «ՍՊՈՐՏ ՌԻԼ»: Reward range: — → 200 – 15,000 AMD
-
-### vbet.am-2026-11-14-7
-
-- ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ: Free bet amount: — → 1,000 AMD
-- ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ: Reward amount: 1,000 AMD → —
-- ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ: Cashback basis: stake → —
-- ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ: Cashback: 100% → —
-- ԵՌԱԿԻ ԲՈՆՈւՍ ՍՊՈՐՏՈւՄ: Deposit match: — → 100%
+- ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ: New customers only: Yes → No
 

@@ -28,59 +28,7 @@
           },
           "min_odds": 1.5,
           "expiry_days": 3,
-          "recurrence": "daily",
-          "levels": [
-            {
-              "condition": "1,000 AMD",
-              "qualifying_stake": 1000,
-              "reward": "🥉 Bronze Kick ×1"
-            },
-            {
-              "condition": "5,000 AMD",
-              "qualifying_stake": 5000,
-              "reward": "🥉 Bronze Kick ×1"
-            },
-            {
-              "condition": "10,000 AMD",
-              "qualifying_stake": 10000,
-              "reward": "🥉 Bronze Kick ×1"
-            },
-            {
-              "condition": "25,000 AMD",
-              "qualifying_stake": 25000,
-              "reward": "🥈 Silver Kick ×1"
-            },
-            {
-              "condition": "50,000 AMD",
-              "qualifying_stake": 50000,
-              "reward": "🥈 Silver Kick ×1"
-            },
-            {
-              "condition": "75,000 AMD",
-              "qualifying_stake": 75000,
-              "reward": "🥈 Silver Kick ×1"
-            },
-            {
-              "condition": "100,000 AMD",
-              "qualifying_stake": 100000,
-              "reward": "🥈 Silver Kick ×1"
-            },
-            {
-              "condition": "150,000 AMD",
-              "qualifying_stake": 150000,
-              "reward": "🥇 Gold Kick ×1"
-            },
-            {
-              "condition": "200,000 AMD",
-              "qualifying_stake": 200000,
-              "reward": "🥇 Gold Kick ×1"
-            },
-            {
-              "condition": "Every additional 50,000 AMD",
-              "qualifying_stake": 50000,
-              "reward": "🥇 +1 Gold Kick"
-            }
-          ]
+          "qualifying_period": "daily"
         },
         {
           "vertical": "sports",
@@ -103,10 +51,7 @@
             }
           },
           "reward_amount": 1000000,
-          "winners_count": 10,
-          "points_system": "To qualify for the grand prize, the Participants should collect 10 icons on any Kick level – Bronze, Silver, or Gold during the promotion period.",
-          "rewards": "There will be 10 grand prizes of 1,000,000 AMD each!",
-          "earn_rate": "Each Kick gives the chance to earn 1 icon (maximum 1 icon per Kick)"
+          "winners_count": 10
         },
         {
           "vertical": "sports",

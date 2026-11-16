@@ -1,6 +1,6 @@
 import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { gate, salvage, toDomainInput } from './gate.ts';
+import { dropNeverWritten, gate, salvage, toDomainInput } from './gate.ts';
 import { numberLines, pageLines } from './lines.ts';
 
 const casino = activeVerticals(['casino']);
@@ -172,7 +172,7 @@ describe('gate', () => {
 
   it('drops a promotion with no component in the active verticals, without a rejection', () => {
     const item = { ...cashback(), components: [{ vertical: 'sports', logic: shareBack }] };
-    expect(gate([item], ctx)).toEqual({ accepted: [], rejected: [] });
+    expect(gate([item], ctx)).toEqual({ accepted: [], rejected: [], notWritten: [] });
   });
 
   it('accepts verbatim raw_text lines given out of order and stores them in page order', () => {
@@ -238,5 +238,86 @@ describe('salvage', () => {
     const out = salvage([{ ...cashback(), raw_text: 'Invented text' }], ctx);
     expect(out.accepted).toEqual([]);
     expect(out.rejected).toHaveLength(1);
+  });
+});
+
+describe('dropNeverWritten', () => {
+  it('drops and counts never-written fields on a component', () => {
+    const { input, dropped } = dropNeverWritten(
+      cashback({ mechanic: 'spin it', scoring_mechanic: 'more = higher', prize_pool: 100 }),
+    );
+    const c = (input as { components: Record<string, unknown>[] }).components[0];
+    expect(c).toMatchObject({ scoring_mechanic: 'more = higher', prize_pool: 100 });
+    expect(c).not.toHaveProperty('mechanic');
+    expect(dropped).toHaveLength(1);
+    expect(dropped[0]).toMatch(/components\[0\]\.mechanic$/);
+    expect(dropped[0]).toMatch(/^Weekly Cashback\//);
+  });
+
+  it('drops and counts never-written fields inside levels', () => {
+    const levels = [
+      { condition: '1', reward_amount: 5, rewards: 'x' },
+      { condition: '2', reward_amount: 3, rewards: 'y' },
+    ];
+    const { input, dropped } = dropNeverWritten(cashback({ levels }));
+    const c = (input as { components: { levels: Record<string, unknown>[] }[] }).components[0];
+    expect(c?.levels).toEqual([
+      { condition: '1', reward_amount: 5 },
+      { condition: '2', reward_amount: 3 },
+    ]);
+    expect(dropped).toHaveLength(2);
+    expect(dropped[0]).toMatch(/components\[0\]\.levels\[0\]\.rewards$/);
+    expect(dropped[1]).toMatch(/components\[0\]\.levels\[1\]\.rewards$/);
+  });
+
+  it('keeps trigger_condition, reward, scoring_mechanic and entry_mechanic', () => {
+    const kept = {
+      trigger_condition: 'a goal',
+      reward: 'a car',
+      scoring_mechanic: 'most points',
+      entry_mechanic: 'opt in',
+    };
+    const { input, dropped } = dropNeverWritten(cashback(kept));
+    expect((input as { components: object[] }).components[0]).toMatchObject(kept);
+    expect(dropped).toEqual([]);
+  });
+
+  it('never changes the input it was given', () => {
+    const item = cashback({ mechanic: 'spin it' });
+    dropNeverWritten(item);
+    expect(item.components[0]).toHaveProperty('mechanic');
+  });
+});
+
+describe('gate and salvage report never-written fields', () => {
+  it('removes levels left with only a condition, so the drop never rejects a promotion', () => {
+    const levels = [
+      { condition: 'Bronze', rewards: 'x' },
+      { condition: 'Silver', rewards: 'y' },
+    ];
+    const out = gate([cashback({ levels })], ctx);
+    expect(out.rejected).toEqual([]);
+    expect(out.accepted[0]?.components[0]).not.toHaveProperty('levels');
+    expect(out.notWritten).toEqual([
+      'Weekly Cashback/components[0].levels[0].rewards',
+      'Weekly Cashback/components[0].levels[1].rewards',
+      'Weekly Cashback/components[0].levels',
+    ]);
+  });
+
+  it('gate accepts the promotion without them and lists their paths', () => {
+    const out = gate(
+      [envelope({ fields: '{"cashback_percent": 10, "mechanic": "spin it"}' })],
+      ctx,
+    );
+    expect(out.accepted).toHaveLength(1);
+    expect(out.accepted[0]?.components[0]).not.toHaveProperty('mechanic');
+    expect(out.notWritten).toEqual(['Weekly Cashback/components[0].mechanic']);
+  });
+
+  it('salvage lists them too', () => {
+    const out = salvage([cashback({ earn_rate: '1 point per £1' })], ctx);
+    expect(out.accepted[0]?.components[0]).not.toHaveProperty('earn_rate');
+    expect(out.notWritten).toEqual(['Weekly Cashback/components[0].earn_rate']);
   });
 });

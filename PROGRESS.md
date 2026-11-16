@@ -411,3 +411,52 @@ Left to do (not done yet):
 - Full `pnpm verify` in this worktree needs `COMPOSE_PROJECT_NAME=betpromo` (else `db:up` starts a
   second Postgres on 5433); S10a e2e needs port 3100 free.
 - S08 is not marked `done`.
+
+## S03 — rule fixes after runs R3/R4 — 2026-11-16
+Status: `blocked` (note; not an acceptance entry). Two more full agent runs (R3, R4; Claude Code
+subagents as the model) were scored against the ground truth (R1) and against each other. The
+owner went through the differences one by one; an independent review of the plan followed and the
+owner accepted it in full. Plan: `docs/superpowers/plans/2026-11-16-s03-rule-fixes.md`.
+Scores before the fixes (field / row / invented): R1→R3 84.7% / 92.3% / 41; R1→R4 90.7% / 96.2% /
+29; R3→R4 90.6% / 100% / 39; R4→R3 88.6% / 96.2% / 26. The runs agree with each other better than
+with R1; invented fields are the blocker, and one wrong row makes all of a component's fields
+invented.
+Done (uncommitted, for the owner's review):
+- Ratified docs amended, each with an "Added 2026-11-16 by the project owner" note:
+  `docs/component-boundaries.md` 3.1 (a bundled choice option is one `mixed` component; passed
+  steps are `levels` only with a fixed reward per step) and 2.6 (promotion-wide eligible games);
+  `docs/logic-taxonomy.md` 1.2 (`level` is a loyalty level or points, not steps of a total);
+  `docs/05-execution-plan.md` (corrections may remove never-written fields or reshape components;
+  the dropped-fields count is reported, not gated).
+- Rules (`rules.ts`): bundle option; level-up spins are `earned_when level`; `play` is casino
+  play; fixed-reward steps; preferred fields win, with `min_odds`/`min_odds_per_leg` and
+  `min_stake`/`qualifying_stake` named as different fields; odds and legs describe the qualifying
+  bet; promotion-wide eligible games; currency written as a word; a cumulative stake
+  requirement is never `min_stake` — a total to reach is `qualifying_stake` (added after the final
+  review, owner-approved).
+- Instructions (`instructions.ts`): never written: `mechanic`, `drop_mechanic`, `points_system`,
+  `earn_rate`, `rewards` (`scoring_mechanic`, `entry_mechanic` stay); new field notes for `tiers`,
+  `tasks`, `eligible_games`, `deposit_required`, `qualifying_period`, `reward_amount` /
+  `bonus_value` / `token_count`, odds, `match_percent`, `min_stake` / `qualifying_stake`,
+  `boost_ladder`, `reward_range`, `new_customers_only`, `country_restrictions`. The instructions
+  hash changed: every recording is now stale.
+- Gate: `dropNeverWritten` removes those fields (also inside `levels`); `ParseReport.notWritten`
+  lists them and the scorecard prints "not written by rule" next to "invented fields". Recordings
+  made before today have none, so the count is 0 until the next run.
+- Ground truth: 30 edits (E1–E30) in 10 fixtures by `scripts/eval/fixes-2026-11-16.mts`, each with
+  its page sentence or decision in `fixtures/PROVENANCE.md`.
+Tests: `pnpm verify` → PASS (S00 S01 S02 S04 S05 S07 S10a) after the S08 worktree under
+`.claude/worktrees/` was removed (eslint, prettier and vitest had read its files). Corpus 286/286:
+the ten S05 alert emails are unchanged.
+Runs R5 and R6 (owner's go, same method as R3/R4; each run reads only its own replies, checked):
+field / row / evidence / invented — expected→R5 94.9% / 96.0% / 100% / 10; expected→R6 95.9% /
+98.0% / 100% / 5; R5→R6 97.4% / 98.0% / — / 10 (R3→R4 before the fixes: 90.6% / 100% / — / 39).
+"Not written by rule" 0 in both runs. Field, row, evidence and raw_text thresholds are met on this
+agent proxy; invented is not 0. Same in both runs (for the owner): Sportpot daily free try merged
+into the main component; Sportpot grand prize `min_odds` 1.5; toto 14-5 bundle `eligible_games`
+(the whole cell); toto 14-8 cashback `basis` stake. Snapshots outside the repo (`rec-R5`,
+`rec-R6`); the agent recordings in `fixtures/parser-runs/agent/full` are R6. False diffs between
+the recorded agent run and the ground truth (`reports/`): S04 50 → 29; S05 50 → 29
+(significant 27 → 17).
+Next: the owner decides the four shared differences; the acceptance run (`pnpm parse:corpus`,
+live API) is still to do.
