@@ -32,7 +32,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `todo` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
-| `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
+| `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
 | `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |

@@ -4,21 +4,28 @@ Information only. Written by `pnpm manifest check` from `fixtures/recon/`. Thres
 
 ## vbet.am
 
-- Not run yet.
-- MISS: vbet.am: missing vbet.am.human.json
+- Replays: 29, 29, 29, 29, 29
+- Completeness: 28 of 28 = 100.00%
+- Extras (not on the owner's list): ԻՎԵՆԹԲՈւՔ | ՊՐԵԴԻԿՏՈՐԻ ՆՈՐ ԽԱՂ VBET-ՈւՄ
+- Item pages: 29 reached; 0 recorded as having none; 0 unexplained
 
 ## totogaming.am
 
-- Not run yet.
-- MISS: totogaming.am: missing totogaming.am.human.json
+- Replays: 22, 22, 22, 22, 22
+- Completeness: 17 of 17 = 100.00%
+- Extras (not on the owner's list): ԱՆՎՃԱՐ ՍՊՈՐՏ ՄՐՑԱՇԱՐ; Սպորտի Սուպեր Ակցիաներ; SPORT JACKPOT; Սպորտ Քեշբեք; Էքսպրես Քեշբեք | Բոնուս
+- Item pages: 22 reached; 0 recorded as having none; 0 unexplained
 
 ## adjarabet.am
 
-- Not run yet.
-- MISS: adjarabet.am: missing adjarabet.am.human.json
+- Replays: 4, 4, 4, 4, 4
+- Completeness: 4 of 4 = 100.00%
+- Item pages: 4 reached; 0 recorded as having none; 0 unexplained
 
 ## daznbet.fr
 
-- Not run yet.
-- MISS: daznbet.fr: missing daznbet.fr.human.json
+- Replays: 7, 7, 7, 7, 7
+- Completeness: 5 of 5 = 100.00%
+- Extras (not on the owner's list): https://www.daznbet.fr/bonusbet; https://www.daznbet.fr/betedit
+- Item pages: 7 reached; 0 recorded as having none; 0 unexplained
 

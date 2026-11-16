@@ -285,3 +285,21 @@ Tests: unit 998, integration 20, corpus 132, e2e 17; `pnpm verify` PASS (S00 S01
 Known: e2e "Inter covers latin-ext…" (S10a) is flaky (font-load timing). Branch base 4a7588a;
 main is at 061924f — merge needed (PROGRESS.md, 05-execution-plan.md, HUMAN-GATES.md, package.json,
 lockfile, eslint config, verify steps, eval fixtures.ts).
+
+## S07 — Extension: reconnaissance and manifest — 2026-11-16
+Status: done (S03 is still `blocked`; S07 started on the owner's decision, see the start note)
+Acceptance: `pnpm verify:s07` → PASS — G7 on every live site: vbet.am 28/28 (replays 29×5),
+totogaming.am 17/17 (22×5), adjarabet.am 4/4 (4×5), daznbet.fr 5/5 (7×5); completeness 100%,
+item-page coverage 100% (0 unexplained), one manifest implementation (guard).
+G4: reconnaissance driven by the agent in the owner's Chrome at the owner's request; replays from
+the owner's Mac; same-day lists confirmed by the owner (totogaming = "All" plus every category, 17,
+owner decision). Records in `fixtures/recon/`; report `reports/s07-acquisition.md`.
+G4 fixes after the first commit (65b9b4f): adjarabet item terms are read from the frame page
+`promos.www.adjarabet.am/{route|last_segment}/` (= S02); a stale pre-G4 test updated (ruling).
+Extras in feeds (listed, not counted): vbet 1, totogaming 5 (mostly sport.totogaming.am), daznbet 2
+(BonusBet, BetEdit).
+Known limits: totogaming category buttons are links to other pages, so tabs are "unreadable" and
+the start page is read (items keep their vertical from `Categories`); no auth on the intake until
+S10d; dev extension key until G8; the "Learn this site" form sometimes loses the first typing after
+a page load; e2e "Inter covers latin-ext…" (S10a) is flaky.
+Open for the owner: item pages reached at G4 → corpus with ground truth (D14, does not gate S07).

@@ -215,10 +215,20 @@ async function visitItems(
   replayer: Replayer,
 ): Promise<ItemVisit[]> {
   const visits: ItemVisit[] = [];
-  for (const url of urls.slice(0, MAX_ITEM_VISITS)) {
+  for (const pageUrl of urls.slice(0, MAX_ITEM_VISITS)) {
     const mark = rec.mark();
-    await navigate(tabId, url, rec);
+    await navigate(tabId, pageUrl, rec);
     await inject(tabId);
+    // The promotion's text may live in a frame of the same site: then the frame page is read.
+    const frame = await ask<string | null>(tabId, {
+      cmd: 'main_frame',
+      domain: bareHost(new URL(pageUrl).hostname),
+    });
+    const url = frame ?? pageUrl;
+    if (frame !== null) {
+      await navigate(tabId, frame, rec);
+      await inject(tabId);
+    }
     const lines = await ask<string[]>(tabId, { cmd: 'text_lines' });
     await sleep(GAP_MS);
     visits.push({

@@ -1,7 +1,7 @@
 {
   "version": 1,
   "domain": "adjarabet.am",
-  "learned_at": "2026-11-16T14:32:35.229Z",
+  "learned_at": "2026-11-16T14:45:17.512Z",
   "lists": [
     {
       "id": "slots",
@@ -27,7 +27,7 @@
           "tier": "ssr",
           "request": {
             "method": "GET",
-            "url": "{route}"
+            "url": "https://promos.www.adjarabet.am/{route|last_segment}/?lang=en&device=desktop"
           },
           "content": {
             "kind": "html"

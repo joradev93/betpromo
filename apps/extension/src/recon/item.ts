@@ -4,7 +4,7 @@
  * browser. With no item visited, the honest answer is browser (S08 may promote it later).
  */
 import type { ItemTarget } from '@betpromo/manifest';
-import { labelText } from '@betpromo/manifest';
+import { absoluteUrl, canonicalUrl, labelText, renderTemplate } from '@betpromo/manifest';
 import { parse } from 'node-html-parser';
 import type { TemplateSample } from './derive.ts';
 import { deriveTemplate } from './derive.ts';
@@ -52,11 +52,24 @@ export function classifyItem(
   };
   const proven = visits.map((v) => ({ v, lines: proofLines(v) })).filter((x) => x.lines.length > 0);
   if (proven.length > 0 && proven.every(({ v, lines }) => rawHolds(v, lines))) {
-    return {
-      tier: 'ssr',
-      request: { method: 'GET', url: pageTemplate },
-      content: { kind: 'html' },
-    };
+    // The visited page may be a frame inside the item page (G4: adjarabet's terms live in
+    // promos.www.adjarabet.am/<route>/): then the fetch address is learned from the visits.
+    const onItemPage = proven.every(({ v }) => {
+      const values = valuesFor(v.url);
+      const page = values === undefined ? undefined : renderTemplate(pageTemplate, values);
+      const abs = page === undefined ? undefined : absoluteUrl(page, v.url);
+      return abs !== undefined && canonicalUrl(abs, v.url) === canonicalUrl(v.url, v.url);
+    });
+    const url = onItemPage
+      ? pageTemplate
+      : deriveTemplate(
+          proven.flatMap(({ v }) => {
+            const values = valuesFor(v.url);
+            return values === undefined ? [] : [{ url: v.url, values }];
+          }),
+        );
+    if (url !== undefined)
+      return { tier: 'ssr', request: { method: 'GET', url }, content: { kind: 'html' } };
   }
 
   const samples: TemplateSample[] = [];

@@ -2,6 +2,7 @@
 import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
 import { assembleManifest } from './assemble.ts';
+import { classifyItem } from './item.ts';
 import { inFurniture, pickScope } from './dom.ts';
 import { findListEndpoint, replayCandidates } from './endpoint.ts';
 import { detectPaging } from './paging.ts';
@@ -213,5 +214,52 @@ describe('adjarabet.am G4 run 1: an open promotions dialog is the page to read',
     expect(pickScope([])).toBe(-1);
     expect(pickScope([{ visible: true, images: 0 }])).toBe(-1);
     expect(pickScope([{ visible: false, images: 9 }])).toBe(-1);
+  });
+});
+
+describe('adjarabet.am G4: the terms live in a frame, so the frame page is fetched', () => {
+  const routes = ['/Promo/turbo-start', '/Promo/bigleague'];
+  const frames = ['promos.www.adjarabet.am-2026-11-13', 'promos.www.adjarabet.am-2026-11-13-2'];
+  const lines = (html: string): string[] =>
+    (html.match(/>([^<>]{40,})</g) ?? [])
+      .map((m) => m.slice(1, -1).replace(/\s+/g, ' ').trim())
+      .slice(0, 3);
+
+  it('reads each promotion from its frame page, built from the route', () => {
+    const visits = frames.map((id, n) => {
+      const html = fixture(`${id}/page.html`);
+      const route = routes[n] ?? '';
+      return {
+        url: `https://promos.www.adjarabet.am/${route.split('/').at(-1)}/?lang=en&device=desktop`,
+        raw: { status: 200, body: html },
+        text_lines: lines(html),
+        network: [],
+      };
+    });
+    const fetch = classifyItem(visits, '{route}', (url) => {
+      const n = visits.findIndex((v) => v.url === url);
+      return n === -1 ? undefined : { route: routes[n] };
+    });
+    expect(fetch).toMatchObject({ tier: 'ssr', content: { kind: 'html' } });
+    expect(fetch.request.url).toMatch(
+      /^https:\/\/promos\.www\.adjarabet\.am\/\{route\|last_segment(\|lower)?\}\/\?lang=en&device=desktop$/,
+    );
+  });
+
+  it('keeps the page template when the visited page is the item page itself', () => {
+    const html = fixture('totogaming.am-2026-11-13-3/page.html');
+    const fetch = classifyItem(
+      [
+        {
+          url: 'https://totogaming.am/hy/sections/promotion/cashbacksport',
+          raw: { status: 200, body: html },
+          text_lines: lines(html),
+          network: [],
+        },
+      ],
+      '{Url}',
+      () => ({ Url: 'https://totogaming.am/hy/sections/promotion/cashbacksport' }),
+    );
+    expect(fetch).toMatchObject({ tier: 'ssr', request: { url: '{Url}' } });
   });
 });

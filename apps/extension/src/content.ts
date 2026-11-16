@@ -3,7 +3,7 @@
  * text lines, signals) and clicks what it is told to click. It never fills a form, never signs
  * in, never accepts anything. Analysis happens in recon/, not here.
  */
-import { labelText } from '@betpromo/manifest';
+import { inDomain, labelText } from '@betpromo/manifest';
 import PROMOTION_WORDS from './recon/promotion-words.json' with { type: 'json' };
 import type { ElementLike } from './recon/dom.ts';
 import { chainOf, inFurniture, pickScope, tokenOf } from './recon/dom.ts';
@@ -18,7 +18,8 @@ export type ContentCommand =
   | { readonly cmd: 'click_card'; readonly n: number }
   | { readonly cmd: 'click_tab'; readonly label: string }
   | { readonly cmd: 'scroll' }
-  | { readonly cmd: 'iframes' };
+  | { readonly cmd: 'iframes' }
+  | { readonly cmd: 'main_frame'; readonly domain: string };
 
 export interface Collected {
   readonly dom_links: DomLink[];
@@ -251,6 +252,21 @@ function handle(c: ContentCommand): unknown {
     case 'scroll':
       window.scrollTo(0, document.body.scrollHeight);
       return true;
+    case 'main_frame': {
+      // A frame of the same site that fills most of the window holds the page's content
+      // (G4: adjarabet shows each promotion's terms in a frame).
+      const area = window.innerWidth * window.innerHeight;
+      const frames = [...document.querySelectorAll('iframe[src]')].flatMap((f) => {
+        try {
+          const src = new URL(f.getAttribute('src') ?? '', location.href).href;
+          const r = f.getBoundingClientRect();
+          return inDomain(src, c.domain) && r.width * r.height >= area * 0.4 ? [src] : [];
+        } catch {
+          return [];
+        }
+      });
+      return frames[0] ?? null;
+    }
     case 'iframes':
       return [...document.querySelectorAll('iframe[src]')].map(
         (f) => new URL(f.getAttribute('src') ?? '', location.href).href,

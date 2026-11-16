@@ -150,8 +150,8 @@ describe('check (S07 acceptance over the G4 records)', () => {
     expect(check(dir).misses.join('\n')).toMatch(/vbet\.am: .*human/);
   });
 
-  it('fails on the real records folder before the owner ran G4', () => {
-    expect(check().misses.length).toBeGreaterThan(0);
+  it('passes on the real G4 records (recorded 2026-11-16; a missing file is still a miss, above)', () => {
+    expect(check().misses).toEqual([]);
   });
 
   it('writes a report line per site', () => {
