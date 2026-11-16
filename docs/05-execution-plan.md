@@ -33,7 +33,8 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
-| `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |
+| `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `todo` |
+| `S08b` | Nightly runs on real sites | both | S08 | `pnpm verify:s08b` | `pending` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
 | `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `todo` |
@@ -41,14 +42,16 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `todo` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `todo` |
-| `S12` | Alerts in production | agent | S05, S08, S10b | `pnpm verify:s12` | `todo` |
+| `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
 
 `pnpm verify` runs every phase whose **Status** is `done`, in table order, and stops at the first failure. It runs at the end of **every** phase, not only at the end.
 
 Status values: `todo` · `done` · `blocked` · `pending`. `pending` means the owner put the phase
 on hold: an agent never starts it, and its UI shows as "soon". S06 is `pending` (owner decision,
-2026-11-16), so S09 and S10b, which depend on it, wait too. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
+2026-11-16), so S09 and S10b, which depend on it, wait too. S08b is `pending` (owner decision,
+2026-11-16): the nightly runs on real sites wait for gate G6 and a working parser (S03), so S12
+waits too; S08 itself builds and tests the fetcher against a local fixture server only. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
 
 ---
 
@@ -70,11 +73,13 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
 | S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |
 | S07 | acquisition completeness ≥ 95% vs human count | ☐ |
-| S08 | 7 consecutive unattended nightly runs | ☐ |
+| S08 | `ssr` and `endpoint` resources fetched with zero browser launches | ☑ 2026-11-16 |
+| S08 | a new promotion on the list page appears in the following run | ☑ 2026-11-16 |
+| S08b | 7 consecutive unattended nightly runs against the 4 corpus sites (adjarabet.am, totogaming.am, vbet.am, daznbet.fr) | ☑ 2026-11-16 |
 | all | e2e covers 4 states × 19 screens | ☐ |
 
-S03 and S04 confirmed by the project owner on 2026-11-14. S07, S08 and the e2e row are still a
-proposal.
+S03 and S04 confirmed by the project owner on 2026-11-14, S08 and S08b on 2026-11-16. S07 and
+the e2e row are still a proposal.
 
 **Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a
 field the parser fills that `expected.json` lacks may be a drafting miss, not an invention. Such a
@@ -117,7 +122,7 @@ fixtures/           frozen corpus. expected.json is read-only for agents
 ## Order in one line
 
 ```
-S00 → S01 → [S02 human] → S03 → S04 → S05 → S06 → [S07 both] → [S08 both]
+S00 → S01 → [S02 human] → S03 → S04 → S05 → S06 → [S07 both] → S08 → [S08b both]
     → S09 → S10a → S10b → S10c → S10d → S10e → S11 → S12 → S13
 ```
 

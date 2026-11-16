@@ -2,12 +2,19 @@
   "name": "@betpromo/worker",
   "version": "0.0.0",
   "private": true,
-  "description": "Fetcher, queue and schedule. Filled in S08.",
+  "description": "Fetcher, queue and schedule (S08).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8"
   }
 }
