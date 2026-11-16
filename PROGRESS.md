@@ -357,3 +357,17 @@ the start page is read (items keep their vertical from `Categories`); no auth on
 S10d; dev extension key until G8; the "Learn this site" form sometimes loses the first typing after
 a page load; e2e "Inter covers latin-ext…" (S10a) is flaky.
 Open for the owner: item pages reached at G4 → corpus with ground truth (D14, does not gate S07).
+
+## S07 — follow-up stopped by the owner, left to do — 2026-11-16
+Status: S07 stays `done` (acceptance `4811ee6`, merge with main `42e5859`). The D14 corpus work
+below does not gate S07 (plan, Task 10) and was stopped at the owner's request; to check after S03.
+Not done yet:
+- 5 item pages on sport.totogaming.am not captured (no local-network-access permission in Chrome).
+- vbet 995989 ("ԻՎԵՆԹԲՈւՔ", only in the feed) skipped: its page does not open for a visitor.
+- 28 captured item pages (vbet 21, totogaming 7) kept in `fixtures/recon/captured/2026-11-16-item-pages/`;
+  not in the corpus, no ground truth (D14: import, provisional expected.json, `pnpm parse:agent`,
+  owner approval D8; corpus size pinned in `scripts/eval/fixtures.unit.test.ts`).
+- totogaming category tabs are links to other pages, so they are "unreadable"; the start page is read.
+- "Learn this site" form sometimes loses the first typing after a page load.
+- e2e "Inter covers latin-ext…" (S10a) is flaky (separate task proposed).
+Done since the S07 acceptance entry: nothing else changed in code.
