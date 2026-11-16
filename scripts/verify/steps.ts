@@ -121,6 +121,48 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'test:corpus'],
     },
   ],
+  S04: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label: 'unit tests (identity: ladder, components, diff, lifecycle, 10 repeat runs)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/identity',
+        'packages/domain',
+        'scripts/verify',
+      ],
+    },
+    {
+      label: 'integration tests (identity store on Postgres, migrations)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'packages/identity',
+        'db',
+      ],
+    },
+    {
+      label: 'corpus tests (G7: unchanged page → 0 diffs; one known change → exactly 1 diff)',
+      command: ['pnpm', '-s', 'test:corpus'],
+    },
+    {
+      label: 'report: parser variation and day pairs (information only)',
+      command: ['pnpm', '-s', 'report:s04'],
+    },
+  ],
   S10a: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },

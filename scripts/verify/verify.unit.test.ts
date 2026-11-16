@@ -158,6 +158,22 @@ describe('runPhases', () => {
     expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S04 acceptance: static checks, the store on Postgres, unit, integration, corpus, report', () => {
+    const commands = (PHASE_STEPS['S04'] ?? []).map((s) => s.command.join(' '));
+    expect(commands).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project unit packages/identity packages/domain scripts/verify',
+      'pnpm exec vitest run --project integration packages/identity db',
+      'pnpm -s test:corpus',
+      'pnpm -s report:s04',
+    ]);
+    expect((PHASE_STEPS['S04'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });

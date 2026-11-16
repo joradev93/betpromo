@@ -27,4 +27,4 @@ export type { Component, Level, ParsedPromotion } from './schema.ts';
 export { listedPromotionSchema, parseListed } from './listed.ts';
 export type { ListedPromotion } from './listed.ts';
 
-export type { PromotionRecord } from './record.ts';
+export type { Anchor, AnchorKind, PromotionRecord, PromotionStatus } from './record.ts';

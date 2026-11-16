@@ -44,7 +44,8 @@
     "eval:gate": "tsx scripts/eval/cli.ts --gate",
     "parse:sample": "tsx scripts/eval/live-cli.ts sample",
     "parse:corpus": "tsx scripts/eval/live-cli.ts corpus",
-    "parse:agent": "tsx scripts/eval/agent-cli.ts"
+    "parse:agent": "tsx scripts/eval/agent-cli.ts",
+    "report:s04": "tsx scripts/identity/report.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",
@@ -65,6 +66,7 @@
   "dependencies": {
     "@betpromo/capture": "workspace:^",
     "@betpromo/domain": "workspace:^",
+    "@betpromo/identity": "workspace:^",
     "@betpromo/parser": "workspace:^",
     "pg": "^8",
     "zod": "^4"

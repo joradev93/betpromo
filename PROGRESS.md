@@ -213,3 +213,37 @@ Acceptance: `pnpm verify:s10a` → PASS; Regression: `pnpm verify` → PASS (S00
 Changed: design audit also catches inline styles, non-px radii, named colours, JavaScript files and weights outside 400/500/600; the honesty guard decodes HTML entities; Inter loads latin-ext, cyrillic and greek faces only when the page uses them; the palette shortcut reads "Ctrl K" off macOS; the dialog's initial focus is driven by `data-initial-focus`; one import style with a guard; the web typecheck generates Next route types first; local `.claude` files are ignored.
 Spec: `docs/design-brief.md` §9 updated by the owner — focus outline `accent/60` (at least 3:1), never removed.
 Tests: unit 706 in total, e2e 11
+
+## S04 — Identity and diff engine (start, note) — 2026-11-16
+Status: started (note; not an acceptance entry)
+Decision: S04 depends on S03, and S03 is still `blocked` (its thresholds are not met). The owner
+decided on 2026-11-16 to start S04 anyway.
+Basis: S04 is built and tested on recorded parser output only — every `expected.json` and the
+recordings in `fixtures/parser-runs/agent/full`. The parser, its rules, every `expected.json` and
+every recording belong to S03 and are not changed by S04.
+Known limit: the parser is not yet stable run to run (the second agent run scored against the
+first: field 85.2%, row 92.3%, invented 33; mostly component splits on totogaming 14-5, daznbet
+13-2, Toto League, Sportpot). Replaying one recording must give 0 diffs; in live use, parser
+variation will show up as false diffs, and S04 reports that instead of hiding it.
+
+## S04 — Identity and diff engine — 2026-11-16
+Status: done (built on recorded S03 output; S03 is still `blocked`)
+Acceptance: `pnpm verify:s04` → PASS — G7: unchanged page → 0 diffs on all 38 fixtures for both recorded parser runs (expected.json and `parser-runs/agent/full`), and also on the unchanged-hash path (D11); 10 single-change mutations → exactly 1 diff each, of the expected shape; 10 repeat runs → byte-identical output.
+Regression: `pnpm verify` → PASS (S00, S01, S02, S04, S10a)
+Built:
+- `packages/identity`: the four-tier ladder (anchors; signature = normalised name + vertical/row of every component, sorted; similarity with a hard vertical/row gate where `unclassified` and list-only pass; new/gone), component matching, field-level diff, lifecycle (`pending_removal`, removal only after two complete scans, no removals from an incomplete scan), provisional matches with confirm/reject (a rejection restores the record as it was before the match), page-text hash (D11).
+- `PromotionRecord` in `packages/domain` now carries the identity fields; `db/migrations/0002_identity.sql` (`competitor_promotions`, `competitor_pages`) with a Postgres store.
+- `pnpm report:s04` → `reports/s04-identity.md` (information only).
+Owner decisions (2026-11-16): D1–D11 in `docs/superpowers/plans/2026-11-16-s04-identity.md`; D3 amended by the corpus (the URL query is kept: totogaming `?tab=sport` / `?tab=casino` are two promotions); D11 page-text hash before the AI call.
+Tests: identity 89 unit, 4 integration, 89 corpus (77 replay, 12 mutation and non-change); suite totals unit 817, corpus 132, integration 8.
+Parser variation (D9, report): run 1 vs run 2 of the same page gives 50 false diffs on 14 of 38 pages, 0 provisional — mostly component splits and fields read differently (totogaming 14-5 and 14-6 Toto League, Big League, Sportpot, vbet 14-7). In live use these show up whenever a page's text hash changes; S04 reports them, it does not hide them.
+Day pairs (D11, report): daznbet list identical on two days (hash equal); totogaming list a real change (sports cards gone); adjarabet list is a modal over the home page with live odds, jackpots and winners, so its hash changes every scan and the AI always runs there.
+Final review (fresh reviewer, Opus): 1 critical and 2 important findings fixed test-first — a generic anchor shared by several promotions (e.g. one terms page) is no longer an anchor, and bonus-code reading is stricter; a rejected provisional match restores the record; the volatile-line filter keeps bare `HH:MM` and labelled dates without seconds.
+Known limits:
+- An operator may reuse one URL for a different promotion later (D3); only a user rejection separates them.
+- Page hash: an offer shown only in an image changes the hash only if the image name or alt text changes; a different hash does not prove a change.
+- An HTML list with no card links plus an own page whose heading differs from the card name counts one promotion twice (stable, 0 diffs, inflated count).
+- A component whose row changes between two known rows is reported as added + removed (spec, component step 3); a promotion-level row change on a page with several promotions becomes new + expired (hard tier-3 gate). Owner may revisit.
+- Tier 3 is code scoring only (D1); no model call yet.
+Deferred minors: equal-signature pairing does not prefer active over `pending_removal` records; `competitor_promotions.id` is a global key (ids must be globally unique); store edge cases (a URL twice in one scan, non-UTC `scanned_at`, jsonb key order); no corpus test of a multi-page scan.
+Open questions: none blocking. The ground truth is AI-drafted and the parser is not yet stable run to run (S03).
