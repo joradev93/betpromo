@@ -164,6 +164,19 @@ describe('runPhases', () => {
     expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S05 acceptance: static checks, unit, corpus with the ten alert files, noise report', () => {
+    const commands = (PHASE_STEPS['S05'] ?? []).map((s) => s.command.join(' '));
+    expect(commands).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm exec vitest run --project unit packages/alert scripts/alert scripts/verify tests/guards',
+      'pnpm -s test:corpus',
+      'pnpm -s report:s05',
+    ]);
+    expect((PHASE_STEPS['S05'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines S04 acceptance: static checks, the store on Postgres, unit, integration, corpus, report', () => {
     const commands = (PHASE_STEPS['S04'] ?? []).map((s) => s.command.join(' '));
     expect(commands).toEqual([

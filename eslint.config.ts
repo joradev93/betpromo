@@ -74,8 +74,8 @@ export default tseslint.config(
     },
   },
   {
-    // Design brief §7a em-dash rule: a missing history never renders as a zero (S10a).
-    files: ['apps/web/src/**/*.{ts,tsx}'],
+    // Design brief §7a em-dash rule: a missing history never renders as a zero (S10a, S05).
+    files: ['apps/web/src/**/*.{ts,tsx}', 'packages/alert/src/**/*.ts'],
     ignores: ['**/*.test.ts', '**/*.test.tsx'],
     plugins: { betpromo },
     rules: { 'betpromo/no-zero-fallback': 'error' },

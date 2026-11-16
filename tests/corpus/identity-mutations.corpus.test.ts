@@ -155,8 +155,8 @@ describe('identity mutations (one known change → exactly 1 diff)', () => {
   it('M6 component removed', () => {
     const id = 'vbet.am-2026-11-14-7';
     const input = inputOf(id);
-    const { row, vertical } = componentOf(input, 1);
-    const removed = { row, vertical };
+    // Its index is its position in the earlier promotion (owner decision 2026-11-16, S05 review).
+    const removed = componentOf(input, 1);
     input.components.splice(1, 1);
     expect(lastDiffs(scans(id, itemPage(id, parsePromotion(input))))).toEqual([
       { kind: 'component_removed', promotion_id: 'p-0001', component: removed },

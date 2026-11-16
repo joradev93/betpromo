@@ -64,7 +64,7 @@ function diffPromotions(id: string, before: ParsedPromotion, after: ParsedPromot
   }
   for (const i of match.removed) {
     const c = before.components[i] as Component;
-    items.push({ kind: 'component_removed', promotion_id: id, component: ref(c) });
+    items.push({ kind: 'component_removed', promotion_id: id, component: { ...ref(c), index: i } });
   }
   return items;
 }

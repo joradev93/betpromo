@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@betpromo/alert':
+        specifier: workspace:^
+        version: link:packages/alert
       '@betpromo/capture':
         specifier: workspace:^
         version: link:tools/capture
@@ -129,7 +132,17 @@ importers:
 
   apps/worker: {}
 
-  packages/alert: {}
+  packages/alert:
+    dependencies:
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../domain
+      '@betpromo/identity':
+        specifier: workspace:^
+        version: link:../identity
+      zod:
+        specifier: ^4
+        version: 4.6.7
 
   packages/compliance: {}
 

@@ -163,6 +163,37 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'report:s04'],
     },
   ],
+  S05: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    {
+      label: 'lint (incl. betpromo/no-zero-fallback on packages/alert)',
+      command: ['pnpm', 'lint'],
+    },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label: 'unit tests (alert: significance policy, change set, drafts, renderer, scenarios)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/alert',
+        'scripts/alert',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    {
+      label: 'corpus tests (the ten emails in fixtures/alerts match, and only those ten exist)',
+      command: ['pnpm', '-s', 'test:corpus'],
+    },
+    {
+      label: 'report: alert noise from parser variation (information only)',
+      command: ['pnpm', '-s', 'report:s05'],
+    },
+  ],
   S10a: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },

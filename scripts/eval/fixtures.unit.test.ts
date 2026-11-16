@@ -210,7 +210,9 @@ describe('loadFixtures', () => {
     expect(problems.map((p) => p.id)).toEqual(['a.com-2026-11-13']);
   });
 
-  it('ignores probe/, parser-runs/, hidden directories and loose files', () => {
+  it('ignores probe/, parser-runs/, alerts/, hidden directories and loose files', () => {
+    mkdirSync(join(root, 'alerts'));
+    writeFileSync(join(root, 'alerts', 's01-wagering-change.html'), '<!doctype html>');
     mkdirSync(join(root, 'parser-runs'));
     writeFileSync(join(root, 'parser-runs', 'spend.json'), '[]');
     mkdirSync(join(root, 'probe'));

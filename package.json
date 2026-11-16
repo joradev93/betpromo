@@ -45,7 +45,9 @@
     "parse:sample": "tsx scripts/eval/live-cli.ts sample",
     "parse:corpus": "tsx scripts/eval/live-cli.ts corpus",
     "parse:agent": "tsx scripts/eval/agent-cli.ts",
-    "report:s04": "tsx scripts/identity/report.ts"
+    "report:s04": "tsx scripts/identity/report.ts",
+    "alert": "tsx scripts/alert/cli.ts",
+    "report:s05": "tsx scripts/alert/noise-report.ts"
   },
   "devDependencies": {
     "@eslint/js": "^9",
@@ -64,6 +66,7 @@
     "vitest": "^3.2"
   },
   "dependencies": {
+    "@betpromo/alert": "workspace:^",
     "@betpromo/capture": "workspace:^",
     "@betpromo/domain": "workspace:^",
     "@betpromo/identity": "workspace:^",
