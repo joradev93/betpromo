@@ -31,7 +31,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `blocked` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `todo` |
-| `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `todo` |
+| `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
 | `S08` | Server-side fetcher and schedule | both | S02, S04, S07 | `pnpm verify:s08` | `todo` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
@@ -46,7 +46,9 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 
 `pnpm verify` runs every phase whose **Status** is `done`, in table order, and stops at the first failure. It runs at the end of **every** phase, not only at the end.
 
-Status values: `todo` · `done` · `blocked`. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
+Status values: `todo` · `done` · `blocked` · `pending`. `pending` means the owner put the phase
+on hold: an agent never starts it, and its UI shows as "soon". S06 is `pending` (owner decision,
+2026-11-16), so S09 and S10b, which depend on it, wait too. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
 
 ---
 

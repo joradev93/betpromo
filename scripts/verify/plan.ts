@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 
 export const PLAN_PATH = fileURLToPath(new URL('../../docs/05-execution-plan.md', import.meta.url));
 
-export const STATUSES = ['todo', 'done', 'blocked'] as const;
+/** `pending`: put on hold by the owner. An agent never starts it, and `pnpm verify` skips it. */
+export const STATUSES = ['todo', 'done', 'blocked', 'pending'] as const;
 export type Status = (typeof STATUSES)[number];
 
 export interface Phase {

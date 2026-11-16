@@ -35,6 +35,12 @@ describe('parsePhaseTable', () => {
     );
   });
 
+  it('accepts pending (on hold by the owner), and verify skips it', () => {
+    const phases = parsePhaseTable(TABLE.replace('`todo`', '`pending`'));
+    expect(phases.find((p) => p.id === 'S10a')?.status).toBe('pending');
+    expect(phasesToVerify(phases).map((p) => p.id)).not.toContain('S10a');
+  });
+
   it('rejects a table with no Status column', () => {
     const noStatus = TABLE.replace(' Status |', ' Notes |');
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);

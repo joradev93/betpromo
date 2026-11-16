@@ -9,6 +9,7 @@ import {
   CommandItem,
   CommandList,
 } from '@/components/ui/command.tsx';
+import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
 import { NAV_ITEMS } from './nav.ts';
 
 /** The ⌘K command palette (design brief §6, §9): navigation only for now (plan ruling R6). */
@@ -37,13 +38,24 @@ export function CommandPalette({
               <CommandItem
                 key={item.href}
                 value={item.label}
+                disabled={item.soon}
                 onSelect={() => {
+                  if (item.soon) return;
                   onOpenChange(false);
                   router.push(item.href);
                 }}
               >
-                <Icon aria-hidden="true" />
-                {item.label}
+                {item.soon ? (
+                  <SoonBadge>
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                  </SoonBadge>
+                ) : (
+                  <>
+                    <Icon aria-hidden="true" />
+                    {item.label}
+                  </>
+                )}
               </CommandItem>
             );
           })}

@@ -1,5 +1,6 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
+import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
 import { cn } from '@/lib/cn.ts';
 import { NAV_DIVIDER_BEFORE, NAV_ITEMS, type NavItem } from './nav.ts';
 
@@ -20,6 +21,33 @@ export function Sidebar({
   const item = (nav: NavItem) => {
     const active = activeHref === nav.href || activeHref.startsWith(`${nav.href}/`);
     const Icon = nav.icon;
+    if (nav.soon) {
+      // Not available yet (design brief §7a): in place, not a link. Expanded, SoonBadge dims it and
+      // adds the badge; collapsed (56px) has no room for a badge, so only the dimmed icon stays.
+      const label = (
+        <span className="flex items-center gap-2.5">
+          <Icon className="size-3.5 shrink-0" aria-hidden="true" />
+          {collapsed ? null : <span>{nav.label}</span>}
+        </span>
+      );
+      return (
+        <span
+          key={nav.href}
+          aria-label={nav.label}
+          aria-disabled="true"
+          title={collapsed ? `${nav.label} — not available yet` : undefined}
+          className="flex h-8 items-center border-l-2 border-transparent px-3 text-sm font-medium text-secondary"
+        >
+          {collapsed ? (
+            <span inert className="cursor-not-allowed opacity-40">
+              {label}
+            </span>
+          ) : (
+            <SoonBadge>{label}</SoonBadge>
+          )}
+        </span>
+      );
+    }
     return (
       <Link
         key={nav.href}

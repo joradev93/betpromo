@@ -15,7 +15,7 @@ Read it in full before touching anything.
 4. `docs/05-execution-plan.md` — the phase table.
 5. The file in `docs/phases/` for the phase you are about to do.
 
-Then pick **the first phase** in the table whose status is not `done` and whose dependencies are **all** `done`. Do that phase. Only that phase.
+Then pick **the first phase** in the table whose status is not `done` or `pending` (on hold by the owner) and whose dependencies are **all** `done`. Do that phase. Only that phase.
 
 ---
 
