@@ -371,3 +371,43 @@ Not done yet:
 - "Learn this site" form sometimes loses the first typing after a page load.
 - e2e "Inter covers latin-ext…" (S10a) is flaky (separate task proposed).
 Done since the S07 acceptance entry: nothing else changed in code.
+
+## S08 — Server-side fetcher and schedule (stopped by the owner, note) — 2026-11-16
+Status: `todo` (note; not an acceptance entry). Stopped at the owner's request after the final
+review fixes; the remaining items below wait until S03 is finished.
+Split (owner decision 2026-11-16): S08 = fetcher, queue and schedule against a local fixture site;
+S08b = G6 and the 7 nightly runs on real sites, `pending`. S12 now depends on S08b.
+Built (`apps/worker`): per-target egress (only `direct`), per-host request pacing (3 s) on an
+injected clock, the 02:00–05:00 local night plan, a Postgres job queue with stale-claim recovery,
+resource health (working / stale / needs_browser, revocable tier overrides), the tiers (`ssr` and
+`endpoint` plain HTTP with zero browser launches; `browser` = headless Chromium, last tier, with a
+private-address guard on every request), item pages → parser input + D11 hash (unchanged pages are
+not parsed), one competitor's scan (lists re-read every run, every promotion's own page fetched,
+complete / incomplete), the night run (`runNight`, `pnpm worker:night`), migration
+`0004_worker.sql`. Merged `s07-extension` (42e5859) for the one manifest implementation.
+Plan: `docs/superpowers/plans/2026-11-16-s08-fetcher.md`. Final review (Opus): 1 critical (one
+promotion shown by two lists became two) and 3 important (GET endpoint unreadable at the browser
+tier; block pages with text accepted as item pages; browser guard checked only the first URL)
+fixed test-first.
+Tests: `pnpm verify:s08` → PASS (unit 222, integration 33); `pnpm verify` → PASS (S00 S01 S02 S04
+S05 S07 S10a). Not run against any real site.
+
+Left to do (not done yet):
+- G6 regional egress — deferred by the owner; only `direct` exists.
+- S08b: 7 consecutive unattended nightly runs on the 4 corpus sites, with the completeness metric
+  and tier-refusal rate per run; how the night is started unattended on the owner's Mac (launchd
+  or similar) is not set up.
+- `pnpm worker:night` and `liveParser` (live model) have no tests; they need S03 and S08b.
+- An item page redirected to another page (a list, the home page) is not detected: the S07
+  `Fetcher` returns no final URL.
+- Host names that resolve to private addresses (DNS) are not refused, on either tier.
+- Review minors, deferred: D11 hash ignores active verticals and parser version (a newly enabled
+  vertical does not re-parse unchanged pages); the `manifest` health row and rows of removed lists
+  stay `stale` after a fix; a job left from an earlier night runs under tonight's date; `--night`
+  far in the future spins; browser tier: missing response passes as status 0, no body size cap,
+  each POST reloads the home page, `networkidle` may never come on live-odds pages; a list
+  demotes to the browser on every kind of incomplete result (also "page limit reached"); the end
+  of a scan is not one transaction.
+- Full `pnpm verify` in this worktree needs `COMPOSE_PROJECT_NAME=betpromo` (else `db:up` starts a
+  second Postgres on 5433); S10a e2e needs port 3100 free.
+- S08 is not marked `done`.

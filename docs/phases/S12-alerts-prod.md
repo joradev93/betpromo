@@ -1,6 +1,6 @@
 # S12 — Alerts in production
 
-**Owner:** agent · **Depends on:** S05, S08, S10b · **Blocks:** S13
+**Owner:** agent · **Depends on:** S05, S08b, S10b · **Blocks:** S13
 
 The renderer and the significance policy already exist and were judged by a human in S05. This phase wires them to real scans and real delivery.
 

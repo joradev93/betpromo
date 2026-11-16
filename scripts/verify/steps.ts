@@ -258,6 +258,38 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'manifest', 'check'],
     },
   ],
+  // S08: the fetcher, queue and schedule against a local fixture site only. Real sites are S08b.
+  S08: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label: 'playwright browsers present (the browser tier)',
+      command: ['pnpm', 'check:browsers'],
+    },
+    {
+      label:
+        'unit tests (egress, pacing, night plan, health, tiers, item pages, zero browser launches, one-format guard)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/worker',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (each tier, demotion, incomplete scans, new promotion next night, queue, migrations)',
+      command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'apps/worker', 'db'],
+    },
+  ],
   S10a: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },

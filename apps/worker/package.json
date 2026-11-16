@@ -2,7 +2,7 @@
   "name": "@betpromo/worker",
   "version": "0.0.0",
   "private": true,
-  "description": "Fetcher, queue and schedule. Filled in S08.",
+  "description": "Fetcher, queue and schedule (S08).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
@@ -12,6 +12,14 @@
   },
   "dependencies": {
     "@betpromo/domain": "workspace:^",
-    "@betpromo/manifest": "workspace:^"
+    "@betpromo/identity": "workspace:^",
+    "@betpromo/manifest": "workspace:^",
+    "@betpromo/parser": "workspace:^",
+    "pg": "^8",
+    "playwright": "1.56.1",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8"
   }
 }

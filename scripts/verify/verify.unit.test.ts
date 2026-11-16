@@ -46,7 +46,7 @@ describe('parsePhaseTable', () => {
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
   });
 
-  it('parses the real execution plan with all 18 phases', () => {
+  it('parses the real execution plan with all 19 phases', () => {
     const ids = readPlan().map((p) => p.id);
     expect(ids).toEqual([
       'S00',
@@ -58,6 +58,7 @@ describe('parsePhaseTable', () => {
       'S06',
       'S07',
       'S08',
+      'S08b',
       'S09',
       'S10a',
       'S10b',
@@ -191,6 +192,22 @@ describe('runPhases', () => {
       'pnpm -s report:s04',
     ]);
     expect((PHASE_STEPS['S04'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
+  it('defines S08 acceptance: offline only, worker unit and integration against a local site', () => {
+    const steps = PHASE_STEPS['S08'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm exec vitest run --project unit apps/worker scripts/verify tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/worker db',
+    ]);
+    // Real sites are S08b; S08 never touches the live network.
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
   });
 
   it('defines S07 acceptance: static checks, build, unit, integration, e2e, live replays, then the G4 check', () => {

@@ -65,7 +65,7 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 
 ---
 
-## G6 — Network egress from an allowed country · blocks S02, S08
+## G6 — Network egress from an allowed country · blocks S02, S08b
 
 **What:** a route to the target sites from an IP the site will serve.
 
@@ -74,6 +74,12 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 **Needed:** a decision from the human — regional egress (VPS or proxy in an allowed country) for the server-side fetcher, or accept that in-country sites are extension-only. Cheap and deterministic to solve, unlike antibot fingerprinting, but it must be solved before S08 can be measured honestly.
 
 **Status 2026-11-14:** resolved for S02 (the probe ran from Armenia). Still open for S08. The probe showed that allowed countries differ per site (daznbet.fr refuses a US IP; the Armenian sites refuse non-Armenian IPs) and that the egress network itself can block (Armenian DNS blocks stake.com). Egress — IP country and DNS — must be configurable per competitor, not one route for all. See `fixtures/probe/verdicts.md`, "Network observations".
+
+**Status 2026-11-16:** skipped until the owner decides (owner decision). During development the
+owner is the only user, and fetching runs from the owner's own machine and network; no paid
+egress is planned. S08 was split: S08 builds the fetcher with a per-competitor egress setting
+(only `direct` implemented) and tests it against a local fixture server; the 7 nightly runs on
+real sites moved to S08b, which is `pending` and is the only phase G6 blocks now.
 
 ---
 
@@ -87,7 +93,11 @@ Open inside it, and explicitly not to be guessed: where poker sits among UKGC's 
 
 **Status 2026-11-14:** S03 and S04 thresholds confirmed by the owner as proposed, plus a rule that every correction to the AI-drafted ground truth needs the owner's approval (`docs/05-execution-plan.md`). S07, S08 and e2e are still open.
 
-**Status 2026-11-16:** S07 thresholds confirmed by the owner as proposed, with item-page coverage set at 100% (`docs/05-execution-plan.md`). S08 and e2e are still open.
+**Status 2026-11-16:** S07 thresholds confirmed by the owner as proposed, with item-page coverage set at 100% (`docs/05-execution-plan.md`).
+
+**Status 2026-11-16:** S08 and S08b confirmed by the owner (S08: zero browser launches for `ssr`
+and `endpoint`, a new promotion appears in the following run; S08b: 7 consecutive unattended
+nightly runs against the 4 corpus sites).
 
 ---
 

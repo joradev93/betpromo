@@ -1,7 +1,10 @@
 # S08 — Server-side fetcher and schedule
 
-**Owner:** both — the unattended nightly runs need real sites (**G6**)
-**Depends on:** S02, S04, S07 · **Blocks:** S12
+**Owner:** agent · **Depends on:** S02, S04, S07 · **Blocks:** S08b, S10d
+
+**Split on 2026-11-16 (owner decision).** This phase builds the fetcher, queue and schedule, and
+proves them against a local fixture server only. The unattended nightly runs on real sites, and
+the egress decision they need (**G6**), moved to `S08b-nightly-runs.md`, which is `pending`.
 
 The manifest says where the data is. This phase goes and gets it, on a schedule, with nobody present.
 
@@ -20,7 +23,7 @@ only from the promotion's own page (`docs/logic-taxonomy.md` rule 2.4). Owner de
 - [ ] Tier demotion: a resource that fails at its tier drops to the next and is marked. Verdicts are revocable, not set once
 - [ ] Queue and nightly schedule per competitor
 - [ ] **Requests spread over time**, never fired as one burst. A burst measures the rate limiter
-- [ ] Regional egress configuration — see G6. Two of three known targets refuse by IP country, and that is not solvable by fetching better
+- [ ] Egress configuration per competitor — see G6. Two of three known targets refuse by IP country, and that is not solvable by fetching better. Only `direct` (the machine the worker runs on) is implemented here; regional routes wait for the G6 decision in S08b
 - [ ] **Re-read the list page every run.** It is the only way a new promotion becomes visible
 - [ ] **Fetch every promotion's own page** (or its detail endpoint) every run and parse it in item mode; the list page is read in list mode for names and presence only. A promotion whose own page failed to load counts toward an incomplete scan for that resource, never as a change of logic
 - [ ] Scan classification: complete or incomplete. Only a complete scan across all active verticals may generate removals
@@ -38,19 +41,15 @@ only from the promotion's own page (`docs/logic-taxonomy.md` rule 2.4). Owner de
 - **unit:** request spacing — assert on the scheduler, not on wall-clock timing
 - **unit:** `ssr` and `endpoint` resources are fetched with **no browser launched**. Assert the Playwright client is never constructed
 
-## Human tasks · gate G6
-- [ ] Decide and provision egress from an allowed country, or record the decision that geo-gated sites are extension-only
-- [ ] Run 7 consecutive unattended nightly runs against the 3 real targets. Record the completeness metric per run and the tier-refusal rate
-
 ## Acceptance
 ```
 pnpm verify:s08
 ```
 
-## Thresholds — gate G7
-- **7 consecutive** unattended nightly runs
+## Thresholds — gate G7 (confirmed 2026-11-16)
 - `ssr` and `endpoint` resources fetched with **zero** browser launches
 - a new promotion on the list page appears in the following run
 
 ## Stop if
-- G6 is unresolved. Without egress the nightly runs cannot be measured honestly, and a run that fails on geography tells you nothing about the fetcher
+- A test would need a real site. Every test here runs against the local fixture server; real
+  sites are S08b
