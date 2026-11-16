@@ -7,11 +7,8 @@
  *   reconnaissance replaces the manifest.
  * - `stale`: it could not be read at any tier. The operator is asked to run reconnaissance again.
  */
+import type { Tier } from '@betpromo/manifest';
 import type { ClientBase } from 'pg';
-
-// TODO(S07 merge): import Tier from @betpromo/manifest. The manifest format has exactly one
-// implementation (S07); this local copy exists only until that branch is merged.
-type Tier = 'ssr' | 'endpoint' | 'browser';
 
 export type HealthState = 'working' | 'stale' | 'needs_browser';
 

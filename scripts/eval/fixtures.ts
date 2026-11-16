@@ -24,8 +24,11 @@ import { z } from 'zod';
 
 export const FIXTURES_ROOT = fileURLToPath(new URL('../../fixtures', import.meta.url));
 
-/** Directories under fixtures/ that are not fixtures (alerts/: the S05 rendered emails). */
-const NOT_FIXTURES = new Set(['probe', 'parser-runs', 'alerts']);
+/**
+ * Directories under fixtures/ that are not fixtures (alerts/: the S05 rendered emails; recon/: the
+ * S07 G4 records).
+ */
+const NOT_FIXTURES = new Set(['probe', 'parser-runs', 'alerts', 'recon']);
 
 const FIXTURE_ID = /^[a-z0-9.-]+\.[a-z]{2,}-\d{4}-\d{2}-\d{2}(?:-\d+)?$/;
 

@@ -301,3 +301,59 @@ Changed (owner: "fix all six"):
 - M8: the "no invented number" test checks each recommendation against its own change, with exact number tokens (mutation-checked).
 - M9: `@betpromo/identity/test-support` is a package export; the alert tests no longer import identity's src by path.
 Tests: suite totals unit 961, corpus 143.
+
+## S07 — Extension: reconnaissance and manifest (start, note) — 2026-11-16
+Status: started (note; not an acceptance entry)
+Decision: S07 depends on S02 (`done`) and S03, and S03 is still `blocked`. The owner decided on
+2026-11-16 to start S07 anyway, as with S04.
+Thresholds: the S07 G7 thresholds were ratified by the owner on 2026-11-16 as proposed, with
+item-page coverage at 100% (`docs/05-execution-plan.md`).
+Basis: reconnaissance, the manifest, item-URL rules and promotion counts are code and need no
+model call. The one test that involves the parser (logic read from item pages only) uses
+recorded parser output, as S04 did. The parser, its rules, every `expected.json` and every
+recording belong to S03 and are not changed by S07.
+Scope note: the corpus now covers 4 live sites (vbet.am, totogaming.am, adjarabet.am,
+daznbet.fr); the phase file was updated from "3 probe sites" and from the old 124/22 counts.
+
+## S07 — Extension: reconnaissance and manifest (G4 in progress, note) — 2026-11-16
+Status: in progress (note; not an acceptance entry). Committed at the owner's request.
+Built: `packages/manifest` (the one format: schema v1 with `scope` (D15), data-only item rules and
+templates, pagination, replay with injected fetchers incl. a browser tier, Postgres store),
+`apps/extension` (MV3; pure reconnaissance analysis in `src/recon`, chrome.debugger recording,
+content script, esbuild build + zip), `apps/web` (`/extension` with detection and a G4 "Learn this
+site" form; `POST /api/extension/manifest` intake), `apps/worker` (safe server-side fetch),
+`scripts/manifest` (export / replay / capture-items / check), migration `0003_site_manifests.sql`.
+Plan: `docs/superpowers/plans/2026-11-16-s07-extension.md` (D1–D15). Final review (Opus): 5 critical
+and 9 important findings fixed test-first; I4 decided by the owner as D15.
+G4 so far (reconnaissance driven by the agent in the owner's Chrome at the owner's request; replays
+from the owner's Mac): manifests and 5 replays recorded in `fixtures/recon/` — vbet.am 29×5
+(endpoint), totogaming.am 22×5 (endpoint, Page/HasNext), adjarabet.am 4×5 (endpoint), daznbet.fr
+7×5 (browser tier). Each failed run exposed a real bug, fixed test-first (state class read as a
+menu, settings file read as the feed, hover-only card links, CategoryId read as paging, a dialog
+over the home page, the feed refusing the extension's Origin header).
+Open: owner's same-day lists not yet written (`*.human.json`; totogaming 12 or 17 to decide), so
+`pnpm manifest check` fails as designed; adjarabet item terms live in an iframe (item tier
+judged from the outer page) — to fix before S08; tab clicks on totogaming leave the page (category
+buttons are links), start-page fallback used.
+Tests: unit 998, integration 20, corpus 132, e2e 17; `pnpm verify` PASS (S00 S01 S02 S04 S10a).
+Known: e2e "Inter covers latin-ext…" (S10a) is flaky (font-load timing). Branch base 4a7588a;
+main is at 061924f — merge needed (PROGRESS.md, 05-execution-plan.md, HUMAN-GATES.md, package.json,
+lockfile, eslint config, verify steps, eval fixtures.ts).
+
+## S07 — Extension: reconnaissance and manifest — 2026-11-16
+Status: done (S03 is still `blocked`; S07 started on the owner's decision, see the start note)
+Acceptance: `pnpm verify:s07` → PASS — G7 on every live site: vbet.am 28/28 (replays 29×5),
+totogaming.am 17/17 (22×5), adjarabet.am 4/4 (4×5), daznbet.fr 5/5 (7×5); completeness 100%,
+item-page coverage 100% (0 unexplained), one manifest implementation (guard).
+G4: reconnaissance driven by the agent in the owner's Chrome at the owner's request; replays from
+the owner's Mac; same-day lists confirmed by the owner (totogaming = "All" plus every category, 17,
+owner decision). Records in `fixtures/recon/`; report `reports/s07-acquisition.md`.
+G4 fixes after the first commit (65b9b4f): adjarabet item terms are read from the frame page
+`promos.www.adjarabet.am/{route|last_segment}/` (= S02); a stale pre-G4 test updated (ruling).
+Extras in feeds (listed, not counted): vbet 1, totogaming 5 (mostly sport.totogaming.am), daznbet 2
+(BonusBet, BetEdit).
+Known limits: totogaming category buttons are links to other pages, so tabs are "unreadable" and
+the start page is read (items keep their vertical from `Categories`); no auth on the intake until
+S10d; dev extension key until G8; the "Learn this site" form sometimes loses the first typing after
+a page load; e2e "Inter covers latin-ext…" (S10a) is flaky.
+Open for the owner: item pages reached at G4 → corpus with ground truth (D14, does not gate S07).

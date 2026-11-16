@@ -15,16 +15,31 @@ export default defineConfig({
   fullyParallel: true,
   reporter: 'list',
   // The web app, built and served as in production (apps/web). Next telemetry is off.
-  webServer: {
-    command: 'pnpm --filter @betpromo/web build && pnpm --filter @betpromo/web start',
-    url: 'http://localhost:3100/primitives',
-    reuseExistingServer: false,
-    timeout: 240_000,
-  },
+  webServer: [
+    {
+      command: 'pnpm --filter @betpromo/web build && pnpm --filter @betpromo/web start',
+      url: 'http://localhost:3100/primitives',
+      reuseExistingServer: false,
+      timeout: 240_000,
+      // S07: the extension e2e posts manifests for the local site at 127.0.0.1 (review I7).
+      env: { BETPROMO_ALLOW_LOCAL_SITES: '1' },
+    },
+    {
+      // S07: a local site for the extension (structure only, no real competitor content).
+      command: 'pnpm exec tsx e2e/extension/site-server.ts',
+      url: 'http://127.0.0.1:4100/promotions.html',
+      reuseExistingServer: false,
+      timeout: 30_000,
+    },
+  ],
   use: {
     baseURL: 'http://localhost:3100',
     viewport: { width: 1280, height: 800 },
     colorScheme: 'dark',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', testIgnore: /extension\//, use: { ...devices['Desktop Chrome'] } },
+    // S07: Chromium with the unpacked extension (apps/extension/dist; run `pnpm extension:build`).
+    { name: 'extension', testMatch: /extension\/.*\.spec\.ts/ },
+  ],
 });

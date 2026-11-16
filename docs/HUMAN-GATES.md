@@ -93,6 +93,8 @@ real sites moved to S08b, which is `pending` and is the only phase G6 blocks now
 
 **Status 2026-11-14:** S03 and S04 thresholds confirmed by the owner as proposed, plus a rule that every correction to the AI-drafted ground truth needs the owner's approval (`docs/05-execution-plan.md`). S07, S08 and e2e are still open.
 
+**Status 2026-11-16:** S07 thresholds confirmed by the owner as proposed, with item-page coverage set at 100% (`docs/05-execution-plan.md`).
+
 **Status 2026-11-16:** S08 and S08b confirmed by the owner (S08: zero browser launches for `ssr`
 and `endpoint`, a new promotion appears in the following run; S08b: 7 consecutive unattended
 nightly runs against the 4 corpus sites).

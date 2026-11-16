@@ -32,7 +32,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
-| `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `todo` |
+| `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
 | `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `todo` |
 | `S08b` | Nightly runs on real sites | both | S08 | `pnpm verify:s08b` | `pending` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
@@ -72,14 +72,17 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | S04 | diffs on an unchanged page = 0 | ☑ 2026-11-14 |
 | S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
 | S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |
-| S07 | acquisition completeness ≥ 95% vs human count | ☐ |
+| S07 | acquisition completeness ≥ 95% vs human count, on each of the 4 live sites | ☑ 2026-11-16 |
+| S07 | a recorded manifest re-reads a site to the same promotion count 5 times in a row | ☑ 2026-11-16 |
+| S07 | item-page coverage = 100%: every listed promotion that has its own page has that page in the manifest; a promotion with no own page is recorded as such, never skipped | ☑ 2026-11-16 |
+| S07 | exactly one implementation of the manifest format | ☑ 2026-11-16 |
 | S08 | `ssr` and `endpoint` resources fetched with zero browser launches | ☑ 2026-11-16 |
 | S08 | a new promotion on the list page appears in the following run | ☑ 2026-11-16 |
 | S08b | 7 consecutive unattended nightly runs against the 4 corpus sites (adjarabet.am, totogaming.am, vbet.am, daznbet.fr) | ☑ 2026-11-16 |
 | all | e2e covers 4 states × 19 screens | ☐ |
 
-S03 and S04 confirmed by the project owner on 2026-11-14, S08 and S08b on 2026-11-16. S07 and
-the e2e row are still a proposal.
+S03 and S04 confirmed by the project owner on 2026-11-14; S07, S08 and S08b on 2026-11-16. The
+e2e row is still a proposal.
 
 **Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a
 field the parser fills that `expected.json` lacks may be a drafting miss, not an invention. Such a

@@ -9,5 +9,14 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^",
+    "node-html-parser": "^7",
+    "pg": "^8",
+    "zod": "^4"
+  },
+  "devDependencies": {
+    "@types/pg": "^8"
   }
 }

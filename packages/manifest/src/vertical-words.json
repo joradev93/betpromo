@@ -1,0 +1,24 @@
+{
+  "live_casino": [
+    "live casino",
+    "live կազինո",
+    "живое казино",
+    "лайв казино",
+    "casino live",
+    "casino en direct"
+  ],
+  "casino": ["casino", "կազինո", "казино", "slots"],
+  "sports": ["sport", "sports", "սպորտ", "спорт", "paris sportifs", "betting"],
+  "poker": ["poker", "պոկեր", "покер"],
+  "bingo": ["bingo", "բինգո", "бинго"],
+  "virtuals": [
+    "virtual sport",
+    "virtual sports",
+    "վիրտուալ սպորտ",
+    "виртуальный спорт",
+    "sport virtuel",
+    "virtual",
+    "virtuals",
+    "վիրտուալ"
+  ]
+}

@@ -11,6 +11,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
+    "@betpromo/domain": "workspace:^",
+    "@betpromo/manifest": "workspace:^",
     "pg": "^8",
     "zod": "^4"
   },
