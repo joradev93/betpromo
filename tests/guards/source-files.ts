@@ -13,6 +13,8 @@ const SKIP_DIRS = new Set([
   'coverage',
   'test-results',
   'playwright-report',
+  // Agent worktrees (full copies of this repo) and local tool settings, not this checkout's source.
+  '.claude',
   // Prose and frozen data, not source code.
   'docs',
   'fixtures',

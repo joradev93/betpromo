@@ -9,7 +9,8 @@ import { defineConfig } from 'vitest/config';
  *   *.corpus.test.ts       frozen fixtures, offline
  * End-to-end tests are Playwright, see playwright.config.ts.
  */
-const exclude = ['**/node_modules/**', '**/dist/**', '**/.next/**', 'e2e/**'];
+// `.claude/` holds agent worktrees: full copies of this repo whose tests are not this checkout's.
+const exclude = ['**/node_modules/**', '**/dist/**', '**/.next/**', 'e2e/**', '.claude/**'];
 
 export default defineConfig({
   // React components are unit-tested with renderToStaticMarkup (apps/web, S10a).

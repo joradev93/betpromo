@@ -33,6 +33,8 @@ export default tseslint.config(
       'docs/**',
       'fixtures/**',
       '.idea/**',
+      // Agent worktrees (full copies of this repo) and local tool settings, not this checkout's source.
+      '.claude/**',
       'apps/web/next-env.d.ts',
     ],
   },
