@@ -538,3 +538,104 @@ offline tests, S03b gets `parse:corpus` (live only) and `eval:gate`; `pnpm verif
 Updated: execution plan (table, split note, thresholds now labelled S03b), `HUMAN-GATES.md` G7,
 `S08b-nightly-runs.md`, `CLAUDE.md` verify table.
 Open questions: E58 (`olybet.eu-2026-11-27-3`, c1 `eligible_games`) — belongs to S03b.
+
+## S08 — Server-side fetcher and schedule (non-scheduler fixes, note) — 2026-11-27
+Status: `todo` (note; not an acceptance entry). Seven items of the 2026-11-16 "Left to do" list
+fixed, test-first, plus three findings of the final review. Scheduler items left on purpose (owner).
+Plan: `docs/superpowers/plans/2026-11-27-s08-remaining-fixes.md`. Nothing committed.
+Built:
+- Redirected item pages: the `Fetcher` result carries the final `url` (optional; S07 callers
+  unchanged). An item page that lands on the site root, a list page or a parent path of itself
+  (`/promotions/x` → `/promotions`) is a failed load; other redirects (https, `www.`, slash,
+  language prefix, renamed slug) load normally. Checked after the fetch, so it never demotes.
+- DNS: a host name is looked up on every hop (plain HTTP) and on every browser request; a private,
+  IPv4-mapped/compatible/NAT64 or unresolvable answer is refused. IPv6 literals are read by their
+  groups (`[::ffff:a00:1]` is 10.0.0.1). The browser also checks every redirect hop and the final
+  URL after a load, before the body is read.
+- Browser tier: `load` plus at most 5 s for `networkidle` (live-odds pages no longer time out);
+  no response is a failure; body cap; one origin page per session for endpoint calls.
+- A list stopped by its own rule (`cause: 'rule'`: page limit, paging rule) is not retried in the
+  browser.
+- D11 key of an item page = text hash + active verticals + parser version (hash of the
+  `packages/parser` and `packages/domain` sources, tests excluded). Every stored item page is
+  parsed once more after this change.
+- Health rows the valid manifest no longer has (`manifest`, removed lists) are deleted; rows of
+  lists in inactive verticals stay.
+- The end of a scan (state, health, scan record, job end) is one transaction (`writeState` split
+  out of `saveState` in `@betpromo/identity`).
+Tests: `pnpm verify:s08` → PASS (unit 260, integration 48); `pnpm verify` → PASS (S00 S01 S02 S04
+S05 S07 S10a).
+Left to do (not done yet):
+- Scheduler: a job left from an earlier night runs under tonight's date; `--night` far in the
+  future spins; the unattended night start (S08b).
+- `pnpm worker:night` and `liveParser` tests (need S03 and S08b); G6 regional egress (S08b).
+- The browser tier still sends the first request of a redirect chain to any host (only the
+  content is refused); DNS rebinding between check and connect. Both need an egress-level guard.
+- Review minors, deferred: a failed DNS lookup is cached for the browser session; the allowLocal
+  override reads a reason string; no timeout on the DNS lookup in the route handler;
+  `live-parser.ts` is not in the parser version; reused origin page not checked for crash or
+  origin change; an HTML item redirected to an SPA shell demotes before it is refused; a few test
+  gaps (same-page language-prefix redirect, abort of an unresolvable subresource, first-URL
+  NXDOMAIN in the browser); a throwing ROLLBACK hides the first error.
+- S08 is not marked `done`.
+
+## S08 — Server-side fetcher and schedule — 2026-11-27
+Status: done
+Acceptance: `pnpm verify:s08` → PASS (unit 269, integration 52; G7: zero browser launches for
+`ssr`/`endpoint`, a new promotion appears in the following run)
+Regression: `pnpm verify` → PASS (S00 S01 S02 S04 S05 S07 S08 S10a)
+Split (owner decision 2026-11-27): the scheduler work left after S08 is a new phase, `S08a — Night
+scheduler` (`docs/phases/S08a-scheduler.md`, `todo`): a job from an earlier night, the `--night`
+check, the unattended night start (printed; the owner installs it in S08b). S08b now depends on
+S08 and S08a. The `pnpm worker:night` and `liveParser` tests moved to S08b (they need S03).
+Built since the note above, all review minors of that note, test-first:
+- DNS: `privateResolution` returns `{ kind: 'private' | 'unresolved', message }`; a lookup has a
+  3 s limit (`DNS_TIMEOUT_MS`); the browser's `hostGuard` keeps answers for the session but not
+  failed lookups.
+- A redirect away from the promotion ends the tier cascade (`fetchAt` `stop`): no browser is
+  started for it.
+- The origin page of endpoint calls is loaded again when it crashed, closed or went to another
+  origin.
+- The parser version also covers `apps/worker/src/live-parser.ts` (`PARSER_SOURCES`); paths are
+  sorted in one form on every OS.
+- `inTransaction` (`@betpromo/identity`): a failing ROLLBACK no longer hides the first error; used
+  by `saveState` and the end of a scan.
+- Tests for the gaps: same-page language-prefix redirect, a request to a host that does not
+  resolve never leaves the browser, a first URL that does not resolve is refused.
+Notes: the browser tier still sends the first request of a redirect chain to any host (only the
+content is refused), and DNS rebinding between check and connect is not stopped; both need an
+egress-level guard (S08b, with G6). Nothing committed: the owner reviews the working tree.
+Open questions: none
+
+## S08 — egress proxy for the browser tier (note) — 2026-11-27
+Status: `done` (unchanged; a note on work after the acceptance entry above). Nothing committed.
+Why: Playwright's request routing sees only the first URL of a redirect chain, so the browser
+tier sent redirect hops to any host and refused only the answer.
+Built (`apps/worker/src/egress-proxy.ts`): a local HTTP proxy per browser session; Chromium sends
+every TCP connection through it (`<-loopback>`, so loopback too). For each plain request and each
+CONNECT the proxy checks the host (`checkedAddresses`: literal, or DNS with a 3 s limit; private or
+unresolvable is refused) and connects only to a checked address, never to the name — so a
+redirect to a private address is refused before it is sent, and DNS rebinding cannot reach a
+private address on this tier. A checked answer is reused for 30 s (one lookup per host, at most
+one at a time); a refusal is not kept. IPv4 addresses are tried first, all within one 20 s
+deadline. Hop-by-hop headers are dropped, other header names are forwarded as written; an
+upstream reset reaches Chromium as a network error. Both sides of a tunnel close together.
+Chromium also runs with `--force-webrtc-ip-handling-policy=disable_non_proxied_udp` (WebRTC sent
+STUN packets straight to a private address) and `--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE
+127.0.0.1` (Chromium resolves nothing itself; a path around the proxy fails). A `refused:` error is
+reported only for a host of the call's own navigation or fetch chain, never for a third-party
+resource or another page's poller. The route-handler DNS cache (`hostGuard`) is removed.
+Review: two fresh reviews (Opus). Second review: 0 critical, 4 important, 4 minor — all fixed
+test-first; it confirmed by experiment no bypass through 7 loopback forms, WebSocket or Chromium DNS.
+Tests: `pnpm verify` → PASS (S00 S01 S02 S04 S05 S07 S08 S10a; S08 unit 265, integration 76).
+Left to do:
+- Plain HTTP tier (`nodeFetcher`): DNS rebinding between its per-hop check and Node's own connect
+  is still open (owner to decide; the same checked-address connect can be used there).
+- The egress proxy is also the place to chain a regional route later (G6, S08b).
+
+## S08 — plain HTTP DNS rebinding (owner decision, note) — 2026-11-27
+Owner: "Leave it for now". The plain HTTP tier (`nodeFetcher`) keeps its per-hop DNS check, and
+Node still looks the name up again when it connects, so DNS rebinding stays open on that tier.
+Accepted while the worker runs on the owner's own machine against the known corpus sites. Fix when
+needed: connect to an address from `checkedAddresses`, as the egress proxy does. Revisit before
+the worker runs anywhere else (S08b or later).

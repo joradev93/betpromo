@@ -48,6 +48,8 @@ export interface TestSite {
   manifest(over?: { learned_at?: string; listTier?: string }): Record<string, unknown>;
   setPromos(promos: readonly SitePromo[]): void;
   failItem(slug: string, failing?: boolean): void;
+  /** The promotion's own page answers with a redirect to `to` (a path); undefined stops it. */
+  redirectItem(slug: string, to: string | undefined): void;
   failList(vertical: SitePromo['vertical'], failing?: boolean): void;
   /** Only browsers (user-agent with "Mozilla") get the sports list. */
   browserOnlySportsList(on?: boolean): void;
@@ -127,6 +129,7 @@ export const pageHtml = (p: SitePromo): string =>
 export async function startTestSite(initial: readonly SitePromo[]): Promise<TestSite> {
   let promos = [...initial];
   const failingItems = new Set<string>();
+  const redirects = new Map<string, string>();
   const failingLists = new Set<string>();
   let browserOnly = false;
   const parsed: string[] = [];
@@ -145,10 +148,19 @@ export async function startTestSite(initial: readonly SitePromo[]): Promise<Test
         return { type: 'application/json', body: listBody(promos, vertical) };
       }
     }
+    const page = /^\/promotions\/(sports|casino)$/.exec(req.path);
+    if (page !== null) {
+      return {
+        type: 'text/html',
+        body: `<html><body><h1>${page[1] ?? ''} promotions</h1></body></html>`,
+      };
+    }
     const m = /^\/promo\/([a-z0-9-]+)$/.exec(req.path);
     const p = m === null ? undefined : promos.find((x) => x.slug === m[1]);
     if (p === undefined) return undefined;
     if (failingItems.has(p.slug)) return { status: 500, type: 'text/plain', body: 'error' };
+    const to = redirects.get(p.slug);
+    if (to !== undefined) return { status: 302, location: to, type: 'text/plain', body: '' };
     return { type: 'text/html', body: pageHtml(p) };
   });
 
@@ -164,6 +176,10 @@ export async function startTestSite(initial: readonly SitePromo[]): Promise<Test
     failItem: (slug, failing = true) => {
       if (failing) failingItems.add(slug);
       else failingItems.delete(slug);
+    },
+    redirectItem: (slug, to) => {
+      if (to === undefined) redirects.delete(slug);
+      else redirects.set(slug, to);
     },
     failList: (vertical, failing = true) => {
       if (failing) failingLists.add(vertical);

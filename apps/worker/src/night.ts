@@ -1,19 +1,20 @@
 /**
  * One night of the worker (S08): queue every enabled target in its slot of the night window,
  * then scan each when its slot comes, one after another. Each scan goes to the S04 identity
- * engine; the new state, the resource health and a record of the run are stored. One target's
- * failure (no manifest, a crash) fails its job only; the night goes on.
+ * engine; the new state, the resource health, a record of the run and the job's end are stored in
+ * one transaction, so a failed write keeps nothing of that scan. One target's failure (no
+ * manifest, a crash) fails its job only; the night goes on.
  *
  * The alert built from the diffs is S12. Unattended nightly runs on real sites are S08b.
  */
 import type { DiffItem } from '@betpromo/identity';
-import { applyScan, loadState, saveState } from '@betpromo/identity';
+import { applyScan, inTransaction, loadState, writeState } from '@betpromo/identity';
 import type { Parser } from '@betpromo/parser';
 import type { ClientBase } from 'pg';
 import type { BrowserLauncher } from './browser-fetcher.ts';
 import { fetcherFor } from './egress.ts';
 import type { FetcherOptions } from './fetch-resource.ts';
-import { loadHealth, saveHealth } from './health.ts';
+import { deleteHealth, loadHealth, saveHealth } from './health.ts';
 import type { Clock } from './pacer.ts';
 import { Pacer } from './pacer.ts';
 import { claimDue, enqueueNight, finishJob, recoverStale } from './queue.ts';
@@ -32,6 +33,8 @@ export interface NightDeps {
   readonly newId: () => string;
   /** The worker machine's offset from UTC; the night window is local time. */
   readonly tzOffsetMinutes: number;
+  /** Part of the D11 key (parser-version.ts). */
+  readonly parserVersion: string;
 }
 
 export type NightRun =
@@ -72,9 +75,8 @@ export async function runNight(
     const target = targets.get(job.competitor_id);
     try {
       if (target === undefined) throw new Error(`no enabled scan target ${job.competitor_id}`);
-      const run = await scanTarget(client, deps, target, night);
+      const run = await scanTarget(client, deps, target, night, job.id);
       runs.push(run);
-      await finishJob(client, job.id, { ok: true });
     } catch (e) {
       const error = e instanceof Error ? e.message : String(e);
       runs.push({ competitor_id: job.competitor_id, outcome: 'failed', error, diffs: [] });
@@ -99,6 +101,7 @@ async function scanTarget(
   deps: NightDeps,
   target: ScanTarget,
   night: string,
+  jobId: number,
 ): Promise<NightRun> {
   // Read raw: a manifest that no longer validates is scanned as broken (resources go stale),
   // not skipped.
@@ -121,25 +124,30 @@ async function scanTarget(
       fetchers,
       parser: deps.parserFor(target),
       clock: deps.clock,
+      parserVersion: deps.parserVersion,
     });
   } finally {
     await fetchers.close();
   }
   const result = applyScan(state, out.scan, deps.newId);
-  await saveState(client, result.state);
-  await saveHealth(client, out.health);
-  await client.query(
-    `INSERT INTO scan_runs (competitor_id, night, started_at, finished_at, complete, report)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [
-      target.competitor_id,
-      night,
-      started,
-      iso(deps.clock.now()),
-      out.report.complete,
-      JSON.stringify({ ...out.report, diffs: result.diffs.length }),
-    ],
-  );
+  await inTransaction(client, async () => {
+    await writeState(client, result.state);
+    await saveHealth(client, out.health);
+    await deleteHealth(client, target.domain, out.removed_health);
+    await client.query(
+      `INSERT INTO scan_runs (competitor_id, night, started_at, finished_at, complete, report)
+       VALUES ($1, $2, $3, $4, $5, $6)`,
+      [
+        target.competitor_id,
+        night,
+        started,
+        iso(deps.clock.now()),
+        out.report.complete,
+        JSON.stringify({ ...out.report, diffs: result.diffs.length }),
+      ],
+    );
+    await finishJob(client, jobId, { ok: true });
+  });
   return {
     competitor_id: target.competitor_id,
     outcome: out.report.complete ? 'complete' : 'incomplete',

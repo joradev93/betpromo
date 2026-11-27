@@ -63,25 +63,45 @@ export class TierFetchers {
 }
 
 export type TierResult =
-  | { readonly ok: true; readonly tier: Tier; readonly demoted: boolean; readonly body: string }
+  | {
+      readonly ok: true;
+      readonly tier: Tier;
+      readonly demoted: boolean;
+      readonly body: string;
+      /** The final URL after redirects, when the fetcher tells it. */
+      readonly url?: string;
+    }
   | { readonly ok: false; readonly errors: readonly string[] };
 
 /**
  * Fetches `req` at `tier`, demoting on failure. `accept` returns why a loaded response is still
- * unusable (a block page, an empty body), or undefined.
+ * unusable (a block page, an empty body), or undefined. `stop` returns why a response fails at
+ * every tier (an item page sent to the home page: a browser lands there too); it is checked
+ * first, and the cascade ends without a demotion.
  */
 export async function fetchAt(
   fetchers: TierFetchers,
   tier: Tier,
   req: RequestSpec,
   accept: (res: { readonly status: number; readonly body: string }) => string | undefined,
+  stop?: (res: { readonly status: number; readonly url?: string }) => string | undefined,
 ): Promise<TierResult> {
   const errors: string[] = [];
   for (let t: Tier | undefined = tier, demoted = false; t !== undefined; t = DEMOTION[t]) {
     try {
       const res = await fetchers.at(t)(req);
+      const final = stop?.(res);
+      if (final !== undefined) return { ok: false, errors: [...errors, `${t}: ${final}`] };
       const reason = res.status >= 400 ? `HTTP ${String(res.status)}` : accept(res);
-      if (reason === undefined) return { ok: true, tier: t, demoted, body: res.body };
+      if (reason === undefined) {
+        return {
+          ok: true,
+          tier: t,
+          demoted,
+          body: res.body,
+          ...(res.url === undefined ? {} : { url: res.url }),
+        };
+      }
       errors.push(`${t}: ${reason}`);
     } catch (e) {
       errors.push(`${t}: ${e instanceof Error ? e.message : String(e)}`);

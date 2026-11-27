@@ -113,4 +113,23 @@ describe('server-side replay of a manifest (no browser)', () => {
     expect(result).toMatchObject({ complete: false, reason: 'HTTP 451' });
     expect('count' in result).toBe(false);
   });
+
+  it('returns the final URL after redirects, and the request URL without one', async () => {
+    const site = await startFixtureServer((req) =>
+      req.path === '/a'
+        ? { status: 302, location: '/b', type: 'text/plain', body: '' }
+        : req.path === '/b'
+          ? { type: 'text/html', body: '<p>b</p>' }
+          : undefined,
+    );
+    closers.push(site.close);
+    const fetch = nodeFetcher({ allowLocal: true });
+    expect(await fetch({ method: 'GET', url: `${site.origin}/a` })).toMatchObject({
+      status: 200,
+      url: `${site.origin}/b`,
+    });
+    expect(await fetch({ method: 'GET', url: `${site.origin}/b` })).toMatchObject({
+      url: `${site.origin}/b`,
+    });
+  });
 });

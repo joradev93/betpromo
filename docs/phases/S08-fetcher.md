@@ -1,6 +1,10 @@
 # S08 — Server-side fetcher and schedule
 
-**Owner:** agent · **Depends on:** S02, S04, S07 · **Blocks:** S08b, S10d
+**Owner:** agent · **Depends on:** S02, S04, S07 · **Blocks:** S08a, S08b, S10d
+
+**Split again on 2026-11-27 (owner decision).** The scheduler work left after this phase (a job
+from an earlier night, the `--night` check, the unattended night start) is `S08a-scheduler.md`.
+This phase keeps the night plan, the queue and the night run it built.
 
 **Split on 2026-11-16 (owner decision).** This phase builds the fetcher, queue and schedule, and
 proves them against a local fixture server only. The unattended nightly runs on real sites, and

@@ -1,7 +1,7 @@
 import type pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { ResourceHealth } from './health.ts';
-import { loadHealth, saveHealth } from './health.ts';
+import { deleteHealth, loadHealth, saveHealth } from './health.ts';
 import { freshDatabase } from './test/db.ts';
 
 let db: { client: pg.Client; drop(): Promise<void> };
@@ -54,5 +54,15 @@ describe('resource health store', () => {
       consecutive_failures: 0,
     });
     expect(rows).toHaveLength(2);
+  });
+
+  it('deletes only the named rows of one domain', async () => {
+    const other: ResourceHealth = { ...list, domain: 'y.test' };
+    await saveHealth(db.client, [list, items, other]);
+    await deleteHealth(db.client, 'x.test', ['item:all', 'list:gone']);
+    expect((await loadHealth(db.client, 'x.test')).map((h) => h.resource_id)).toEqual(['list:all']);
+    expect((await loadHealth(db.client, 'y.test')).map((h) => h.resource_id)).toEqual(['list:all']);
+    await deleteHealth(db.client, 'x.test', []);
+    expect(await loadHealth(db.client, 'x.test')).toHaveLength(1);
   });
 });

@@ -45,7 +45,7 @@ async function scanOnce(
   s: TestSite,
   state: CompetitorState,
   health: readonly ResourceHealth[] = [],
-  opts: { manifest?: unknown; target?: ScanTarget } = {},
+  opts: { manifest?: unknown; target?: ScanTarget; parserVersion?: string } = {},
 ): Promise<{
   scan: Scan;
   result: ScanResult;
@@ -68,6 +68,7 @@ async function scanOnce(
       fetchers,
       parser: s.parser,
       clock,
+      parserVersion: opts.parserVersion ?? 'test-1',
     },
   );
   return { ...out, result: applyScan(state, out.scan, newId) };
@@ -117,6 +118,36 @@ describe('one competitor scan', () => {
     const record = second.result.state.promotions.find((p) => p.name === 'Friday Boost');
     expect(record?.promotion).toEqual(BOOST.promotion);
     expect(second.health.find((h) => h.resource_id === 'item:sports')?.state).toBe('stale');
+  });
+
+  it('an item page redirected to a list failed to load: not parsed, the scan is incomplete', async () => {
+    const s = await site([BOOST, CASH]);
+    const first = await scanOnce(s, emptyState('c1'));
+    expect(first.scan.complete).toBe(true);
+    s.parsed.length = 0;
+    s.redirectItem('cash', '/promotions/casino');
+    const second = await scanOnce(s, first.result.state, first.health);
+    expect(second.scan.complete).toBe(false);
+    expect(
+      second.report.reasons.some((r) => r.includes('/promo/cash') && r.includes('redirected to')),
+    ).toBe(true);
+    expect(s.parsed).not.toContain(`${s.origin}/promo/cash`);
+    expect(second.scan.pages.some((p) => p.url === `${s.origin}/promo/cash`)).toBe(false);
+    expect(removals(second.result)).toBe(0);
+    expect(second.report.browser_launches).toBe(0);
+  });
+
+  it('an item page redirected to a page that fails is refused without a browser (final review 10)', async () => {
+    const s = await site([BOOST, CASH]);
+    const first = await scanOnce(s, emptyState('c1'));
+    // `/promo` is a parent path of `/promo/cash`, and it is not served (404).
+    s.redirectItem('cash', '/promo');
+    const second = await scanOnce(s, first.result.state, first.health);
+    expect(second.scan.complete).toBe(false);
+    expect(
+      second.report.reasons.some((r) => r.includes('/promo/cash') && r.includes('redirected to')),
+    ).toBe(true);
+    expect(second.report.browser_launches).toBe(0);
   });
 
   it('one failed list does not fail the scan, and an incomplete scan removes nothing', async () => {
@@ -191,6 +222,33 @@ describe('one competitor scan', () => {
     expect(second.result.diffs).toEqual([]);
   });
 
+  it('an unchanged page is parsed again when a vertical is switched on', async () => {
+    const s = await site([BOOST]);
+    const first = await scanOnce(s, emptyState('c1'), [], { target: target(['sports']) });
+    expect(first.report.ai_calls).toBe(1);
+    const same = await scanOnce(s, first.result.state, first.health, {
+      target: target(['sports']),
+    });
+    expect(same.report.ai_calls).toBe(0);
+    const wider = await scanOnce(s, same.result.state, same.health, {
+      target: target(['sports', 'live_casino']),
+    });
+    expect(wider.report.ai_calls).toBe(1);
+    expect(wider.report.ai_skipped).toBe(0);
+  });
+
+  it('an unchanged page is parsed again when the parser changed', async () => {
+    const s = await site([BOOST]);
+    const opts = { target: target(['sports']) };
+    const first = await scanOnce(s, emptyState('c1'), [], opts);
+    const next = await scanOnce(s, first.result.state, first.health, {
+      ...opts,
+      parserVersion: 'test-2',
+    });
+    expect(next.report.ai_calls).toBe(1);
+    expect(next.report.ai_skipped).toBe(0);
+  });
+
   it('a list endpoint that starts refusing plain HTTP is read by the browser and marked', async () => {
     const s = await site([BOOST]);
     s.browserOnlySportsList();
@@ -207,5 +265,29 @@ describe('one competitor scan', () => {
       demoted: true,
     });
     expect(report.browser_launches).toBe(1);
+  });
+
+  it('a list stopped by its own page limit is not retried in a browser', async () => {
+    const s = await site([BOOST]);
+    const manifest = s.manifest() as { lists: Record<string, unknown>[] };
+    const sports = manifest.lists[0] ?? {};
+    // The site ignores the page number and always shows a full list: the paging never ends.
+    sports['paging'] = {
+      in: 'json_body',
+      param: 'page',
+      first: 1,
+      end: { empty_list: true },
+      max_pages: 2,
+    };
+    const { scan, health, report } = await scanOnce(s, emptyState('c1'), [], {
+      manifest,
+      target: target(['sports']),
+    });
+    expect(scan.complete).toBe(false);
+    expect(report.reasons.some((r) => r.includes('page limit 2 reached'))).toBe(true);
+    expect(report.browser_launches).toBe(0);
+    const h = health.find((x) => x.resource_id === 'list:sports');
+    expect(h?.state).toBe('stale');
+    expect(h?.tier_override).toBeUndefined();
   });
 });

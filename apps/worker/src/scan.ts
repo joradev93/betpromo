@@ -5,7 +5,8 @@
  *
  * - A list gives names, links and presence only; it is never parsed by the AI. Logic comes only
  *   from a promotion's own page (docs/logic-taxonomy.md rule 2.4).
- * - An item page whose cleaned text has the stored hash is not parsed again (D11).
+ * - An item page whose cleaned text, active verticals and parser version are those of the stored
+ *   result is not parsed again (D11, parseKey).
  * - A resource that fails at its tier is retried at the next tier and marked (resource health).
  * - The scan is complete only when the manifest is valid and covers the operator's verticals,
  *   every active list loaded completely and every planned item page loaded. Only a complete scan
@@ -27,7 +28,7 @@ import type { Parser } from '@betpromo/parser';
 import type { Egress } from './egress.ts';
 import type { Outcome, ResourceHealth } from './health.ts';
 import { effectiveTier, nextHealth, resourceId } from './health.ts';
-import { itemPage } from './item-page.ts';
+import { itemPage, parseKey, redirectReason } from './item-page.ts';
 import type { Clock } from './pacer.ts';
 import type { TierFetchers } from './tiers.ts';
 import { DEMOTION, fetchAt } from './tiers.ts';
@@ -44,6 +45,8 @@ export interface ScanDeps {
   readonly fetchers: TierFetchers;
   readonly parser: Parser;
   readonly clock: Clock;
+  /** Part of the D11 key: a changed parser reads unchanged pages again (parser-version.ts). */
+  readonly parserVersion: string;
 }
 
 export interface ResourceReport {
@@ -70,6 +73,12 @@ export interface ScanOutput {
   readonly report: ScanReport;
   /** The new health of every resource this scan touched (upsert with saveHealth). */
   readonly health: ResourceHealth[];
+  /**
+   * Health rows the valid manifest no longer has (delete with deleteHealth): the `manifest` row a
+   * broken manifest left, and rows of lists a newer reconnaissance removed. Rows of lists still in
+   * the manifest stay, also for an inactive vertical. Empty for a broken manifest.
+   */
+  readonly removed_health: readonly string[];
 }
 
 const EPOCH = '1970-01-01T00:00:00.000Z';
@@ -148,6 +157,7 @@ export async function scanCompetitor(
   const plan = planItemFetches(results, active);
   const byList = new Map<string, ItemFetch[]>();
   for (const item of plan) byList.set(item.list_id, [...(byList.get(item.list_id) ?? []), item]);
+  const listPages = m.lists.map((l) => l.page_url);
   let fetched = 0;
   let aiCalls = 0;
   let aiSkipped = 0;
@@ -158,10 +168,17 @@ export async function scanCompetitor(
     let demoted = false;
     for (const item of items) {
       const tier = effectiveTier(item.tier, prior.get(id), m.learned_at);
-      const res = await fetchAt(deps.fetchers, tier, item.request, (r) => {
-        const p = itemPage(item.content, r.body, item.page_url);
-        return p.ok ? undefined : p.reason;
-      });
+      const res = await fetchAt(
+        deps.fetchers,
+        tier,
+        item.request,
+        (r) => {
+          const p = itemPage(item.content, r.body, item.page_url);
+          return p.ok ? undefined : p.reason;
+        },
+        // A redirect away from the promotion fails at every tier: no browser is started for it.
+        (r) => redirectReason(item.request.url, r.url, listPages),
+      );
       const page = res.ok ? itemPage(item.content, res.body, item.page_url) : undefined;
       if (!res.ok || page === undefined || !page.ok) {
         errors.push(`${item.page_url}: ${res.ok ? 'unreadable' : res.errors.join('; ')}`);
@@ -169,13 +186,12 @@ export async function scanCompetitor(
       }
       if (usedTier === undefined || res.tier === 'browser') usedTier = res.tier;
       demoted ||= res.demoted;
-      const known = state.pages.some(
-        (p) => p.url === item.page_url && p.text_hash === page.text_hash,
-      );
+      const key = parseKey(page.text_hash, target.active_verticals, deps.parserVersion);
+      const known = state.pages.some((p) => p.url === item.page_url && p.text_hash === key);
       if (known) {
         aiSkipped += 1;
         fetched += 1;
-        pages.push({ url: item.page_url, kind: 'item', text_hash: page.text_hash });
+        pages.push({ url: item.page_url, kind: 'item', text_hash: key });
         continue;
       }
       try {
@@ -186,7 +202,7 @@ export async function scanCompetitor(
           promotion,
         }));
         fetched += 1;
-        pages.push({ url: item.page_url, kind: 'item', text_hash: page.text_hash, observations });
+        pages.push({ url: item.page_url, kind: 'item', text_hash: key, observations });
       } catch (e) {
         errors.push(`${item.page_url}: parser failed: ${message(e)}`);
       }
@@ -216,10 +232,24 @@ export async function scanCompetitor(
       browser_launches: deps.fetchers.launches,
     },
     health: nextHealthOf,
+    removed_health: removedHealth(m, health),
   };
 }
 
-/** Reads a list at `tier`; when it does not load completely, once more at the demoted tier. */
+function removedHealth(m: SiteManifest, health: readonly ResourceHealth[]): string[] {
+  const kept = new Set(
+    m.lists.flatMap((l) => [resourceId(l.id, 'list'), resourceId(l.id, 'item')]),
+  );
+  return health
+    .map((h) => h.resource_id)
+    .filter((id) => !kept.has(id))
+    .sort();
+}
+
+/**
+ * Reads a list at `tier`; when the response was unusable, once more at the demoted tier. A list
+ * stopped by its own rule (the page limit) is not retried: a browser reads the same pages.
+ */
 async function readList(
   list: ListResource,
   tier: Tier,
@@ -231,6 +261,7 @@ async function readList(
     const result = await replayList(list, fetchers.at(t), noWait);
     if (result.complete) return { result, tier: t, demoted, errors };
     errors.push(`${t}: ${result.reason}`);
+    if (result.cause === 'rule') return { result, tier: t, demoted, errors };
     const next: Tier | undefined = DEMOTION[t];
     if (next === undefined) return { result, tier: t, demoted, errors };
     t = next;
@@ -298,5 +329,6 @@ function brokenManifest(
       browser_launches: deps.fetchers.launches,
     },
     health: next,
+    removed_health: [],
   };
 }

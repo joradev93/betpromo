@@ -19,7 +19,11 @@ import type {
 import { valueAt } from './template.ts';
 import { canonicalUrl } from './urls.ts';
 
-export type Fetcher = (req: RequestSpec) => Promise<{ status: number; body: string }>;
+/**
+ * One request. `url` is the final URL after redirects; absent when the fetcher cannot tell (the
+ * extension's page fetch). The worker uses it to see an item page that was sent elsewhere.
+ */
+export type Fetcher = (req: RequestSpec) => Promise<{ status: number; body: string; url?: string }>;
 export type Wait = (ms: number) => Promise<void>;
 
 /** Spacing between two requests to one site (S02 practice; S08 owns the real schedule). */
@@ -41,6 +45,12 @@ export type ListResult =
       readonly unrendered: Unrendered[];
       readonly pages: number;
       readonly reason: string;
+      /**
+       * `rule`: the manifest's own rule stopped the read (the page limit, a paging rule that does
+       * not fit the request); reading the same list another way cannot help. `response`: what came
+       * back was missing or unusable.
+       */
+      readonly cause: 'response' | 'rule';
     };
 
 export interface ItemFetch {
@@ -101,13 +111,18 @@ export async function replayList(
   // A list without paging is one request; its page number is never sent.
   const first = paging === undefined ? 1 : paging.first;
   const last = paging === undefined ? first : first + paging.max_pages - 1;
-  const incomplete = (reason: string, pages: number): ListResult => ({
+  const incomplete = (
+    reason: string,
+    pages: number,
+    cause: 'response' | 'rule' = 'response',
+  ): ListResult => ({
     list_id: list.id,
     complete: false,
     items,
     unrendered,
     pages,
     reason,
+    cause,
   });
 
   for (let page = first, pages = 0; page <= last; page += 1) {
@@ -116,7 +131,7 @@ export async function replayList(
     try {
       request = paging === undefined ? list.request : pageRequest(list.request, paging, page);
     } catch {
-      return incomplete('the paging rule does not fit the request body', pages);
+      return incomplete('the paging rule does not fit the request body', pages, 'rule');
     }
     let response: { status: number; body: string };
     try {
@@ -148,7 +163,7 @@ export async function replayList(
       return { list_id: list.id, complete: true, count: items.length, items, unrendered, pages };
     }
   }
-  return incomplete(`page limit ${paging?.max_pages ?? 1} reached`, paging?.max_pages ?? 1);
+  return incomplete(`page limit ${paging?.max_pages ?? 1} reached`, paging?.max_pages ?? 1, 'rule');
 }
 
 /**
@@ -172,6 +187,7 @@ export async function replaySite(
         unrendered: [],
         pages: 0,
         reason: 'the list needs a browser',
+        cause: 'response',
       });
       continue;
     }

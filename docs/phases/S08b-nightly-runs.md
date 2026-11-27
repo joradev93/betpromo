@@ -1,7 +1,7 @@
 # S08b — Nightly runs on real sites
 
 **Owner:** both — the unattended nightly runs need real sites (**G6**)
-**Depends on:** S08 · **Blocks:** S12 · **Status:** `pending` (owner decision, 2026-11-16)
+**Depends on:** S08, S08a · **Blocks:** S12 · **Status:** `pending` (owner decision, 2026-11-16)
 
 Split from S08 on 2026-11-16. S08 proves the fetcher against a local fixture server; this phase
 proves it against the real competitor sites, unattended, night after night.
@@ -18,7 +18,11 @@ and the worker runs on the owner's own machine and network; no paid egress is pl
 
 ## Human tasks · gate G6
 - [ ] Decide and provision egress from an allowed country, or record the decision that geo-gated sites are extension-only
+- [ ] Install the unattended night start that S08a prints (launchd on the owner's Mac)
 - [ ] Run 7 consecutive unattended nightly runs against the 4 corpus sites (adjarabet.am, totogaming.am, vbet.am, daznbet.fr). Record the completeness metric per run and the tier-refusal rate
+
+## Agent tasks
+- [ ] Tests for `pnpm worker:night` and `liveParser` against the live model (they need S03b `done`)
 
 ## Acceptance
 ```

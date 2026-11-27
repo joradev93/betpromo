@@ -37,6 +37,7 @@ describe('nodeFetcher safety', () => {
     await expect(f({ method: 'GET', url: `${site.origin}/new` })).resolves.toEqual({
       status: 200,
       body: 'ok',
+      url: `${site.origin}/new`,
     });
   });
 

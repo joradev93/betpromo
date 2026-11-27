@@ -59,6 +59,7 @@ describe('parsePhaseTable', () => {
       'S06',
       'S07',
       'S08',
+      'S08a',
       'S08b',
       'S09',
       'S10a',

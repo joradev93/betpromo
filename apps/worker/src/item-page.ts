@@ -6,9 +6,11 @@
  * app shell), or a JSON item with none of its named fields, is a failed load: it counts toward an
  * incomplete scan, never as a promotion that lost its terms.
  */
+import { createHash } from 'node:crypto';
+import type { Vertical } from '@betpromo/domain';
 import { endpointTextHash, pageTextHash } from '@betpromo/identity';
 import type { ItemContent } from '@betpromo/manifest';
-import { valueAt } from '@betpromo/manifest';
+import { canonicalUrl, valueAt } from '@betpromo/manifest';
 import type { Page } from '@betpromo/parser';
 import { pageTitle, reduceHtml } from '@betpromo/parser';
 
@@ -71,4 +73,47 @@ export function itemPage(content: ItemContent, body: string, pageUrl: string): I
     page: { html: values.map((v) => `<section>${v}</section>`).join('\n'), url: pageUrl },
     text_hash: endpointTextHash(present),
   };
+}
+
+/**
+ * Why a fetched item page is not the promotion's page, or undefined. A site that drops a promotion
+ * often sends its old link to the home page, to a list, or to a parent path (an index page such
+ * as `/promotions`); that page is a failed load, never the promotion's terms. Only those landings
+ * count: a redirect to the same page in another spelling (https, "www.", a trailing slash, a
+ * language prefix) or to another page (a renamed slug) is followed as a normal load.
+ */
+export function redirectReason(
+  requestUrl: string,
+  finalUrl: string | undefined,
+  listPages: readonly string[],
+): string | undefined {
+  if (finalUrl === undefined) return undefined;
+  let landed: string;
+  try {
+    landed = canonicalUrl(finalUrl, requestUrl);
+  } catch {
+    return `redirected to ${finalUrl}`;
+  }
+  if (landed === canonicalUrl(requestUrl, requestUrl)) return undefined;
+  const to = new URL(landed);
+  const from = new URL(canonicalUrl(requestUrl, requestUrl));
+  const root = to.pathname === '/';
+  const list = listPages.some((p) => canonicalUrl(p, p) === landed);
+  const parent = to.host === from.host && from.pathname.startsWith(`${to.pathname}/`);
+  return root || list || parent ? `redirected to ${finalUrl}` : undefined;
+}
+
+/**
+ * The D11 key of an item page: its text hash, the operator's active verticals and the parser
+ * version. The same key as last time means the stored result was read from this text, for these
+ * verticals, by this parser, and the AI is not called again.
+ */
+export function parseKey(
+  textHash: string,
+  verticals: readonly Vertical[],
+  parserVersion: string,
+): string {
+  return createHash('sha256')
+    .update(`${textHash}\n${[...verticals].sort().join(',')}\n${parserVersion}`)
+    .digest('hex');
 }

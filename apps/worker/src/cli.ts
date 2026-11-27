@@ -15,6 +15,7 @@ import { databaseUrl } from '../../../db/config.ts';
 import { playwrightLauncher } from './browser-fetcher.ts';
 import { liveParser } from './live-parser.ts';
 import { runNight } from './night.ts';
+import { parserVersion } from './parser-version.ts';
 import { realClock } from './pacer.ts';
 
 const ENV = fileURLToPath(new URL('../../../.env', import.meta.url));
@@ -41,6 +42,7 @@ try {
       parserFor: (target) => liveParser(target, { client: model, capturedAt: night }),
       newId: randomUUID,
       tzOffsetMinutes,
+      parserVersion: parserVersion(),
     },
     night,
   );

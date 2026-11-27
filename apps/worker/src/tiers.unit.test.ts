@@ -99,4 +99,12 @@ describe('fetchAt', () => {
     await fetchAt(tiers, 'ssr', REQ, accept);
     expect(calls).toBe(1);
   });
+
+  it('a stop reason ends the cascade at this tier: no demotion, no browser (final review 10)', async () => {
+    const launcher = spyLauncher(ok('browser'));
+    const tiers = new TierFetchers(status(404), launcher);
+    const res = await fetchAt(tiers, 'ssr', REQ, accept, () => 'redirected to https://x.test/');
+    expect(res).toEqual({ ok: false, errors: ['ssr: redirected to https://x.test/'] });
+    expect(launcher.calls).toBe(0);
+  });
 });

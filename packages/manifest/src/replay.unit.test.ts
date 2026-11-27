@@ -137,7 +137,7 @@ describe('replayList', () => {
     expect(requests).toHaveLength(3);
     expect(result.complete).toBe(false);
     expect('count' in result).toBe(false);
-    expect(result).toMatchObject({ reason: 'page limit 3 reached' });
+    expect(result).toMatchObject({ reason: 'page limit 3 reached', cause: 'rule' });
   });
 
   it('gives no count when the list answers 403 (Review Focus 3)', async () => {
@@ -145,7 +145,10 @@ describe('replayList', () => {
     const result = await replayList(TOTO, fetcher, noWait);
     expect(result.complete).toBe(false);
     expect('count' in result).toBe(false);
-    expect(result).toMatchObject({ reason: expect.stringContaining('403') as unknown });
+    expect(result).toMatchObject({
+      reason: expect.stringContaining('403') as unknown,
+      cause: 'response',
+    });
   });
 
   it('gives no count when a challenge page comes back instead of JSON', async () => {

@@ -1,6 +1,6 @@
 import { endpointTextHash, pageTextHash } from '@betpromo/identity';
 import { describe, expect, it } from 'vitest';
-import { itemPage } from './item-page.ts';
+import { itemPage, parseKey, redirectReason } from './item-page.ts';
 
 const URL_ = 'https://x.test/promo/cashback';
 
@@ -88,5 +88,92 @@ describe('itemPage and block pages that answer HTTP 200 (final review I3)', () =
     const html =
       '<html><body><h1>Welcome bonus</h1><p>Available to players in Armenia only.</p></body></html>';
     expect(itemPage({ kind: 'html' }, html, URL_).ok).toBe(true);
+  });
+});
+
+describe('redirectReason', () => {
+  const lists = ['https://x.com/promotions/casino'];
+  const req = 'https://x.com/promo/a';
+
+  it('a fetcher that cannot tell the final URL is not a redirect', () => {
+    expect(redirectReason(req, undefined, lists)).toBeUndefined();
+  });
+
+  it('an item page that lands on the site root failed to load', () => {
+    expect(redirectReason(req, 'https://x.com/', lists)).toBe('redirected to https://x.com/');
+  });
+
+  it('a language root is the site root too', () => {
+    expect(redirectReason(req, 'https://x.com/hy/', lists)).toBe('redirected to https://x.com/hy/');
+  });
+
+  it('an item page that lands on a list failed to load', () => {
+    expect(redirectReason(req, 'https://x.com/promotions/casino/', lists)).toBe(
+      'redirected to https://x.com/promotions/casino/',
+    );
+  });
+
+  it('www and a trailing slash are the same page', () => {
+    expect(redirectReason(req, 'https://www.x.com/promo/a/', lists)).toBeUndefined();
+  });
+
+  it('the same page under a language prefix is not a redirect away (final review 8)', () => {
+    expect(redirectReason(req, 'https://x.com/hy/promo/a', lists)).toBeUndefined();
+  });
+
+  it('http to https is the same page', () => {
+    expect(redirectReason('http://x.com/promo/a', 'https://x.com/promo/a', lists)).toBeUndefined();
+  });
+
+  it('an item page that lands on a parent path (an index page) failed to load (final review 3)', () => {
+    expect(
+      redirectReason('https://x.com/promotions/cashback', 'https://x.com/promotions', lists),
+    ).toBe('redirected to https://x.com/promotions');
+    expect(
+      redirectReason(
+        'https://x.com/hy/casino/promotions/cashback',
+        'https://x.com/hy/casino/promotions/',
+        lists,
+      ),
+    ).toBe('redirected to https://x.com/hy/casino/promotions/');
+  });
+
+  it('a parent path on another host is another page', () => {
+    expect(
+      redirectReason('https://x.com/promotions/cashback', 'https://other.com/promotions', lists),
+    ).toBeUndefined();
+  });
+
+  it('a path that only starts with the same letters is not a parent', () => {
+    expect(
+      redirectReason('https://x.com/promotions/cashback', 'https://x.com/promotions/cash', lists),
+    ).toBeUndefined();
+  });
+
+  it('a renamed slug is another page, not a failed load', () => {
+    expect(redirectReason(req, 'https://x.com/promo/a-renamed', lists)).toBeUndefined();
+  });
+
+  it('a final URL that is not http(s) is a failed load, not a crash', () => {
+    expect(redirectReason(req, 'about:blank', lists)).toBe('redirected to about:blank');
+  });
+
+  it('a request for the root that stays on the root was not redirected', () => {
+    expect(redirectReason('https://x.com/', 'https://x.com/', lists)).toBeUndefined();
+  });
+});
+
+describe('parseKey', () => {
+  it('does not depend on the order of the verticals', () => {
+    expect(parseKey('h', ['live_casino', 'casino'], 'v1')).toBe(
+      parseKey('h', ['casino', 'live_casino'], 'v1'),
+    );
+  });
+
+  it('changes with the page text, the verticals and the parser version', () => {
+    const base = parseKey('h', ['casino'], 'v1');
+    expect(parseKey('h2', ['casino'], 'v1')).not.toBe(base);
+    expect(parseKey('h', ['casino', 'live_casino'], 'v1')).not.toBe(base);
+    expect(parseKey('h', ['casino'], 'v2')).not.toBe(base);
   });
 });

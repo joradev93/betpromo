@@ -7,6 +7,7 @@ import type { Fetcher } from '@betpromo/manifest';
 import { emptyState } from '@betpromo/identity';
 import { describe, expect, it } from 'vitest';
 import type { BrowserLauncher } from './browser-fetcher.ts';
+import type { ResourceHealth } from './health.ts';
 import { Pacer, REQUEST_SPACING_MS, fakeClock } from './pacer.ts';
 import type { ScanTarget } from './scan.ts';
 import { scanCompetitor } from './scan.ts';
@@ -50,7 +51,7 @@ describe('scanCompetitor without a browser', () => {
       siteManifest(ORIGIN, PROMOS),
       emptyState('c1'),
       [],
-      { fetchers, parser: siteParser(ORIGIN, () => PROMOS), clock },
+      { fetchers, parser: siteParser(ORIGIN, () => PROMOS), clock, parserVersion: 'test-1' },
     );
     expect(constructed).toBe(0);
     expect(report.browser_launches).toBe(0);
@@ -67,10 +68,50 @@ describe('scanCompetitor without a browser', () => {
       fetchers,
       parser: siteParser(ORIGIN, () => PROMOS),
       clock,
+      parserVersion: 'test-1',
     });
     // 2 lists + 2 item pages, all to one host.
     expect(pacer.log).toHaveLength(4);
     const gaps = pacer.log.slice(1).map((e, i) => e.at - (pacer.log[i]?.at ?? 0));
     expect(gaps.every((g) => g >= REQUEST_SPACING_MS)).toBe(true);
+  });
+
+  it('names the health rows the manifest no longer has, and keeps inactive-vertical lists', async () => {
+    const clock = fakeClock(Date.UTC(2026, 10, 17, 2));
+    const fetchers = new TierFetchers(memory, () => Promise.reject(new Error('no browser')));
+    const row = (resource_id: string, state: ResourceHealth['state']): ResourceHealth => ({
+      domain: '127.0.0.1',
+      resource_id,
+      state,
+      manifest_learned_at: '2026-11-16T09:00:00.000Z',
+      consecutive_failures: state === 'stale' ? 1 : 0,
+    });
+    const prior = [
+      row('manifest', 'stale'),
+      row('list:old', 'stale'),
+      row('item:old', 'working'),
+      { ...row('list:casino', 'needs_browser'), tier_override: 'browser' as const },
+      row('list:sports', 'working'),
+    ];
+    const out = await scanCompetitor(
+      { ...TARGET, active_verticals: ['sports'] },
+      siteManifest(ORIGIN, PROMOS),
+      emptyState('c1'),
+      prior,
+      { fetchers, parser: siteParser(ORIGIN, () => PROMOS), clock, parserVersion: 'test-1' },
+    );
+    expect(out.removed_health).toEqual(['item:old', 'list:old', 'manifest']);
+  });
+
+  it('a broken manifest removes no health row', async () => {
+    const clock = fakeClock(Date.UTC(2026, 10, 17, 2));
+    const fetchers = new TierFetchers(memory, () => Promise.reject(new Error('no browser')));
+    const out = await scanCompetitor(TARGET, { broken: true }, emptyState('c1'), [], {
+      fetchers,
+      parser: siteParser(ORIGIN, () => PROMOS),
+      clock,
+      parserVersion: 'test-1',
+    });
+    expect(out.removed_health).toEqual([]);
   });
 });

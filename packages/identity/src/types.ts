@@ -20,7 +20,11 @@ export type PageObservation =
 export interface ScanPage {
   readonly url: string;
   readonly kind: 'list' | 'item';
-  /** Hash of the page's cleaned text (D11, page-hash.ts). */
+  /**
+   * Hash of the page's cleaned text (D11, page-hash.ts). The S08 worker stores, for an item page,
+   * a key that also covers the active verticals and the parser version (worker parseKey); the
+   * engine only compares it for equality.
+   */
   readonly text_hash: string;
   /**
    * What the parser read. Omitted when the text hash equals the stored one and the AI call was

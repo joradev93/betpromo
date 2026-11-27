@@ -154,3 +154,15 @@ export async function saveHealth(
     );
   }
 }
+
+export async function deleteHealth(
+  client: ClientBase,
+  domain: string,
+  resourceIds: readonly string[],
+): Promise<void> {
+  if (resourceIds.length === 0) return;
+  await client.query(
+    'DELETE FROM resource_health WHERE domain = $1 AND resource_id = ANY($2::text[])',
+    [domain, [...resourceIds]],
+  );
+}

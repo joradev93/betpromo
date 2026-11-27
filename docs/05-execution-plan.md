@@ -34,8 +34,9 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
-| `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `todo` |
-| `S08b` | Nightly runs on real sites | both | S08 | `pnpm verify:s08b` | `pending` |
+| `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `done` |
+| `S08a` | Night scheduler | agent | S08 | `pnpm verify:s08a` | `todo` |
+| `S08b` | Nightly runs on real sites | both | S08, S08a | `pnpm verify:s08b` | `pending` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
 | `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `todo` |
@@ -52,7 +53,9 @@ Status values: `todo` · `done` · `blocked` · `pending`. `pending` means the o
 on hold: an agent never starts it, and its UI shows as "soon". S06 is `pending` (owner decision,
 2026-11-16), so S09 and S10b, which depend on it, wait too. S08b is `pending` (owner decision,
 2026-11-16): the nightly runs on real sites wait for gate G6 and a proven parser (S03b), so S12
-waits too; S08 itself builds and tests the fetcher against a local fixture server only.
+waits too; S08 itself builds and tests the fetcher against a local fixture server only. S08a
+(split from S08 on 2026-11-27, owner decision) holds the scheduler work left after S08: old
+nights' jobs, the `--night` check and the unattended night start, which the owner installs in S08b.
 
 S03 is split in two (owner decision, 2026-11-27). `S03` is the parser as code: every task and
 owed test in `docs/phases/S03-parser.md`, and the `ParsedPromotion` contract that S04, S06, S09
