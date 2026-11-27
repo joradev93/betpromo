@@ -10,6 +10,10 @@ emails an alert with a drafted response.
 
 The value lands in the overnight alert. Everything else exists to make that arrive.
 
+**MVP scope (owner decision, 2026-11-27): casino and live casino only.** Sports betting,
+virtuals, poker and bingo stay in the data model but are not read, parsed or compared in the
+MVP. See `docs/decisions.md`, "MVP product scope".
+
 ## Current state
 
 **Nothing is built.** This repo is specification only. No code has been written yet.
@@ -87,7 +91,8 @@ Never name both `Promotion` — that collision caused real bugs in the previous 
 ## Scope
 
 **Everything in `docs/01-v1-specification.html` is V1.** There is no phased rollout; the old
-v1 / v1.5 / v2 / v2.5 / v3 plan is retired.
+v1 / v1.5 / v2 / v2.5 / v3 plan is retired. One exception: the MVP enables only the casino and
+live casino products (owner decision, 2026-11-27).
 
 **Explicitly out of scope:** subscriptions and billing · promo calendar assistant · template
 library · Jira and webhook integrations (buttons render, disabled, with a `soon` badge) ·

@@ -12,6 +12,10 @@
 
 ## 1. Product essence
 
+**MVP (owner decision, 2026-11-27): casino and live casino operators only.** Sports betting,
+poker and bingo show as disabled product choices with a `soon` badge (§7a). See
+`docs/decisions.md`, "MVP product scope".
+
 Competitor intelligence for sportsbook and casino operators. Operators add up to three
 competitor promotion pages; the system reads and parses them into structured promotions,
 compares them, checks compliance against the operator's licence jurisdictions, and generates
@@ -255,7 +259,7 @@ screen to continue." No half-responsive screens. Stage numbers refer to the V1 S
 
 | # | Screen | Stage | Notes |
 |---|---|---|---|
-| 1 | Landing page | 00 | **The only screen with marketing aesthetics.** Must name sportsbook *and* casino. |
+| 1 | Landing page | 00 | **The only screen with marketing aesthetics.** Must name sportsbook *and* casino. MVP (2026-11-27): names casino and live casino; no sportsbook claim. |
 | 2 | Sign up / Log in | 01 | Email, password, confirm. No SSO, no social buttons, no "or continue with". |
 | 3 | Onboarding 1 — Operator profile | 02 | Company, region, licences (multi), product type (multi-checkbox). Live active-type count. |
 | 4 | Onboarding 2 — Your setup | 03 | Website yes/no branch, optional promo URL, document upload. |

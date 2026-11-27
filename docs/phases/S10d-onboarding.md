@@ -13,7 +13,7 @@ Screens: sign up / log in (01), onboarding 1–5 (02–06), capture chain-of-tho
 
 ## Tasks
 - [ ] Auth: email, password, confirm. **No SSO, no social, no "or continue with"**
-- [ ] Onboarding 1 — company, region, licences, product type multi-checkbox with a live active-type count
+- [ ] Onboarding 1 — company, region, licences, product type multi-checkbox with a live active-type count. MVP (owner decision 2026-11-27): only casino and live casino can be chosen; sports betting, poker and bingo render disabled with a `soon` badge (`docs/decisions.md`, "MVP product scope")
 - [ ] Onboarding 2 — website yes/no branch, optional promotions URL, document upload. **Nothing is read or parsed while the user waits**
 - [ ] Onboarding 3 — up to 3 competitors, live domain chips, "ready to scan" when the domain is already known. The limit is **configuration**, not a literal
 - [ ] Onboarding 4 — extension: download, install guide, **live connection detection**, non-Chrome detection, "I'll do this later" with one honest line about what will not work

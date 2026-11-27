@@ -8,7 +8,10 @@ logic — four questions per component and a fixed row table — instead of 43 n
 (`docs/logic-taxonomy.md`, ratified by the owner). Decisions 16, 17, 26 and the component model
 below are reworded to match; nothing else changed.
 
-**Everything listed here is V1.** There is no phased rollout.
+**Changed 2026-11-27 (owner decision):** the MVP ships for **casino and live casino only**. See
+"MVP product scope" below the table. Decision 2 is unchanged; the MVP enables two of its products.
+
+**Everything listed here is V1.** There is no phased rollout, except the MVP product scope below.
 
 ---
 
@@ -56,6 +59,22 @@ below are reworded to match; nothing else changed.
 | 38 | Identity | **Assigned once and carried forward, never recomputed.** Four-tier matching ladder. Components matched within. |
 | 39 | Alerts | **No return window** — a vanished promotion is removed immediately. **But a single absence is not evidence of removal**: failed/incomplete scans produce no removals, and disappearance is confirmed across two consecutive complete scans. |
 | 40 | Alerts | **Ambiguous matches surfaced, not hidden.** Default "same, changed", provisional, confirm-or-reject inline. Both confirmation *and rejection* stored as anchors. The alert never waits on an answer. |
+
+---
+
+## MVP product scope (owner decision, 2026-11-27)
+
+The MVP is for **casino operators**. Only two products are enabled: **casino** and **live
+casino**. Sports betting (with virtuals), poker and bingo come later.
+
+| What | MVP rule |
+|---|---|
+| Verticals read, parsed and compared | `casino`, `live_casino`, and `multi` (always kept, decision 18) |
+| Verticals not read | `sports`, `virtuals`, `poker`, `bingo`: dropped by the gate like any vertical outside the operator's products (decision 18) |
+| Data model | Unchanged. All verticals and products stay in the domain model, so sports can return without a migration |
+| Product choice in the UI | Casino and live casino can be chosen. Sports betting, poker and bingo render disabled with a `soon` badge (design brief §7a) |
+| S03 accuracy | Measured on the components in the MVP verticals. The thresholds do not change; this is a product-scope decision, not a way to pass a test (`AGENTS.md` rule 2) |
+| Sports fixtures and ground truth | Kept, not deleted. They are outside the MVP measurement until sports returns |
 
 ---
 
