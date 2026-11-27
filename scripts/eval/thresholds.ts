@@ -21,7 +21,7 @@ const PLAN = fileURLToPath(new URL('../../docs/05-execution-plan.md', import.met
 export function ratifiedS03Thresholds(): typeof THRESHOLDS {
   const rows = readFileSync(PLAN, 'utf8')
     .split('\n')
-    .filter((l) => /^\|\s*S03\s*\|/.test(l) && l.includes('☑') && !l.includes('superseded'));
+    .filter((l) => /^\|\s*S03b?\s*\|/.test(l) && l.includes('☑') && !l.includes('superseded'));
   const num = (pattern: RegExp): number => {
     const row = rows.find((r) => pattern.test(r));
     const value = row === undefined ? undefined : /[≥=]\s*(\d+)(%?)/.exec(row);
