@@ -6,9 +6,9 @@
 Split from S08 on 2026-11-16. S08 proves the fetcher against a local fixture server; this phase
 proves it against the real competitor sites, unattended, night after night.
 
-**Why it is on hold:** egress (G6) is not decided, and the parser (S03) is `blocked`. A nightly
-run passes item pages to the parser, which calls the AI; until S03 passes, a night's result says
-little about the product and still costs AI calls. During development the owner is the only user
+**Why it is on hold:** egress (G6) is not decided, and the parser's accuracy gate (S03b) is not
+passed. A nightly run passes item pages to the parser, which calls the AI; until S03b passes, a
+night's result says little about the product and still costs AI calls. During development the owner is the only user
 and the worker runs on the owner's own machine and network; no paid egress is planned.
 
 ## Read first

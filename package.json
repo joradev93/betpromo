@@ -26,6 +26,7 @@
     "verify:s01": "tsx scripts/verify/cli.ts S01",
     "verify:s02": "tsx scripts/verify/cli.ts S02",
     "verify:s03": "tsx scripts/verify/cli.ts S03",
+    "verify:s03b": "tsx scripts/verify/cli.ts S03b",
     "verify:s04": "tsx scripts/verify/cli.ts S04",
     "verify:s05": "tsx scripts/verify/cli.ts S05",
     "verify:s06": "tsx scripts/verify/cli.ts S06",

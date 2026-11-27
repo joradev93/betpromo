@@ -522,3 +522,19 @@ Measured offline with the parser's own `consensus()` on the recorded full runs F
 This is one pair of runs; field is close to its 90% threshold. Tests: 7 new consensus tests, 3 new
 extract tests, 1 request-key test; recording tests now expect ITEM_PASSES replies and cost.
 `pnpm verify` → PASS. Not done: a fresh two-pass run, and the live acceptance run (owner's go).
+
+## S03 — Parser and taxonomy (split: code done, accuracy moved to S03b) — 2026-11-27
+Status: done
+Owner decision: "Yes, split it". S03 is now the parser as code; the ratified thresholds and the
+live acceptance run moved, unchanged, to a new phase `S03b` (`docs/phases/S03b-parser-accuracy.md`,
+status `pending`: the live run costs money and runs on the owner's go). S04, S06, S09 and S11 need
+only the `ParsedPromotion` contract, which is stable. S08b and S13 wait for S03b.
+Acceptance: `pnpm verify:s03` is now unit tests (parser, domain, eval) and corpus tests. Run earlier
+the same day on 289b5e4, the commit this change starts from: unit 448/448, corpus 197/197 → PASS.
+Regression: full `pnpm verify` not run (owner: "no need for pnpm verify"); only the verify script's
+own unit tests were run after the split.
+Built: all ten tasks of `docs/phases/S03-parser.md`, ticked. `scripts/verify/steps.ts`: S03 keeps the
+offline tests, S03b gets `parse:corpus` (live only) and `eval:gate`; `pnpm verify:s03b` added.
+Updated: execution plan (table, split note, thresholds now labelled S03b), `HUMAN-GATES.md` G7,
+`S08b-nightly-runs.md`, `CLAUDE.md` verify table.
+Open questions: E58 (`olybet.eu-2026-11-27-3`, c1 `eligible_games`) — belongs to S03b.

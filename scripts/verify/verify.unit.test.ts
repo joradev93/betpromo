@@ -46,13 +46,14 @@ describe('parsePhaseTable', () => {
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
   });
 
-  it('parses the real execution plan with all 19 phases', () => {
+  it('parses the real execution plan with all 20 phases', () => {
     const ids = readPlan().map((p) => p.id);
     expect(ids).toEqual([
       'S00',
       'S01',
       'S02',
       'S03',
+      'S03b',
       'S04',
       'S05',
       'S06',
@@ -153,15 +154,20 @@ describe('runPhases', () => {
     expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
-  it('defines S03 acceptance: the live corpus parse only when requested, then the offline gate and tests', () => {
+  it('defines S03 acceptance: the parser as code, offline tests only, no accuracy gate', () => {
     const steps = PHASE_STEPS['S03'] ?? [];
-    expect(steps[0]).toMatchObject({ liveOnly: true });
-    expect(steps[0]?.command.join(' ')).toBe('pnpm -s parse:corpus');
-    expect(steps.slice(1).map((s) => s.command.join(' '))).toEqual([
-      'pnpm -s eval:gate',
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
       'pnpm exec vitest run --project unit packages/parser packages/domain scripts/eval',
       'pnpm -s test:corpus',
     ]);
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
+  it('defines S03b acceptance: the live corpus parse only when requested, then the offline gate', () => {
+    const steps = PHASE_STEPS['S03b'] ?? [];
+    expect(steps[0]).toMatchObject({ liveOnly: true });
+    expect(steps[0]?.command.join(' ')).toBe('pnpm -s parse:corpus');
+    expect(steps.slice(1).map((s) => s.command.join(' '))).toEqual(['pnpm -s eval:gate']);
     expect(steps.slice(1).every((s) => s.liveOnly !== true)).toBe(true);
   });
 

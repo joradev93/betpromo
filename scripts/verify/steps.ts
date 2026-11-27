@@ -92,16 +92,8 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
   ],
+  // S03 is the parser as code; its accuracy gate is S03b (owner decision 2026-11-27).
   S03: [
-    {
-      label: 'parse every fixture with the parser model (live API, Message Batches, costs money)',
-      command: ['pnpm', '-s', 'parse:corpus'],
-      liveOnly: true,
-    },
-    {
-      label: 'S03 gate: ratified thresholds on the recorded acceptance run (G7, G10)',
-      command: ['pnpm', '-s', 'eval:gate'],
-    },
     {
       label: 'unit tests (parser, domain, eval)',
       command: [
@@ -119,6 +111,17 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
     {
       label: 'corpus tests (reduction keeps every expected promotion)',
       command: ['pnpm', '-s', 'test:corpus'],
+    },
+  ],
+  S03b: [
+    {
+      label: 'parse every fixture with the parser model (live API, Message Batches, costs money)',
+      command: ['pnpm', '-s', 'parse:corpus'],
+      liveOnly: true,
+    },
+    {
+      label: 'S03 gate: ratified thresholds on the recorded acceptance run (G7, G10)',
+      command: ['pnpm', '-s', 'eval:gate'],
     },
   ],
   S04: [

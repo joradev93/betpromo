@@ -28,7 +28,8 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S00` | Foundation and verify harness | agent | — | `pnpm verify:s00` | `done` |
 | `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `done` |
 | `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `done` |
-| `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `blocked` |
+| `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `done` |
+| `S03b` | Parser accuracy: live acceptance run | both | S03 | `pnpm verify:s03b` | `pending` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
@@ -50,8 +51,17 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 Status values: `todo` · `done` · `blocked` · `pending`. `pending` means the owner put the phase
 on hold: an agent never starts it, and its UI shows as "soon". S06 is `pending` (owner decision,
 2026-11-16), so S09 and S10b, which depend on it, wait too. S08b is `pending` (owner decision,
-2026-11-16): the nightly runs on real sites wait for gate G6 and a working parser (S03), so S12
-waits too; S08 itself builds and tests the fetcher against a local fixture server only. A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
+2026-11-16): the nightly runs on real sites wait for gate G6 and a proven parser (S03b), so S12
+waits too; S08 itself builds and tests the fetcher against a local fixture server only.
+
+S03 is split in two (owner decision, 2026-11-27). `S03` is the parser as code: every task and
+owed test in `docs/phases/S03-parser.md`, and the `ParsedPromotion` contract that S04, S06, S09
+and S11 build on. `S03b` is the accuracy gate: the live acceptance run and the ratified S03
+thresholds, unchanged. Accuracy work goes on in S03b without holding back the phases that need
+only the contract. S03b is `pending` because the live run costs money and runs only on the owner's
+go; it must be `done` before S13 (launch gate), and S08b waits for it.
+
+A phase is set to `done` only after its acceptance command and the full `pnpm verify` both pass (`AGENTS.md`, "The loop").
 
 ---
 
@@ -61,14 +71,14 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 
 | Phase | Threshold | Confirmed |
 |---|---|---|
-| S03 | field-level accuracy ≥ 90% | ☑ 2026-11-14 |
-| S03 | type classification accuracy ≥ 95% — superseded by G10 | ☑ 2026-11-14 |
-| S03 | `raw_text` coverage = 100% | ☑ 2026-11-14 |
-| S03 | fields populated that the source does not state = 0 | ☑ 2026-11-14 |
-| S03 | truncation on the longest fixture = 0 | ☑ 2026-11-14 |
-| S03 | the active subset scores higher than the full 43 on the same fixtures (a miss is recorded as a finding) — superseded by G10 | ☑ 2026-11-14 |
-| S03 | row accuracy ≥ 95% | ☑ 2026-11-14 (G10) |
-| S03 | evidence traceability = 100% | ☑ 2026-11-14 (G10) |
+| S03b | field-level accuracy ≥ 90% | ☑ 2026-11-14 |
+| S03b | type classification accuracy ≥ 95% — superseded by G10 | ☑ 2026-11-14 |
+| S03b | `raw_text` coverage = 100% | ☑ 2026-11-14 |
+| S03b | fields populated that the source does not state = 0 | ☑ 2026-11-14 |
+| S03b | truncation on the longest fixture = 0 | ☑ 2026-11-14 |
+| S03b | the active subset scores higher than the full 43 on the same fixtures (a miss is recorded as a finding) — superseded by G10 | ☑ 2026-11-14 |
+| S03b | row accuracy ≥ 95% | ☑ 2026-11-14 (G10) |
+| S03b | evidence traceability = 100% | ☑ 2026-11-14 (G10) |
 | S04 | diffs on an unchanged page = 0 | ☑ 2026-11-14 |
 | S04 | diffs on one known change = exactly 1 | ☑ 2026-11-14 |
 | S04 | byte-identical output across 10 repeat runs | ☑ 2026-11-14 |
@@ -81,7 +91,8 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | S08b | 7 consecutive unattended nightly runs against the 4 corpus sites (adjarabet.am, totogaming.am, vbet.am, daznbet.fr) | ☑ 2026-11-16 |
 | all | e2e covers 4 states × 19 screens | ☐ |
 
-S03 and S04 confirmed by the project owner on 2026-11-14; S07, S08 and S08b on 2026-11-16. The
+S03 and S04 confirmed by the project owner on 2026-11-14 (the S03 rows gate `S03b` since the split
+of 2026-11-27); S07, S08 and S08b on 2026-11-16. The
 e2e row is still a proposal.
 
 **Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a

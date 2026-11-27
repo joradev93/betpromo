@@ -83,7 +83,7 @@ real sites moved to S08b, which is `pending` and is the only phase G6 blocks now
 
 ---
 
-## G7 — Ratified thresholds · blocks marking S03, S04, S07, S08 done
+## G7 — Ratified thresholds · blocks marking S03b, S04, S07, S08 done
 
 **What:** the acceptance numbers in `docs/05-execution-plan.md` are a proposal, not a decision.
 

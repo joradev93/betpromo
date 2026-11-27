@@ -150,7 +150,8 @@ The compliance ruleset is a research draft assembled from published regulator ma
 | Command | What it proves |
 |---|---|
 | `pnpm verify` | **Every completed phase, in order.** Run at the end of every phase, not only at the end of the project |
-| `pnpm verify:s03` | Extraction and classification accuracy against the fixture corpus |
+| `pnpm verify:s03` | The parser as code: unit and corpus tests, offline |
+| `pnpm verify:s03b` | Extraction and classification accuracy against the fixture corpus (live run) |
 | `pnpm verify:s04` | Identity stability — zero diffs on an unchanged page, exactly one on a known change |
 | `pnpm eval:corpus` | The accuracy scorecard: field accuracy, row accuracy, evidence traceability, per-question accuracy, row confusion |
 | `pnpm test:e2e` | Four states × 19 screens |
