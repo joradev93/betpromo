@@ -4,44 +4,16 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "38bef9d240e10b2e9b4094da24bfd05cea31ae4c0dd51b780011f28bad1e7c51",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
   "inputHash": "246a011dffdf121ae39f8052718c7b836e1eca88f87d758232264ba1365a251f",
-  "createdAt": "2026-11-16T18:35:34.525Z",
-  "batch": false,
-  "promotions": [
-    {
-      "name": "🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !",
-      "raw_text": "🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\nDès 3 sélections, tes gains sont boostés en cash, que tu paries sur le foot, le tennis ou d'autres sports !\nAvec MultiBoost, tes paris combinés notamment sur le foot et le tennis, bénéficient automatiquement d’un bonus de gains pouvant aller jusqu’à 100% en CASH.\nComment ça marche ?\n✅ Place un pari combiné avec au moins 3 sélections (cote min. de 1.25 par sélection), par exemple sur des matchs de foot ou un tournoi de tennis\n✅ Plus tu ajoutes de sélections, plus le pourcentage du boost augmente\n✅ Le bonus est appliqué automatiquement sur tes gains potentiels de pari combiné, que ce soit sur le foot, le tennis ou tout autre sport",
-      "components": [
-        {
-          "vertical": "sports",
-          "logic": {
-            "attaches_to": {
-              "value": "accumulator",
-              "evidence": "Place un pari combiné avec au moins 3 sélections"
-            },
-            "earned_when": {
-              "value": "bet_wins",
-              "evidence": "tes gains sont boostés"
-            },
-            "effect": {
-              "value": "extra_winnings",
-              "evidence": "bonus de gains pouvant aller jusqu’à 100%"
-            },
-            "reward_form": {
-              "value": "cash",
-              "evidence": "en CASH"
-            }
-          },
-          "min_legs": 3,
-          "min_odds_per_leg": 1.25
-        }
-      ],
-      "verticals": [
-        "sports"
-      ]
-    }
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
   ],
+  "createdAt": "2026-11-27T14:34:11.577Z",
+  "batch": false,
+  "promotions": [],
   "report": {
     "chunks": 1,
     "repairs": 0,
@@ -58,7 +30,7 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\",\"raw_lines\":[{\"from\":11,\"to\":17}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Place un pari combiné avec au moins 3 sélections\"},\"earned_when\":{\"value\":\"bet_wins\",\"evidence\":\"tes gains sont boostés\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"bonus de gains pouvant aller jusqu’à 100%\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"en CASH\"},\"fields\":\"{\\\"min_legs\\\":3,\\\"min_odds_per_leg\\\":1.25}\"}]}]}"
+      "text": "{\"promotions\":[{\"name\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\",\"raw_lines\":[{\"from\":11,\"to\":17}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Place un pari combiné avec au moins 3 sélections\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"tes gains sont boostés\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"en CASH\"},\"fields\":\"{\\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.25}\"}]}]}"
     }
   ],
   "costUsd": 0

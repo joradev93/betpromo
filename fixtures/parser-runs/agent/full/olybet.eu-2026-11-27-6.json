@@ -1,0 +1,77 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-6",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
+  "inputHash": "986c40e341c5643088850654bdc2125b41a5371bfa9313b22cbe50e2ae349428",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.647Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "LUCKY RUSH LEADERBOARDS",
+      "raw_text": "LUCKY RUSH LEADERBOARDS\nPRIZE POOL WORTH €5,000,000!\nJOIN THE CELEBRATION!\nFrom 6th of March in 2026 all the way to 17th of January in 2027 you'll have a chance to take part in exciting leaderboards running every week. Each one lasts 7–10 days and gives you another chance to win your share of the cracking prize pool!\n06.03.2026 - 14.05.2026\nEstimated prize pool\n€1.000.000\n15.05.2026 - 23.07.2026\nEstimated prize pool\n€1.100.000\n24.07.2026 - 30.09.2026\nEstimated prize pool\n€1.000.000\n01.10.2026 - 17.01.2027\nEstimated prize pool\n€1.900.000\nPARTICIPATING GAMES\nTerms and conditions\nWho can participate in the Campaign?\nAll registered OlyBet clients can participate in this offer.\nHow to participate in the promotion?\nOnly cash stakes shall qualify for point accumulation (bonus funds or free promotional spins do not qualify).\nMinimum bet €0.10 per spin/round on participating games.\nThe player must join each network leaderboard individually. Opting into one leaderboard will not automatically gain entry to other leaderboards.\nTo take part in the Promotion, the player must open a participating game and “Join” a network leaderboard.\nAfter joining each Leaderboard, the player will be able to play 10,000 spins that will count for points earning purposes.\nIf a player leaves a leaderboard and rejoins, they will lose their earned points total and will not be allowed any extra spins towards the Promotion.\nWhat is the duration of the promotion?\nPromotion Duration: 06 March 2026 00:00 CET to 17 January 2027 23:59 CET for a total of 318 days.\nThe Promotion consists of 45 network leaderboards, with dates listed in the table below.\nLeaderboard 1: 06.03.2026 00:00 CET/CEST - 12.03.2026 23:59 CET/CEST\nLeaderboard 2: 13.03.2026 00:00 CET/CEST - 19.03.2026 23:59 CET/CEST\nLeaderboard 3: 20.03.2026 00:00 CET/CEST - 26.03.2026 23:59 CET/CEST\nLeaderboard 4: 27.03.2026 00:00 CET/CEST - 02.04.2026 23:59 CET/CEST\nLeaderboard 5: 03.04.2026 00:00 CET/CEST - 09.04.2026 23:59 CET/CEST\nLeaderboard 6: 10.04.2026 00:00 CET/CEST - 16.04.2026 23:59 CET/CEST\nLeaderboard 7: 17.04.2026 00:00 CET/CEST - 23.04.2026 23:59 CET/CEST\nLeaderboard 8: 24.04.2026 00:00 CET/CEST - 30.04.2026 23:59 CET/CEST\nLeaderboard 9: 01.05.2026 00:00 CET/CEST - 07.05.2026 23:59 CET/CEST\nLeaderboard 10: 08.05.2026 00:00 CET/CEST - 14.05.2026 23:59 CET/CEST\nLeaderboard 11: 15.05.2026 00:00 CET/CEST - 21.05.2026 23:59 CET/CEST\nLeaderboard 12: 22.05.2026 00:00 CET/CEST - 28.05.2026 23:59 CET/CEST\nLeaderboard 13: 29.05.2026 00:00 CET/CEST - 04.06.2026 23:59 CET/CEST\nLeaderboard 14: 05.06.2026 00:00 CET/CEST - 11.06.2026 23:59 CET/CEST\nLeaderboard 15: 12.06.2026 00:00 CET/CEST - 18.06.2026 23:59 CET/CEST\nLeaderboard 16: 19.06.2026 00:00 CET/CEST - 25.06.2026 23:59 CET/CEST\nLeaderboard 17: 26.06.2026 00:00 CET/CEST - 02.07.2026 23:59 CET/CEST\nLeaderboard 18: 03.07.2026 00:00 CET/CEST - 09.07.2026 23:59 CET/CEST\nLeaderboard 19: 10.07.2026 00:00 CET/CEST - 16.07.2026 23:59 CET/CEST\nLeaderboard 20: 17.07.2026 00:00 CET/CEST - 23.07.2026 23:59 CET/CEST\nLeaderboard 21: 24.07.2026 00:00 CET/CEST - 30.07.2026 23:59 CET/CEST\nLeaderboard 22: 31.07.2026 00:00 CET/CEST - 06.08.2026 23:59 CET/CEST\nLeaderboard 23: 07.08.2026 00:00 CET/CEST - 13.08.2026 23:59 CET/CEST\nLeaderboard 24: 14.08.2026 00:00 CET/CEST - 20.08.2026 23:59 CET/CEST\nLeaderboard 25: 21.08.2026 00:00 CET/CEST - 27.08.2026 23:59 CET/CEST\nLeaderboard 26: 28.08.2026 00:00 CET/CEST - 03.09.2026 23:59 CET/CEST\nLeaderboard 27: 04.09.2026 00:00 CET/CEST - 10.09.2026 23:59 CET/CEST\nLeaderboard 28: 11.09.2026 00:00 CET/CEST - 17.09.2026 23:59 CET/CEST\nLeaderboard 29: 18.09.2026 00:00 CET/CEST - 24.09.2026 23:59 CET/CEST\nLeaderboard 30: 25.09.2026 00:00 CET/CEST - 30.09.2026 23:59 CET/CEST\nLeaderboard 31: 01.10.2026 00:00 CET/CEST - 08.10.2026 23:59 CET/CEST\nLeaderboard 32: 09.10.2026 00:00 CET/CEST - 15.10.2026 23:59 CET/CEST\nLeaderboard 33: 16.10.2026 00:00 CET/CEST - 22.10.2026 23:59 CET/CEST\nLeaderboard 34: 23.10.2026 00:00 CET/CEST - 29.10.2026 23:59 CET/CEST\nLeaderboard 35: 30.10.2026 00:00 CET/CEST - 05.11.2026 23:59 CET/CEST\nLeaderboard 36: 06.11.2026 00:00 CET/CEST - 12.11.2026 23:59 CET/CEST\nLeaderboard 37: 13.11.2026 00:00 CET/CEST - 19.11.2026 23:59 CET/CEST\nLeaderboard 38: 20.11.2026 00:00 CET/CEST - 26.11.2026 23:59 CET/CEST\nLeaderboard 39: 27.11.2026 00:00 CET/CEST - 03.12.2026 23:59 CET/CEST\nLeaderboard 40: 04.12.2026 00:00 CET/CEST - 10.12.2026 23:59 CET/CEST\nLeaderboard 41: 11.12.2026 00:00 CET/CEST - 17.12.2026 23:59 CET/CEST\nLeaderboard 42: 18.12.2026 00:00 CET/CEST - 27.12.2026 23:59 CET/CEST\nLeaderboard 43: 28.12.2026 00:00 CET/CEST - 03.01.2027 23:59 CET/CEST\nLeaderboard 44: 04.01.2027 00:00 CET/CEST - 10.01.2027 23:59 CET/CEST\nLeaderboard 45: 11.01.2027 00:00 CET/CEST - 17.01.2027 23:59 CET/CEST\nWhat are the promotional mechanics?\nIn the event of a tie on points, the player who has the most remaining events available will be considered the higher-ranking player. If players are tied on both points and events, then whoever achieved their score first will be considered the higher-ranking player.\nEach leaderboard will take the players top 25 individual scores as the players’ final points total. Any other points earned will be disregarded\nResults for each Leaderboard will be available to players approximately 15 minutes after the leaderboard finishes.\nHow points are calculated?\nPoints will be awarded based on the win-to-bet ratio of each individual spin, multiplied by 100.\nFor example:\nPlayer stakes €2 and wins €100\n(100 / 2) x 100 = 5,000 Points\nPlayer stakes €10 and wins €15\n(15 / 10 ) x 100 = 150 Points\nThe maximum number of points that can be awarded for any single spin or feature outcome\nis fifty thousand (50,000) points\nWhat is the list of eligible games?\nEligible games can be found here but the games eligible for this Promotion may change from time to time (INSERT LINK).\nWhat is the form of won prizes?\nThe Promotion prizes may be won by Players in the form of a fixed cash amount.\nTo be eligible for a ranked prize, a player must have accumulated at least one hundred (100) points and placed within the prize‑winning positions of the relevant leaderboard. For the avoidance of doubt, achievement of 100 points does not guarantee a prize; the player must also place within the paid ranks\nWhat is the total number of prizes?\nTotal number of prizes during the whole promotion period is 250,000.\nWhat is total expected prize pool?\nTotal expected prize pool is €5,000,000.\nWhat are the leaderboard prizes?\nLeaderboards 1-19, 21-34, 36-38, 40-41 and 44-45 will follow the prize structure outlined below:\n1st Rank: €10,000\n2nd Rank: €7,000\n3rd Rank: €5,000\n4th Rank: €3,000\n5th Rank: €2,000\n6th Rank: €1,500\n7th–10th: €1,000 each\n11th–50th: €500 each\n51st–100th: €200 each\n101st–250th: €50 each\n251st–500th: €20 each\n501st–1,000th: €10 each\n1,001st–5,000th: €5 each\nLeaderboards 20, 35, 39, 42 and 43 will follow the prize structure outlined below:\n1st Rank: €20,000\n2nd Rank: €10,000\n3rd Rank: €5,000\n4th Rank: €3,000\n5th Rank: €2,000\n6th–10th: €1,000 each\n11th–50th: €500 each\n51st–100th: €100 each\n101st-500th: €50 each\n501st–2,000th: €20 each\n2,001st–10,000th: €10 each\nThe amounts are estimated and may be more, or less, depending on currency conversions, as well as numbers of players\nOther boring but important stuff:\nAll registered OlyBet clients aged at least 21 years old are eligible for this promotion.\nThis Network Promotion is operated by Playtech.\nThe offer may be used only once per person/household/IP address.\nOlyBet and/or Playtech reserve the right to amend, suspend, and/or cancel the campaign any time.\nOlyBet general terms and conditions apply.",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Minimum bet €0.10 per spin/round on participating games"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "ranked prize"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "prizes may be won by Players"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "fixed cash amount"
+            }
+          },
+          "recurrence": "weekly",
+          "min_stake": 0.1,
+          "duration_days": 318,
+          "prize_pool": 5000000,
+          "scoring_mechanic": "Points will be awarded based on the win-to-bet ratio of each individual spin, multiplied by 100."
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": false,
+      "starts_on": "2026-03-06",
+      "ends_on": "2027-01-17",
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"LUCKY RUSH LEADERBOARDS\",\n      \"raw_lines\": [\n        {\n          \"from\": 31,\n          \"to\": 33\n        },\n        {\n          \"from\": 36,\n          \"to\": 53\n        },\n        {\n          \"from\": 55,\n          \"to\": 55\n        },\n        {\n          \"from\": 63,\n          \"to\": 176\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-03-06\\\", \\\"ends_on\\\": \\\"2027-01-17\\\"}\",\n      \"components\": [\n        {\n          \"vertical\": \"multi\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"Minimum bet €0.10 per spin/round on participating games\"\n          },\n          \"earned_when\": {\n            \"value\": \"rank\",\n            \"evidence\": \"ranked prize\"\n          },\n          \"effect\": {\n            \"value\": \"reward\",\n            \"evidence\": \"prizes may be won by Players\"\n          },\n          \"reward_form\": {\n            \"value\": \"cash\",\n            \"evidence\": \"fixed cash amount\"\n          },\n          \"fields\": \"{\\\"prize_pool\\\": 5000000, \\\"scoring_mechanic\\\": \\\"Points will be awarded based on the win-to-bet ratio of each individual spin, multiplied by 100.\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"min_stake\\\": 0.1, \\\"duration_days\\\": 318}\"\n        }\n      ]\n    }\n  ]\n}"
+    }
+  ],
+  "costUsd": 0
+}

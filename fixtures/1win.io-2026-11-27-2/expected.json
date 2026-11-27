@@ -13,10 +13,6 @@
               "value": "deposit",
               "evidence": "Bonuses are activated after a deposit is made"
             },
-            "earned_when": {
-              "value": "any_result",
-              "evidence": "Bonuses are activated after a deposit is made"
-            },
             "effect": {
               "value": "deposit_match",
               "evidence": "130% and 70 free spins on your first deposit"
@@ -69,6 +65,9 @@
                 }
               ]
             }
+          ],
+          "eligible_games": [
+            "\"Bonus wagering\" category"
           ]
         },
         {
@@ -87,7 +86,24 @@
               "evidence": "Free spins become available after the percentage bonus has been used"
             }
           },
-          "spins_count": 500
+          "levels": [
+            {
+              "condition": "on your first deposit",
+              "spins_count": 70
+            },
+            {
+              "condition": "on your second deposit",
+              "spins_count": 100
+            },
+            {
+              "condition": "on your third deposit",
+              "spins_count": 150
+            },
+            {
+              "condition": "on your fourth deposit",
+              "spins_count": 180
+            }
+          ]
         }
       ],
       "new_customers_only": true

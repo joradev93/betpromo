@@ -1,0 +1,219 @@
+{
+  "fixtureId": "1win.io-2026-11-27-3",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
+  "inputHash": "a085e44298dc6db7185cb98a7977329c67c692d307e90653c558d769dda975e7",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.501Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Lucky Drive",
+      "raw_text": "Lucky Drive\nLucky Drive\nPromotion will end on\n15/12/2026, 8:00 pm\nTo enter the giveaway, make a deposit of at least $10 and collect tickets daily on the Lucky Drive promotion page in the Free money section. Each ticket gives you one entry into the giveaway. The more tickets you collect, the higher your chances of winning.\nGrand prize: Range Rover Sport Additional prizes: - Rolex Datejust — to 5 random participants who collect 6+ tickets in a row - 14-inch MacBook Pro with an OLED touchscreen — to 25 random participants - iPhone Duo Star White — to 25 random participants - free spins — to all participants who collected 7+ tickets and placed real-money bets totaling at least $50 or the equivalent in any currency available on the website - 10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket The number of free spins depends on the number of tickets collected: - 30-31 tickets — 350 free spins - 28-29 tickets — 250 free spins - 24-27 tickets — 200 free spins - 19-23 tickets — 150 free spins - 13-18 tickets — 100 free spins - 7-12 tickets — 70 free spins The general terms and conditions of the promotion are available in the Rules section.",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least $10"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "Each ticket gives you one entry into the giveaway"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Range Rover Sport"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "Range Rover Sport"
+            }
+          },
+          "min_deposit": 10,
+          "prize": "Grand prize: Range Rover Sport"
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least $10"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "random participants"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Rolex Datejust"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "Rolex Datejust"
+            }
+          },
+          "min_deposit": 10,
+          "winners_count": 5,
+          "prize": "Rolex Datejust — to 5 random participants who collect 6+ tickets in a row"
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least $10"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "random participants"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "14-inch MacBook Pro with an OLED touchscreen"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "14-inch MacBook Pro with an OLED touchscreen"
+            }
+          },
+          "min_deposit": 10,
+          "winners_count": 25,
+          "prize": "14-inch MacBook Pro with an OLED touchscreen — to 25 random participants"
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least $10"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "random participants"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "iPhone Duo Star White"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "iPhone Duo Star White"
+            }
+          },
+          "min_deposit": 10,
+          "winners_count": 25,
+          "prize": "iPhone Duo Star White — to 25 random participants"
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "placed real-money bets totaling at least $50"
+            },
+            "earned_when": {
+              "value": "level",
+              "evidence": "depends on the number of tickets collected"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "free spins"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "free spins"
+            }
+          },
+          "qualifying_stake": 50,
+          "min_deposit": 10,
+          "levels": [
+            {
+              "condition": "30-31 tickets",
+              "spins_count": 350
+            },
+            {
+              "condition": "28-29 tickets",
+              "spins_count": 250
+            },
+            {
+              "condition": "24-27 tickets",
+              "spins_count": 200
+            },
+            {
+              "condition": "19-23 tickets",
+              "spins_count": 150
+            },
+            {
+              "condition": "13-18 tickets",
+              "spins_count": 100
+            },
+            {
+              "condition": "7-12 tickets",
+              "spins_count": 70
+            }
+          ]
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "made at least one cryptocurrency deposit"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "one random participant"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "10,000 USDT"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "10,000 USDT"
+            }
+          },
+          "reward_amount": 10000,
+          "min_deposit": 10,
+          "winners_count": 1,
+          "prize": "10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket"
+        }
+      ],
+      "min_deposit": 10,
+      "ends_on": "2026-12-15",
+      "verticals": [
+        "casino",
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Lucky Drive\",\n   \"raw_lines\": [\n    {\n     \"from\": 131,\n     \"to\": 131\n    },\n    {\n     \"from\": 134,\n     \"to\": 134\n    },\n    {\n     \"from\": 136,\n     \"to\": 137\n    },\n    {\n     \"from\": 139,\n     \"to\": 140\n    }\n   ],\n   \"promotion_fields\": \"{\\\"min_deposit\\\": 10, \\\"ends_on\\\": \\\"2026-12-15\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"make a deposit of at least $10\"\n     },\n     \"earned_when\": {\n      \"value\": \"draw\",\n      \"evidence\": \"Each ticket gives you one entry into the giveaway\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Range Rover Sport\"\n     },\n     \"reward_form\": {\n      \"value\": \"prize\",\n      \"evidence\": \"Range Rover Sport\"\n     },\n     \"fields\": \"{\\\"prize\\\": \\\"Grand prize: Range Rover Sport\\\", \\\"min_deposit\\\": 10}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"make a deposit of at least $10\"\n     },\n     \"earned_when\": {\n      \"value\": \"draw\",\n      \"evidence\": \"random participants\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Rolex Datejust\"\n     },\n     \"reward_form\": {\n      \"value\": \"prize\",\n      \"evidence\": \"Rolex Datejust\"\n     },\n     \"fields\": \"{\\\"prize\\\": \\\"Rolex Datejust — to 5 random participants who collect 6+ tickets in a row\\\", \\\"min_deposit\\\": 10, \\\"winners_count\\\": 5}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"make a deposit of at least $10\"\n     },\n     \"earned_when\": {\n      \"value\": \"draw\",\n      \"evidence\": \"random participants\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"14-inch MacBook Pro with an OLED touchscreen\"\n     },\n     \"reward_form\": {\n      \"value\": \"prize\",\n      \"evidence\": \"14-inch MacBook Pro with an OLED touchscreen\"\n     },\n     \"fields\": \"{\\\"prize\\\": \\\"14-inch MacBook Pro with an OLED touchscreen — to 25 random participants\\\", \\\"min_deposit\\\": 10, \\\"winners_count\\\": 25}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"make a deposit of at least $10\"\n     },\n     \"earned_when\": {\n      \"value\": \"draw\",\n      \"evidence\": \"random participants\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"iPhone Duo Star White\"\n     },\n     \"reward_form\": {\n      \"value\": \"prize\",\n      \"evidence\": \"iPhone Duo Star White\"\n     },\n     \"fields\": \"{\\\"prize\\\": \\\"iPhone Duo Star White — to 25 random participants\\\", \\\"min_deposit\\\": 10, \\\"winners_count\\\": 25}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"placed real-money bets totaling at least $50\"\n     },\n     \"earned_when\": {\n      \"value\": \"level\",\n      \"evidence\": \"depends on the number of tickets collected\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"free spins\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"free spins\"\n     },\n     \"fields\": \"{\\\"min_deposit\\\": 10, \\\"qualifying_stake\\\": 50, \\\"levels\\\": [{\\\"condition\\\": \\\"30-31 tickets\\\", \\\"spins_count\\\": 350}, {\\\"condition\\\": \\\"28-29 tickets\\\", \\\"spins_count\\\": 250}, {\\\"condition\\\": \\\"24-27 tickets\\\", \\\"spins_count\\\": 200}, {\\\"condition\\\": \\\"19-23 tickets\\\", \\\"spins_count\\\": 150}, {\\\"condition\\\": \\\"13-18 tickets\\\", \\\"spins_count\\\": 100}, {\\\"condition\\\": \\\"7-12 tickets\\\", \\\"spins_count\\\": 70}]}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"made at least one cryptocurrency deposit\"\n     },\n     \"earned_when\": {\n      \"value\": \"draw\",\n      \"evidence\": \"one random participant\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"10,000 USDT\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"10,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize\\\": \\\"10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket\\\", \\\"min_deposit\\\": 10, \\\"winners_count\\\": 1, \\\"reward_amount\\\": 10000}\"\n    }\n   ]\n  }\n ]\n}"
+    }
+  ],
+  "costUsd": 0
+}

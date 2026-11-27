@@ -1,0 +1,76 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-8",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
+  "inputHash": "71e8dccbef735f17536d550bd895615b7abb61bee56831c9c3a076a9589a1d26",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.658Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Live Casino Cashback",
+      "raw_text": "Live Casino Cashback\nUp to €100 each week\nCashback up to €100 each week!\nGet more out of your live casino this week with 10% cashback on eligible Live Casino games. Opt in, play from Tuesday to Thursday, and earn cashback on your net losses — up to €100 every week.\nWatch your cashback grow in real time through the in-game promo popup, with everything calculated automatically as you play across all eligible games. And the best part? Your cashback is paid out automatically, so you can simply enjoy the action and get rewarded.\nHow can I get my cashback?\nActivate the offer directly in an eligible live casino game.\nPlay eligible live casino games from Tuesday to Thursday (00:00–23:59).\nCashback is calculated automatically on your eligible net losses during this period.\nYou can track your cashback in-game and the cashback is paid automatically.\nOnly bets placed after activating the campaign are eligible for wagering calculation.\nLive casino games are waiting for you.\nPlay eligible live-casino games now and enjoy extra rewards with our cashback campaign! Every gameplay gives you more chances to win while earning cashback on your play.\nTerms and conditions\nWho can participate?\nAll registered OlyBet users can participate in this offer.\nImportant: The promotion must be activated separately for each period (Tuesday - Thursday) to qualify for cashback.\nWhat can I get?\nYou can earn 10% cashback on net losses in eligible live casino games, up to €100 during Tuesday-Thursday.\nHow can I get my cashback?\nTo use this offer, you need to activate it first in an eligible live casino game.\nPlay eligible live casino games from Tuesday to Thursday (00:00–23:59).\nCashback is calculated automatically based on your eligible net losses during this period.\nYou can track your cashback progress in real time via the in-game promo popup.\nOnly bets placed after activating the campaign count toward cashback.\nEligible games for different game types:\nFor Blackjack: All 7-seat Blackjack tables from the provider Pragmatic Play, OlyBet ONE blackjack and ONE Blackjack 1, excluding BlackjackX, Bet Behind Pro Blackjack, Free Bet Blackjack and Speed Blackjack\nFor Roulette: all Roulette tables from the provider Pragmatic Play\nFor Game Shows: all Game Shows from the provider Pragmatic Play\nWhen will I get my prize?\nCashback is paid automatically once the campaign ends.\nHow is cashback calculated?\nYour net losses are equal to the difference between all losses and the total amount of winnings in the qualifying games.\nAll losses - all winnings = net losses (if positive)\nMaximum cashback on Tuesday-Thursday is €100 across all game types.\nThis offer is available from 03.08.2026 until further notice.\nOther boring but important stuff:\nYou can use only one promotion at a time. It is not allowed to participate in multiple offers simultaneously. Bets placed in the current promotion are not counted in any other loyalty/personal bonus calculations or daily offers.\nThe offer may be used only one time per person/household/IP address. Identification of abuse will result in account suspension.\nUpon violating the current terms and conditions, the bonus will be canceled automatically.\nOlyBet reserves the right to exclude customers from this promotion.\nOlyBet reserves the right to amend, suspend, and/or cancel the campaign at any time.\nOlyBet general terms & conditions apply.",
+      "components": [
+        {
+          "vertical": "live_casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Play eligible live casino games"
+            },
+            "effect": {
+              "value": "share_back",
+              "evidence": "10% cashback on net losses"
+            }
+          },
+          "eligible_games": [
+            "All 7-seat Blackjack tables from the provider Pragmatic Play",
+            "OlyBet ONE blackjack",
+            "ONE Blackjack 1",
+            "all Roulette tables from the provider Pragmatic Play",
+            "all Game Shows from the provider Pragmatic Play"
+          ],
+          "cashback_percent": 10,
+          "max_amount": 100,
+          "settlement_period": "weekly",
+          "days_active": [
+            "Tuesday to Thursday"
+          ],
+          "basis": "net_loss"
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": false,
+      "verticals": [
+        "live_casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"Live Casino Cashback\",\n      \"raw_lines\": [\n        {\n          \"from\": 31,\n          \"to\": 39\n        },\n        {\n          \"from\": 41,\n          \"to\": 42\n        },\n        {\n          \"from\": 44,\n          \"to\": 45\n        },\n        {\n          \"from\": 47,\n          \"to\": 48\n        },\n        {\n          \"from\": 50,\n          \"to\": 51\n        },\n        {\n          \"from\": 53,\n          \"to\": 59\n        },\n        {\n          \"from\": 61,\n          \"to\": 89\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\",\n      \"components\": [\n        {\n          \"vertical\": \"live_casino\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"Play eligible live casino games\"\n          },\n          \"earned_when\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"effect\": {\n            \"value\": \"share_back\",\n            \"evidence\": \"10% cashback on net losses\"\n          },\n          \"reward_form\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"fields\": \"{\\\"cashback_percent\\\": 10, \\\"max_amount\\\": 100, \\\"basis\\\": \\\"net_loss\\\", \\\"settlement_period\\\": \\\"weekly\\\", \\\"days_active\\\": [\\\"Tuesday to Thursday\\\"], \\\"eligible_games\\\": [\\\"All 7-seat Blackjack tables from the provider Pragmatic Play\\\", \\\"OlyBet ONE blackjack\\\", \\\"ONE Blackjack 1\\\", \\\"all Roulette tables from the provider Pragmatic Play\\\", \\\"all Game Shows from the provider Pragmatic Play\\\"]}\"\n        }\n      ]\n    }\n  ]\n}"
+    }
+  ],
+  "costUsd": 0
+}

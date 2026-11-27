@@ -1,0 +1,125 @@
+{
+  "fixtureId": "1win.io-2026-11-27-4",
+  "set": "agent",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
+  "inputHash": "df24e19ace27c4988a9e874ead19db45c4d7e2991214ace3a7104f5fd61b1838",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.509Z",
+  "batch": false,
+  "promotions": [
+    {
+      "name": "Up to 200K USDT in crypto tournaments",
+      "raw_text": "Up to 200K USDT in crypto tournaments\nUp to 200K USDT in crypto tournaments\nPromotion will end on\n16/07/2027, 1:00 am\nTo participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\nMinimum bets, point calculation, and multipliers vary depending on the specific tournament. For point calculation, the bet amount is converted into USD. Prizes are credited once the results are calculated. Tournament prize pools: Crypto Week: 10,000 USDT Crypto Month: 50,000 USDT Crypto Season: 200,000 USDT For full terms and conditions, please visit the tournament pages under Tournaments -> Exclusive.",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "place bets in any cryptocurrency available on the website"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "climb to the top of the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Prizes are credited"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "10,000 USDT"
+            }
+          },
+          "prize_pool": 10000,
+          "scoring_mechanic": "To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard."
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "place bets in any cryptocurrency available on the website"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "climb to the top of the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Prizes are credited"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "50,000 USDT"
+            }
+          },
+          "prize_pool": 50000,
+          "scoring_mechanic": "To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard."
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "any_bet",
+              "evidence": "place bets in any cryptocurrency available on the website"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "climb to the top of the leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Prizes are credited"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "200,000 USDT"
+            }
+          },
+          "prize_pool": 200000,
+          "scoring_mechanic": "To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard."
+        }
+      ],
+      "ends_on": "2027-07-16",
+      "verticals": [
+        "multi"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 1,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "usage": [
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Up to 200K USDT in crypto tournaments\",\n   \"raw_lines\": [\n    {\n     \"from\": 131,\n     \"to\": 131\n    },\n    {\n     \"from\": 134,\n     \"to\": 134\n    },\n    {\n     \"from\": 136,\n     \"to\": 137\n    },\n    {\n     \"from\": 139,\n     \"to\": 140\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"USDT\\\", \\\"ends_on\\\": \\\"2027-07-16\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"10,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"50,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 50000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"200,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 200000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Up to 200K USDT in crypto tournaments\",\n   \"raw_lines\": [\n    {\n     \"from\": 131,\n     \"to\": 131\n    },\n    {\n     \"from\": 134,\n     \"to\": 134\n    },\n    {\n     \"from\": 136,\n     \"to\": 137\n    },\n    {\n     \"from\": 139,\n     \"to\": 140\n    }\n   ],\n   \"promotion_fields\": \"{\\\"ends_on\\\": \\\"2027-07-16\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"10,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"50,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 50000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    },\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"any_bet\",\n      \"evidence\": \"place bets in any cryptocurrency available on the website\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"climb to the top of the leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes are credited\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"200,000 USDT\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 200000, \\\"scoring_mechanic\\\": \\\"To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard.\\\"}\"\n    }\n   ]\n  }\n ]\n}"
+    }
+  ],
+  "costUsd": 0
+}

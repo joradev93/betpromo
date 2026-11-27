@@ -13,10 +13,6 @@
               "value": "deposit",
               "evidence": "make a deposit of at least €20"
             },
-            "earned_when": {
-              "value": "any_result",
-              "evidence": "is added to your account as soon as you have successfully made your first deposit"
-            },
             "effect": {
               "value": "deposit_match",
               "evidence": "Double your 1st deposit"
@@ -39,7 +35,8 @@
       ],
       "currency": "EUR",
       "new_customers_only": true,
-      "ends_on": "2027-01-01"
+      "ends_on": "2027-01-01",
+      "min_deposit": 20
     }
   ]
 }

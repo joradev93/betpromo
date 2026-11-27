@@ -28,10 +28,14 @@
             "ONE Blackjack 1",
             "all Roulette tables from the provider Pragmatic Play",
             "all Game Shows from the provider Pragmatic Play"
+          ],
+          "days_active": [
+            "Tuesday to Thursday"
           ]
         }
       ],
-      "currency": "EUR"
+      "currency": "EUR",
+      "new_customers_only": false
     }
   ]
 }

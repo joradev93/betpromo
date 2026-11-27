@@ -8,112 +8,221 @@ Every diff below is a false diff: the page did not change, the parser read it di
 
 | Fixture | Page | Promotions run 1 / run 2 | Diffs | Provisional |
 |---|---|---|---|---|
+| 1win.io-2026-11-27 | list | 11 / 10 | 0 | 0 |
+| 1win.io-2026-11-27-2 | item | 1 / 1 | 2 | 0 |
+| 1win.io-2026-11-27-3 | item | 1 / 1 | 12 | 0 |
+| 1win.io-2026-11-27-4 | item | 1 / 1 | 3 | 0 |
+| 1win.io-2026-11-27-5 | item | 1 / 1 | 0 | 0 |
+| 1win.io-2026-11-27-6 | item | 1 / 1 | 2 | 0 |
 | adjarabet.am-2026-11-13 | list | 4 / 4 | 0 | 0 |
 | adjarabet.am-2026-11-14 | list | 4 / 4 | 0 | 0 |
 | adjarabet.am-2026-11-14-2 | list | 4 / 4 | 0 | 0 |
 | daznbet.fr-2026-11-13 | list | 0 / 0 | 0 | 0 |
-| daznbet.fr-2026-11-13-2 | item | 1 / 1 | 0 | 0 |
-| daznbet.fr-2026-11-13-3 | item | 1 / 1 | 3 | 0 |
-| daznbet.fr-2026-11-13-4 | item | 1 / 1 | 0 | 0 |
-| daznbet.fr-2026-11-13-5 | item | 1 / 1 | 3 | 0 |
+| daznbet.fr-2026-11-13-2 | item | 1 / 0 | 0 | 0 |
+| daznbet.fr-2026-11-13-3 | item | 1 / 0 | 0 | 0 |
+| daznbet.fr-2026-11-13-4 | item | 1 / 0 | 0 | 0 |
+| daznbet.fr-2026-11-13-5 | item | 1 / 0 | 0 | 0 |
 | daznbet.fr-2026-11-14 | list | 0 / 0 | 0 | 0 |
 | daznbet.fr-2026-11-14-2 | item | 0 / 0 | 0 | 0 |
-| daznbet.fr-2026-11-14-3 | item | 1 / 1 | 0 | 0 |
-| daznbet.fr-2026-11-14-4 | item | 0 / 1 | 1 | 0 |
-| promos.www.adjarabet.am-2026-11-13 | item | 1 / 1 | 0 | 0 |
-| promos.www.adjarabet.am-2026-11-13-2 | item | 1 / 1 | 3 | 0 |
-| promos.www.adjarabet.am-2026-11-13-3 | item | 1 / 1 | 1 | 0 |
-| promos.www.adjarabet.am-2026-11-14 | item | 1 / 1 | 2 | 0 |
+| daznbet.fr-2026-11-14-3 | item | 1 / 0 | 0 | 0 |
+| daznbet.fr-2026-11-14-4 | item | 0 / 0 | 0 | 0 |
+| olybet.eu-2026-11-27 | list | 27 / 27 | 0 | 0 |
+| olybet.eu-2026-11-27-10 | item | 1 / 1 | 2 | 0 |
+| olybet.eu-2026-11-27-11 | item | 1 / 1 | 1 | 0 |
+| olybet.eu-2026-11-27-12 | item | 1 / 1 | 2 | 0 |
+| olybet.eu-2026-11-27-2 | item | 1 / 1 | 1 | 0 |
+| olybet.eu-2026-11-27-3 | item | 1 / 1 | 3 | 0 |
+| olybet.eu-2026-11-27-4 | item | 1 / 1 | 0 | 0 |
+| olybet.eu-2026-11-27-5 | item | 1 / 1 | 0 | 0 |
+| olybet.eu-2026-11-27-6 | item | 1 / 1 | 2 | 0 |
+| olybet.eu-2026-11-27-7 | item | 1 / 1 | 0 | 0 |
+| olybet.eu-2026-11-27-8 | item | 1 / 1 | 0 | 0 |
+| olybet.eu-2026-11-27-9 | item | 1 / 1 | 0 | 0 |
+| promos.www.adjarabet.am-2026-11-13 | item | 1 / 0 | 0 | 0 |
+| promos.www.adjarabet.am-2026-11-13-2 | item | 1 / 1 | 6 | 0 |
+| promos.www.adjarabet.am-2026-11-13-3 | item | 1 / 1 | 2 | 0 |
+| promos.www.adjarabet.am-2026-11-14 | item | 1 / 0 | 0 | 0 |
 | totogaming.am-2026-11-13 | list | 19 / 19 | 0 | 0 |
-| totogaming.am-2026-11-13-2 | item | 1 / 1 | 0 | 0 |
-| totogaming.am-2026-11-13-3 | item | 1 / 1 | 1 | 0 |
-| totogaming.am-2026-11-13-4 | item | 1 / 1 | 0 | 0 |
-| totogaming.am-2026-11-13-5 | item | 1 / 1 | 0 | 0 |
+| totogaming.am-2026-11-13-2 | item | 1 / 0 | 0 | 0 |
+| totogaming.am-2026-11-13-3 | item | 1 / 0 | 0 | 0 |
+| totogaming.am-2026-11-13-4 | item | 1 / 1 | 1 | 0 |
+| totogaming.am-2026-11-13-5 | item | 1 / 0 | 0 | 0 |
 | totogaming.am-2026-11-14 | list | 12 / 12 | 0 | 0 |
 | totogaming.am-2026-11-14-2 | list | 12 / 12 | 0 | 0 |
 | totogaming.am-2026-11-14-3 | item | 0 / 0 | 0 | 0 |
 | totogaming.am-2026-11-14-4 | item | 0 / 0 | 0 | 0 |
-| totogaming.am-2026-11-14-5 | item | 1 / 1 | 1 | 0 |
-| totogaming.am-2026-11-14-6 | item | 1 / 1 | 9 | 0 |
+| totogaming.am-2026-11-14-5 | item | 1 / 1 | 0 | 0 |
+| totogaming.am-2026-11-14-6 | item | 1 / 1 | 14 | 0 |
 | totogaming.am-2026-11-14-7 | item | 1 / 1 | 1 | 0 |
-| totogaming.am-2026-11-14-8 | item | 1 / 1 | 2 | 0 |
+| totogaming.am-2026-11-14-8 | item | 1 / 0 | 0 | 0 |
 | vbet.am-2026-11-14 | list | 25 / 25 | 0 | 0 |
 | vbet.am-2026-11-14-2 | list | 24 / 24 | 0 | 0 |
-| vbet.am-2026-11-14-3 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-4 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-5 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-6 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-7 | item | 1 / 1 | 0 | 0 |
-| vbet.am-2026-11-14-8 | item | 1 / 1 | 1 | 0 |
-| vbet.am-2026-11-14-9 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-3 | item | 1 / 1 | 3 | 0 |
+| vbet.am-2026-11-14-4 | item | 1 / 1 | 1 | 0 |
+| vbet.am-2026-11-14-5 | item | 1 / 0 | 0 | 0 |
+| vbet.am-2026-11-14-6 | item | 1 / 0 | 0 | 0 |
+| vbet.am-2026-11-14-7 | item | 1 / 0 | 0 | 0 |
+| vbet.am-2026-11-14-8 | item | 1 / 1 | 0 | 0 |
+| vbet.am-2026-11-14-9 | item | 1 / 0 | 0 | 0 |
 
-**Total: 28 false diffs on 12 of 38 pages.**
+**Total: 58 false diffs on 17 of 56 pages.**
 
-### daznbet.fr-2026-11-13-3
+### 1win.io-2026-11-27-2
 
-- changed name: ASSURANCE BUTEUR : le remplaçant de ton buteur marque ? Ton pari est payé ! ✅ → ASSURANCE BUTEUR
-- changed logic.attaches_to [sports/paid_as_winner_on_event #0]: selection → any_bet
-- changed markets [sports/paid_as_winner_on_event #0]: ["tous les types de paris buteur avec la mention “ou son remplaçant”"] → —
+- changed eligible_games [casino/deposit_offer #0]: ["\"Bonus wagering\" category"] → ["games belonging to the \"Bonus wagering\" category in the Casino section → ...
+- changed levels [casino/deposit_offer #0]: [{"condition":"top up your cryptocurrency account","deposits_covered":[{"depo... → [{"condition":"If you open a cryptocurrency account","deposits_covered":[{"de...
 
-### daznbet.fr-2026-11-13-5
+### 1win.io-2026-11-27-3
 
-- changed trigger_condition [sports/paid_as_winner_on_event #0]: ton équipe mène de 2 buts → ⚽ Foot : ton équipe mène de 2 buts ➡️ ton pari est gagnant !
-- changed trigger_condition [sports/paid_as_winner_on_event #1]: ton équipe mène de 20 points → 🏀 Basket : ton équipe mène de 20 points ➡️ on paie ton pari !
-- changed trigger_condition [sports/paid_as_winner_on_event #2]: ton équipe mène de 3 buts → 🏒 Hockey-sur-glace : ton équipe mène de 3 buts ➡️ c'est gagné !
+- changed entry_mechanic [multi/deposit_offer #0]: collect tickets daily on the Lucky Drive promotion page in the Free money sec... → —
+- changed prize [multi/deposit_offer #0]: Range Rover Sport → Grand prize: Range Rover Sport
+- changed entry_mechanic [multi/deposit_offer #1]: collect tickets daily on the Lucky Drive promotion page in the Free money sec... → —
+- changed prize [multi/deposit_offer #1]: Rolex Datejust → Rolex Datejust — to 5 random participants who collect 6+ tickets in a row
+- changed entry_mechanic [multi/deposit_offer #2]: collect tickets daily on the Lucky Drive promotion page in the Free money sec... → —
+- changed prize [multi/deposit_offer #2]: 14-inch MacBook Pro with an OLED touchscreen → 14-inch MacBook Pro with an OLED touchscreen — to 25 random participants
+- changed entry_mechanic [multi/deposit_offer #3]: collect tickets daily on the Lucky Drive promotion page in the Free money sec... → —
+- changed prize [multi/deposit_offer #3]: iPhone Duo Star White → iPhone Duo Star White — to 25 random participants
+- changed entry_mechanic [multi/deposit_offer #5]: collect tickets daily on the Lucky Drive promotion page in the Free money sec... → —
+- changed prize [multi/deposit_offer #5]: 10,000 USDT → 10,000 USDT — to one random participant who made at least one cryptocurrency ...
+- component added: casino/loyalty (#4)
+- component removed: casino/no_matching_row (was #4)
 
-### daznbet.fr-2026-11-14-4
+### 1win.io-2026-11-27-4
 
-- new: EDIT BET : Complète tes paris en cours !
+- changed logic.attaches_to [multi/ranked_competition #0]: play → any_bet
+- changed logic.attaches_to [multi/ranked_competition #1]: play → any_bet
+- changed logic.attaches_to [multi/ranked_competition #2]: play → any_bet
+
+### 1win.io-2026-11-27-6
+
+- component added: casino/random_drops (#0)
+- component removed: multi/random_drops (was #0)
+
+### olybet.eu-2026-11-27-10
+
+- changed eligible_games [casino/unclassified #1]: — → ["Pragmatic Play games"]
+- changed eligible_games [casino/unclassified #2]: — → ["Pragmatic Play games"]
+
+### olybet.eu-2026-11-27-11
+
+- changed scoring_mechanic [casino/ranked_competition #0]: Each successful elimination contributes to the player's progress and position... → The final ranking is determined by the battle results.
+
+### olybet.eu-2026-11-27-12
+
+- changed eligible_games [casino/random_drops #1]: ["slots","Gates of Olympus Roulette"] → ["Gates of Olympus Roulette"]
+- changed prize_pool [casino/random_drops #1]: 302000 → —
+
+### olybet.eu-2026-11-27-2
+
+- changed name: GRAB A BONUS AND START SPINNING → 100% deposit bonus
+
+### olybet.eu-2026-11-27-3
+
+- changed min_deposit: 20 → —
+- changed referee_reward [casino/refer_a_friend #0]: a 100% up to €200 in Casino + 25 free spins in Book of Ra or Lord of The Ocean → If your friends joins via your invitation link, they will receive a 100% up t...
+- changed eligible_games [casino/deposit_offer #1]: ["OlyBet casino slot games"] → ["online slots"]
+
+### olybet.eu-2026-11-27-6
+
+- component added: multi/ranked_competition (#0)
+- component removed: casino/ranked_competition (was #0)
 
 ### promos.www.adjarabet.am-2026-11-13-2
 
-- changed levels [casino/ranked_competition #2]: [{"condition":"1","prize":"Zeekr 001 or 19,300,000 AMD"},{"condition":"2","pr... → [{"condition":"1","reward_amount":19300000,"prize":"Zeekr 001 or 19,300,000 A...
-- changed entry_mechanic [casino/prize_draw #3]: After completing 9 missions, the Participant will receive 1 ticket for the we... → Participants must complete at least 9 out of the 12 missions presented below ...
-- changed entry_mechanic [casino/prize_draw #4]: Grand Bonus Draw: Eligible Bonus Tickets accumulated during the whole Promoti... → Participants must complete at least 9 out of the 13 missions presented below ...
+- changed eligible_games [casino/instant_random_reward #0]: ["All slot games","Crash games","Galaxsys games"] → ["All slot games","Crash games","Galaxsys games","20 Super Hot","40 Super Hot...
+- changed places_paid [casino/ranked_competition #1]: 20 → —
+- changed places_paid [casino/ranked_competition #2]: 20 → —
+- changed tasks [casino/prize_draw #3]: ["Make a deposit of at least 2,000 AMD.","Wager at least 5,000 AMD.","Wager a... → ["Make a deposit of at least 2,000 AMD.","Wager at least 5,000 AMD.","Wager a...
+- changed entry_mechanic [casino/prize_draw #4]: Grand Bonus Draw: Eligible Bonus Tickets accumulated during the whole Promoti... → After completing 9 missions, the Participant will receive 1 ticket for the mo...
+- changed tasks [casino/prize_draw #4]: ["Opt-In the promotion","Make a deposit of at least 10,000 AMD.","Wager at le... → ["Opt-In the promotion","Make a deposit of at least 10,000 AMD.","Wager at le...
 
 ### promos.www.adjarabet.am-2026-11-13-3
 
 - changed levels [casino/ranked_competition #0]: [{"condition":"1","prize":"iPhone 18 Pro/578.000 AMD"},{"condition":"2","priz... → [{"condition":"1","prize":"iPhone 18 Pro/578.000 AMD"},{"condition":"2","priz...
+- changed scoring_mechanic [casino/ranked_competition #0]: Your Multiplier shows how many times your win beats your bet. → Play eligible games and aim for the highest multiplier (x)!
 
-### promos.www.adjarabet.am-2026-11-14
+### totogaming.am-2026-11-13-4
 
-- changed min_odds [sports/loyalty #1]: — → 1.5
-- component removed: sports/instant_random_reward (was #2)
-
-### totogaming.am-2026-11-13-3
-
-- changed logic.reward_form [sports/cashback #0]: cash → —
-
-### totogaming.am-2026-11-14-5
-
-- changed wagering_applies_to [multi/signup_reward #3]: winnings → —
+- changed logic.earned_when [multi/deposit_offer #0]: any_result → —
 
 ### totogaming.am-2026-11-14-6
 
-- changed logic.reward_form [casino/missions #0]: mixed → points
-- changed scoring_mechanic [casino/ranked_competition #1]: Ամեն շաբաթ այն խաղացողները, ովքեր նախորդող շաբաթվա ընթացքում հավաքել են ամենա... → Կիրակի ժամը 23։59-ին ամփոփվում են նախորդ շաբաթվա արդյունքները, և ամենաշատ միա...
-- changed wagering_applies_to [casino/ranked_competition #1]: bonus → —
-- changed reward [casino/missions #2]: 200 անվճար պտույտ (յուրաքանչյուրի արժեքը կազմում է 100Դ) Shining Crown խաղում → Փազլի բոլոր 25 (քսանհինգ) առաջադրանքները հաջողությամբ կատարելու և ամբողջական ...
-- changed eligible_games [virtuals/missions #3]: ["Վիրտուալ Սպորտ բաժնի բոլոր խաղերը","TV խաղեր բաժնի բոլոր խաղերը"] → —
-- changed tier_dependent [virtuals/missions #3]: true → —
-- changed tier_dependent [casino/loyalty #4]: true → —
-- changed min_deposit [casino/instant_random_reward #6]: 100 → —
-- changed tier_dependent [casino/instant_random_reward #6]: true → —
+- changed tasks [casino/missions #0]: ["Ակցիայի ընթացքում ամեն օր կատարիր առնվազն 10,000 դրամի գումարային խաղադրույ... → ["Ակցիայի ընթացքում օրական 1 անգամ համալրիր խաղային հաշիվդ ընդհանուր առնվազն ...
+- changed tier_dependent [casino/loyalty #1]: true → —
+- changed wagering_requirement [casino/loyalty #1]: 5 → —
+- changed min_deposit [casino/instant_random_reward #2]: 100 → —
+- changed tier_dependent [casino/instant_random_reward #2]: true → —
+- changed levels [casino/deposit_offer #4]: [{"condition":"Առաջին մակարդակ (Մարզիկ)","min_deposit":1000},{"condition":"Եր... → —
+- changed reward [casino/missions #5]: 200 անվճար պտույտ (յուրաքանչյուրի արժեքը կազմում է 100Դ) Shining Crown խաղում → Փազլի բոլոր 25 (քսանհինգ) առաջադրանքները հաջողությամբ կատարելու և ամբողջական ...
+- changed scoring_mechanic [casino/ranked_competition #6]: Ամեն շաբաթ այն խաղացողները, ովքեր նախորդող շաբաթվա ընթացքում հավաքել են ամենա... → Կիրակի ժամը 23։59-ին ամփոփվում են նախորդ շաբաթվա արդյունքները, և ամենաշատ միա...
+- changed wagering_applies_to [casino/ranked_competition #6]: bonus → —
+- changed logic.earned_when [casino/cashback #7]: any_result → —
+- component added: multi/missions (#3)
+- component removed: virtuals/missions (was #3)
+- component removed: sports/no_matching_row (was #5)
+- component removed: sports/missions (was #9)
 
 ### totogaming.am-2026-11-14-7
 
-- changed levels [casino/ranked_competition #0]: [{"condition":"1","reward_amount":11412500,"winners_count":1},{"condition":"2... → [{"condition":"1","reward_amount":11412500},{"condition":"2","reward_amount":...
+- changed levels [casino/ranked_competition #0]: [{"condition":"1","reward_amount":11412500,"winners_count":1},{"condition":"2... → [{"condition":"11,412,500","reward_amount":11412500,"winners_count":1},{"cond...
 
-### totogaming.am-2026-11-14-8
+### vbet.am-2026-11-14-3
 
-- changed name: Էքսպրես Բոնուս → ԷՔՍՊՐԵՍ ԲՈՆՈՒՍ
-- changed basis [sports/acca_loss_refund #1]: — → stake
+- changed basis [casino/cashback #0]: — → net_loss
+- changed levels [casino/cashback #0]: [{"condition":"ՕՐԱԿԱՆ","settlement_period":"daily"},{"condition":"ՇԱԲԱԹԱԿԱՆ",... → —
+- changed logic.reward_form [casino/cashback #0]: cash → —
 
-### vbet.am-2026-11-14-8
+### vbet.am-2026-11-14-4
 
-- changed new_customers_only: true → false
+- component removed: sports/instant_random_reward (was #0)
 
 ## Day pairs (D11): the same URL captured on two days
+
+### 1win.io-2026-11-27 → 1win.io-2026-11-27-2
+
+URL: https://1win.io/promotions
+
+Hash equal: **no**. Lines only in the first: 17; only in the second: 20.
+
+```
+- 34
+- 39
+- 34
+- 38
+- 53324
+- 34
+- 39
+- 34
+- 38
+- 34
+- 39
+- [image file: dCOuO25vkZHfmmCjMCz0p5GqXsgPfMAmQbjEWqfzSbmCzT3wS9ujdNltqeBreRDI...
+- Rakeback up to 50% in poker
+- 18726
+- [image file: l9m9Sjr3D52WOA7KgD8nVhielkNMCXnKUh1c60TL9PTe5pHtveaI1dNsd-Re586G...
+- $20,000 GTD every month
+- 16143
++ 33
++ 49
++ 33
++ 48
++ 53326
++ 33
++ 49
++ 33
++ 48
++ 33
++ 49
++ Promotions shown: 9 of 11
++ Show more
++ [image file: 34KsPeDaFi1xt2PELQHw1tvQiYUCR4vUMv4jiLVN49VtRxkxK509WwKw6429JI1I...
++ Claim bonus
++ [image file: XkC73TrZlQe75zV6rRcc5KiU3aE19hkGMtE-lRIt4qV07JdZ7cghPMsBplARP8Mv...
++ We’re offering up to 600% and 500 free spins on your first 4 deposits — exclu...
++ How to claim your bonus? 1. Register on the website. 2. Open an account in an...
++ Claude is active in this tab group
++ Open chat Dismiss
+```
 
 ### totogaming.am-2026-11-13 → totogaming.am-2026-11-14-2
 

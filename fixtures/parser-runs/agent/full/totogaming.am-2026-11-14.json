@@ -4,9 +4,14 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "38bef9d240e10b2e9b4094da24bfd05cea31ae4c0dd51b780011f28bad1e7c51",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
   "inputHash": "a1980f0f8e2ec14a67bac1c28cc50eac91dad9b9c89903f4b248a8346a8e9e88",
-  "createdAt": "2026-11-16T18:35:34.597Z",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.713Z",
   "batch": false,
   "promotions": [
     {
@@ -75,7 +80,7 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\": [{\"name\": \"Կապիտան Սփին Totogaming-ում\"}, {\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"}, {\"name\": \"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"}, {\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"}, {\"name\": \"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"}, {\"name\": \"Բոնուս դեպոզիտից\"}, {\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"}, {\"name\": \"Հրավիրիր ընկերոջդ\"}, {\"name\": \"Ողջույնի Բոնուս\"}, {\"name\": \"Ողջույնի Բոնուս\"}, {\"name\": \"Toto Լիգա\"}, {\"name\": \"Վիրտուոզա\"}]}"
+      "text": "{\"promotions\": [\n{\"name\": \"Կապիտան Սփին Totogaming-ում\"},\n{\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},\n{\"name\": \"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"},\n{\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},\n{\"name\": \"ԱԿՑԻԱ LIVE ԿԱԶԻՆՈՅՈՒՄ\"},\n{\"name\": \"Բոնուս դեպոզիտից\"},\n{\"name\": \"ՍԼՈԹ ՄՐՑԱՇԱՐ\"},\n{\"name\": \"Հրավիրիր ընկերոջդ\"},\n{\"name\": \"Ողջույնի Բոնուս\"},\n{\"name\": \"Ողջույնի Բոնուս\"},\n{\"name\": \"Toto Լիգա\"},\n{\"name\": \"Վիրտուոզա\"}\n]}"
     }
   ],
   "costUsd": 0

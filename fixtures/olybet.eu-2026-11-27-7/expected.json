@@ -24,12 +24,14 @@
           },
           "prize_pool": 12000000,
           "recurrence": "weekly",
-          "scoring_mechanic": "Players earn points based on wins, calculated by the amount won divided by the amount wagered."
+          "scoring_mechanic": "Players earn points based on wins, calculated by the amount won divided by the amount wagered.",
+          "deposit_required": false
         }
       ],
       "currency": "EUR",
       "starts_on": "2026-03-05",
-      "ends_on": "2027-03-01"
+      "ends_on": "2027-03-01",
+      "new_customers_only": false
     }
   ]
 }

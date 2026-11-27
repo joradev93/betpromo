@@ -111,6 +111,10 @@ and terms. List the components in the order the page describes them.
 - Each way to win a reward is a component. A mechanic that only earns entries for another
   component is a condition of that component, kept in raw_text — not a component and not levels:
   "play £10 and get 10 tickets to the final", "complete missions to earn draw tickets".
+- A draw whose prizes each go to their own group of winners ("A — to 5 random participants",
+  "B — to 25 random participants who ...") has one component per prize, each with its prize and
+  winners_count. A prize pool stated as one list ("the winning pool consists of 1X A, 1X B") is
+  one component; prize holds the whole sentence.
 - Steps a player passes one after another (a running total of stakes or deposits) are levels
   only when each step states a fixed reward ("100€ staked → 10€"). Steps that only give tries,
   spins, kicks or tickets are a condition of the component they feed and stay in raw_text.
@@ -159,6 +163,9 @@ value, or not_stated when the promotion's text does not say.
   result: earned_when is that bet result (bet_loses or bet_wins), not random_pick. One given for
   reaching a level is earned by that level: earned_when level. One earned by a total of stakes
   stays random_pick. The random size of the reward goes in reward_range.
+- Cashback or a refund worked out on net losses over a period is not earned by the result of one
+  bet: earned_when is never bet_loses for it. Answer earned_when only when the text states another
+  listed value (a loyalty level, for example); otherwise not_stated.
 - attaches_to is answered whenever the text says what the player does to take part, with words
   of the text as evidence:
   sports bets, not limited to singles or accumulators: any_bet (also when only a lost or won
@@ -167,6 +174,14 @@ value, or not_stated when the promotion's text does not say.
   tries or tasks earned by bets are any_bet, also when a free try is given too); a deposit:
   deposit; signing up: registration; open to every customer with nothing to pay or wager (log
   in, open the game): free_entry. It is not_stated only when the text says nothing about what the player does.
+- A deposit needed to join the whole promotion is min_deposit of the promotion and of each
+  component it is a condition of. When a component states its own condition (bets that reach a
+  total, for example), attaches_to answers that condition, not the deposit to join. A wagering
+  requirement that releases a bonus or spins is not such a condition: a reward released by
+  wagering a deposit bonus keeps attaches_to of the deposit offer it comes with.
+- min_deposit of a component is only a minimum the text states for that component or for the offer
+  it is part of. A minimum stated for another party's reward (the deposit a friend must make for the
+  referrer to get a bonus) is not the min_deposit of the friend's own offer.
 - reward_form is answered whenever the text names what the reward is paid in: one named form is
   that form; a reward that can come in several named forms (free spins, bonus money, points or a
   prize, by chance or by level) is mixed. A reward the winner may take either as the prize or as
@@ -183,6 +198,11 @@ value, or not_stated when the promotion's text does not say.
   condition (exact page text that identifies the level: the level's name when the page names it,
   such as "Bronze", otherwise its qualifying wording, such as "Deposit £50") and the same fields as
   every other level. A field set in a level is not also set on the component. At least two levels.
+  No two levels of a component have the same condition. One prize table of a component (a prize
+  and a quantity in each row) is its levels: condition is the prize as the table writes it,
+  winners_count the quantity. A component whose prizes come in two or
+  more tables for different groups (one table per group of leaderboards, for example) has no
+  levels: its prize tables stay in raw_text. The tables do not make separate components.
 - choice_group: components the customer chooses between ("a £20 Bingo Bonus or 50 Free Spins")
   carry the same label. Labels are "A", "B", … in order of first appearance; each label is used by
   at least two components. A component that comes with every choice has no label.
@@ -209,7 +229,9 @@ The vertical comes from what the page itself shows: the promotion's wording, its
 page section or tab it sits in, and the URL path. Knowledge about the operator does not count. No
 signal on the page → "multi". Words such as "slots", "casino", "live casino", "poker", "bingo",
 "virtual sports" or "sports" are signals; a mechanic, a prize or a brand name is not ("TV games" is
-not a vertical). Esports is part of the sportsbook → "sports"; virtual sports → "virtuals". A
+not a vertical). One exception: free spins are played on slots, so a component whose reward_form
+is free_spins is "casino" unless its own text names another section. Esports is part of the
+sportsbook → "sports"; virtual sports → "virtuals". A
 component whose own text names the section it is played in takes that section's vertical, not the
 page's. Give every component its true vertical from the
 list under "Verticals", whatever the operator sells; components outside the operator's verticals

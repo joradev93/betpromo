@@ -67,7 +67,8 @@
       ],
       "currency": "EUR",
       "starts_on": "2026-11-27",
-      "ends_on": "2026-11-28"
+      "ends_on": "2026-11-28",
+      "new_customers_only": false
     }
   ]
 }

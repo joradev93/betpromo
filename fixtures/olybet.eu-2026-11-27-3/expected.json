@@ -27,7 +27,7 @@
             }
           },
           "max_referrals": 5,
-          "referrer_reward": "€50 Casino bonus money and 25 free spins in Book of Ra or Lord of The Ocean",
+          "referrer_reward": "Earn €50 Casino bonus money and 25 free spins in Book of Ra or Lord of The Ocean for every friend (up to 5) who joins OlyBet and makes a deposit.",
           "referee_reward": "a 100% up to €200 in Casino + 25 free spins in Book of Ra or Lord of The Ocean",
           "bonus_value": 50,
           "spins_count": 25,
@@ -36,19 +36,18 @@
           "max_stake": 4,
           "expiry_days": 14,
           "eligible_games": [
+            "online slots",
             "Book of Ra",
             "Lord of The Ocean"
-          ]
+          ],
+          "min_deposit": 20,
+          "wagering_applies_to": "bonus"
         },
         {
           "vertical": "casino",
           "logic": {
             "attaches_to": {
               "value": "deposit",
-              "evidence": "Bonus money will be transferred automatically to the player’s balance after the 1st deposit"
-            },
-            "earned_when": {
-              "value": "any_result",
               "evidence": "Bonus money will be transferred automatically to the player’s balance after the 1st deposit"
             },
             "effect": {
@@ -62,11 +61,13 @@
           },
           "match_percent": 100,
           "max_bonus": 200,
-          "min_deposit": 20,
           "wagering_requirement": 30,
           "wagering_applies_to": "deposit_and_bonus",
           "max_stake": 4,
-          "expiry_days": 14
+          "expiry_days": 14,
+          "eligible_games": [
+            "OlyBet casino slot games"
+          ]
         },
         {
           "vertical": "casino",
@@ -92,7 +93,12 @@
           ]
         }
       ],
-      "currency": "EUR"
+      "currency": "EUR",
+      "new_customers_only": false,
+      "country_restrictions": [
+        "You can refer friends only from the same country your OlyBet account is registered in."
+      ],
+      "min_deposit": 20
     }
   ]
 }

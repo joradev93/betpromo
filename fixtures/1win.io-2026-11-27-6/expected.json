@@ -27,7 +27,10 @@
             }
           },
           "min_stake": 0.2,
-          "prize_pool": 10000
+          "prize_pool": 10000,
+          "eligible_games": [
+            "selected 3 Oaks Gaming titles"
+          ]
         }
       ],
       "currency": "EUR",

@@ -83,18 +83,50 @@
               "evidence": "Winning Players will receive an in-game pop-up notification confirming their prize"
             },
             "reward_form": {
-              "value": "mixed",
-              "evidence": "awarded as cash wager free rewards and bet multipliers"
+              "value": "cash",
+              "evidence": "cash wager free rewards"
             }
           },
           "prize_pool": 375000,
           "recurrence": "monthly",
-          "min_stake": 0.1
+          "min_stake": 0.1,
+          "is_wager_free": true,
+          "levels": [
+            {
+              "condition": "€25,000",
+              "winners_count": 1
+            },
+            {
+              "condition": "1,000x",
+              "winners_count": 5
+            },
+            {
+              "condition": "5000x",
+              "winners_count": 20
+            },
+            {
+              "condition": "100x",
+              "winners_count": 150
+            },
+            {
+              "condition": "20x",
+              "winners_count": 2000
+            },
+            {
+              "condition": "10x",
+              "winners_count": 6926
+            },
+            {
+              "condition": "5x",
+              "winners_count": 42148
+            }
+          ]
         }
       ],
       "currency": "EUR",
       "starts_on": "2026-08-21",
-      "ends_on": "2027-08-20"
+      "ends_on": "2027-08-20",
+      "new_customers_only": false
     }
   ]
 }

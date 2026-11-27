@@ -86,11 +86,46 @@
               "evidence": "awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips"
             }
           },
-          "recurrence": "weekly"
+          "recurrence": "weekly",
+          "prize_pool": 302000,
+          "levels": [
+            {
+              "condition": "100,000x",
+              "winners_count": 1
+            },
+            {
+              "condition": "2,000x",
+              "winners_count": 4
+            },
+            {
+              "condition": "1,000x",
+              "winners_count": 15
+            },
+            {
+              "condition": "50x",
+              "winners_count": 140
+            },
+            {
+              "condition": "10x",
+              "winners_count": 500
+            },
+            {
+              "condition": "5x",
+              "winners_count": 88000
+            },
+            {
+              "condition": "10 Free Spins",
+              "winners_count": 40000
+            }
+          ],
+          "eligible_games": [
+            "slots",
+            "Gates of Olympus Roulette"
+          ]
         }
       ],
       "currency": "EUR",
-      "starts_on": "2026-03-04"
+      "new_customers_only": false
     }
   ]
 }

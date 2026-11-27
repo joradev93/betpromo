@@ -14,8 +14,8 @@
               "evidence": "you must play the required number of game rounds (spins)"
             },
             "earned_when": {
-              "value": "tasks",
-              "evidence": "To complete this mission, you must play the required number of game rounds (spins) in eligible Pragmatic Play games."
+              "value": "any_result",
+              "evidence": "You will receive a reward for each level you reach during the mission"
             },
             "effect": {
               "value": "reward",
@@ -23,9 +23,6 @@
             }
           },
           "min_stake": 0.2,
-          "tasks": [
-            "To complete this mission, you must play the required number of game rounds (spins) in eligible Pragmatic Play games."
-          ],
           "levels": [
             {
               "condition": "1",
@@ -43,6 +40,9 @@
               "condition": "4",
               "reward_amount": 20
             }
+          ],
+          "eligible_games": [
+            "Pragmatic Missions"
           ]
         },
         {
@@ -53,8 +53,8 @@
               "evidence": "you must wager the required amount"
             },
             "earned_when": {
-              "value": "tasks",
-              "evidence": "To complete this mission, you must wager the required amount in eligible Pragmatic Play games."
+              "value": "any_result",
+              "evidence": "You will receive a reward for each level you reach during the mission"
             },
             "effect": {
               "value": "reward",
@@ -62,25 +62,26 @@
             }
           },
           "min_stake": 0.2,
-          "tasks": [
-            "To complete this mission, you must wager the required amount in eligible Pragmatic Play games."
-          ],
           "levels": [
             {
               "condition": "1",
-              "reward_amount": 5
+              "reward_amount": 5,
+              "qualifying_stake": 500
             },
             {
               "condition": "2",
-              "reward_amount": 10
+              "reward_amount": 10,
+              "qualifying_stake": 1500
             },
             {
               "condition": "3",
-              "reward_amount": 20
+              "reward_amount": 20,
+              "qualifying_stake": 3000
             },
             {
               "condition": "4",
-              "reward_amount": 30
+              "reward_amount": 30,
+              "qualifying_stake": 6000
             }
           ]
         },
@@ -92,8 +93,8 @@
               "evidence": "you must enter the required number of Bonus Rounds"
             },
             "earned_when": {
-              "value": "tasks",
-              "evidence": "To complete this mission, you must enter the required number of Bonus Rounds in eligible Pragmatic Play games."
+              "value": "any_result",
+              "evidence": "You will receive a reward for each level you reach during the mission"
             },
             "effect": {
               "value": "reward",
@@ -101,9 +102,6 @@
             }
           },
           "min_stake": 0.2,
-          "tasks": [
-            "To complete this mission, you must enter the required number of Bonus Rounds in eligible Pragmatic Play games."
-          ],
           "levels": [
             {
               "condition": "1",
@@ -125,7 +123,8 @@
         }
       ],
       "currency": "EUR",
-      "starts_on": "2026-09-28"
+      "starts_on": "2026-09-28",
+      "new_customers_only": false
     }
   ]
 }

@@ -49,6 +49,26 @@
             "Big Bass Christmas Blast 1000",
             "Xmas Guardians Megaways",
             "Sweet Bonanza Xmas 2500"
+          ],
+          "recurrence": "weekly",
+          "max_stake": 2,
+          "levels": [
+            {
+              "condition": "1,000x bet",
+              "winners_count": 5
+            },
+            {
+              "condition": "500x bet",
+              "winners_count": 100
+            },
+            {
+              "condition": "20 FreeSpins",
+              "winners_count": 2000
+            },
+            {
+              "condition": "10 FreeSpins",
+              "winners_count": 27000
+            }
           ]
         },
         {
@@ -65,6 +85,10 @@
             "effect": {
               "value": "reward",
               "evidence": "players can win instant random prizes while playing any Participating Game"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "Free Chips"
             }
           },
           "min_stake": 2,
@@ -110,6 +134,17 @@
             "Money Time",
             "24D Spin",
             "Sweet Bonanza CandyLand"
+          ],
+          "recurrence": "weekly",
+          "levels": [
+            {
+              "condition": "20 Free Chips",
+              "winners_count": 2500
+            },
+            {
+              "condition": "10 Free Chips",
+              "winners_count": 10000
+            }
           ]
         },
         {
@@ -126,6 +161,10 @@
             "effect": {
               "value": "reward",
               "evidence": "players who collect all three (3) cards will unlock one (1) randomly awarded prize"
+            },
+            "reward_form": {
+              "value": "free_bet",
+              "evidence": "Free Chips"
             }
           },
           "min_stake": 2,
@@ -171,12 +210,24 @@
             "Money Time",
             "24D Spin",
             "Sweet Bonanza CandyLand"
+          ],
+          "recurrence": "weekly",
+          "levels": [
+            {
+              "condition": "20 Free Chips",
+              "winners_count": 3000
+            },
+            {
+              "condition": "10 Free Chips",
+              "winners_count": 18000
+            }
           ]
         }
       ],
       "currency": "EUR",
       "starts_on": "2026-11-25",
-      "ends_on": "2027-01-13"
+      "ends_on": "2027-01-13",
+      "new_customers_only": false
     }
   ]
 }

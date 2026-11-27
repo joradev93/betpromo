@@ -456,3 +456,92 @@ multi 11.
 
 **Review status:** AI-drafted; all 19 fixtures approved by the owner on 2026-11-27 (D8), as
 drafted. Not reviewed by a gambling-promotions expert.
+
+## Corrections 2026-11-27 (owner decisions after runs R7–R11)
+
+Five full agent runs (R7–R11) were made with the rules of 2026-11-16 on the corpus with the
+olybet.eu / 1win.io set. Where 4 or 5 of the 5 runs agreed with each other and not with the ground
+truth, each difference was checked against the page text (`step3-draft.md` in the run folder,
+quotes verified against `raw_text`); the owner approved all recommendations on 2026-11-27 ("Да, все
+рекомендации"). Applied by `betPromo-s03-runs/tools/fixes-2026-11-27.mts`, which checks every quote
+and every logic evidence against `raw_text` and validates each file. Component numbers are positions
+in the file. Not decided: whether "Free Chips" is `free_bet` (olybet …-5 c1, c2 keep no
+`reward_form`).
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E32 | olybet …-3 to …-12 (10 files) | `new_customers_only` | absent → false | "All registered OlyBet users can participate in this offer." (…-4, …-8, …-10, …-11; "clients" on …-5, …-7, …-12; …-6, …-9 the same opening); …-3 "All 18+ years old existing OlyBet clients can recommend their friends within these terms and conditions." |
+| E33 | olybet …-10 | c0–c2 `logic.earned_when` | tasks → any_result ("You will receive a reward for each level you reach during the mission") | steps of a running total with a fixed reward each (as olybet …-4) |
+| E34 | olybet …-10 | c0–c2 `tasks` | one sentence each → removed | owner (A2: the steps are levels, not tasks) |
+| E35 | olybet …-10 | c0 `eligible_games`; c1 `levels[].qualifying_stake` | absent → ["Pragmatic Missions"]; 500, 1500, 3000, 6000 | "ELIGIBLE GAMES MISSION 1: Pragmatic Missions"; "Wagering requirement \| 500 \| 1500 \| 3,000 \| 6,000" |
+| E36 | olybet …-12 | `starts_on` | 2026-03-04 → removed | "Drops & Wins will run weekly from 04.03.2026 to 04.03.2027." No date on the page proves the day/month order |
+| E37 | olybet …-12 | c1 `prize_pool` | absent → 302000 | owner (C9: terms over banner); "Expected weekly prize pool: €302,000 across more than 100,000 prizes" |
+| E38 | olybet …-5, …-9, …-12 | prize tables → `levels` (`condition` = prize, `winners_count` = quantity) | absent → the table rows | owner (C6); e.g. "100,000x - Quantity: 1", "€25,000 - Quantity: 1", "5 \| 1,000x bet" |
+| E39 | olybet …-5 | c0–c2 `recurrence`; c0 `max_stake` | absent → weekly; 2 | "There are three (3) weekly prize drops."; "The maximum bet eligible for prize payouts is €2." |
+| E40 | olybet …-3 | `country_restrictions`; `min_deposit`; c0 `min_deposit`; c0 `referrer_reward` | absent → the sentence; 20; 20; fragment → whole sentence | "You can refer friends only from the same country your OlyBet account is registered in."; "your friend needs to deposit at least €20"; "Earn €50 Casino bonus money and 25 free spins in Book of Ra or Lord of The Ocean for every friend (up to 5) who joins OlyBet and makes a deposit." |
+| E41 | olybet …-3 c1, olybet …-2 c0, 1win …-2 c0 | `logic.earned_when` | any_result → removed | owner (C1: a deposit bonus has no earned_when, as the ratified deposit examples) |
+| E42 | olybet …-2 | `min_deposit` | absent → 20 (c0 keeps 20) | owner (C12, decision 26: promotion level); "Minimum deposit amount for the bonus is €20." |
+| E43 | olybet …-9 | c1 `is_wager_free`; c1 `logic.reward_form` | absent → true; mixed → cash ("cash wager free rewards") | "awarded as cash wager free rewards and bet multipliers"; owner (C8: bet multipliers are the size of a cash prize) |
+| E44 | olybet …-11, 1win …-4 | `scoring_mechanic` | absent → the sentence | "Each successful elimination contributes to the player's progress and position in the competition."; "To participate in the Crypto Week, Crypto Month, and Crypto Season tournaments, place bets in any cryptocurrency available on the website, earn points, and climb to the top of the leaderboard." |
+| E45 | olybet …-7 | c0 `deposit_required` | absent → false | owner (C10); "No additional deposits or costs are required to participate." |
+| E46 | olybet …-6, 1win …-3 c1 | `vertical` | multi → casino | owner (C2: spins are a casino signal, as the ratified example "50 spins") |
+| E47 | 1win …-4 | c0–c2 `logic.attaches_to`, `logic.reward_form` | absent → play ("place bets in any cryptocurrency available on the website"); cash ("10,000 USDT" / "50,000 USDT" / "200,000 USDT") | owner (C4, C3: a USDT amount is cash) |
+| E48 | 1win …-5 | c0, c1 `logic.attaches_to`, `logic.earned_when` | absent → play ("Collect Christmas symbols"); random_in_play ("random prize chests") | owner (C5) |
+| E49 | 1win …-6 | c0 `eligible_games` | absent → ["selected 3 Oaks Gaming titles"] | "place bets of €0.20 or more on selected 3 Oaks Gaming titles" |
+| E50 | 1win …-2 | c1 `spins_count` → `levels` | 500 → 70 / 100 / 150 / 180 per deposit | "130% and 70 free spins on your first deposit - 140% and 100 free spins on your second deposit - 160% and 150 free spins on your third deposit - 170% and 180 free spins on your fourth deposit" |
+| E51 | 1win …-3 | `min_deposit`; c1 `logic.earned_when`; c2 `winners_count`, `logic.reward_form` | absent → 10 (c0 keeps 10); absent → any_result ("to all participants who collected 7+ tickets"); absent → 1; absent → cash ("10,000 USDT") | "make a deposit of at least $10"; "10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket" |
+
+Not edited, by decision: olybet …-6 keeps one component with `prize_pool` 5000000 and no levels
+(two prize tables; rule added to `rules.ts`, see PROGRESS.md); olybet …-8 keeps no `earned_when`
+(cashback on net losses; rule added); totogaming.am-2026-11-13-4 c0 keeps `earned_when` any_result
+(a stated wagering step, all runs agree).
+
+## Corrections 2026-11-27, round 2 (owner decisions after fix round 1)
+
+Owner approved ("approve do round 2"). Rules added in the same round: `rules.ts` (a draw whose
+prizes each go to their own group of winners has one component per prize) and `instructions.ts`
+(days of the week go in `days_active`; `time_window` is only hours within a day).
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E52 | 1win …-3 | new c1–c3 (draw prizes) | absent → three draw components: Rolex Datejust (winners_count 5), 14-inch MacBook Pro with an OLED touchscreen (25), iPhone Duo Star White (25); each `min_deposit` 10, attaches_to deposit | "Rolex Datejust — to 5 random participants who collect 6+ tickets in a row - 14-inch MacBook Pro with an OLED touchscreen — to 25 random participants - iPhone Duo Star White — to 25 random participants" |
+| E53 | olybet …-5 | c1, c2 `logic.reward_form` | absent → free_bet ("Free Chips") | owner (Q2; was C7, open); "Players can win a share of €2,000,000+ in Free Chips across Pragmatic Play’s Roulette and Game Shows." |
+| E54 | olybet …-8 | c0 `days_active` | absent → ["Tuesday to Thursday"] | "Play eligible live casino games from Tuesday to Thursday (00:00–23:59)." |
+
+## Corrections 2026-11-27, round 3 (owner decisions after fix round 2)
+
+Owner approved ("Yes, do round 3"). Rules added in the same round: `rules.ts` (one prize table of
+a component is its levels: condition the prize, winners_count the quantity; a deposit needed to
+join the whole promotion is min_deposit, and attaches_to answers a component's own condition).
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E55 | 1win …-3 | c4 (free spins), c5 (10,000 USDT) `min_deposit` | absent → 10 | owner (C12: kept on the components it conditions); "To enter the giveaway, make a deposit of at least $10" |
+| E56 | 1win …-3 | c5 `prize` | absent → "10,000 USDT" | "10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket" |
+
+## Corrections 2026-11-27, round 4 (independent judge verdicts on the round-3 invented fields)
+
+Each invented field of runs fix3-a and fix3-b was put to an independent judge agent (fresh context
+per question, page text only, strict JSON answer). Owner decision: "change expected where expected
+is wrong". Verdicts with quotes: `betPromo-s03-runs/review/2026-11-27/judge-round3.md`. Verdicts
+that confirmed expected.json (olybet …-3 c2 attaches_to deposit; olybet …-12 places_paid not stated,
+because the text says 500 prizes and the rank table pays 1000 places) changed nothing here.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E57 | olybet …-3 | c0 (referrer) `wagering_applies_to` | absent → bonus | "you will receive €50 casino bonus money, 30x wagering req"; judge: the 30x is tied to the €50 bonus only, the referrer makes no deposit |
+| E58 | olybet …-3 | c1 (referee deposit bonus) `eligible_games` | absent → ["OlyBet casino slot games"] | "All bonus money = deposit + bonus money (up to €200), must be wagered 30 times in OlyBet casino slot games." (under the Referee heading) |
+| E59 | olybet …-3 | c0 (referrer) `eligible_games` | ["Book of Ra", "Lord of The Ocean"] → ["online slots", "Book of Ra", "Lord of The Ocean"] | "The bonus money can be used only in online slots, excluding the following games: …" (general terms, applies to both bonuses); the component pays bonus money and free spins, so the list covers both |
+
+## Corrections 2026-11-27, round 5 (independent judge verdicts on the round-4 invented fields)
+
+Same method as round 4 (one strict question per case, page text only). Owner approved ("Yes, all").
+Verdicts with quotes: `betPromo-s03-runs/review/2026-11-27/judge-round4.md`. The verdict that
+confirmed expected.json (olybet …-3 c2 has no min_deposit) changed nothing here.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E60 | 1win …-2 | c0 (deposit match) `eligible_games` | absent → ["\"Bonus wagering\" category"] | "To wager your winnings, you must place bets from your bonus balance in games belonging to the "Bonus wagering" category in the Casino section → Lobby." |
+| E61 | 1win …-3 | c0–c3, c5 (draw prizes) `entry_mechanic` | absent → "collect tickets daily on the Lucky Drive promotion page in the Free money section. Each ticket gives you one entry into the giveaway." | judge: the same for all five prizes; the $10 deposit is min_deposit, not part of it |
+| E62 | olybet …-12 | c1 (Weekly Wheel Drops) `eligible_games` | absent → ["slots", "Gates of Olympus Roulette"] | "Play exciting slots and compete for your share of a €350,000 weekly prize pool spread across 96,900 prizes."; "Free Chips for use in Gates of Olympus Roulette awarded at a predefined value of €0.10." (games of each reward form) |
+| E63 | olybet …-3 | c1 (referee deposit bonus) `min_deposit` | 20 → removed | judge: both €20 sentences are about the referrer bonus ("Once your friend has made successful 1st deposit (min €20) at OlyBet using your link you will be awarded with your Recommend a Friend bonus."); the referee section gives no minimum |

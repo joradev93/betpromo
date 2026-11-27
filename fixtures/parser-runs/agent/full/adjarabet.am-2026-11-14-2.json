@@ -4,9 +4,14 @@
   "runKind": "full",
   "model": "claude-opus-5-5",
   "effort": "medium",
-  "instructionsHash": "38bef9d240e10b2e9b4094da24bfd05cea31ae4c0dd51b780011f28bad1e7c51",
+  "instructionsHash": "0d6f3a6bc38ae48d9a4c749d824a55b339dd0d5e3190e1d822aaaeee75e55196",
   "inputHash": "a6900720190576c1654ef7ff0208c57bdd100a36a04122f55f78ceacf29be1a8",
-  "createdAt": "2026-11-16T18:35:34.506Z",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-11-27T14:34:11.561Z",
   "batch": false,
   "promotions": [
     {

@@ -9,96 +9,138 @@ below is one an operator would get although nothing changed. Significance policy
 
 | Fixture | Page | Raw diffs | Significant | Email |
 |---|---|---|---|---|
+| 1win.io-2026-11-27 | list | 0 | 0 | no |
+| 1win.io-2026-11-27-2 | item | 2 | 1 | **yes** |
+| 1win.io-2026-11-27-3 | item | 12 | 2 | **yes** |
+| 1win.io-2026-11-27-4 | item | 3 | 3 | **yes** |
+| 1win.io-2026-11-27-5 | item | 0 | 0 | no |
+| 1win.io-2026-11-27-6 | item | 2 | 2 | **yes** |
 | adjarabet.am-2026-11-13 | list | 0 | 0 | no |
 | adjarabet.am-2026-11-14 | list | 0 | 0 | no |
 | adjarabet.am-2026-11-14-2 | list | 0 | 0 | no |
 | daznbet.fr-2026-11-13 | list | 0 | 0 | no |
 | daznbet.fr-2026-11-13-2 | item | 0 | 0 | no |
-| daznbet.fr-2026-11-13-3 | item | 3 | 1 | **yes** |
+| daznbet.fr-2026-11-13-3 | item | 0 | 0 | no |
 | daznbet.fr-2026-11-13-4 | item | 0 | 0 | no |
-| daznbet.fr-2026-11-13-5 | item | 3 | 0 | no |
+| daznbet.fr-2026-11-13-5 | item | 0 | 0 | no |
 | daznbet.fr-2026-11-14 | list | 0 | 0 | no |
 | daznbet.fr-2026-11-14-2 | item | 0 | 0 | no |
 | daznbet.fr-2026-11-14-3 | item | 0 | 0 | no |
-| daznbet.fr-2026-11-14-4 | item | 1 | 1 | **yes** |
+| daznbet.fr-2026-11-14-4 | item | 0 | 0 | no |
+| olybet.eu-2026-11-27 | list | 0 | 0 | no |
+| olybet.eu-2026-11-27-10 | item | 2 | 0 | no |
+| olybet.eu-2026-11-27-11 | item | 1 | 0 | no |
+| olybet.eu-2026-11-27-12 | item | 2 | 1 | **yes** |
+| olybet.eu-2026-11-27-2 | item | 1 | 0 | no |
+| olybet.eu-2026-11-27-3 | item | 3 | 1 | **yes** |
+| olybet.eu-2026-11-27-4 | item | 0 | 0 | no |
+| olybet.eu-2026-11-27-5 | item | 0 | 0 | no |
+| olybet.eu-2026-11-27-6 | item | 2 | 2 | **yes** |
+| olybet.eu-2026-11-27-7 | item | 0 | 0 | no |
+| olybet.eu-2026-11-27-8 | item | 0 | 0 | no |
+| olybet.eu-2026-11-27-9 | item | 0 | 0 | no |
 | promos.www.adjarabet.am-2026-11-13 | item | 0 | 0 | no |
-| promos.www.adjarabet.am-2026-11-13-2 | item | 3 | 1 | **yes** |
-| promos.www.adjarabet.am-2026-11-13-3 | item | 1 | 1 | **yes** |
-| promos.www.adjarabet.am-2026-11-14 | item | 2 | 2 | **yes** |
+| promos.www.adjarabet.am-2026-11-13-2 | item | 6 | 2 | **yes** |
+| promos.www.adjarabet.am-2026-11-13-3 | item | 2 | 1 | **yes** |
+| promos.www.adjarabet.am-2026-11-14 | item | 0 | 0 | no |
 | totogaming.am-2026-11-13 | list | 0 | 0 | no |
 | totogaming.am-2026-11-13-2 | item | 0 | 0 | no |
-| totogaming.am-2026-11-13-3 | item | 1 | 1 | **yes** |
-| totogaming.am-2026-11-13-4 | item | 0 | 0 | no |
+| totogaming.am-2026-11-13-3 | item | 0 | 0 | no |
+| totogaming.am-2026-11-13-4 | item | 1 | 1 | **yes** |
 | totogaming.am-2026-11-13-5 | item | 0 | 0 | no |
 | totogaming.am-2026-11-14 | list | 0 | 0 | no |
 | totogaming.am-2026-11-14-2 | list | 0 | 0 | no |
 | totogaming.am-2026-11-14-3 | item | 0 | 0 | no |
 | totogaming.am-2026-11-14-4 | item | 0 | 0 | no |
-| totogaming.am-2026-11-14-5 | item | 1 | 1 | **yes** |
-| totogaming.am-2026-11-14-6 | item | 9 | 6 | **yes** |
+| totogaming.am-2026-11-14-5 | item | 0 | 0 | no |
+| totogaming.am-2026-11-14-6 | item | 14 | 11 | **yes** |
 | totogaming.am-2026-11-14-7 | item | 1 | 1 | **yes** |
-| totogaming.am-2026-11-14-8 | item | 2 | 1 | **yes** |
+| totogaming.am-2026-11-14-8 | item | 0 | 0 | no |
 | vbet.am-2026-11-14 | list | 0 | 0 | no |
 | vbet.am-2026-11-14-2 | list | 0 | 0 | no |
-| vbet.am-2026-11-14-3 | item | 0 | 0 | no |
-| vbet.am-2026-11-14-4 | item | 0 | 0 | no |
+| vbet.am-2026-11-14-3 | item | 3 | 3 | **yes** |
+| vbet.am-2026-11-14-4 | item | 1 | 1 | **yes** |
 | vbet.am-2026-11-14-5 | item | 0 | 0 | no |
 | vbet.am-2026-11-14-6 | item | 0 | 0 | no |
 | vbet.am-2026-11-14-7 | item | 0 | 0 | no |
-| vbet.am-2026-11-14-8 | item | 1 | 1 | **yes** |
+| vbet.am-2026-11-14-8 | item | 0 | 0 | no |
 | vbet.am-2026-11-14-9 | item | 0 | 0 | no |
 
-**Total: 28 false diffs, 17 significant; 11 of 38 pages would send a false email.**
+**Total: 58 false diffs, 32 significant; 14 of 56 pages would send a false email.**
 
 ## What the false emails would say
 
-### daznbet.fr-2026-11-13-3
+### 1win.io-2026-11-27-2
 
-- ASSURANCE BUTEUR: Qualifying activity: selection → any bet
+- Welcome Bonus up to 600% and 500 FS: Levels: top up your cryptocurrency account: deposits covered deposit 1: deposit match... → If you open a cryptocurrency account: deposits covered deposit 1: deposit mat...
 
-### daznbet.fr-2026-11-14-4
+### 1win.io-2026-11-27-3
 
-- new: EDIT BET : Complète tes paris en cours !
+- Lucky Drive: component added — Casino · Loyalty levels and points
+- Lucky Drive: component removed — Casino · Logic not in the table yet
+
+### 1win.io-2026-11-27-4
+
+- Up to 200K USDT in crypto tournaments: Qualifying activity: play → any bet
+- Up to 200K USDT in crypto tournaments: Qualifying activity: play → any bet
+- Up to 200K USDT in crypto tournaments: Qualifying activity: play → any bet
+
+### 1win.io-2026-11-27-6
+
+- €10,000 from 3 Oaks Gaming: component added — Casino · Random prizes during play
+- €10,000 from 3 Oaks Gaming: component removed — Multi-product · Random prizes during play
+
+### olybet.eu-2026-11-27-12
+
+- DROPS & WINS: Prize pool: 302,000 EUR → —
+
+### olybet.eu-2026-11-27-3
+
+- Refer a Friend: Minimum deposit: 20 EUR → —
+
+### olybet.eu-2026-11-27-6
+
+- LUCKY RUSH LEADERBOARDS: component added — Multi-product · Ranked competition
+- LUCKY RUSH LEADERBOARDS: component removed — Casino · Ranked competition
 
 ### promos.www.adjarabet.am-2026-11-13-2
 
-- BIG LEAGUE: Levels: 1: prize Zeekr 001 or 19,300,000 AMD; 2: prize 12.000.000 AMD; 3: prize 10.00... → 1: reward amount 19,300,000 AMD, prize Zeekr 001 or 19,300,000 AMD; 2: reward...
+- BIG LEAGUE: Places paid: 20 → —
+- BIG LEAGUE: Places paid: 20 → —
 
 ### promos.www.adjarabet.am-2026-11-13-3
 
 - MAXX: Levels: 1: prize iPhone 18 Pro/578.000 AMD; 2: prize 400.000 AMD; 3: prize 350.000 AM... → 1: prize iPhone 18 Pro/578.000 AMD; 2: prize 400.000 AMD; 3: prize 350.000 AM...
 
-### promos.www.adjarabet.am-2026-11-14
+### totogaming.am-2026-11-13-4
 
-- Sportpot11: Minimum odds: — → 1.50
-- Sportpot11: component removed — Sports · Instant random reward (wheel, box, pick)
-
-### totogaming.am-2026-11-13-3
-
-- Cashback Sport: Reward form: cash → —
-
-### totogaming.am-2026-11-14-5
-
-- ՈՂՋՈՒՅՆԻ ԲՈՆՈՒՍ: Wagering applies to: winnings → —
+- ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ: Earning condition: any result → —
 
 ### totogaming.am-2026-11-14-6
 
-- Toto Լիգա 8: Reward form: mixed → points
-- Toto Լիգա 8: Wagering applies to: bonus → —
 - Toto Լիգա 8: Tier dependent: Yes → —
-- Toto Լիգա 8: Tier dependent: Yes → —
+- Toto Լիգա 8: Wagering requirement: 5x → —
 - Toto Լիգա 8: Minimum deposit: 100 AMD → —
 - Toto Լիգա 8: Tier dependent: Yes → —
+- Toto Լիգա 8: Levels: Առաջին մակարդակ (Մարզիկ): minimum deposit 1,000 AMD; Երկրորդ մակարդակ (Առաջատ... → —
+- Toto Լիգա 8: Wagering applies to: bonus → —
+- Toto Լիգա 8: Earning condition: any result → —
+- Toto Լիգա 8: component added — Multi-product · Missions
+- Toto Լիգա 8: component removed — Virtuals · Missions
+- Toto Լիգա 8: component removed — Sports · Logic not in the table yet
+- Toto Լիգա 8: component removed — Sports · Missions
 
 ### totogaming.am-2026-11-14-7
 
-- Սլոթ Ռոյալ: Levels: 1: reward amount 11,412,500 AMD, winners 1; 2: reward amount 6,225,000 AMD, w... → 1: reward amount 11,412,500 AMD; 2: reward amount 6,225,000 AMD; 3: reward am...
+- Սլոթ Ռոյալ: Levels: 1: reward amount 11,412,500 AMD, winners 1; 2: reward amount 6,225,000 AMD, w... → 11,412,500: reward amount 11,412,500 AMD, winners 1; 6,225,000: reward amount...
 
-### totogaming.am-2026-11-14-8
+### vbet.am-2026-11-14-3
 
-- ԷՔՍՊՐԵՍ ԲՈՆՈՒՍ: Cashback basis: — → stake
+- «ՔԵՇԲԵՔ ՌԵԶԵՐՎ»: Cashback basis: — → net loss
+- «ՔԵՇԲԵՔ ՌԵԶԵՐՎ»: Levels: ՕՐԱԿԱՆ: settled daily; ՇԱԲԱԹԱԿԱՆ: settled weekly; ԱՄՍԱԿԱՆ: settled monthly → —
+- «ՔԵՇԲԵՔ ՌԵԶԵՐՎ»: Reward form: cash → —
 
-### vbet.am-2026-11-14-8
+### vbet.am-2026-11-14-4
 
-- ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ: New customers only: Yes → No
+- «ՓԱՈւԵՐՖՈւԼԼ ԱՆԻՎ»: component removed — Sports · Instant random reward (wheel, box, pick)
 

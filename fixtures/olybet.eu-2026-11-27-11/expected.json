@@ -21,9 +21,11 @@
               "value": "reward",
               "evidence": "the bigger the prize"
             }
-          }
+          },
+          "scoring_mechanic": "Each successful elimination contributes to the player's progress and position in the competition."
         }
-      ]
+      ],
+      "new_customers_only": false
     }
   ]
 }

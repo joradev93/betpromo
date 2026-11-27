@@ -12,6 +12,14 @@
             "effect": {
               "value": "reward",
               "evidence": "Each participant can win a maximum of two prizes per week"
+            },
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Collect Christmas symbols"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "random prize chests"
             }
           },
           "prize_pool": 5000000
@@ -22,6 +30,14 @@
             "effect": {
               "value": "reward",
               "evidence": "Each participant can win a maximum of two prizes per week"
+            },
+            "attaches_to": {
+              "value": "play",
+              "evidence": "Collect Christmas symbols"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "random prize chests"
             }
           },
           "prize_pool": 2000000
