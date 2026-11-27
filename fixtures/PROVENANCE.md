@@ -378,3 +378,71 @@ bundle reshape follow `docs/05-execution-plan.md` ("Ground-truth corrections (S0
 Not edited, by decision: daznbet 13-2 c0 `deposit_required` (3b); adjarabet 13 c0 `min_stake`
 (5d); vbet 14-7 c1 `min_odds_per_leg` (5b scope); adjarabet 13 / 14 free-bet use conditions (5b
 scope); `scoring_mechanic` and `entry_mechanic` everywhere (6).
+
+## olybet.eu and 1win.io casino capture set (2026-11-27) — AI-drafted, approved by the owner 2026-11-27 (D8)
+
+The MVP measures only casino, live casino and `multi` components (`docs/decisions.md`, "MVP
+product scope"), which left 23 components on 9 item pages. To grow that set, two new operators
+were captured on 2026-11-27 by Claude in the owner's Chrome, logged out, with the local receiver
+method (page bundle POSTed to 127.0.0.1, then `pnpm capture import`; Chrome's local network
+access was allowed by the owner for each origin). `page.html` is unchanged except for the guest
+session tokens replaced below.
+
+| Fixture | Page |
+|---|---|
+| `olybet.eu-2026-11-27` | list, `/en/all-campaigns`, All tab (27 cards) |
+| `olybet.eu-2026-11-27-2` … `-12` | casino welcome (`/en/casino-welcome` redirects to `/casino-offer`), refer a friend, Black Friday Special, Holiday Prize Express, Lucky Rush Leaderboards, Spinoleague 2026, Live Casino Cashback, Rewards Burst, Pragmatic Missions, 99 Royale, Drops & Wins |
+| `1win.io-2026-11-27` | list, `/promotions`, all 11 cards after "Show more" |
+| `1win.io-2026-11-27-2` … `-6` | Welcome Bonus, Lucky Drive, crypto tournaments, Holiday Prize Express, 3 Oaks Gaming |
+
+- olybet item pages: the "Terms and conditions" accordion was opened before the capture, so the
+  terms are visible text.
+- 1win item pages are popups over the list page: a click on a card opens the promotion and the
+  URL stays `https://1win.io/promotions`. The list behind the popup is background content.
+- Skipped, out of the MVP scope: olybet sports (Bet Builder Challenge, Early Payout, Combo King,
+  Multi bets: insured!, OlyBoost), poker (nine cards and the poker welcome offer) and the
+  €20 free bet welcome offer for sports; 1win sports (PGL Major free bets, Multiple bet bonus,
+  TOP Bets, 1:0 Early Payout) and poker (Rakeback, $20,000 GTD). The list fixtures still name
+  every card, because a list page counts every promotion (rule 2.4).
+- Data found by the import check: every olybet page embeds the visitor's guest session (no
+  account) twice: a JWT in `window.jwt` (payload `brand_id`, `country_code: AM`, `session_id`)
+  and the same session in `"websocketAuthToken"`. By the owner's decision both were replaced in
+  all 12 olybet `page.html` files with `REDACTED-GUEST-SESSION-JWT` and
+  `REDACTED-GUEST-SESSION-TOKEN`; no visible text changed. 1win pages show the public
+  `business@1win.social` address and a `webTrackerClientToken` that is the same on every page (a
+  public tracker key, like the Sentry key in earlier captures); both were kept. The 1win item pages also contain the text
+  "Claude is active in this tab group / Open chat Dismiss", injected by the Claude in Chrome
+  extension; it is outside every `raw_text` (kept, owner decision).
+
+Ground truth drafted by Claude under the current rules (G10 with rules 2.2 and 2.4, component
+boundaries, `packages/parser/src/rules.ts` and `instructions.ts`). `raw_text` is built from the
+page text lines exactly as the gate builds it from `raw_lines` (markers removed, empty, image and
+button lines left out); every evidence phrase was checked against it.
+
+### Judgement calls
+
+| Fixture | Call |
+|---|---|
+| olybet …-2 | Name is the banner headline "GRAB A BONUS AND START SPINNING". The banner says "MIN DEPOSIT NONE", the terms "Minimum deposit amount for the bonus is €20": `min_deposit` 20 from the terms. `eligible_games` "slot games" from "Only slot games are eligible for bonus money playthrough". "within 14 days of creating your account" counts from sign-up: no `expiry_days`. |
+| olybet …-3 | Referrer reward (€50 bonus + 25 spins, given together) is one `mixed` component; the referee's deposit bonus and 25 spins are two components (the spins come only after the wagering). |
+| olybet …-4 | Fixed cash per wagering level → `any_result` with `levels`; no vertical word on the page → `multi`. The answers compute to `no_matching_row` (play / any_result / reward / cash). Year 2026 from "Friday November 27th". |
+| olybet …-5 | Three components: slot Collect & Win (`random_pick`), live Prize Drops (`random_in_play`), live Card Collection (`random_pick`). "Free Chips" is not one of the reward forms: `reward_form` left out on the live components. "€5,000,000+" and "€2,000,000+" are not single values. |
+| olybet …-6 | No vertical word → `multi`. Two prize tables for different leaderboard groups: no `levels`, no `places_paid`. `duration_days` 318 from "for a total of 318 days". |
+| olybet …-7 | `casino` from "awarded by the Casino". The Prize Multiplier Wheel only changes a won prize: a condition, not a component. No reward form stated. |
+| olybet …-8 | `earned_when` left out (cashback on net losses over a period has no matching value). "up to €100 every week" → `settlement_period` weekly. "03.08.2026" has no second date that proves the order: no `starts_on`. |
+| olybet …-9, …-12 | Tournament and drops are two components each; `casino` from "Play exciting slots" for both. Drops & Wins: banner €350,000 against terms €302,000 weekly, and banner end 03.03.2027 against terms 04.03.2027: neither `prize_pool` nor `ends_on`. |
+| olybet …-10 | One component per mission (three), each with four levels of a fixed reward. "one week" is not written as days: no `duration_days`. |
+| olybet …-11 | No amounts and no reward form on the page. |
+| 1win …-2 | Two account-currency variants → `levels` with `deposits_covered` per variant; spins as their own component with the stated total 500. No currency: amounts are percentages only. |
+| 1win …-3 | Three components: giveaway draw (car and other prizes), free spins by number of tickets (`levels`), 10,000 USDT to one random crypto depositor. USDT is not an ISO 4217 code and "$" is bare: no `currency`. No vertical word → `multi`. The draw components compute to `deposit_offer`, because the deposit is the entry condition and that row comes before `prize_draw`. |
+| 1win …-4 | Three tournaments (week, month, season), each its own prize pool. "bets" names no product: `attaches_to` left out. `ends_on` is the popup's "Promotion will end on" date, shown in the viewer's time zone. |
+| 1win …-5 | The popup does not say which mechanic belongs to slots and which to live: only `effect` is answered; one component per prize pool. Period from "11/25/2026 … to 01/13/2027". |
+| 1win …-6 | `prize_pool` 10000 from the headline amount; no vertical word → `multi`. |
+
+### Census after this set
+
+Item fixtures 44 (was 28); components in the MVP verticals 53 (was 23): casino 37, live_casino 5,
+multi 11.
+
+**Review status:** AI-drafted; all 19 fixtures approved by the owner on 2026-11-27 (D8), as
+drafted. Not reviewed by a gambling-promotions expert.

@@ -1,0 +1,131 @@
+{
+  "human_count": 1,
+  "page": "item",
+  "promotions": [
+    {
+      "name": "Pragmatic Missions",
+      "raw_text": "Pragmatic Missions\nNew mission every week\nReady to Take on the Missions?\nGet ready for three exciting challenges with Pragmatic Missions! Each mission brings a new way to play and a chance to earn a reward. Take on a new mission each week and keep progressing through the challenges. Once Mission 3 ends, the cycle starts all over again with Mission 1!\nHow can I participate in missions?\nstep 1\nTo participate in mission you have to activate it first in one of the eligible Pragmatic Play casino games.\nstep 2\nYou must opt in separately to each eligible mission to participate.\nstep 3\nOnly spins made after opting in will count towards the ongoing mission.\nMission 1 — Play X Rounds\nLEVEL\nRounds to Complete\nPrize\n1\n500\n€ 3\n2\n2,000\n€ 5\n3\n5,500\n€ 10\n4\n12,000\n€ 20\nMission 2 — Wager X amount\nLEVEL\nWagering requirement\nPrize\n1\n500\n€ 5\n2\n1500\n€ 10\n3\n3,000\n€ 20\n4\n6,000\n€ 30\nMission 3 — Enter Bonus Rounds X times (in-game FreeSpins or Buy Bonus feature)\nLEVEL\nBonus Rounds\nPrize\n1\n5\n€ 3\n2\n15\n€ 5\n3\n30\n€ 10\n4\n50\n€ 15\nPlay More. Complete Missions. Get Rewarded.\nTake on three Pragmatic Missions, each with its own challenge and reward. Each mission runs for one week, with the next mission starting immediately after the previous one ends. Once Mission 3 ends, the cycle starts again with Mission 1.\nTerms and conditions\nWho can participate?\nAll registered OlyBet users can participate in this offer.\nIMPORTANT NOTE: A separate opt-in is required for each mission. To qualify for the rewards, you must opt in through one of the eligible games before participating in that mission. Please note that the eligible games may differ for each mission.\nWhat can I get?\nEach of the three Pragmatic Missions features four reward levels: Levels 1, 2, 3 and 4. As you progress through the mission, you can earn a reward for each level you reach. Rewards are cumulative, meaning that when you reach a higher level, you will receive the rewards for all previously completed levels as well. Once the next mission starts, you’ll have a new opportunity to progress through all four levels and earn rewards again.\nEach mission runs for one week.\nThe minimum qualifying spin is €0.20.\nYou can progress through Levels 1, 2, 3 and 4 during the active mission period.\nYou will receive a reward for each level you reach during the mission.\nEach level reward will be credited within 2 hours after the player reaches the respective level.\nTo receive a reward, you must have opted in to that specific mission before completing the qualifying activity.\nA separate opt-in is required for each mission. Opting in to one mission does not automatically register you for the next one.\nPlease note that eligible games may differ between missions. Only activity completed in the eligible games listed for the respective mission will count.\nActivity completed before opting in will not count towards the mission.\nAfter the third mission ends, the mission cycle starts again with Mission 1.\nELIGIBLE GAMES MISSION 1: Pragmatic Missions\nOnly spins made after opting in will count towards the ongoing mission.\nWhen will I get my prize?\nEach level reward will be credited within 2 hours after the respective level is reached.\nMission 1 – Play X Rounds\nTo complete this mission, you must play the required number of game rounds (spins) in eligible Pragmatic Play games.\nMission 2 – Wager X Amount\nTo complete this mission, you must wager the required amount in eligible Pragmatic Play games.\nYour progress is based on your total qualifying wager placed after activating the mission.\nMission 3 – Enter Bonus Rounds X Times\nTo complete this mission, you must enter the required number of Bonus Rounds in eligible Pragmatic Play games.\nA Bonus Round counts when you:\n• trigger a FreeSpins or other Bonus feature during regular gameplay; or\n• use the Buy Bonus feature to enter a Bonus Round, where available.\nOnly Bonus Rounds entered after activating the mission will count towards your progress.\nThis offer is available from 28.09.2026 until further notice.\nOther boring but important stuff:\nYou can use only one promotion at a time. It is not allowed to participate in multiple offers simultaneously. Bets placed in the current promotion are not counted in any other loyalty/personal bonus calculations or daily offers.\nThe offer may be used only one time per person/household/IP address. Identification of abuse will result in account suspension.\nUpon violating the current terms and conditions, the bonus will be canceled automatically.\nOlyBet reserves the right to exclude customers from this promotion.\nOlyBet reserves the right to amend, suspend, and/or cancel the campaign at any time.\nOlyBet general terms & conditions apply.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "you must play the required number of game rounds (spins)"
+            },
+            "earned_when": {
+              "value": "tasks",
+              "evidence": "To complete this mission, you must play the required number of game rounds (spins) in eligible Pragmatic Play games."
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "You will receive a reward for each level you reach during the mission"
+            }
+          },
+          "min_stake": 0.2,
+          "tasks": [
+            "To complete this mission, you must play the required number of game rounds (spins) in eligible Pragmatic Play games."
+          ],
+          "levels": [
+            {
+              "condition": "1",
+              "reward_amount": 3
+            },
+            {
+              "condition": "2",
+              "reward_amount": 5
+            },
+            {
+              "condition": "3",
+              "reward_amount": 10
+            },
+            {
+              "condition": "4",
+              "reward_amount": 20
+            }
+          ]
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "you must wager the required amount"
+            },
+            "earned_when": {
+              "value": "tasks",
+              "evidence": "To complete this mission, you must wager the required amount in eligible Pragmatic Play games."
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "You will receive a reward for each level you reach during the mission"
+            }
+          },
+          "min_stake": 0.2,
+          "tasks": [
+            "To complete this mission, you must wager the required amount in eligible Pragmatic Play games."
+          ],
+          "levels": [
+            {
+              "condition": "1",
+              "reward_amount": 5
+            },
+            {
+              "condition": "2",
+              "reward_amount": 10
+            },
+            {
+              "condition": "3",
+              "reward_amount": 20
+            },
+            {
+              "condition": "4",
+              "reward_amount": 30
+            }
+          ]
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "you must enter the required number of Bonus Rounds"
+            },
+            "earned_when": {
+              "value": "tasks",
+              "evidence": "To complete this mission, you must enter the required number of Bonus Rounds in eligible Pragmatic Play games."
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "You will receive a reward for each level you reach during the mission"
+            }
+          },
+          "min_stake": 0.2,
+          "tasks": [
+            "To complete this mission, you must enter the required number of Bonus Rounds in eligible Pragmatic Play games."
+          ],
+          "levels": [
+            {
+              "condition": "1",
+              "reward_amount": 3
+            },
+            {
+              "condition": "2",
+              "reward_amount": 5
+            },
+            {
+              "condition": "3",
+              "reward_amount": 10
+            },
+            {
+              "condition": "4",
+              "reward_amount": 15
+            }
+          ]
+        }
+      ],
+      "currency": "EUR",
+      "starts_on": "2026-09-28"
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "human_count": 1,
+  "page": "item",
+  "promotions": [
+    {
+      "name": "Lucky Drive",
+      "raw_text": "Lucky Drive\nPromotion will end on\n15/12/2026, 8:00 pm\nTo enter the giveaway, make a deposit of at least $10 and collect tickets daily on the Lucky Drive promotion page in the Free money section. Each ticket gives you one entry into the giveaway. The more tickets you collect, the higher your chances of winning.\nGrand prize: Range Rover Sport Additional prizes: - Rolex Datejust — to 5 random participants who collect 6+ tickets in a row - 14-inch MacBook Pro with an OLED touchscreen — to 25 random participants - iPhone Duo Star White — to 25 random participants - free spins — to all participants who collected 7+ tickets and placed real-money bets totaling at least $50 or the equivalent in any currency available on the website - 10,000 USDT — to one random participant who made at least one cryptocurrency deposit and collected 1+ ticket The number of free spins depends on the number of tickets collected: - 30-31 tickets — 350 free spins - 28-29 tickets — 250 free spins - 24-27 tickets — 200 free spins - 19-23 tickets — 150 free spins - 13-18 tickets — 100 free spins - 7-12 tickets — 70 free spins The general terms and conditions of the promotion are available in the Rules section.",
+      "components": [
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least $10"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "Each ticket gives you one entry into the giveaway"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Grand prize: Range Rover Sport"
+            },
+            "reward_form": {
+              "value": "prize",
+              "evidence": "Grand prize: Range Rover Sport"
+            }
+          },
+          "min_deposit": 10,
+          "prize": "Range Rover Sport"
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "placed real-money bets totaling at least $50"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "free spins — to all participants who collected 7+ tickets"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "The number of free spins depends on the number of tickets collected"
+            }
+          },
+          "qualifying_stake": 50,
+          "levels": [
+            {
+              "condition": "30-31 tickets",
+              "spins_count": 350
+            },
+            {
+              "condition": "28-29 tickets",
+              "spins_count": 250
+            },
+            {
+              "condition": "24-27 tickets",
+              "spins_count": 200
+            },
+            {
+              "condition": "19-23 tickets",
+              "spins_count": 150
+            },
+            {
+              "condition": "13-18 tickets",
+              "spins_count": 100
+            },
+            {
+              "condition": "7-12 tickets",
+              "spins_count": 70
+            }
+          ]
+        },
+        {
+          "vertical": "multi",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "made at least one cryptocurrency deposit"
+            },
+            "earned_when": {
+              "value": "draw",
+              "evidence": "to one random participant"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "10,000 USDT — to one random participant"
+            }
+          },
+          "reward_amount": 10000
+        }
+      ],
+      "ends_on": "2026-12-15"
+    }
+  ]
+}

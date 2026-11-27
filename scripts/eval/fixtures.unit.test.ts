@@ -59,19 +59,21 @@ describe('the corpus', () => {
   it("every fixture's expected.json parses as a logic promotion", () => {
     const { fixtures, problems } = loadFixtures();
     expect(problems.map((p) => `${p.id}: ${p.reason}`)).toEqual([]);
-    expect(fixtures.length).toBe(38);
+    expect(fixtures.length).toBe(56);
   });
 
-  it('marks the 10 list pages and list endpoints as lists; the rest are item pages', () => {
+  it('marks the 12 list pages and list endpoints as lists; the rest are item pages', () => {
     const lists = loadFixtures()
       .fixtures.filter((f) => f.expected.page === 'list')
       .map((f) => f.id);
     expect(lists).toEqual([
+      '1win.io-2026-11-27',
       'adjarabet.am-2026-11-13',
       'adjarabet.am-2026-11-14',
       'adjarabet.am-2026-11-14-2',
       'daznbet.fr-2026-11-13',
       'daznbet.fr-2026-11-14',
+      'olybet.eu-2026-11-27',
       'totogaming.am-2026-11-13',
       'totogaming.am-2026-11-14',
       'totogaming.am-2026-11-14-2',
