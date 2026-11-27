@@ -4,6 +4,12 @@
 
 The engine ships. The regulatory ruleset does not, until a professional signs it off (**G5**). Both facts are designed in — a lawyer can never block the build.
 
+**Scope (owner decision, 2026-11-27):** only the operator's own promotions are checked — their
+promotions page, their uploaded documents, and the counter-promotions generated for them.
+Competitor promotions are never checked and never carry flags or "not assessed" rows
+(`docs/decisions.md`, "Compliance scope"). The engine does not know whose promotion it is given;
+the callers decide.
+
 ## Read first
 - `docs/compliance-rules.md` — the whole ruleset and the template table
 - `docs/03-compliance-rules.html`
@@ -22,6 +28,7 @@ The engine ships. The regulatory ruleset does not, until a professional signs it
 - [ ] `MAX_WAGERING` takes `scope: component | offer`. While unresolved, evaluate both; on disagreement return `not_assessed` — **never the stricter reading**
 - [ ] Coverage model: `not_assessed` with a reason, and uncovered jurisdictions listed explicitly
 - [ ] Compliance is separate from extraction. Changing a rule must never require re-reading a page
+- [ ] Only the operator's own promotions reach the engine: the operator's source, uploaded documents and generated promotions. A competitor's promotion is never passed in, and no compliance result is stored for it
 
 ## Tests owed
 - **unit:** every template, every branch, both outcomes
@@ -34,6 +41,7 @@ The engine ships. The regulatory ruleset does not, until a professional signs it
 - **unit:** a rule with `status: pending` never produces a visible flag
 - **unit:** internal rules work end to end with zero regulatory rules loaded
 - **unit:** the 11 mechanical rules run with no model call. Assert the model client is never constructed
+- **unit:** a scan of a competitor source produces no compliance result at all — no flag, no pass, no `not_assessed`
 
 ## Acceptance
 ```

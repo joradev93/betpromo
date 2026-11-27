@@ -119,6 +119,11 @@ nightly runs against the 4 corpus sites).
 
 **Needed:** a one-line answer. Are the Armenian sites test fixtures of convenience, or is that the market?
 
+**Status 2026-11-27:** answered by the owner. The market is global, not Armenian; the Armenian
+sites are test fixtures. The UKGC and MGA rulesets stay in scope. Same day, owner decision:
+compliance checks only the operator's own promotions, never a competitor's (`docs/decisions.md`,
+"Compliance scope").
+
 ---
 
 ## G10 — Logic taxonomy · blocks S03 (restarted)

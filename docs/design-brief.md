@@ -18,8 +18,8 @@ poker and bingo show as disabled product choices with a `soon` badge (§7a). See
 
 Competitor intelligence for sportsbook and casino operators. Operators add up to three
 competitor promotion pages; the system reads and parses them into structured promotions,
-compares them, checks compliance against the operator's licence jurisdictions, and generates
-counter-promotions. A professional work tool used daily by marketing and product teams. Not a
+compares them, checks the operator's own promotions (never a competitor's) for compliance
+against the operator's licence jurisdictions, and generates counter-promotions. A professional work tool used daily by marketing and product teams. Not a
 consumer product, not a dashboard-for-fun, not a marketing site. **Bloomberg terminal crossed
 with Linear** — dense, fast, serious, respected.
 
@@ -272,7 +272,7 @@ screen to continue." No half-responsive screens. Stage numbers refer to the V1 S
 | 11 | Dashboard | 09 | KPI strip (em-dash rule), verticals column, 3-row table, alerts panel. |
 | 12 | Competitor detail | 10 | Promotion table, vertical-coloured badges, row expands to source wording. |
 | 13 | Comparison & gaps | 11 | Coverage matrix per vertical, "no casino" cells, gap summary. |
-| 14 | Compliance review | 12 | Flag cards with rule id + citation link, severity, **not-assessed rows**. |
+| 14 | Compliance review | 12 | Flag cards with rule id + citation link, severity, **not-assessed rows**. The operator's own and generated promotions only; competitor promotions never show flags. |
 | 15 | Generate promotions | 13 | One button, settings row, result table. |
 | 16 | Single promotion + chat | 13 | Two-column: structured promotion + live compliance left, scoped chat right. |
 | 17 | Export dialog | 14 | Copy, Download live; Jira, Webhook disabled with `soon`. |

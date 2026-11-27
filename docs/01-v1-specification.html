@@ -678,7 +678,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
         <li>Extracts promotions in <strong>only the active verticals</strong>, answering the four logic questions with evidence and populating only what the source actually states</li>
         <li>Tags each with its vertical</li>
         <li>Validates every object before storing it — a percentage that arrived as text must never reach the database</li>
-        <li>Checks each promotion against the operator's licenses</li>
+        <li>Checks the operator's own promotions against the operator's licenses — never a competitor's (owner decision, 2026-11-27)</li>
         <li>Gives each a stable identity so future scans can be compared to this one</li></ul></div>
       <div class="note a"><div class="nt">Logic answers, not labels (G10)</div><p>The parser never picks a type name. It answers four factual questions per component, each with a phrase from the text, and code computes the row. Near-neighbour disputes — a welcome bonus with spins against a deposit-match-plus-spins, a leaderboard against a tournament — disappear, because names play no part. A title-only card is honestly <em>unclassified</em> until its own page is read.</p></div>
       <div class="note d"><div class="nt">Three things to get right</div><p><strong>Compliance must be separate from extraction</strong> — otherwise changing one rule means re-reading every page you've ever scanned. <strong>Long pages must not truncate</strong> — a page with 20 promotions can exceed the output limit and cut off mid-result. <strong>Identity must be deterministic</strong> — stage 16 depends on it entirely.</p></div>
@@ -827,7 +827,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
 <section class="stage" id="s12">
   <div class="shead"><div class="snum">12</div><div class="stitle">
     <div class="row"><h2>Compliance review</h2><span class="b v1">V1</span><span class="b chg">ruleset exists</span></div>
-    <div class="spath">/compliance — 22 cited rules across UKGC and MGA</div></div></div>
+    <div class="spath">/compliance — 22 cited rules across UKGC and MGA · the operator's own and generated promotions only, never a competitor's (owner decision, 2026-11-27)</div></div></div>
   <div class="sbody">
     <div>
       <div class="mock"><div class="chrome"><div class="u">app.betpromoai.com/compliance</div></div>

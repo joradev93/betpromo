@@ -4,8 +4,9 @@
 
 Competitor promotion intelligence for **sportsbook and casino operators**. An operator adds
 up to three competitor promotion pages. The system reads them, parses every promotion into a
-structured taxonomy, compares them, checks compliance against the operator's licence
-jurisdictions, and generates counter-promotions. Overnight monitoring detects changes and
+structured taxonomy, compares them, checks the operator's own promotions (never a
+competitor's) for compliance against the operator's licence jurisdictions, and generates
+counter-promotions. Overnight monitoring detects changes and
 emails an alert with a drafted response.
 
 The value lands in the overnight alert. Everything else exists to make that arrive.

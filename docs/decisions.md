@@ -11,6 +11,10 @@ below are reworded to match; nothing else changed.
 **Changed 2026-11-27 (owner decision):** the MVP ships for **casino and live casino only**. See
 "MVP product scope" below the table. Decision 2 is unchanged; the MVP enables two of its products.
 
+**Changed 2026-11-27 (owner decision):** compliance checks **only the operator's own
+promotions**, never a competitor's. See "Compliance scope" below the table. Decisions 28–30 are
+unchanged; they now apply to the operator's promotions only.
+
 **Everything listed here is V1.** There is no phased rollout, except the MVP product scope below.
 
 ---
@@ -75,6 +79,28 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
 | Product choice in the UI | Casino and live casino can be chosen. Sports betting, poker and bingo render disabled with a `soon` badge (design brief §7a) |
 | S03 accuracy | Measured on the components in the MVP verticals. The thresholds do not change; this is a product-scope decision, not a way to pass a test (`AGENTS.md` rule 2) |
 | Sports fixtures and ground truth | Kept, not deleted. They are outside the MVP measurement until sports returns |
+
+---
+
+## Compliance scope (owner decision, 2026-11-27)
+
+Compliance checks **the operator's own promotions only**. A competitor's compliance is the
+competitor's business, not the operator's.
+
+| Promotion | Compliance checked |
+|---|---|
+| The operator's own promotions page ("your promotions" in onboarding) | Yes |
+| Documents the operator uploads (decision 5) | Yes |
+| Counter-promotions generated for the operator (decisions 31 and 32), on every edit | Yes |
+| The drafted response in the overnight alert | Yes, once S06 exists; until then it says "Not checked for compliance" |
+| Competitor promotions | **No.** Read, parsed, compared and monitored, but never checked and never shown with compliance flags or "not assessed" rows |
+
+The engine itself does not change: it takes one `ParsedPromotion` and the operator's
+jurisdictions, and does not know whose promotion it is. The caller decides what is passed to it.
+
+The market is **global**, not Armenian (gate G9, answered 2026-11-27). The Armenian sites are test
+fixtures. The UKGC and MGA rulesets stay; the internal ruleset stays the path that goes live
+first (gate G5).
 
 ---
 

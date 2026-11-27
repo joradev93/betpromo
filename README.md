@@ -39,8 +39,9 @@ The markdown files carry the same decisions in grep-friendly form.
 
 An operator adds up to three competitor promotion pages. The system reads them (Chrome
 extension for the first visit, server-side replay thereafter), parses every promotion into a
-structured taxonomy, compares them against the operator's own lineup, checks compliance
-against their licence jurisdictions, and generates counter-promotions.
+structured taxonomy, compares them against the operator's own lineup, checks the operator's own
+promotions (never a competitor's) against their licence jurisdictions, and generates
+counter-promotions.
 
 Overnight monitoring detects changes and emails an alert with a drafted response. **That
 email is the product** — everything else exists to make it arrive.
