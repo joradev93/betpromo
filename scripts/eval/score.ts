@@ -23,9 +23,17 @@
  *   text the parser read.
  */
 import { isDeepStrictEqual } from 'node:util';
-import type { Component, FieldName, ParsedPromotion, LogicQuestion, RowId } from '@betpromo/domain';
+import type {
+  Component,
+  FieldName,
+  ParsedPromotion,
+  LogicQuestion,
+  RowId,
+  Vertical,
+} from '@betpromo/domain';
 import { FIELD_KIND, LOGIC_QUESTION_NAMES, parsePromotion, rowOf } from '@betpromo/domain';
 import { ZodError, z } from 'zod';
+import { inScope } from './scope.ts';
 
 export const MISSING = '(missing)';
 export const EXTRA = '(extra)';
@@ -59,6 +67,10 @@ export interface FixtureScore {
   invented: string[];
   /** Parser output that failed the domain schema, as "<fixture>/output[i] <name>: <reason>". */
   outputsInvalid: string[];
+  /** Expected components outside the measured verticals, one entry per component (scope.ts). */
+  outOfScope: Vertical[];
+  /** Parser components outside the measured verticals, left out before scoring. */
+  outputOutOfScope: number;
 }
 
 const NOT_SCORED = new Set(['name', 'raw_text', 'components', 'verticals', 'logic']);
@@ -91,6 +103,8 @@ export function emptyScore(): FixtureScore {
     confusion: new Map(),
     invented: [],
     outputsInvalid: [],
+    outOfScope: [],
+    outputOutOfScope: 0,
   };
 }
 
@@ -460,6 +474,8 @@ export function combine(scores: readonly FixtureScore[]): FixtureScore {
     total.promotionsExtra += s.promotionsExtra;
     total.invented.push(...s.invented);
     total.outputsInvalid.push(...s.outputsInvalid);
+    total.outOfScope.push(...s.outOfScope);
+    total.outputOutOfScope += s.outputOutOfScope;
     for (const q of LOGIC_QUESTION_NAMES) {
       total.answersExpected[q] += s.answersExpected[q];
       total.answersCorrect[q] += s.answersCorrect[q];
@@ -492,16 +508,25 @@ function describeOutput(item: unknown): string {
  * every promotion is validated against the domain schema first. Invalid ones are recorded in
  * outputsInvalid and left out of the comparison (so their expected counterparts count as
  * missing). A stated `verticals` list is ignored and re-derived from the components.
+ *
+ * With `verticals` (the MVP scope, owner decision 2026-11-27), only components in those verticals
+ * are scored, on both sides; what is left out is counted in outOfScope and outputOutOfScope.
+ * Component indices in reported paths then count the in-scope components only, like the gate's
+ * output. Without it, every vertical is scored.
  */
 export function scoreParserOutput(
-  expected: readonly ParsedPromotion[],
+  expectedAll: readonly ParsedPromotion[],
   actual: unknown,
   fixtureId: string,
   pageText: string,
+  verticals?: ReadonlySet<Vertical>,
 ): FixtureScore {
+  const scoped = verticals === undefined ? undefined : inScope(expectedAll, verticals);
+  const expected = scoped?.kept ?? expectedAll;
   if (!Array.isArray(actual)) {
     const s = score(expected, [], fixtureId, pageText);
     s.outputsInvalid.push(`${fixtureId}/output: parser did not return a list`);
+    s.outOfScope.push(...(scoped?.out ?? []));
     return s;
   }
 
@@ -521,7 +546,10 @@ export function scoreParserOutput(
     }
   });
 
-  const s = score(expected, valid, fixtureId, pageText);
+  const output = verticals === undefined ? { kept: valid, out: [] } : inScope(valid, verticals);
+  const s = score(expected, output.kept, fixtureId, pageText);
   s.outputsInvalid.push(...invalid);
+  s.outOfScope.push(...(scoped?.out ?? []));
+  s.outputOutOfScope = output.out.length;
   return s;
 }

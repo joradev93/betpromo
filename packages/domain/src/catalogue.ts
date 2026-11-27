@@ -23,6 +23,13 @@ export type Vertical = (typeof VERTICALS)[number];
 export const PRODUCTS = ['sports_betting', 'casino', 'live_casino', 'poker', 'bingo'] as const;
 export type Product = (typeof PRODUCTS)[number];
 
+/**
+ * The products the MVP enables (owner decision 2026-11-27, docs/decisions.md "MVP product scope").
+ * The only place that names them: everything scoped to the MVP reads this list. The other products
+ * stay in the domain model so they can return without a migration.
+ */
+export const MVP_PRODUCTS = ['casino', 'live_casino'] as const satisfies readonly Product[];
+
 /** Which verticals each product switches on (decision 18 under gate G10). */
 const VERTICALS_BY_PRODUCT: Readonly<Record<Product, readonly Vertical[]>> = {
   sports_betting: ['sports', 'virtuals'],

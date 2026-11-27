@@ -1,12 +1,14 @@
 /**
  * Recorded model runs (S03 design 4.7). A live run writes one recording per fixture; offline
- * scoring reads only recordings. A recording made with other instructions or another page input
- * is stale and must be re-run, never scored as current behaviour.
+ * scoring reads only recordings. A recording made with other instructions, another page input or
+ * other active verticals is stale and must be re-run, never scored as current behaviour.
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import type { Vertical } from '@betpromo/domain';
+import { VERTICALS } from '@betpromo/domain';
 import { z } from 'zod';
 
 export const RUNS_ROOT = fileURLToPath(new URL('../../fixtures/parser-runs', import.meta.url));
@@ -27,6 +29,13 @@ export const recordingSchema = z.strictObject({
   effort: z.enum(['low', 'medium', 'high']),
   instructionsHash: hash,
   inputHash: hash,
+  /**
+   * The active verticals the gate scoped the run to. The prompt does not name them (instructions.ts),
+   * but the gate drops components outside them before validation and repair, so a run made with
+   * other verticals is not this scope's run. Recordings made before 2026-11-27 have none: they were
+   * made with every product.
+   */
+  verticals: z.array(z.enum(VERTICALS)).optional(),
   createdAt: z.iso.datetime(),
   batch: z.boolean(),
   /** The parser's validated output, as returned (scored after re-validation). */
@@ -67,6 +76,17 @@ export function readRecording(
 export const inputHashOf = (input: string): string =>
   createHash('sha256').update(input).digest('hex');
 
-export function isStale(rec: Recording, instructionsHash: string, inputHash: string): boolean {
-  return rec.instructionsHash !== instructionsHash || rec.inputHash !== inputHash;
+/** Stale: made with other instructions, another page input, or other active verticals. */
+export function isStale(
+  rec: Recording,
+  instructionsHash: string,
+  inputHash: string,
+  verticals: ReadonlySet<Vertical>,
+): boolean {
+  const scoped = rec.verticals;
+  const sameVerticals =
+    scoped !== undefined &&
+    scoped.length === verticals.size &&
+    scoped.every((v) => verticals.has(v));
+  return rec.instructionsHash !== instructionsHash || rec.inputHash !== inputHash || !sameVerticals;
 }

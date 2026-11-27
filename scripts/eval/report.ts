@@ -1,4 +1,5 @@
-import { LOGIC_QUESTION_NAMES } from '@betpromo/domain';
+import type { Vertical } from '@betpromo/domain';
+import { LOGIC_QUESTION_NAMES, VERTICALS } from '@betpromo/domain';
 import type { FixtureProblem } from './fixtures.ts';
 import type { FixtureScore, ListScore } from './score.ts';
 import { combine, combineLists } from './score.ts';
@@ -24,26 +25,60 @@ function block(s: FixtureScore, indent: string, notWritten: number): string[] {
   ];
 }
 
+/** Every expected component is outside the scope: the fixture is in the corpus, not measured. */
+const outside = (s: FixtureScore): boolean => s.componentsExpected === 0 && s.outOfScope.length > 0;
+
+/**
+ * What the scope measures and what it leaves out (owner decision 2026-11-27): the fixtures and
+ * components outside it stay in the corpus with their ground truth, and are counted here.
+ */
+function scopeSection(
+  perFixture: readonly (readonly [string, FixtureScore])[],
+  total: FixtureScore,
+  scope: ReadonlySet<Vertical>,
+): string[] {
+  const measured = perFixture.filter(([, s]) => s.componentsExpected > 0).length;
+  const byVertical = VERTICALS.map((v) => [v, total.outOfScope.filter((o) => o === v).length])
+    .filter(([, n]) => n !== 0)
+    .map(([v, n]) => `${v} ${n}`);
+  const out = perFixture.filter(([, s]) => outside(s)).map(([id]) => id);
+  const none = perFixture.filter(([, s]) => s.componentsExpected === 0 && !outside(s)).length;
+  return [
+    `scope: verticals ${[...scope].join(', ')} (MVP, owner decision 2026-11-27)`,
+    `  measured          ${total.componentsExpected} components on ${measured} of ${perFixture.length} fixtures`,
+    `  not measured      ${total.outOfScope.length} components` +
+      (byVertical.length === 0 ? '' : ` (${byVertical.join(', ')})`),
+    `  fixtures outside  ${out.length}${out.length === 0 ? '' : `: ${out.join(', ')}`}`,
+    `  fixtures with no promotion  ${none}`,
+    `  parser components outside the scope, not scored  ${total.outputOutOfScope}`,
+    '',
+  ];
+}
+
 /**
  * `notWritten`: per fixture, the never-written fields the gate dropped (ParseReport.notWritten,
  * owner decision 2026-11-16). Reported, not gated (docs/05-execution-plan.md): "invented 0" does
- * not mean the model wrote nothing extra.
+ * not mean the model wrote nothing extra. `scope`: the verticals measured (scoreParserOutput); the
+ * scorecard then says what is measured and what is outside the scope.
  */
 export function formatScorecard(
   perFixture: readonly (readonly [string, FixtureScore])[],
   problems: readonly FixtureProblem[],
   notWritten: ReadonlyMap<string, readonly string[]> = new Map(),
+  scope?: ReadonlySet<Vertical>,
 ): string {
   const lines: string[] = ['corpus scorecard', ''];
+  const total = combine(perFixture.map(([, s]) => s));
+  if (scope !== undefined) lines.push(...scopeSection(perFixture, total, scope));
   const dropped = perFixture.flatMap(([id]) =>
     (notWritten.get(id) ?? []).map((path) => `${id}: ${path}`),
   );
 
   for (const [id, s] of perFixture) {
-    lines.push(id, ...block(s, '  ', notWritten.get(id)?.length ?? 0), '');
+    const label = scope !== undefined && outside(s) ? `${id}  (outside the scope)` : id;
+    lines.push(label, ...block(s, '  ', notWritten.get(id)?.length ?? 0), '');
   }
 
-  const total = combine(perFixture.map(([, s]) => s));
   lines.push(`total (${perFixture.length} fixtures)`, ...block(total, '  ', dropped.length));
   lines.push(
     '  rows (reported, not gated)',

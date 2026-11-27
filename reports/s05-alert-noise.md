@@ -34,7 +34,7 @@ below is one an operator would get although nothing changed. Significance policy
 | totogaming.am-2026-11-14-2 | list | 0 | 0 | no |
 | totogaming.am-2026-11-14-3 | item | 0 | 0 | no |
 | totogaming.am-2026-11-14-4 | item | 0 | 0 | no |
-| totogaming.am-2026-11-14-5 | item | 2 | 1 | **yes** |
+| totogaming.am-2026-11-14-5 | item | 1 | 1 | **yes** |
 | totogaming.am-2026-11-14-6 | item | 9 | 6 | **yes** |
 | totogaming.am-2026-11-14-7 | item | 1 | 1 | **yes** |
 | totogaming.am-2026-11-14-8 | item | 2 | 1 | **yes** |
@@ -48,7 +48,7 @@ below is one an operator would get although nothing changed. Significance policy
 | vbet.am-2026-11-14-8 | item | 1 | 1 | **yes** |
 | vbet.am-2026-11-14-9 | item | 0 | 0 | no |
 
-**Total: 29 false diffs, 17 significant; 11 of 38 pages would send a false email.**
+**Total: 28 false diffs, 17 significant; 11 of 38 pages would send a false email.**
 
 ## What the false emails would say
 

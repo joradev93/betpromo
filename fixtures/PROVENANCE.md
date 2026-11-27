@@ -378,3 +378,13 @@ bundle reshape follow `docs/05-execution-plan.md` ("Ground-truth corrections (S0
 Not edited, by decision: daznbet 13-2 c0 `deposit_required` (3b); adjarabet 13 c0 `min_stake`
 (5d); vbet 14-7 c1 `min_odds_per_leg` (5b scope); adjarabet 13 / 14 free-bet use conditions (5b
 scope); `scoring_mechanic` and `entry_mechanic` everywhere (6).
+
+## Corrections 2026-11-27 (owner decisions after runs R5/R6)
+
+Two more full agent runs (R5, R6) were made with the rules of 2026-11-16. Where both runs gave the
+same value and the ground truth had none, the owner read the page and decided. Edited by hand;
+component numbers are positions in the file.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E31 | `totogaming.am-2026-11-14-5` | c3 `eligible_games` | absent → one item, the whole games cell "Amazons' Battle -Amusnet Maestro Galaxsys Toto Blackjack 1 – Imagine Live Blackjack- Imagine Live Ultimate Blackjack – Imagine Live Land of Ra- Imagine Live Casino Hold'em Lucky Wheelionaire" | owner, 2026-11-27 (as E29, rule I17: the cell as the reduced page shows it); "Երեքը Մեկում \| 50x50Դ անվճար պտույտ + 50x50Դ անվճար խաղադրույք + 1,300Դ Լայվ Կազինո Բոնուս \| 6,300 ՀՀ դրամ \| Amazons' Battle -Amusnet Maestro Galaxsys Toto Blackjack 1 – Imagine Live Blackjack- Imagine Live Ultimate Blackjack – Imagine Live Land of Ra- Imagine Live Casino Hold'em Lucky Wheelionaire" |

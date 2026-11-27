@@ -117,6 +117,9 @@
           "reward_amount": 6300,
           "max_win": 6300,
           "expiry_days": 7,
+          "eligible_games": [
+            "Amazons' Battle -Amusnet Maestro Galaxsys Toto Blackjack 1 – Imagine Live Blackjack- Imagine Live Ultimate Blackjack – Imagine Live Land of Ra- Imagine Live Casino Hold'em Lucky Wheelionaire"
+          ],
           "wagering_applies_to": "winnings",
           "deposit_required": false
         }

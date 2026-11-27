@@ -33,7 +33,7 @@ Every diff below is a false diff: the page did not change, the parser read it di
 | totogaming.am-2026-11-14-2 | list | 12 / 12 | 0 | 0 |
 | totogaming.am-2026-11-14-3 | item | 0 / 0 | 0 | 0 |
 | totogaming.am-2026-11-14-4 | item | 0 / 0 | 0 | 0 |
-| totogaming.am-2026-11-14-5 | item | 1 / 1 | 2 | 0 |
+| totogaming.am-2026-11-14-5 | item | 1 / 1 | 1 | 0 |
 | totogaming.am-2026-11-14-6 | item | 1 / 1 | 9 | 0 |
 | totogaming.am-2026-11-14-7 | item | 1 / 1 | 1 | 0 |
 | totogaming.am-2026-11-14-8 | item | 1 / 1 | 2 | 0 |
@@ -47,7 +47,7 @@ Every diff below is a false diff: the page did not change, the parser read it di
 | vbet.am-2026-11-14-8 | item | 1 / 1 | 1 | 0 |
 | vbet.am-2026-11-14-9 | item | 1 / 1 | 0 | 0 |
 
-**Total: 29 false diffs on 12 of 38 pages.**
+**Total: 28 false diffs on 12 of 38 pages.**
 
 ### daznbet.fr-2026-11-13-3
 
@@ -86,7 +86,6 @@ Every diff below is a false diff: the page did not change, the parser read it di
 
 ### totogaming.am-2026-11-14-5
 
-- changed eligible_games [multi/signup_reward #3]: — → ["Amazons' Battle -Amusnet Maestro Galaxsys Toto Blackjack 1 – Imagine Live B...
 - changed wagering_applies_to [multi/signup_reward #3]: winnings → —
 
 ### totogaming.am-2026-11-14-6

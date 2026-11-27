@@ -2,7 +2,7 @@
 export { MODELS, PARSER_MODEL, PRICES, costUsd } from './models.ts';
 export type { ModelId, ModelKey, Price, TokenUsage } from './models.ts';
 
-export { PRODUCTS, VERTICALS, activeVerticals } from './catalogue.ts';
+export { MVP_PRODUCTS, PRODUCTS, VERTICALS, activeVerticals } from './catalogue.ts';
 export type { Product, Vertical } from './catalogue.ts';
 
 export { FIELD_KINDS, SAMPLE, fieldSchema } from './field-kinds.ts';

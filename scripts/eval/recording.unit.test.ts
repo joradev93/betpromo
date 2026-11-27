@@ -1,7 +1,7 @@
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PARSER_MODEL, PRICES } from '@betpromo/domain';
+import { PARSER_MODEL, PRICES, activeVerticals } from '@betpromo/domain';
 import type { ModelClient, ModelRequest } from '@betpromo/parser';
 import { listOutputJsonSchema } from '@betpromo/parser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -49,10 +49,11 @@ describe('recordings', () => {
   });
 
   it('is stale when the instructions or the page input changed (Review Focus 5)', () => {
-    const r = rec();
-    expect(isStale(r, r.instructionsHash, r.inputHash)).toBe(false);
-    expect(isStale(r, 'c'.repeat(64), r.inputHash)).toBe(true);
-    expect(isStale(r, r.instructionsHash, 'c'.repeat(64))).toBe(true);
+    const r = rec({ verticals: ['casino', 'multi'] });
+    const v = activeVerticals(['casino']);
+    expect(isStale(r, r.instructionsHash, r.inputHash, v)).toBe(false);
+    expect(isStale(r, 'c'.repeat(64), r.inputHash, v)).toBe(true);
+    expect(isStale(r, r.instructionsHash, 'c'.repeat(64), v)).toBe(true);
   });
 
   it('hashes inputs with sha256', () => {
@@ -120,7 +121,7 @@ describe('runFixtures', () => {
             {
               name: 'Weekly Cashback',
               raw_text: 'Weekly Cashback\nGet 10% back',
-              components: [{ vertical: 'sports', logic: {}, cashback_percent: 10 }],
+              components: [{ vertical: 'casino', logic: {}, cashback_percent: 10 }],
             },
           ],
         }),
@@ -142,6 +143,36 @@ describe('runFixtures', () => {
     expect(r?.replies).toHaveLength(1);
     expect(r?.costUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
     expect(r?.batch).toBe(false);
+    expect(r?.verticals).toEqual(['casino', 'live_casino', 'multi']);
+  });
+
+  it('never records a sports component: corpus runs parse in the MVP scope', async () => {
+    const sports: ModelClient = {
+      complete: () =>
+        Promise.resolve({
+          ok: true,
+          stopReason: 'end_turn',
+          usage: { input_tokens: 1, output_tokens: 1 },
+          text: JSON.stringify({
+            promotions: [
+              {
+                name: 'Weekly Cashback',
+                raw_text: 'Weekly Cashback\nGet 10% back',
+                components: [{ vertical: 'sports', logic: {}, cashback_percent: 10 }],
+              },
+            ],
+          }),
+        }),
+    };
+    await runFixtures([fixture], {
+      client: sports,
+      root,
+      set: 'sample',
+      runKind: 'full',
+      effort: 'medium',
+      batch: false,
+    });
+    expect(readRecording(root, 'sample', 'full', fixture.id)?.promotions).toEqual([]);
   });
 
   it('reads a list fixture in list mode and records names only', async () => {

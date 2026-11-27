@@ -102,9 +102,10 @@ that count is reported, not gated: "invented 0" does not mean the model wrote no
 casino products (`docs/decisions.md`, "MVP product scope"). S03 corpus runs parse with the
 active verticals `casino`, `live_casino` and `multi`, and the scorecard measures only components
 in those verticals. The thresholds above do not change. Fixtures whose components are all in other
-verticals stay in the corpus with their ground truth, outside the MVP measurement. Because the
-active verticals are part of the prompt, earlier recordings do not count for this scope: it needs
-new runs. On the corpus of 2026-11-27 the MVP measures 23 of 51 components, on 9 of 24 promotion
+verticals stay in the corpus with their ground truth, outside the MVP measurement. The prompt is
+the same for every operator, but the gate drops components outside the active verticals before
+validation and repair, so a run with other verticals is not an MVP run: earlier recordings are
+stale for this scope, and it needs new runs. On the corpus of 2026-11-27 the MVP measures 23 of 51 components, on 9 of 24 promotion
 pages; adding ground truth for more casino pages (the item pages captured in S07, D14) is advised
 before the S03 acceptance run.
 

@@ -17,7 +17,7 @@
 import { instructionsHash } from '@betpromo/parser';
 import type { Fixture } from './fixtures.ts';
 import { loadFixtures } from './fixtures.ts';
-import { inputHashFor, pageTextOf } from './live.ts';
+import { inputHashFor, pageTextOf, verticalsFor } from './live.ts';
 import type { Recording, RecordingSet } from './recording.ts';
 import { RUNS_ROOT, isStale, readRecording } from './recording.ts';
 import { formatListScorecard, formatScorecard } from './report.ts';
@@ -44,6 +44,8 @@ if (fixtures.length === 0 && problems.length === 0) {
 }
 
 const fullHash = instructionsHash();
+// The MVP scope (owner decision 2026-11-27): the verticals runs parse with and the scorecard measures.
+const scope = verticalsFor();
 type Status = 'fresh' | 'stale' | 'missing';
 const status = new Map<string, Status>();
 const recordings = new Map<string, Recording>();
@@ -52,7 +54,7 @@ for (const f of fixtures) {
   if (rec === undefined) status.set(f.id, 'missing');
   else {
     recordings.set(f.id, rec);
-    status.set(f.id, isStale(rec, fullHash, inputHashFor(f)) ? 'stale' : 'fresh');
+    status.set(f.id, isStale(rec, fullHash, inputHashFor(f), scope) ? 'stale' : 'fresh');
   }
 }
 
@@ -75,7 +77,7 @@ for (const f of scored) {
   if (f.expected.page === 'item') {
     itemScores.push([
       f.id,
-      scoreParserOutput(f.expected.promotions, output(f), f.id, pageTextOf(f)),
+      scoreParserOutput(f.expected.promotions, output(f), f.id, pageTextOf(f), scope),
     ] as const);
   } else {
     listScores.push([f.id, scoreList(f.expected.promotions, output(f), f.id)] as const);
@@ -85,7 +87,7 @@ for (const f of scored) {
 console.log(`recording set: ${set}`);
 console.log('=== item pages: logic, values, evidence (gated) ===\n');
 const notWritten = new Map(itemScores.map(([id]) => [id, notWrittenOf(recordings.get(id))]));
-console.log(formatScorecard(itemScores, problems, notWritten));
+console.log(formatScorecard(itemScores, problems, notWritten, scope));
 if (listScores.length > 0) console.log(`\n${formatListScorecard(listScores)}`);
 
 const byStatus = (s: Status) => fixtures.filter((f) => status.get(f.id) === s).map((f) => f.id);
@@ -95,7 +97,7 @@ console.log(
   `  fresh ${byStatus('fresh').length}, stale ${byStatus('stale').length}, missing ${byStatus('missing').length}`,
 );
 for (const id of byStatus('stale'))
-  console.log(`  stale: ${id} (re-run: instructions or page changed)`);
+  console.log(`  stale: ${id} (re-run: instructions, page or active verticals changed)`);
 console.log(`  recorded cost $${cost.toFixed(4)}`);
 
 if (gateMode) {

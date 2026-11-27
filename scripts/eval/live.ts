@@ -7,7 +7,7 @@
  */
 import type { Vertical } from '@betpromo/domain';
 import type { ModelId } from '@betpromo/domain';
-import { PARSER_MODEL, PRODUCTS, activeVerticals, costUsd } from '@betpromo/domain';
+import { MVP_PRODUCTS, PARSER_MODEL, activeVerticals, costUsd } from '@betpromo/domain';
 import type { Effort, ModelClient, ModelReply, ParseReport } from '@betpromo/parser';
 import {
   extractPromotions,
@@ -23,9 +23,12 @@ import type { Fixture } from './fixtures.ts';
 import type { Recording, RecordingSet, RunKind } from './recording.ts';
 import { inputHashOf, writeRecording } from './recording.ts';
 
-/** The verticals every corpus run parses: all products (the corpus spans every vertical). */
+/**
+ * The verticals every corpus run parses and the scorecard measures: the MVP products (owner
+ * decision 2026-11-27, docs/05-execution-plan.md "MVP scope for S03").
+ */
 export function verticalsFor(): ReadonlySet<Vertical> {
-  return activeVerticals([...PRODUCTS]);
+  return activeVerticals(MVP_PRODUCTS);
 }
 
 /** The text the parser reads, which its evidence must come from: reduced page or endpoint items. */
@@ -102,6 +105,7 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
     effort: opts.effort,
     instructionsHash: instructionsHash(),
     inputHash: inputHashFor(f),
+    verticals: [...verticals],
     createdAt: new Date().toISOString(),
     batch: opts.batch,
     promotions: result.promotions,
