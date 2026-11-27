@@ -58,6 +58,13 @@ describe('schemaErrors', () => {
   });
 });
 
+describe('requestKey', () => {
+  it('keeps the key of the first pass and gives a later pass its own key', () => {
+    expect(requestKey({ ...REQ, pass: 1 })).toBe(requestKey(REQ));
+    expect(requestKey({ ...REQ, pass: 2 })).not.toBe(requestKey(REQ));
+  });
+});
+
 describe('fileClient', () => {
   const dirs = () => {
     const root = mkdtempSync(join(tmpdir(), 'agent-run-'));

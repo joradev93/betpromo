@@ -11,6 +11,12 @@ export interface ModelRequest {
   readonly user: string;
   readonly schema: Readonly<Record<string, unknown>>;
   readonly maxTokens: number;
+  /**
+   * Which independent pass over the page this request belongs to (two-pass consensus, extract.ts);
+   * absent means the first. Model adapters ignore it; a recording proxy keys on it, so the second
+   * pass gets its own answer.
+   */
+  readonly pass?: number;
 }
 
 export type ModelReply =

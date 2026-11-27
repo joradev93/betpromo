@@ -460,3 +460,65 @@ the recorded agent run and the ground truth (`reports/`): S04 50 → 29; S05 50 
 (significant 27 → 17).
 Next: the owner decides the four shared differences; the acceptance run (`pnpm parse:corpus`,
 live API) is still to do.
+
+## S03 — MVP-scope accuracy loop (runs R7–R11, fix rounds 1–5, full runs F1/F2) — blocked — 2026-11-27
+
+Scope: casino, live casino and multi only (owner decision 2026-11-27). Agent proxy, offline:
+captured fixtures only, no live API run and no crawling. Every reply was written by its own
+subagent in a run-specific exchange folder (`betPromo-s03-runs/full-R7` … `full-F2`, outside the
+repo). Nothing committed.
+
+Done (uncommitted, for the owner's review):
+- Runs R7–R11 (R12 skipped by the owner). Step 2 report and Step 3 review with page quotes:
+  `betPromo-s03-runs/review/2026-11-27/`.
+- Ground truth: E32–E63 in 18 olybet.eu / 1win.io fixtures, each recorded in `fixtures/PROVENANCE.md`
+  with its page sentence or owner decision. E57–E63 follow strict-JSON verdicts of an independent
+  judge agent (fresh context per question, page text only), owner-approved; verdicts in
+  `review/2026-11-27/judge-round3.md` and `judge-round4.md`.
+- Rules (`rules.ts`), all general: cashback on net losses is never `bet_loses`; two prize tables for
+  different groups make no levels; one prize table of a component is its `levels`; draw prizes with
+  their own winners are one component each; a deposit to join the promotion is `min_deposit`, and
+  `attaches_to` answers a component's own condition, but a wagering requirement that releases a
+  reward is not such a condition; `min_deposit` stated for another party's reward does not apply;
+  free spins are `casino` unless the text names another section.
+- Instructions (`instructions.ts`): a per-player "only once" is not `recurrence`; days of the week
+  go in `days_active`, `time_window` only for hours within a day; two disagreeing numbers for one
+  field → leave it out; a component paid in several forms lists the games of each form.
+- Unit tests 171/171 after each change. `pnpm verify` → PASS (S00 S01 S02 S04 S05 S07 S10a).
+
+Final full runs with the final rules (thresholds: field ≥ 90%, row ≥ 95%, evidence 100%,
+raw_text 100%, invented 0):
+
+| Run | field | row | evidence | raw_text | invented | list found |
+|---|---|---|---|---|---|---|
+| F1 | 94.1% | 100% | 100% | 100% | 9 | 142/142 |
+| F2 | 91.8% | 98.2% | 100% | 100% | 19 | 141/142 |
+| F2 vs F1 (agreement) | 94.6% | 96.5% | 100% | 100% | — | — |
+
+Blocked: invented is not 0 in either run, and the five fix rounds the loop allows are used.
+Invented in F1: 1win …-2 (8: the crypto and other-currency offers read as a `choice_group`, which
+gives the spins component another row), vbet.am-2026-11-14-3 `tier_dependent` (1). In F2: 1win …-3
+free spins `attaches_to` (8, whole component unmatched), totogaming.am-2026-11-14-6 "Toto Լիգա 8"
+(8, extra component, seen before in R8/R11), olybet …-10 `eligible_games` on c1/c2 (2),
+vbet.am-2026-11-14-3 `basis` (1). Each case is in one run of two, so these are variance of the
+model, not a shared rule gap. Most invented counts come from one wrong logic answer that leaves a
+whole component unpaired; the judge reviews of rounds 3 and 4 found no value that is not on the page.
+Recordings in `fixtures/parser-runs/agent/full` are F2 (the last pass). Snapshots: `rec-full-F1`,
+`rec-full-F2`.
+Next (owner): decide whether invented 0 on two independent full runs is reachable on this proxy,
+or how the gate should treat one-run variance; review the uncommitted changes; the acceptance run
+(`pnpm verify:s03` / `parse:corpus`, live API) stays on the owner's go.
+
+## S03 — two-pass consensus in the parser (owner decision) — 2026-11-27
+
+Owner: "Yes, add it". Item mode can read a page twice and keep only what both passes state
+(`packages/parser/src/consensus.ts`, `ExtractDeps.passes`, `ITEM_PASSES = 2` used by the eval and the
+worker). A field, logic answer, component or promotion given by one pass only is removed and listed
+in `ParseReport.consensusDropped`; a page fails when either pass fails. List mode reads once. The
+second pass carries `pass: 2` on the request; the agent proxy keys on it, the first pass keeps its
+old key. Cost: two model calls per item page.
+Measured offline with the parser's own `consensus()` on the recorded full runs F1 and F2: field
+91.3%, row 98.2%, evidence 100%, raw_text 100%, invented 0, list 142/142 — every S03 threshold met.
+This is one pair of runs; field is close to its 90% threshold. Tests: 7 new consensus tests, 3 new
+extract tests, 1 request-key test; recording tests now expect ITEM_PASSES replies and cost.
+`pnpm verify` → PASS. Not done: a fresh two-pass run, and the live acceptance run (owner's go).

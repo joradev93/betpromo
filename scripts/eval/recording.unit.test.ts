@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { PARSER_MODEL, PRICES, activeVerticals } from '@betpromo/domain';
 import type { ModelClient, ModelRequest } from '@betpromo/parser';
-import { listOutputJsonSchema } from '@betpromo/parser';
+import { ITEM_PASSES, listOutputJsonSchema } from '@betpromo/parser';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { PageFixture } from './fixtures.ts';
 import type { Recording } from './recording.ts';
@@ -137,11 +137,12 @@ describe('runFixtures', () => {
       effort: 'medium',
       batch: false,
     });
-    expect(out.totalCostUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
+    // Item mode reads the page ITEM_PASSES times (two-pass consensus): one reply and its cost each.
+    expect(out.totalCostUsd).toBeCloseTo(ITEM_PASSES * PRICES[PARSER_MODEL].input, 10);
     const r = readRecording(root, 'sample', 'full', fixture.id);
     expect(r?.promotions).toHaveLength(1);
-    expect(r?.replies).toHaveLength(1);
-    expect(r?.costUsd).toBeCloseTo(PRICES[PARSER_MODEL].input, 10);
+    expect(r?.replies).toHaveLength(ITEM_PASSES);
+    expect(r?.costUsd).toBeCloseTo(ITEM_PASSES * PRICES[PARSER_MODEL].input, 10);
     expect(r?.batch).toBe(false);
     expect(r?.verticals).toEqual(['casino', 'live_casino', 'multi']);
   });
@@ -215,6 +216,6 @@ describe('runFixtures', () => {
       effort: 'low',
       batch: true,
     });
-    expect(out.totalCostUsd).toBeCloseTo(PRICES[PARSER_MODEL].input / 2, 10);
+    expect(out.totalCostUsd).toBeCloseTo((ITEM_PASSES * PRICES[PARSER_MODEL].input) / 2, 10);
   });
 });

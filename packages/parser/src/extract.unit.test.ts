@@ -210,3 +210,54 @@ describe('extractPromotions', () => {
     expect(report.dropped).toEqual([]);
   });
 });
+
+describe('extractPromotions with two passes', () => {
+  /** A fake model that answers each pass from its own script. */
+  function byPass(
+    scripts: Record<number, ModelReply[]>,
+  ): ModelClient & { requests: ModelRequest[] } {
+    const requests: ModelRequest[] = [];
+    return {
+      requests,
+      complete(req) {
+        requests.push(req);
+        const next = scripts[req.pass ?? 1]?.shift();
+        if (next === undefined) throw new Error('fake model: no scripted reply left');
+        return Promise.resolve(next);
+      },
+    };
+  }
+
+  it('keeps only what both passes state and reports the rest', async () => {
+    const withMax = { ...cashback, components: [{ ...cashback.components[0], max_amount: 100 }] };
+    const client = byPass({ 1: [ok([withMax, spins])], 2: [ok([cashback])] });
+    const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
+    expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback']);
+    expect(promotions[0]?.components[0]).toMatchObject({ cashback_percent: 10 });
+    expect(promotions[0]?.components[0]).not.toHaveProperty('max_amount');
+    expect(report.consensusDropped).toEqual([
+      'Weekly Cashback/components[0].max_amount',
+      'Free Spins Friday',
+    ]);
+    expect(client.requests.map((r) => r.pass)).toEqual([undefined, 2]);
+    expect(client.requests[0]?.user).toBe(client.requests[1]?.user);
+    expect(report.chunks).toBe(2);
+  });
+
+  it('fails the page when one pass fails: one pass alone is not a consensus', async () => {
+    const client = byPass({
+      1: [ok([cashback])],
+      2: [{ ok: false, error: 'HTTP 529 overloaded' }],
+    });
+    const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
+    expect(promotions).toEqual([]);
+    expect(report.failed).toBe('pass 2: HTTP 529 overloaded');
+  });
+
+  it('parses once by default', async () => {
+    const client = fake([ok([cashback])]);
+    const { report } = await extractPromotions(page, { client, verticals });
+    expect(client.requests).toHaveLength(1);
+    expect(report.consensusDropped).toBeUndefined();
+  });
+});

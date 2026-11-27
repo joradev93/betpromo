@@ -10,6 +10,7 @@ import type { ModelId } from '@betpromo/domain';
 import { MVP_PRODUCTS, PARSER_MODEL, activeVerticals, costUsd } from '@betpromo/domain';
 import type { Effort, ModelClient, ModelReply, ParseReport } from '@betpromo/parser';
 import {
+  ITEM_PASSES,
   extractPromotions,
   instructionsHash,
   listEndpoint,
@@ -90,7 +91,7 @@ async function runOne(f: Fixture, opts: RunOptions): Promise<Recording> {
     result =
       f.expected.page === 'list'
         ? await listPromotions(page, { client })
-        : await extractPromotions(page, { client, verticals });
+        : await extractPromotions(page, { client, verticals, passes: ITEM_PASSES });
   }
 
   const cost = result.report.usage.reduce(

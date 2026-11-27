@@ -9,6 +9,7 @@
  */
 import type { ListedPromotion, ParsedPromotion, Vertical } from '@betpromo/domain';
 import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
+import { consensus } from './consensus.ts';
 import type { GateResultOf } from './gate.ts';
 import { gate, salvage } from './gate.ts';
 import { numberLines } from './lines.ts';
@@ -39,6 +40,11 @@ export interface ParseReport {
    */
   notWritten: string[];
   failed?: string;
+  /**
+   * Two-pass consensus (item mode): what the first pass gave and the second did not, removed, as
+   * consensus.ts names it. Absent when the page was parsed once.
+   */
+  consensusDropped?: string[];
   usage: Usage[];
 }
 
@@ -47,7 +53,15 @@ export interface ExtractDeps {
   readonly verticals: ReadonlySet<Vertical>;
   /** Pages longer than this are split before the first call. */
   readonly maxChars?: number;
+  /** Independent passes over the page (item mode); 2 keeps only what both state. Default 1. */
+  readonly passes?: 1 | 2;
 }
+
+/**
+ * Passes the product and the S03 evaluation use (owner decision 2026-11-27): two, and only what
+ * both state is kept (consensus.ts). One place, so the live parser and the eval cannot differ.
+ */
+export const ITEM_PASSES = 2;
 
 export const MAX_OUTPUT_TOKENS = 64_000;
 /**
@@ -103,7 +117,7 @@ function parseItems(text: string): { items: unknown[] } | { error: string } {
 
 async function run<T>(
   page: PageInput,
-  deps: { readonly client: ModelClient; readonly maxChars?: number },
+  deps: { readonly client: ModelClient; readonly maxChars?: number; readonly pass?: number },
   mode: Mode<T>,
 ): Promise<{ promotions: T[]; report: ParseReport }> {
   const report: ParseReport = {
@@ -121,6 +135,7 @@ async function run<T>(
       user,
       schema: mode.schema,
       maxTokens: MAX_OUTPUT_TOKENS,
+      ...(deps.pass === undefined ? {} : { pass: deps.pass }),
     });
     if (reply.usage !== undefined) report.usage.push(reply.usage);
     return reply;
@@ -219,13 +234,47 @@ export async function extractPromotions(
   deps: ExtractDeps,
 ): Promise<{ promotions: ParsedPromotion[]; report: ParseReport }> {
   const ctx = (text: string) => ({ verticals: deps.verticals, text });
-  return run({ ...page, text: numberLines(page.text) }, deps, {
+  const numbered = { ...page, text: numberLines(page.text) };
+  const mode: Mode<ParsedPromotion> = {
     system: buildInstructions(),
     schema: outputJsonSchema(),
     gate: (items, text) => gate(items, ctx(text)),
     salvage: (items, text) => salvage(items, ctx(text)),
     merge: mergePromotions,
-  });
+  };
+  if ((deps.passes ?? 1) === 1) return run(numbered, deps, mode);
+
+  // Both passes start together (one batch when batched). allSettled, so a pending or failed call in
+  // one pass does not stop the other pass from making its own call.
+  const settled = await Promise.allSettled([
+    run(numbered, deps, mode),
+    run(numbered, { ...deps, pass: 2 }, mode),
+  ]);
+  const rejected = settled.find((s) => s.status === 'rejected');
+  if (rejected !== undefined) throw rejected.reason;
+  const [first, second] = settled.map(
+    (s) =>
+      (s as PromiseFulfilledResult<{ promotions: ParsedPromotion[]; report: ParseReport }>).value,
+  ) as [
+    { promotions: ParsedPromotion[]; report: ParseReport },
+    { promotions: ParsedPromotion[]; report: ParseReport },
+  ];
+  const report: ParseReport = {
+    chunks: first.report.chunks + second.report.chunks,
+    repairs: first.report.repairs + second.report.repairs,
+    dropped: [...first.report.dropped, ...second.report.dropped],
+    salvaged: [...first.report.salvaged, ...second.report.salvaged],
+    notWritten: first.report.notWritten,
+    usage: [...first.report.usage, ...second.report.usage],
+  };
+  // A page is read only when both passes read it: one pass alone is not a consensus.
+  const failed = [first.report.failed, second.report.failed]
+    .map((f, i) => (f === undefined ? undefined : `pass ${i + 1}: ${f}`))
+    .filter((f) => f !== undefined);
+  if (failed.length > 0)
+    return { promotions: [], report: { ...report, failed: failed.join('; ') } };
+  const agreed = consensus(first.promotions, second.promotions);
+  return { promotions: agreed.promotions, report: { ...report, consensusDropped: agreed.dropped } };
 }
 
 /** List mode: the names of the promotions a list page lists. Never logic, terms or values. */

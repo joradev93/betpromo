@@ -4,7 +4,7 @@
  * single models module (rule 9); nothing here names one.
  */
 import type { ModelClient, Parser } from '@betpromo/parser';
-import { extractPromotions, pageTitle, reduceHtml } from '@betpromo/parser';
+import { ITEM_PASSES, extractPromotions, pageTitle, reduceHtml } from '@betpromo/parser';
 import type { ScanTarget } from './scan.ts';
 
 export function liveParser(
@@ -21,7 +21,7 @@ export function liveParser(
         capturedAt: opts.capturedAt,
         ...(title === '' ? {} : { title }),
       },
-      { client: opts.client, verticals },
+      { client: opts.client, verticals, passes: ITEM_PASSES },
     );
     return promotions;
   };

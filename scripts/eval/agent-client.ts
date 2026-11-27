@@ -26,10 +26,15 @@ export interface ExchangeDirs {
   readonly replies: string;
 }
 
-/** A short id of the exact request (system, user message and schema). */
+/** A short id of the exact request (system, user message, schema and, after the first, the pass). */
 export function requestKey(req: ModelRequest): string {
   return createHash('sha256')
-    .update([req.system, JSON.stringify(req.schema), req.user].join('\n\u0000\n'))
+    .update(
+      [req.system, JSON.stringify(req.schema), req.user]
+        // A later pass is its own request; the first pass keeps the key it always had.
+        .concat((req.pass ?? 1) > 1 ? [`pass ${req.pass}`] : [])
+        .join('\n\u0000\n'),
+    )
     .digest('hex')
     .slice(0, 16);
 }
