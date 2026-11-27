@@ -1,0 +1,45 @@
+{
+  "human_count": 1,
+  "page": "item",
+  "promotions": [
+    {
+      "name": "GRAB A BONUS AND START SPINNING",
+      "raw_text": "GRAB A BONUS AND START SPINNING\nWelcome bonus\nNew players\n100% deposit bonus\nDouble your 1st deposit with our Casino welcome offer and get a bonus of up to €200.\nuse code KAS2X\nMIN DEPOSIT NONE\nTERMS & CONDITIONS APPLY\nThree steps to start enjoying\n1st Step\nCREATE ACCOUNT\n2nd Step\nMake a desposit\nMake your first min. €20 deposit using a bank link or your credit card.\n3rd Step\nEnjoy the thrill\nGrab your bonus and have fun playing our casino slot games!\nTerms and conditions\nWho can take advantage of the offer?\nAll 18+ year old newly registered OlyBet customers who use the bonus code KAS2X to sign up can take part.\nHow and when can I participate?\nCampaign is valid until 01.01.2027 at 23:59. Players can participate in this offer only once.\nWhen creating an OlyBet account, a player must use the promotional code KAS2X, which activates the campaign. The player must then make a deposit of at least €20 to their newly created OlyBet account.\nMinimum deposit amount for the bonus is €20.\nWhat can I get?\nThe 100% bonus up to €200 is added to your account as soon as you have successfully made your first deposit.\nThe deposit must be made and the total bonus amount wagered through within 14 days of creating your account.\nAll bonus money = deposit + bonus money up to €200, must be wagered 35x in OlyBet casino slot games.\nOnly slot games are eligible for bonus money playthrough. Bets placed in the following game types are not eligible: Crash games, 1 Reel Games, Slingo games, Instant Win games, Video Poker games, Lotteries, Virtual Sports, Card/Table games, and Live Dealer Games. Additionally, the following specific games are also excluded: Aviator, 100 Bit Dice, 1000x Busta, Aztec Gold Mines, Boss The Lotto, Coin Field, Crashout Fireworks, Epic Gems, Gold Digger Mines, Nerves of Steal, Red Card, Spaceman, Hot Shots: Mines.\nBets made in Live Casino or the poker software don’t qualify for the wagering.\nThe maximum allowed bet in bonus money is €4.\nIf the wagering is not completed by the end of the campaign, added bonus and all winnings from bonus money will be deducted from bonus balance.\nCompleting the wagering requirement before the end of the campaign period will release all bonus money as real money without any further requirements.\nOther useful information\nOlyBet reserves the right to withdraw and cancel any bonus in the event that the customer has acted unethically and the bets made are in violation of the above rules.\nA new client can only choose one welcome offer (+ the poker offer inside the poker client).\nOlyBet reserves the right to change, suspend or cancel the campaign at any time.\nThe current offer can only be received and wagered ONCE per person/account, family, household, address, e-mail address, credit card number, device, IP addresses and environments where computers are shared (university, fraternity, school, public library, workplace, etc.). OlyBet reserves the right to close Your account and confiscate any existing funds if evidence of abuse/fraud is found.\nDeposits made by e-wallets, like Paysera and Skrill, are excluded from any deposit bonuses.\nGeneral terms and conditions and Bonus Terms of OlyBet are valid.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "deposit",
+              "evidence": "make a deposit of at least €20"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "is added to your account as soon as you have successfully made your first deposit"
+            },
+            "effect": {
+              "value": "deposit_match",
+              "evidence": "Double your 1st deposit"
+            },
+            "reward_form": {
+              "value": "bonus",
+              "evidence": "get a bonus of up to €200"
+            }
+          },
+          "match_percent": 100,
+          "max_bonus": 200,
+          "min_deposit": 20,
+          "wagering_requirement": 35,
+          "wagering_applies_to": "deposit_and_bonus",
+          "max_stake": 4,
+          "eligible_games": [
+            "slot games"
+          ]
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": true,
+      "ends_on": "2027-01-01"
+    }
+  ]
+}
