@@ -204,7 +204,14 @@ importers:
         specifier: ^4
         version: 4.6.7
 
-  packages/compliance: {}
+  packages/compliance:
+    dependencies:
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../domain
+      zod:
+        specifier: ^4
+        version: 4.6.7
 
   packages/domain:
     dependencies:

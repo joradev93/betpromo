@@ -2,12 +2,16 @@
   "name": "@betpromo/compliance",
   "version": "0.0.0",
   "private": true,
-  "description": "Check templates and rule loader. Filled in S06.",
+  "description": "Compliance engine: check templates, rule loader and cited rule data (S06).",
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^",
+    "zod": "^4"
   }
 }

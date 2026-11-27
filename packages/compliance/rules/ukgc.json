@@ -1,0 +1,209 @@
+[
+  {
+    "id": "UKGC-BON-001",
+    "jurisdiction": "UKGC",
+    "template": "MAX_WAGERING",
+    "value": { "max": 10, "basis": "bonus" },
+    "applies_to": "any component with a wagering requirement",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "Wagering requirements must not exceed 10x the value of the bonus. Applies to free bets, matched deposits and free spins alike.",
+    "document": "LCCP — Social Responsibility Code Provision 5.1.1 \"Rewards and Bonuses\"",
+    "url": "https://www.gamblingcommission.gov.uk/licensees-and-businesses/lccp/online",
+    "effective_from": "2026-01-19",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-BON-002",
+    "jurisdiction": "UKGC",
+    "template": "SINGLE_PRODUCT",
+    "value": { "max_categories": 1 },
+    "applies_to": "all components of the promotion, qualifying activity and reward",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "An incentive must not include more than one type of gambling product — betting, casino, bingo, lottery. Applies to both the qualifying activity and the reward. \"Bet £5, get 20 free spins\" is prohibited.",
+    "document": "LCCP — Social Responsibility Code Provision 5.1.1(3b) \"Rewards and Bonuses\"",
+    "url": "https://cms.law/en/gbr/legal-updates/ban-on-mixed-product-gambling-incentives-coming-into-force-soon",
+    "effective_from": "2026-01-19",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-BON-003",
+    "jurisdiction": "UKGC",
+    "template": "TERMS_JUDGEMENT",
+    "value": { "only_if_breach": "UKGC-BON-002" },
+    "applies_to": "a promotion that breaches UKGC-BON-002, judged on its linked terms",
+    "verticals": "all",
+    "severity": "soft",
+    "text": "Exception to 002: unrestricted bonus money the customer may freely allocate across any product is permitted. The operator must not steer or limit the choice.",
+    "document": "LCCP — Social Responsibility Code Provision 5.1.1(3b) \"Rewards and Bonuses\"",
+    "url": "https://cms.law/en/gbr/legal-updates/ban-on-mixed-product-gambling-incentives-coming-into-force-soon",
+    "effective_from": "2026-01-19",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-BON-004",
+    "jurisdiction": "UKGC",
+    "template": "TERMS_JUDGEMENT",
+    "value": {},
+    "applies_to": "the linked terms of the promotion",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "The value of an incentive must not change if the qualifying activity is completed early. Escalating or diminishing rewards tied to speed of play are prohibited.",
+    "document": "LCCP — Social Responsibility Code Provision 5.1.1 \"Rewards and Bonuses\"",
+    "url": "https://www.harrishagan.com/reminder-socially-responsible-incentives-come-into-effect-on-19-january-2026/",
+    "effective_from": "2026-01-19",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-BON-005",
+    "jurisdiction": "UKGC",
+    "template": "COPY_JUDGEMENT",
+    "value": {},
+    "applies_to": "the promotion copy",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "Travel, accommodation and similar non-monetary benefits must not be tied to a customer's level of gambling.",
+    "document": "LCCP — Social Responsibility Code Provision 5.1.1 \"Rewards and Bonuses\"",
+    "url": "https://www.harrishagan.com/reminder-socially-responsible-incentives-come-into-effect-on-19-january-2026/",
+    "effective_from": "2026-01-19",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-BON-006",
+    "jurisdiction": "UKGC",
+    "template": "CONDITIONAL_FIELD",
+    "value": { "if": "wagering_requirement", "then": ["wagering_applies_to"] },
+    "applies_to": "any component with a wagering requirement",
+    "verticals": "all",
+    "severity": "soft",
+    "text": "Where a wagering requirement is stated, what it applies to must be stated — bonus, deposit plus bonus, or winnings. 10x on the bonus and 10x on deposit-plus-bonus are materially different offers.",
+    "document": "Derived from LCCP SRCP 5.1.1 and CAP Code rule 8.17 — interpretation, needs review",
+    "url": "https://www.gamblingcommission.gov.uk/licensees-and-businesses/lccp/online",
+    "verified_by": "interpretation — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-001",
+    "jurisdiction": "UKGC",
+    "template": "REQUIRED_FIELD",
+    "value": {
+      "required": [
+        ["new_customers_only"],
+        ["wagering_requirement", "is_wager_free"],
+        ["expiry_days"],
+        ["min_odds"]
+      ]
+    },
+    "applies_to": "the promotion and every component, where applicable",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "Significant conditions must be stated clearly and prominently in the advertisement itself. For gambling promotions these include eligibility restrictions, deposit and wagering requirements, time limits, and minimum odds or bet types.",
+    "document": "CAP Code rule 8.17",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-002",
+    "jurisdiction": "UKGC",
+    "template": "PROHIBITED_PHRASE",
+    "value": {
+      "patterns": ["\\bfree\\b"],
+      "when_any": [
+        { "all": [{ "field": "min_deposit", "present": true }] },
+        { "all": [{ "field": "qualifying_stake", "present": true }] }
+      ]
+    },
+    "applies_to": "the promotion's raw_text",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "An offer must not be described as \"free\" if the customer must risk their own money to qualify.",
+    "document": "CAP Code s.8 / s.16",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-003",
+    "jurisdiction": "UKGC",
+    "template": "PROHIBITED_PHRASE",
+    "value": {
+      "patterns": ["risk[- ]?free"],
+      "unless_any": [
+        {
+          "all": [
+            { "field": "logic.effect", "equals": "stake_back" },
+            { "field": "logic.reward_form", "equals": "cash" }
+          ]
+        }
+      ]
+    },
+    "applies_to": "the promotion's raw_text",
+    "verticals": "all",
+    "severity": "soft",
+    "text": "\"Risk-free\" should be avoided unless the customer genuinely cannot lose money.",
+    "document": "CAP Code s.8 / s.16",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-004",
+    "jurisdiction": "UKGC",
+    "template": "TERMS_REACHABLE",
+    "value": {},
+    "applies_to": "the promotion's terms_url",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "Full terms must be easily accessible — typically one click away, via a clear and prominent link, not buried in footers or small print.",
+    "document": "CAP Code rule 8.17",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-005",
+    "jurisdiction": "UKGC",
+    "template": "COPY_JUDGEMENT",
+    "value": {},
+    "applies_to": "the promotion copy",
+    "verticals": "all",
+    "severity": "hard",
+    "text": "Advertising must not be of strong appeal to under-18s, must not target minors, and must not encourage excessive participation or trivialise gambling.",
+    "document": "CAP Code Section 16",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  },
+  {
+    "id": "UKGC-ADV-006",
+    "jurisdiction": "UKGC",
+    "template": "COPY_JUDGEMENT",
+    "value": {},
+    "applies_to": "the promotion copy",
+    "verticals": "all",
+    "severity": "soft",
+    "text": "Significant conditions must be communicated up front in the ad, not only in linked terms. Conditions that materially change the offer's value belong alongside the headline.",
+    "document": "CAP Code rule 8.17",
+    "url": "https://www.asa.org.uk/advice-online/gambling-betting-and-gaming-free-bets-and-bonuses.html",
+    "verified_on": "2026-08-20",
+    "verified_by": "research draft — needs compliance review",
+    "status": "pending"
+  }
+]

@@ -639,3 +639,42 @@ Node still looks the name up again when it connects, so DNS rebinding stays open
 Accepted while the worker runs on the owner's own machine against the known corpus sites. Fix when
 needed: connect to an address from `checkedAddresses`, as the egress proxy does. Revisit before
 the worker runs anywhere else (S08b or later).
+
+## S06 — Compliance engine — 2026-11-27
+Status: done
+Owner decision: "Yes, start S06" (2026-11-27); plan and decisions D1–D12 approved
+(`docs/superpowers/plans/2026-11-27-s06-compliance.md`).
+Acceptance: `pnpm verify:s06` → PASS (typecheck, lint, format; unit 457/457, of which 102 in
+`packages/compliance`)
+Regression: `pnpm verify` on top of S08 → PASS (S00 S01 S02 S03 S04 S05 S06 S07 S08 S10a), run
+against a separate Postgres on port 5434 (`COMPOSE_FILE`, `COMPOSE_PROJECT_NAME`, `DATABASE_URL`
+overrides). One run before it failed on the S10a e2e font test (`Inter covers latin-ext, cyrillic
+and greek`); no web or e2e file changed, and it passed on the rerun: a timing flake.
+Built: `packages/compliance` — the rule record schema and loader (bad data throws, naming the
+rule); the 9 templates; results built only from a loaded rule, so every flag carries its rule id
+and citation; coverage per held jurisdiction (`covered`, `partial`, `not_covered` with
+`no_ruleset` or `rules_pending_review`); the judge contract (one rule in, the same rule id out; a
+quote not in the text is not used) with no model SDK dependency; the source gate (an allow-list:
+a competitor source gets no result at all). Data: 23 UKGC/MGA rules (`rules/ukgc.json`,
+`rules/mga.json`), all `status: pending`, dark until G5; the UKGC category map with live casino,
+poker, virtuals and `multi` unmapped; `rules/README.md` lists every literal reading for the G5
+reviewer. The internal ruleset runs end to end with zero regulatory rules.
+Tests: 102 unit in `packages/compliance` (every template and branch, citations structural,
+effective date with UKGC 10x and 2026-01-19, poker → not assessed for UKGC-BON-002, MAX_WAGERING
+scope disagreement, no MGA wagering cap, uncovered jurisdiction listed, pending never visible,
+internal rules alone, mechanical rules never build a model client, competitor source → no result).
+Review: a separate reviewer found 0 critical and 5 important issues; all fixed with a failing test
+first, plus three smaller ones that could give a wrong result. Changed after review: a component
+that states no wagering is unknown, not left out (D3, owner: "ok"); a promotion in one unmapped vertical passes
+SINGLE_PRODUCT (D4); the source gate is an allow-list (D12).
+Found on the way: `scripts/eval/thresholds.ts` read the ratified rows as `S03`, but the S03 split
+(c20f6e8) labelled them `S03b`, so `pnpm verify` failed in S00/S01/S03. The same one-line fix
+landed from the S08 session first (57c507f); S06 sits on top of it. Values unchanged.
+Notes: the spec says 22 rules and 7 judgement rules but lists 23 and 8; all 23 are loaded and the
+kind follows the template (11 mechanical, 8 judgement, 4 not observable). UKGC-ADV-002 carries the
+badge "judgement" in the HTML but the template `PROHIBITED_PHRASE`; it runs as a phrase check (D2,
+re-confirmed by the owner on that fact, 2026-11-27). No live model call and no storage of results in S06: S09 wires a model
+client and stores results.
+Open questions: the G5 notes in `packages/compliance/rules/README.md`; poker and live casino
+category mapping; 10x per component or per offer; deferred review minors (evidence length, case of
+jurisdiction names, regex time limit, one terms lookup per rule).

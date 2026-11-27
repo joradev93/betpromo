@@ -185,6 +185,17 @@ describe('runPhases', () => {
     expect((PHASE_STEPS['S05'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S06 acceptance: static checks and the compliance unit tests, offline', () => {
+    const commands = (PHASE_STEPS['S06'] ?? []).map((s) => s.command.join(' '));
+    expect(commands).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm exec vitest run --project unit packages/compliance packages/domain scripts/verify tests/guards',
+    ]);
+    expect((PHASE_STEPS['S06'] ?? []).every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines S04 acceptance: static checks, the store on Postgres, unit, integration, corpus, report', () => {
     const commands = (PHASE_STEPS['S04'] ?? []).map((s) => s.command.join(' '));
     expect(commands).toEqual([

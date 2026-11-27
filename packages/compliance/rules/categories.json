@@ -1,0 +1,7 @@
+{
+  "UKGC": {
+    "categories": ["betting", "casino", "bingo", "lottery"],
+    "map": { "sports": "betting", "casino": "casino", "bingo": "bingo" },
+    "unmapped": ["live_casino", "poker", "virtuals", "multi"]
+  }
+}

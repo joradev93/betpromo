@@ -197,6 +197,28 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', '-s', 'report:s05'],
     },
   ],
+  // S06: the compliance engine is pure functions over a stored ParsedPromotion; no network, no DB.
+  S06: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label:
+        'unit tests (9 templates, rule data and loader, citations, coverage, competitor gate, guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/compliance',
+        'packages/domain',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+  ],
   S07: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     {

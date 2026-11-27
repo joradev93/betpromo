@@ -19,16 +19,16 @@ the callers decide.
 **If it cannot be cited, it cannot be flagged.** You have no knowledge of gambling regulation. Rules are data loaded from files. The model, where used, is handed *one* rule and asked whether this promotion breaches it. It never supplies a rule and it always returns the rule id.
 
 ## Tasks
-- [ ] The 9 templates as code: `MAX_WAGERING`, `SINGLE_PRODUCT`, `REQUIRED_FIELD`, `PROHIBITED_PHRASE`, `CONDITIONAL_FIELD`, `TERMS_REACHABLE`, `COPY_JUDGEMENT`, `TERMS_JUDGEMENT`, `PLATFORM_BEHAVIOUR`
-- [ ] Rule record format: `id`, `jurisdiction`, `template`, `value`, `applies_to`, `verticals`, `severity`, `text`, `document`, `url`, `effective_from`, `verified_on`, `verified_by`, `status`
-- [ ] Rule loader — rules are data files. Adding a jurisdiction is values and citations, never code
-- [ ] **Internal ruleset** (`jurisdiction: internal`) — the operator supplies values, the policy document and the link. This is what goes live
-- [ ] The 22 UKGC/MGA rules loaded as data with `status: pending`, **dark** until sign-off
-- [ ] Jurisdiction category-mapping table as data. Poker and live casino start unmapped
-- [ ] `MAX_WAGERING` takes `scope: component | offer`. While unresolved, evaluate both; on disagreement return `not_assessed` — **never the stricter reading**
-- [ ] Coverage model: `not_assessed` with a reason, and uncovered jurisdictions listed explicitly
-- [ ] Compliance is separate from extraction. Changing a rule must never require re-reading a page
-- [ ] Only the operator's own promotions reach the engine: the operator's source, uploaded documents and generated promotions. A competitor's promotion is never passed in, and no compliance result is stored for it
+- [x] The 9 templates as code: `MAX_WAGERING`, `SINGLE_PRODUCT`, `REQUIRED_FIELD`, `PROHIBITED_PHRASE`, `CONDITIONAL_FIELD`, `TERMS_REACHABLE`, `COPY_JUDGEMENT`, `TERMS_JUDGEMENT`, `PLATFORM_BEHAVIOUR`
+- [x] Rule record format: `id`, `jurisdiction`, `template`, `value`, `applies_to`, `verticals`, `severity`, `text`, `document`, `url`, `effective_from`, `verified_on`, `verified_by`, `status`
+- [x] Rule loader — rules are data files. Adding a jurisdiction is values and citations, never code
+- [x] **Internal ruleset** (`jurisdiction: internal`) — the operator supplies values, the policy document and the link. This is what goes live
+- [x] The 22 UKGC/MGA rules loaded as data with `status: pending`, **dark** until sign-off
+- [x] Jurisdiction category-mapping table as data. Poker and live casino start unmapped
+- [x] `MAX_WAGERING` takes `scope: component | offer`. While unresolved, evaluate both; on disagreement return `not_assessed` — **never the stricter reading**
+- [x] Coverage model: `not_assessed` with a reason, and uncovered jurisdictions listed explicitly
+- [x] Compliance is separate from extraction. Changing a rule must never require re-reading a page
+- [x] Only the operator's own promotions reach the engine: the operator's source, uploaded documents and generated promotions. A competitor's promotion is never passed in, and no compliance result is stored for it
 
 ## Tests owed
 - **unit:** every template, every branch, both outcomes

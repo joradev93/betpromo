@@ -32,7 +32,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S03b` | Parser accuracy: live acceptance run | both | S03 | `pnpm verify:s03b` | `pending` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
-| `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `pending` |
+| `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `done` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
 | `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `done` |
 | `S08a` | Night scheduler | agent | S08 | `pnpm verify:s08a` | `todo` |
@@ -50,8 +50,9 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 `pnpm verify` runs every phase whose **Status** is `done`, in table order, and stops at the first failure. It runs at the end of **every** phase, not only at the end.
 
 Status values: `todo` · `done` · `blocked` · `pending`. `pending` means the owner put the phase
-on hold: an agent never starts it, and its UI shows as "soon". S06 is `pending` (owner decision,
-2026-11-16), so S09 and S10b, which depend on it, wait too. S08b is `pending` (owner decision,
+on hold: an agent never starts it, and its UI shows as "soon". S06 was `pending` from 2026-11-16;
+the owner restarted it on 2026-11-27 ("Yes, start S06") and it is `done`, so S09 and S10b no
+longer wait for it. S08b is `pending` (owner decision,
 2026-11-16): the nightly runs on real sites wait for gate G6 and a proven parser (S03b), so S12
 waits too; S08 itself builds and tests the fetcher against a local fixture server only. S08a
 (split from S08 on 2026-11-27, owner decision) holds the scheduler work left after S08: old
