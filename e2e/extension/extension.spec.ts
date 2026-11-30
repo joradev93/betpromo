@@ -3,7 +3,8 @@
 import { fileURLToPath } from 'node:url';
 import { type BrowserContext, test as base, chromium, expect } from '@playwright/test';
 import pg from 'pg';
-import { databaseUrl } from '../../db/config.ts';
+// The web server under test stores manifests in the e2e database (playwright.config.ts).
+import { e2eDatabaseUrl } from '../../db/e2e.ts';
 import { loadManifest } from '../../packages/manifest/src/store.ts';
 
 /**
@@ -69,7 +70,7 @@ async function recon(context: BrowserContext, url: string): Promise<Status> {
 }
 
 async function stored() {
-  const client = new pg.Client({ connectionString: databaseUrl() });
+  const client = new pg.Client({ connectionString: e2eDatabaseUrl() });
   await client.connect();
   try {
     return await loadManifest(client, '127.0.0.1');
@@ -80,7 +81,7 @@ async function stored() {
 
 /** Each test learns the local site from scratch: a stored wider scope would refuse it (D15). */
 async function forget(): Promise<void> {
-  const client = new pg.Client({ connectionString: databaseUrl() });
+  const client = new pg.Client({ connectionString: e2eDatabaseUrl() });
   await client.connect();
   try {
     await client.query('DELETE FROM site_manifests WHERE domain = $1', ['127.0.0.1']);

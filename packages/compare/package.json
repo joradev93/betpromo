@@ -1,0 +1,16 @@
+{
+  "name": "@betpromo/compare",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Coverage and gaps between an operator's promotions and its competitors' (S10b).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^"
+  }
+}

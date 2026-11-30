@@ -4,7 +4,7 @@ export { combinePages } from './combine.ts';
 export type { ResolvedPage } from './combine.ts';
 export { matchComponents } from './components.ts';
 export { PROMOTION_FIELDS, diffPair } from './diff.ts';
-export { applyScan, confirmMatch, emptyState, rejectMatch } from './engine.ts';
+export { applyScan, confirmMatch, emptyState, rejectMatch, scanObservations } from './engine.ts';
 export { matchPromotions } from './match.ts';
 export type { MatchOutcome, MatchPair } from './match.ts';
 export { nameTokens, normaliseName } from './normalise.ts';

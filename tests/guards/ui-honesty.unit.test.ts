@@ -9,6 +9,8 @@ import { uiSources } from './ui-source.ts';
  * and the wording that implements a convention appears nowhere else in the app's code.
  */
 const DIR = 'apps/web/src/components/honesty/';
+/** Server-only data access (S10b read layer); see the wording check below. */
+const DATA_DIR = 'apps/web/src/data/';
 
 interface Convention {
   readonly file: string;
@@ -128,6 +130,10 @@ describe('one implementation per honesty convention', () => {
   it.each(Object.entries(CONVENTIONS))('%s wording appears in no other file', (_id, c) => {
     const offenders = tsx
       .filter((s) => s.path !== c.file)
+      // apps/web/src/data/ is server-only data access: its strings are SQL and keys, never text a
+      // user sees (a column named `provisional` is not provisional wording). The marker check
+      // above still covers it.
+      .filter((s) => !s.path.startsWith(DATA_DIR))
       .filter((s) => visibleTexts(s.path, s.text).some((t) => c.wording.test(t)))
       .map((s) => s.path);
     expect(offenders).toEqual([]);

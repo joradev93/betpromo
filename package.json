@@ -19,6 +19,8 @@
     "db:up": "docker compose up -d --wait postgres",
     "db:down": "docker compose down",
     "db:migrate": "tsx db/cli.ts",
+    "db:e2e": "tsx db/e2e.ts",
+    "compliance:recheck": "tsx scripts/compliance/recheck.ts",
     "worker:night": "tsx apps/worker/src/cli.ts",
     "check:browsers": "tsx scripts/check-browsers.ts",
     "verify": "tsx scripts/verify/cli.ts",
@@ -78,6 +80,8 @@
   "dependencies": {
     "@betpromo/alert": "workspace:^",
     "@betpromo/capture": "workspace:^",
+    "@betpromo/compare": "workspace:^",
+    "@betpromo/compliance": "workspace:^",
     "@betpromo/documents": "workspace:^",
     "@betpromo/domain": "workspace:^",
     "@betpromo/identity": "workspace:^",

@@ -14,7 +14,7 @@ export interface NavItem {
   readonly icon: LucideIcon;
   /**
    * Not available yet: shown in place, disabled, with a "soon" badge (design brief §7a,
-   * decision 33). Compliance waits for S06, which the owner put on hold (2026-11-16).
+   * decision 33). No item is unavailable at present.
    */
   readonly soon?: true;
 }
@@ -27,7 +27,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Competitors', href: '/competitors', icon: Users },
   { label: 'Compare', href: '/compare', icon: Columns3 },
-  { label: 'Compliance', href: '/compliance', icon: ShieldCheck, soon: true },
+  { label: 'Compliance', href: '/compliance', icon: ShieldCheck },
   { label: 'Generate', href: '/generate', icon: Sparkles },
   { label: 'Settings', href: '/settings', icon: Settings },
 ];

@@ -5,6 +5,7 @@
  * appears in the following run.
  */
 import { loadState } from '@betpromo/identity';
+import { makePromotion } from '@betpromo/identity/test-support';
 import { parseManifest, saveManifest } from '@betpromo/manifest';
 import type pg from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
@@ -15,6 +16,7 @@ import { fakeClock } from './pacer.ts';
 import { saveTarget } from './targets.ts';
 import { freshDatabase } from './test/db.ts';
 import type { TestSite } from './test/site.ts';
+import type { SitePromo } from './test/site.ts';
 import { promo, startTestSite } from './test/site.ts';
 
 let db: { client: pg.Client; drop(): Promise<void> };
@@ -290,5 +292,223 @@ describe('runNight and the end of a scan', () => {
     );
     expect(night.runs.map((r) => r.outcome)).toEqual(['failed']);
     expect(await loadHealth(db3.client, '127.0.0.1')).toEqual([]);
+  });
+});
+
+describe('runNight and the change log', () => {
+  let db4: { client: pg.Client; drop(): Promise<void> };
+  beforeAll(async () => {
+    db4 = await freshDatabase('betpromo_s10b_night_changes');
+  });
+  afterAll(async () => {
+    await db4.drop();
+  });
+
+  let n = 0;
+  const night = async (s: TestSite, day: number): Promise<void> => {
+    await runNight(
+      db4.client,
+      {
+        clock: fakeClock(Date.UTC(2026, 10, day, 0, 0)),
+        launcher: playwrightLauncher({ allowLocal: true }),
+        fetcherOptions: { allowLocal: true },
+        parserFor: () => s.parser,
+        newId: () => `n${String((n += 1))}`,
+        tzOffsetMinutes: 0,
+        parserVersion: 'test-1',
+      },
+      `2026-11-${String(day)}`,
+    );
+  };
+  const changes = async (): Promise<
+    { night: string; name: string; promotion_id: string; kind: string; scan_run_id: number }[]
+  > =>
+    (
+      await db4.client.query(
+        `SELECT to_char(night, 'YYYY-MM-DD') AS night, name, promotion_id,
+                diff->>'kind' AS kind, scan_run_id::int AS scan_run_id
+         FROM promotion_changes ORDER BY id`,
+      )
+    ).rows;
+
+  it('writes no change on the first night, and the changes of the second night', async () => {
+    site = await startTestSite([BOOST, CASH]);
+    const s = site;
+    await saveManifest(db4.client, parseManifest(s.manifest()), '2026-11-16T09:00:00.000Z');
+    await saveTarget(db4.client, {
+      competitor_id: 'c1',
+      domain: '127.0.0.1',
+      active_verticals: ['sports', 'casino'],
+      egress: { kind: 'direct' },
+    });
+    await night(s, 17);
+    expect(await changes()).toEqual([]);
+    const first = await db4.client.query<{ verticals: unknown }>(
+      `SELECT report->'verticals' AS verticals FROM scan_runs WHERE night = '2026-11-17'`,
+    );
+    expect(first.rows[0]?.verticals).toEqual({ by_vertical: { sports: 1, casino: 1 }, unknown: 0 });
+
+    s.setPromos([BOOST, ACCA, CASH]);
+    await night(s, 18);
+    const run = await db4.client.query<{ id: number }>(
+      `SELECT id::int AS id FROM scan_runs WHERE night = '2026-11-18'`,
+    );
+    const rows = await changes();
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      night: '2026-11-18',
+      name: 'Acca Insurance',
+      kind: 'new',
+      scan_run_id: run.rows[0]?.id,
+    });
+  });
+
+  it('keeps the name of a changed promotion after it is removed', async () => {
+    const s = (site = await startTestSite([BOOST, CASH]));
+    await saveManifest(db4.client, parseManifest(s.manifest()), '2026-11-16T09:00:00.000Z');
+    const before = (await changes()).length;
+    const changed: SitePromo = {
+      ...BOOST,
+      promotion: makePromotion({
+        name: 'Friday Boost',
+        description: 'Friday Boost: full terms on this page.',
+        components: [
+          { vertical: 'sports', answers: { effect: 'better_odds', attaches_to: 'selection' } },
+        ],
+        fields: { min_deposit: 20 },
+      }),
+    };
+    s.setPromos([changed, CASH]);
+    await night(s, 19);
+    // An empty sports list would make the scan incomplete, so ACCA stays listed.
+    s.setPromos([ACCA, CASH]);
+    await night(s, 20);
+    await night(s, 21);
+    const rows = (await changes()).slice(before);
+    expect(rows.map((r) => [r.night, r.name, r.kind])).toEqual([
+      ['2026-11-19', 'Friday Boost', 'changed'],
+      ['2026-11-21', 'Friday Boost', 'expired'],
+    ]);
+  });
+});
+
+describe('runNight and a provisional match', () => {
+  let db6: { client: pg.Client; drop(): Promise<void> };
+  beforeAll(async () => {
+    db6 = await freshDatabase('betpromo_s10b_night_provisional');
+  });
+  afterAll(async () => {
+    await db6.drop();
+  });
+
+  it('stores the provisional match with its change as { signature, score }', async () => {
+    const s = (site = await startTestSite([BOOST, CASH]));
+    await saveManifest(db6.client, parseManifest(s.manifest()), '2026-11-16T09:00:00.000Z');
+    await saveTarget(db6.client, {
+      competitor_id: 'c1',
+      domain: '127.0.0.1',
+      active_verticals: ['sports', 'casino'],
+      egress: { kind: 'direct' },
+    });
+    let n = 0;
+    const night = (day: number): ReturnType<typeof runNight> =>
+      runNight(
+        db6.client,
+        {
+          clock: fakeClock(Date.UTC(2026, 10, day, 0, 0)),
+          launcher: playwrightLauncher({ allowLocal: true }),
+          fetcherOptions: { allowLocal: true },
+          parserFor: () => s.parser,
+          newId: () => `p${String((n += 1))}`,
+          tzOffsetMinutes: 0,
+          parserVersion: 'test-1',
+        },
+        `2026-11-${String(day)}`,
+      );
+    await night(17);
+    // Renamed and moved: no anchor and no name carries over, only the text matches.
+    const renamed: SitePromo = {
+      slug: 'weekly-cashback',
+      title: 'Weekly Slot Rebate',
+      vertical: 'casino',
+      promotion: makePromotion({
+        name: 'Weekly Slot Rebate',
+        description: 'Casino Cashback: full terms on this page.',
+        components: [{ vertical: 'casino', answers: { effect: 'share_back' } }],
+      }),
+    };
+    s.setPromos([BOOST, renamed]);
+    await night(18);
+    const { rows } = await db6.client.query<{ kind: string; provisional: unknown }>(
+      `SELECT diff->>'kind' AS kind, provisional FROM promotion_changes ORDER BY id`,
+    );
+    const marked = rows.filter((r) => r.provisional !== null);
+    expect(marked).toHaveLength(1);
+    expect(marked[0]?.provisional).toEqual({
+      signature: expect.any(String) as unknown,
+      score: expect.any(Number) as unknown,
+    });
+    expect(Object.keys(marked[0]?.provisional ?? {}).sort()).toEqual(['score', 'signature']);
+    const state = await loadState(db6.client, 'c1');
+    const open = state.promotions.filter((r) => r.provisional !== undefined);
+    expect(open).toHaveLength(1);
+    // The stored change names the question the record holds open.
+    expect((marked[0]?.provisional as { signature: string }).signature).toBe(
+      open[0]?.provisional?.signature,
+    );
+  });
+});
+
+describe('runNight and a failed end of a scan with changes', () => {
+  let db5: { client: pg.Client; drop(): Promise<void> };
+  beforeAll(async () => {
+    db5 = await freshDatabase('betpromo_s10b_night_changes_tx');
+  });
+  afterAll(async () => {
+    await db5.drop();
+  });
+
+  it('keeps no change row when the job cannot be finished', async () => {
+    site = await startTestSite([BOOST]);
+    const s = site;
+    await saveManifest(db5.client, parseManifest(s.manifest()), '2026-11-16T09:00:00.000Z');
+    await saveTarget(db5.client, {
+      competitor_id: 'c1',
+      domain: '127.0.0.1',
+      active_verticals: ['sports'],
+      egress: { kind: 'direct' },
+    });
+    const run = (day: number, id: string): ReturnType<typeof runNight> =>
+      runNight(
+        db5.client,
+        {
+          clock: fakeClock(Date.UTC(2026, 10, day, 0, 0)),
+          launcher: playwrightLauncher({ allowLocal: true }),
+          fetcherOptions: { allowLocal: true },
+          parserFor: () => s.parser,
+          newId: () => id,
+          tzOffsetMinutes: 0,
+          parserVersion: 'test-1',
+        },
+        `2026-11-${String(day)}`,
+      );
+    await run(17, 'a1');
+    // The second night has a change, then finishJob cannot update the job.
+    s.setPromos([BOOST, ACCA]);
+    await db5.client.query(`
+      CREATE FUNCTION refuse_done() RETURNS trigger LANGUAGE plpgsql AS $$
+      BEGIN
+        IF NEW.status = 'done' THEN RAISE EXCEPTION 'job refused'; END IF;
+        RETURN NEW;
+      END $$;
+      CREATE TRIGGER refuse_done BEFORE UPDATE ON scan_jobs
+        FOR EACH ROW EXECUTE FUNCTION refuse_done();
+    `);
+    const out = await run(18, 'a2');
+    expect(out.runs.map((r) => r.outcome)).toEqual(['failed']);
+    const { rows } = await db5.client.query<{ n: string }>(
+      'SELECT count(*) AS n FROM promotion_changes',
+    );
+    expect(rows[0]?.n).toBe('0');
   });
 });

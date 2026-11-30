@@ -1,5 +1,12 @@
 # S10b — Data screens
 
+> **Owner decisions, 2026-11-30.**
+> - Coverage is by comparison row · reward form (option B). This supersedes "component types".
+> - Screen data comes from the tables added in S10b (variant 1; migration `0005_data_screens.sql`).
+> - Compliance results are stored, not computed on read.
+>
+> Spec: `docs/superpowers/specs/2026-11-30-s10b-data-screens-design.md` · Plan: `docs/superpowers/plans/2026-11-30-s10b-data-screens.md`
+
 **Owner:** agent · **Depends on:** S10a, S04, S06 · **Blocks:** S10e, S12
 
 The first screens with real data behind them, and the first place the product's value is visible. Built before onboarding on purpose.

@@ -58,15 +58,14 @@ describe('Sidebar', () => {
     expect(toggle(collapsed)).toContain('aria-expanded="false"');
   });
 
-  it('shows Compliance in place but not available: no link, disabled, the soon badge when expanded', () => {
+  it('opens Compliance as a normal link, with no soon badge', () => {
     for (const html of [expanded, collapsed]) {
-      expect(html).not.toContain('href="/compliance"');
-      const item = /<span[^>]*aria-label="Compliance"[^>]*>/.exec(html)?.[0] ?? '';
-      expect(item).toContain('aria-disabled="true"');
+      const item = /<a[^>]*aria-label="Compliance"[^>]*>/.exec(html)?.[0] ?? '';
+      expect(item).toContain('href="/compliance"');
+      expect(item).not.toContain('aria-disabled');
     }
-    expect(expanded).toContain('data-honesty="soon"');
-    expect(text(expanded)).toContain('Compliance soon');
-    expect(collapsed).toMatch(/inert[^>]*opacity-40|opacity-40[^>]*inert/);
+    expect(expanded).not.toContain('data-honesty="soon"');
+    expect(NAV_ITEMS.find((i) => i.label === 'Compliance')).not.toHaveProperty('soon');
   });
 
   it('divides Settings from the sections with a 1px rule, not a heading', () => {

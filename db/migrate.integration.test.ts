@@ -92,6 +92,39 @@ describe('database migrations', () => {
     expect(historyAfterSecond).toEqual(historyAfterFirst);
   });
 
+  it('creates the data-screen tables with their constraints (0005)', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+
+    const tables = await userTables(client);
+    for (const t of ['workspace', 'own_promotions', 'promotion_changes', 'compliance_results']) {
+      expect(tables).toContain(t);
+    }
+
+    await client.query(
+      `INSERT INTO workspace (name, products, jurisdictions, created_at)
+       VALUES ('Op', '["casino"]', '["UKGC"]', now())`,
+    );
+    await expect(
+      client.query(
+        `INSERT INTO workspace (id, name, products, jurisdictions, created_at)
+         VALUES ('other', 'Op2', '[]', '[]', now())`,
+      ),
+    ).rejects.toThrow(/check constraint/);
+
+    await client.query(
+      `INSERT INTO own_promotions (id, source, source_ref, promotion, added_at, updated_at)
+       VALUES ('p1', 'website', 'https://example.test/p1', '{}', now(), now())`,
+    );
+    await client.query(
+      `INSERT INTO compliance_results
+         (promotion_id, observed_on, ruleset_version, jurisdictions, report, checked_at)
+       VALUES ('p1', current_date, 'v1', '[]', '{}', now())`,
+    );
+    await client.query(`DELETE FROM own_promotions WHERE id = 'p1'`);
+    const { rowCount } = await client.query(`SELECT 1 FROM compliance_results`);
+    expect(rowCount).toBe(0);
+  });
+
   describe('with a scratch migrations directory', () => {
     let dir: string;
 

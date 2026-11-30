@@ -14,6 +14,12 @@ importers:
       '@betpromo/capture':
         specifier: workspace:^
         version: link:tools/capture
+      '@betpromo/compare':
+        specifier: workspace:^
+        version: link:packages/compare
+      '@betpromo/compliance':
+        specifier: workspace:^
+        version: link:packages/compliance
       '@betpromo/documents':
         specifier: workspace:^
         version: link:packages/documents
@@ -105,9 +111,21 @@ importers:
 
   apps/web:
     dependencies:
+      '@betpromo/alert':
+        specifier: workspace:^
+        version: link:../../packages/alert
+      '@betpromo/compare':
+        specifier: workspace:^
+        version: link:../../packages/compare
+      '@betpromo/compliance':
+        specifier: workspace:^
+        version: link:../../packages/compliance
       '@betpromo/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@betpromo/identity':
+        specifier: workspace:^
+        version: link:../../packages/identity
       '@betpromo/manifest':
         specifier: workspace:*
         version: link:../../packages/manifest
@@ -169,6 +187,9 @@ importers:
 
   apps/worker:
     dependencies:
+      '@betpromo/compare':
+        specifier: workspace:^
+        version: link:../../packages/compare
       '@betpromo/domain':
         specifier: workspace:^
         version: link:../../packages/domain
@@ -206,6 +227,12 @@ importers:
       zod:
         specifier: ^4
         version: 4.6.7
+
+  packages/compare:
+    dependencies:
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../domain
 
   packages/compliance:
     dependencies:

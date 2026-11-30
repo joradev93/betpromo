@@ -25,7 +25,8 @@ async function withAdmin<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
 export async function freshDatabase(
   name: string,
 ): Promise<{ client: pg.Client; drop(): Promise<void> }> {
-  if (!/^betpromo_s08_[a-z0-9_]+$/.test(name)) throw new Error(`bad test database name ${name}`);
+  if (!/^betpromo_(s08|s10b)_[a-z0-9_]+$/.test(name))
+    throw new Error(`bad test database name ${name}`);
   await withAdmin(async (admin) => {
     await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
     await admin.query(`CREATE DATABASE ${name}`);

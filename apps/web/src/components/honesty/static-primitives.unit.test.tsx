@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { AbsentVertical } from './absent-vertical.tsx';
-import { NotAssessedRow } from './not-assessed-row.tsx';
+import { NotAssessedNote, NotAssessedRow } from './not-assessed-row.tsx';
 import { SoonBadge } from './soon-badge.tsx';
 
 const text = (html: string): string => html.replace(/<[^>]+>/g, '');
@@ -23,6 +23,28 @@ describe('NotAssessedRow', () => {
   });
 
   it('shows a grey neutral dot, never a green tick', () => {
+    expect(html).toMatch(/data-status="neutral"/);
+    expect(html).not.toMatch(/success/);
+    expect(html).not.toMatch(/lucide-check|lucide-circle-check/);
+  });
+});
+
+/** The caption-sized form of the same convention (a KPI's note): one owner, one wording. */
+describe('NotAssessedNote', () => {
+  it('counts what was not assessed', () => {
+    const html = renderToStaticMarkup(<NotAssessedNote count={3} />);
+    expect(text(html)).toBe('3 not assessed');
+    expect(html).toContain('data-honesty="not-assessed"');
+  });
+
+  it('says why nothing was assessed', () => {
+    const html = renderToStaticMarkup(<NotAssessedNote reason="no licence jurisdictions set" />);
+    expect(text(html)).toBe('Not assessed — no licence jurisdictions set');
+    expect(html).toContain('data-honesty="not-assessed"');
+  });
+
+  it('shows a grey neutral dot, never a green tick', () => {
+    const html = renderToStaticMarkup(<NotAssessedNote count={1} />);
     expect(html).toMatch(/data-status="neutral"/);
     expect(html).not.toMatch(/success/);
     expect(html).not.toMatch(/lucide-check|lucide-circle-check/);

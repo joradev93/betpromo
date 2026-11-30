@@ -25,3 +25,33 @@ export function NotAssessedRow({
     </div>
   );
 }
+
+/**
+ * The same convention at caption size, under a number such as the dashboard's Flags KPI: a count
+ * of what was not assessed ("3 not assessed"), or why nothing was ("Not assessed — <reason>").
+ * Grey dot, tertiary text: never a tick, never a colour that means success. It lives here so the
+ * convention keeps one owner and one wording.
+ */
+export function NotAssessedNote({
+  count,
+  reason,
+}: {
+  readonly count?: number;
+  readonly reason?: string;
+}) {
+  const words =
+    count !== undefined
+      ? `${String(count)} not assessed`
+      : reason !== undefined
+        ? `Not assessed — ${reason}`
+        : 'Not assessed';
+  return (
+    <span
+      data-honesty="not-assessed"
+      className="inline-flex items-center gap-1.5 text-xs font-normal text-tertiary"
+    >
+      <StatusDot status="neutral" />
+      <span>{words}</span>
+    </span>
+  );
+}

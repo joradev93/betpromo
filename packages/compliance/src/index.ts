@@ -23,3 +23,5 @@ export { modelJudge } from './judge.ts';
 export type { Judge, JudgeAnswer, JudgeFactory, JudgeModelClient, JudgeRequest } from './judge.ts';
 
 export type { TermsLookup } from './terms.ts';
+
+export { rulesetVersion } from './version.ts';

@@ -18,6 +18,7 @@ import { deleteHealth, loadHealth, saveHealth } from './health.ts';
 import type { Clock } from './pacer.ts';
 import { Pacer } from './pacer.ts';
 import { claimDue, enqueueNight, finishJob, recoverStale } from './queue.ts';
+import { recordScan } from './record-scan.ts';
 import type { ScanTarget } from './scan.ts';
 import { scanCompetitor } from './scan.ts';
 import { nightPlan } from './schedule.ts';
@@ -134,18 +135,18 @@ async function scanTarget(
     await writeState(client, result.state);
     await saveHealth(client, out.health);
     await deleteHealth(client, target.domain, out.removed_health);
-    await client.query(
-      `INSERT INTO scan_runs (competitor_id, night, started_at, finished_at, complete, report)
-       VALUES ($1, $2, $3, $4, $5, $6)`,
-      [
-        target.competitor_id,
-        night,
-        started,
-        iso(deps.clock.now()),
-        out.report.complete,
-        JSON.stringify({ ...out.report, diffs: result.diffs.length }),
-      ],
-    );
+    const finished = iso(deps.clock.now());
+    await recordScan(client, {
+      competitorId: target.competitor_id,
+      night,
+      startedAt: started,
+      finishedAt: finished,
+      report: out.report,
+      verticals: target.active_verticals,
+      before: state,
+      scan: out.scan,
+      result,
+    });
     await finishJob(client, jobId, { ok: true });
   });
   return {

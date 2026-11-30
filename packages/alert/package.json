@@ -5,7 +5,9 @@
   "description": "Change to email rendering (S05).",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./format": "./src/format.ts",
+    "./significance": "./src/significance.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json --noEmit"

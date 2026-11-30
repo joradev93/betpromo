@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { e2eDatabaseUrl } from './db/e2e.ts';
 
 /**
  * End-to-end tests. Screens arrive from S10a; the suite must then cover
@@ -22,7 +23,8 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 240_000,
       // S07: the extension e2e posts manifests for the local site at 127.0.0.1 (review I7).
-      env: { BETPROMO_ALLOW_LOCAL_SITES: '1' },
+      // The app layout reads the workspace, so the web server needs the e2e database (S10b).
+      env: { BETPROMO_ALLOW_LOCAL_SITES: '1', DATABASE_URL: e2eDatabaseUrl() },
     },
     {
       // S07: a local site for the extension (structure only, no real competitor content).

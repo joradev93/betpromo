@@ -250,6 +250,7 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
     { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate e2e database', command: ['pnpm', 'db:e2e'] },
     { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
     {
       label:
@@ -268,7 +269,14 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
     {
       label:
         'e2e (the extension in Chromium learns a local site and reports its manifest; /extension states)',
-      command: ['pnpm', 'test:e2e'],
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s07-extension-page.spec.ts',
+        'e2e/extension',
+      ],
     },
     ...(['vbet.am', 'totogaming.am', 'adjarabet.am', 'daznbet.fr'] as const).map(
       (domain): Step => ({
@@ -334,9 +342,65 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
         'tests/guards',
       ],
     },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate e2e database', command: ['pnpm', 'db:e2e'] },
     {
       label: 'e2e: design system and honesty primitives (builds and serves apps/web)',
       command: ['pnpm', 'exec', 'playwright', 'test', 'e2e/s10a-design-system.spec.ts'],
+    },
+  ],
+  // S10b: the data screens. The e2e suite seeds its own states (e2e/s10b/seed.ts) into the e2e
+  // database; the web server reads the same database (playwright.config.ts).
+  S10b: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label:
+        'unit tests (coverage and gaps, screen rules, change log, ruleset version, honesty guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/compare',
+        'apps/web',
+        'apps/worker',
+        'packages/compliance',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label: 'integration tests (read layer, decisions, compliance store, worker, migrations)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'apps/worker',
+        'apps/web',
+        'db',
+      ],
+    },
+    { label: 'migrate e2e database', command: ['pnpm', 'db:e2e'] },
+    {
+      label:
+        'e2e: the data screens in four states, and the design system (builds and serves apps/web)',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10b-data-screens.spec.ts',
+        'e2e/s10a-design-system.spec.ts',
+      ],
     },
   ],
   // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is

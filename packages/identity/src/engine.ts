@@ -28,7 +28,7 @@ export function applyScan(state: CompetitorState, scan: Scan, newId: () => strin
     throw new Error(`scan of ${scan.competitor_id} applied to the state of ${state.competitor_id}`);
   }
   const pages = resolvePages(state, scan);
-  const observations = combinePages(pages);
+  const observations = scanObservations(state, scan);
   const outcome = matchPromotions(state.promotions, observations);
 
   const records: PromotionRecord[] = [];
@@ -84,6 +84,11 @@ export function applyScan(state: CompetitorState, scan: Scan, newId: () => strin
     diffs: [...placed.flatMap((p) => p.items), ...expired],
     provisional,
   };
+}
+
+/** The promotions a scan states, after each list card and its own page are joined. */
+export function scanObservations(state: CompetitorState, scan: Scan): Observation[] {
+  return combinePages(resolvePages(state, scan));
 }
 
 /** D11: a page sent without observations reuses the stored ones, if its text hash is unchanged. */

@@ -722,3 +722,32 @@ Status: done (owner decision: done before the document fixtures exist; the owner
 Acceptance: `pnpm verify:s11` no longer has the "document fixtures present" step. It runs typecheck, lint, format, the unit tests (671) and the corpus tests (198), which passed on 2026-11-28. The corpus suite checks each document fixture once it is added (exact match for spreadsheets, G7); `pnpm exec tsx scripts/documents/cli.ts check` still reports what is missing.
 Regression: `pnpm verify` not completed after the rebase onto main (S06, S08): the run reached S08 and was stopped by the owner, who chose to push without it. S00–S07 had passed.
 Notes: since this entry, the S11 work also includes the remaining review fixes of 2026-11-28 (CSV/TXT detection on comma-heavy terms text, name-only footer reason, override column bounds, one-line report lines, `1 000.000` not read, small tests and tidy-ups). `packages/parser/src/gate.ts` changed (`checkBuilt`), so S08's parser version changes once and stored item pages are parsed once more.
+
+## S10a — flaky font e2e fixed — 2026-11-30
+Status: done (still)
+Acceptance: `pnpm verify:s10a` → PASS (unit 282, e2e 11)
+Regression: `pnpm verify` not run (only `e2e/s10a-design-system.spec.ts` changed)
+Changed: e2e "Inter covers latin-ext, cyrillic and greek" read `document.fonts` once. A unicode-range face is requested only when layout meets one of its letters; before that it is `unloaded` and `document.fonts.ready` resolves at once, so the read raced the first layout (17 failures in 60 runs; a probe saw the three faces `unloaded` in 24 of 60). The test now polls (`expect.poll`) until the three faces are loaded and names any missing range. 200 of 200 runs passed; with a range that does not exist it fails.
+Notes: `node_modules` lacked `@betpromo/documents` and `exceljs` after the S11 merge, so typecheck failed; `pnpm install --frozen-lockfile` fixed it (no lockfile change).
+Open questions: none
+
+## S10b — Data screens — 2026-11-30 12:00
+Status: done (owner decision, 2026-11-30, after review). The full `pnpm verify` was not run: its live S07 step cannot pass today (see Regression).
+Acceptance: `pnpm verify:s10b` → PASS (unit 569 in 60 files, integration 115 in 15 files, e2e 29)
+Regression: full `pnpm verify` not run (its S07 live G4 step 'manifest check' fails today and rewrites tracked files). Each done phase run on its own: S00 PASS, S01 PASS, S02 PASS, S03 PASS, S04 PASS, S05 PASS, S06 PASS, S08 PASS, S10a PASS, S11 PASS. S07: offline steps and e2e only (typecheck, lint, format, extension build, unit, integration, e2e) PASS; live G4 not run.
+Built: migration `0005_data_screens.sql`; change log, per-vertical counts and the record-scan writer in the worker; `packages/compare`; ruleset version, compliance result store and `compliance:recheck`; read layer; four screens (dashboard, competitor detail, comparison and gaps, compliance review) plus `/competitors`; provisional confirm and reject; e2e seeds and suite (`e2e/s10b/`, `e2e/s10b-data-screens.spec.ts`); verify steps for S10b.
+Tests: 569 unit, 115 integration, 0 corpus, 29 e2e (S10b run)
+Notes:
+- The S02 acceptance run rewrites `fixtures/probe/refetch-report.json` (only the `ranAt` timestamp changes). It was left modified; restore it from HEAD if unwanted.
+- The S07 live G4 step ('manifest check') fails today because the owner's same-day lists date from 2026-11-16. A run during this phase rewrote `fixtures/recon/*.replays.json` and `reports/s07-acquisition.md`; they were restored to HEAD.
+- The night run loads identity state outside its transaction. A confirm or reject made during a scan can be overwritten, and concurrent decisions on one competitor can hit a unique-key error. This needs a per-competitor lock in the worker (S08a/S12).
+- A provisional match with zero diffs is never stored in `promotion_changes`: the email shows it, the dashboard cannot.
+- Terms-level gaps (for example "wager-free cashback") are not built (spec). "Mark absent and stop looking" (spec stage 11) is not built.
+- S10d must write `workspace`, derive `scan_targets.active_verticals` from it, write `own_promotions`, and call `checkOwnPromotion`. Workspace products must be limited to `MVP_PRODUCTS` (M9).
+- G5: a compliance result made before a rule's `effective_from` stays current afterwards (`observed_on` vs `effective_from`). A fully covered promotion with no breach renders only its heading; add a neutral line before rules go active.
+- "Your gaps" shows "0" plus "<n> of your promotions not placed" when every own promotion is unplaced. A partly placed vertical still claims gaps. The table counts components, the KPI counts promotions.
+- Each page reads without one snapshot (M5). Pre-S10b `scan_runs` count as complete scans but give no presence (M4, dev databases only).
+- There is no `error.tsx` for a database outage, no pending or error feedback on Confirm/Reject, and one provisional question is shown once per stored diff.
+- `apps/web/AGENTS.md` is generated by `next dev` (Next 16) and re-created on every dev run: commit it or add it to `.gitignore`.
+- S10a acceptance now needs Docker and Postgres (the layout reads the workspace).
+Open questions: the items above need an owner decision: the per-competitor lock, storing zero-diff provisional matches, terms-level gaps, "mark absent and stop looking", and the handling of `apps/web/AGENTS.md`.

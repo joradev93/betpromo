@@ -183,9 +183,11 @@ test.describe('S10a design system', () => {
     );
     await expect.poll(width).toBe(56);
     await expect(nav.getByRole('link', { name: 'Compare' })).toBeVisible();
-    // Compliance is on hold (S06 pending): still in place and named, but not a link.
-    await expect(nav.getByLabel('Compliance', { exact: true })).toBeVisible();
-    await expect(nav.getByRole('link', { name: 'Compliance' })).toHaveCount(0);
+    // Compliance is a normal link (S10b), named even when the sidebar is collapsed.
+    await expect(nav.getByRole('link', { name: 'Compliance' })).toHaveAttribute(
+      'href',
+      '/compliance',
+    );
 
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
     await expect.poll(width).toBe(240);
@@ -213,13 +215,22 @@ test.describe('S10a design system', () => {
   }) => {
     await page.goto('/primitives');
     await expect(page.getByTestId('typography')).toContainText('Łódź');
-    const ranges = await page.evaluate(async () => {
-      await document.fonts.ready;
-      return [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.unicodeRange);
-    });
-    for (const start of ['U+100-2BA', 'U+400-45F', 'U+370-377']) {
-      expect(ranges.some((r) => r.toUpperCase().includes(start))).toBe(true);
-    }
+    // The browser asks for a unicode-range face only once layout meets one of its letters. Until
+    // then the face is `unloaded` and `document.fonts.ready` resolves at once, so a single read
+    // races the first layout. Poll until the three faces have loaded.
+    await expect
+      .poll(async () => {
+        const ranges = await page.evaluate(async () => {
+          await document.fonts.ready;
+          return [...document.fonts]
+            .filter((f) => f.status === 'loaded')
+            .map((f) => f.unicodeRange.toUpperCase());
+        });
+        return ['U+100-2BA', 'U+400-45F', 'U+370-377'].filter(
+          (start) => !ranges.some((r) => r.includes(start)),
+        );
+      })
+      .toEqual([]);
   });
 });
 

@@ -238,9 +238,10 @@ describe('runPhases', () => {
       'pnpm extension:build',
       'pnpm exec vitest run --project unit packages/manifest apps/extension apps/web/src/lib apps/web/src/app/(app)/extension scripts/manifest scripts/verify tests/guards',
       'pnpm db:up',
+      'pnpm db:e2e',
       'pnpm db:migrate',
       'pnpm exec vitest run --project integration packages/manifest apps/worker',
-      'pnpm test:e2e',
+      'pnpm exec playwright test e2e/s07-extension-page.spec.ts e2e/extension',
       'pnpm -s manifest replay vbet.am --times 5',
       'pnpm -s manifest replay totogaming.am --times 5',
       'pnpm -s manifest replay adjarabet.am --times 5',
@@ -251,6 +252,23 @@ describe('runPhases', () => {
     expect(steps.filter((s) => s.liveOnly === true).map((s) => s.command.join(' '))).toEqual(
       commands.filter((c) => c.includes('manifest replay')),
     );
+  });
+
+  it('defines S10b acceptance: static checks, unit, integration, then the data-screen e2e on the e2e database', () => {
+    const steps = PHASE_STEPS['S10b'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm exec vitest run --project unit packages/compare apps/web apps/worker packages/compliance tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/worker apps/web db',
+      'pnpm db:e2e',
+      'pnpm exec playwright test e2e/s10b-data-screens.spec.ts e2e/s10a-design-system.spec.ts',
+    ]);
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
   });
 
   it('defines acceptance steps for S00', () => {
