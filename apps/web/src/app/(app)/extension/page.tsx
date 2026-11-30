@@ -14,8 +14,7 @@ export default function ExtensionPage() {
         <h1 className="text-xl font-semibold tracking-tight">Browser extension</h1>
         <p className="text-small text-tertiary">
           The extension reads a competitor&apos;s promotions page once, in your own Chrome, and
-          learns how to reach every promotion. After that, BetPromoAI reads the site overnight
-          without it.
+          learns how to reach every promotion. After that, BetPromoAI can read the site without it.
         </p>
       </header>
       <ExtensionStatus />

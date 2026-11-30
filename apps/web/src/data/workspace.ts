@@ -9,6 +9,8 @@ import type { ClientBase } from 'pg';
 export interface Workspace {
   readonly name: string;
   readonly website?: string;
+  /** Set by onboarding (S10d); absent on rows from before it. */
+  readonly region?: string;
   readonly products: readonly Product[];
   /** `activeVerticals(products)` without `multi`. */
   readonly verticals: readonly Vertical[];
@@ -20,11 +22,12 @@ export async function loadWorkspace(client: ClientBase): Promise<Workspace | und
   const { rows } = await client.query<{
     name: string;
     website: string | null;
+    region: string | null;
     products: Product[];
     jurisdictions: string[];
     competitor_limit: number;
   }>(
-    `SELECT name, website, products, jurisdictions, competitor_limit
+    `SELECT name, website, region, products, jurisdictions, competitor_limit
        FROM workspace WHERE id = 'default'`,
   );
   const row = rows[0];
@@ -36,6 +39,7 @@ export async function loadWorkspace(client: ClientBase): Promise<Workspace | und
   return {
     name: row.name,
     ...(row.website === null ? {} : { website: row.website }),
+    ...(row.region === null ? {} : { region: row.region }),
     products: row.products,
     verticals,
     jurisdictions: row.jurisdictions,

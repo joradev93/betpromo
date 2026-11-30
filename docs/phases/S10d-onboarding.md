@@ -1,5 +1,13 @@
 # S10d — Onboarding, auth, capture UI
 
+> **Owner decisions, 2026-11-30.**
+> - One operator per installation. The first sign-up creates the account; sign-up is then closed.
+> - No email verification.
+> - No real scan after create: creating the project only saves it. Nothing runs until S08a/S08b.
+> - Uploads: at most 5 MB per file and 5 files.
+>
+> Spec: `docs/superpowers/specs/2026-11-30-s10d-onboarding-design.md` · Plan: `docs/superpowers/plans/2026-11-30-s10d-onboarding.md`
+
 **Owner:** agent · **Depends on:** S10a, S07, S08 · **Blocks:** S10e
 
 Late on purpose. The wording of the extension step, the contents of the capture chain-of-thought, and what "ready to scan" actually promises are only settled after S07 and S08. Built earlier, this gets built twice.
@@ -39,4 +47,4 @@ pnpm verify:s10d
 ```
 
 ## Stop if
-- Email verification behaviour is still unresolved. Default is: not required, verified asynchronously with a persistent nag. Confirm before building it differently
+- Nothing open. Email verification was decided on 2026-11-30: there is none (`docs/decisions.md`, "Accounts and email verification")

@@ -5,6 +5,8 @@ import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 import { EXTENSION_ID } from '@/lib/extension-id.ts';
+import { extensionBridge } from '@/lib/extension-bridge.ts';
+import type { AppMessage } from '../../../../../extension/src/messages.ts';
 import type { Detection, NavigatorLike, SendMessage } from './detect.ts';
 import { browserSupport, detectExtension } from './detect.ts';
 import { LearnSite } from './learn-site.tsx';
@@ -14,13 +16,11 @@ type View = { readonly state: 'checking' } | Detection | { readonly state: 'not_
 /** How often a missing extension is looked for again (spec stage 07: it resumes on its own). */
 const RECHECK_MS = 3000;
 
-function sender(): SendMessage | undefined {
-  const runtime = (window as unknown as { chrome?: { runtime?: { sendMessage?: SendMessage } } })
-    .chrome?.runtime;
-  const send = runtime?.sendMessage;
-  return send === undefined
-    ? undefined
-    : (id, message, reply) => send.call(runtime, id, message, reply);
+function sender(): SendMessage {
+  const bridge = extensionBridge();
+  return (_id, message, reply) => {
+    void bridge.send(message as AppMessage).then(reply);
+  };
 }
 
 export function ExtensionStatus() {

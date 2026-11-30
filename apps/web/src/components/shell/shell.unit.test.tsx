@@ -121,3 +121,19 @@ describe('DesktopOnly', () => {
     expect(html).toMatch(/hidden min-\[1280px\]:block/);
   });
 });
+
+describe('TopBar account menu', () => {
+  const html = renderToStaticMarkup(
+    <TopBar projectName="Acme" avatarInitials="AC" unread={false} onOpenPalette={noop} />,
+  );
+
+  it('has a Log out item inside a form', () => {
+    expect(text(html)).toContain('Log out');
+    expect(html).toMatch(/<form[\s\S]*Log out[\s\S]*<\/form>/);
+  });
+
+  it('keeps the menu closed until the avatar is pressed', () => {
+    const avatar = /<button[^>]*aria-label="Account"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(avatar).toContain('aria-expanded="false"');
+  });
+});

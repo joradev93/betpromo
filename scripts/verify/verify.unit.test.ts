@@ -271,6 +271,27 @@ describe('runPhases', () => {
     expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
   });
 
+  it('defines S10d acceptance: static checks, extension build, unit, integration, then the onboarding e2e with S10a, S10b and the extension logged in', () => {
+    const steps = PHASE_STEPS['S10d'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm extension:build',
+      'pnpm exec vitest run --project unit apps/web tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/web db',
+      'pnpm db:e2e',
+      'pnpm exec playwright test e2e/s10d e2e/s10a-design-system.spec.ts e2e/s10b-data-screens.spec.ts e2e/extension --project setup --project chromium --project onboarding --project extension',
+    ]);
+    // Files before `--project`: the flag takes several values, so a path after it reads as a project.
+    const e2e: readonly string[] = steps.at(-1)?.command ?? [];
+    expect(e2e.indexOf('--project')).toBeGreaterThan(e2e.indexOf('e2e/extension'));
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
   it('defines acceptance steps for S00', () => {
     expect(PHASE_STEPS['S00']?.length).toBeGreaterThan(0);
   });

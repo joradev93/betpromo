@@ -20,6 +20,7 @@
     "db:down": "docker compose down",
     "db:migrate": "tsx db/cli.ts",
     "db:e2e": "tsx db/e2e.ts",
+    "auth:reset-password": "tsx scripts/auth/reset-password.ts",
     "compliance:recheck": "tsx scripts/compliance/recheck.ts",
     "worker:night": "tsx apps/worker/src/cli.ts",
     "check:browsers": "tsx scripts/check-browsers.ts",

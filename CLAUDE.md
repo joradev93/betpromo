@@ -139,7 +139,6 @@ Full system, tokens and per-screen briefs in `docs/design-brief.md`. Section 7a
 - Whether the **10x wagering cap** applies per component or per whole offer
 - **Component boundary rules** — when one component ends and the next begins
 - **Document parsing** — PDF and CSV need different extraction from HTML
-- Whether **email verification** is required before entering the app
 
 The compliance ruleset is a research draft assembled from published regulator material. It
 **requires review by a qualified gambling compliance professional** before production use.

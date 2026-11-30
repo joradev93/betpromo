@@ -41,7 +41,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
 | `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `done` |
 | `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
-| `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `todo` |
+| `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `done` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
@@ -57,6 +57,9 @@ longer wait for it. S08b is `pending` (owner decision,
 waits too; S08 itself builds and tests the fetcher against a local fixture server only. S08a
 (split from S08 on 2026-11-27, owner decision; `pending` from 2026-11-30, owner decision) holds the scheduler work left after S08: old
 nights' jobs, the `--night` check and the unattended night start, which the owner installs in S08b.
+
+S10d is `done` by owner decision (2026-11-30) after `pnpm verify:s10d` and each done phase's
+acceptance passed one by one (S02 and S07's live steps not run, as for S10b).
 
 S10b is `done` by owner decision (2026-11-30) after `pnpm verify:s10b` and each done phase's
 acceptance passed one by one; the full `pnpm verify` was not run because S07's live G4 step

@@ -6,11 +6,52 @@ The design brief requires four states per screen — `default`, `loading`, `empt
 applicable `first-run` — for all 19 screens. A screen with only its default state tested is
 not done (`AGENTS.md`, "Frontend e2e specifically").
 
-## Database
+## Databases and servers
 
-The web server under test reads a separate e2e database, `betpromo_e2e` (`db/e2e.ts`;
-`playwright.config.ts` passes it as `DATABASE_URL`). Create or migrate it with
+| Server | Database | Projects |
+|---|---|---|
+| `localhost:3100` | `betpromo_e2e` | `setup`, `chromium`, `extension` |
+| `localhost:3101` | `betpromo_e2e_onboarding` | `onboarding` (S10d) |
+
+Both servers run the same production build (`playwright.config.ts` builds once, then starts it
+twice) and read separate e2e databases (`db/e2e.ts`). Create or migrate both with
 `pnpm db:up && pnpm db:e2e` before a run.
+
+## Logged in (S10d)
+
+Every app screen needs a session. The `setup` project (`auth.setup.ts`) logs in once on port 3100
+as `e2e@betpromo.test` and saves the browser state to `e2e/.auth/user.json` (git-ignored);
+`chromium` and `extension` depend on it and start from that state. On a database with no account
+it signs the account up first; afterwards it logs in. The extension's persistent context does not
+apply `storageState`, so `extension/extension.spec.ts` adds the saved cookie itself.
+
+`betpromo_e2e` allows one account. If it holds another one (for example from a manual sign-up),
+the setup stays on `/sign-in`: empty `users` in `betpromo_e2e` and run again.
+
+The S10d suite (`s10d/`, project `onboarding`) needs sign-up open and no workspace, so it runs
+logged out against its own server and database. `s10d/db.ts` resets that database; it belongs to
+S10d only. Run it alone with `pnpm exec playwright test e2e/s10d --project onboarding` (file
+filters before `--project`: the flag takes several values).
+
+## Onboarding and capture (S10d)
+
+| File | What it covers |
+|---|---|
+| `s10d/auth.spec.ts` | Sign-up, log-in, log-out, sign-up closed, the access gate |
+| `s10d/onboarding.spec.ts` | The wizard: empty and restored draft, draft expiry and contents, live products line, domain chips, live extension detection, uploads (UI and endpoint), nothing written before create, one create |
+| `s10d/capture.spec.ts` | `/scan` and `/scan/sources` in four states, and learning through the extension: log lines, failures, a lost run, Stop, the extension-required block |
+
+Each file resets `betpromo_e2e_onboarding` and signs the owner up again (`s10d/session.ts`), so
+the `onboarding` project runs one file at a time (`workers: 1` in `playwright.config.ts`), also
+under `--repeat-each`. `s10d/seed.ts` writes the capture states with the product's own writers:
+onboarding's `createProject`, S07's `saveManifest` with a recorded manifest from
+`fixtures/recon`, the capture screen's `storeLearningFailure`, and the identity engine with the
+worker's `recordScan` for a server scan. Users and sessions are kept.
+
+The extension is replaced by a double (`support/extension-double.ts`): the test scripts its
+answers to `ping`, `recon` and `recon_status`, can switch it on in an open page, and reads how
+often it was pinged and which pages it was asked to learn. The page reads as Google Chrome while
+the double is installed. Its state resets on every navigation, like an extension that restarted.
 
 ## Seeded states (S10b)
 
@@ -25,7 +66,7 @@ The web server under test reads a separate e2e database, `betpromo_e2e` (`db/e2e
 Promotions are corpus ground truth (`fixtures/*/expected.json`, casino and live casino
 components). Records, the change log and compliance results are made by the product's own code
 (identity engine, worker change log, `checkOwnPromotion`), so the rows are the shape the app
-writes. A seed truncates only the tables it owns, never `site_manifests` (S07).
+writes. A seed truncates only the tables it owns, never `site_manifests` (S07) or `users`.
 
 The states share one database, so `s10b-data-screens.spec.ts` runs serially and holds a Postgres
 advisory lock for its whole run: parallel workers (`--workers`, `--repeat-each`) wait for each

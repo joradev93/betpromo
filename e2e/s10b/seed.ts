@@ -35,6 +35,8 @@ const SEEDED_TABLES = [
   'scan_jobs',
   'competitor_promotions',
   'competitor_pages',
+  // S10d: references scan_targets, so it is emptied with it (the seed writes none).
+  'competitor_learning',
   'scan_targets',
 ] as const;
 
@@ -45,7 +47,7 @@ const SEEDED_VERTICALS: readonly Vertical[] = ['casino', 'live_casino'];
  * One promotion of a corpus capture, cut to its casino and live casino components, or to the one
  * component at index `only` of the capture's list.
  */
-function fixture(capture: string, name: string, only?: number): ParsedPromotion {
+export function fixture(capture: string, name: string, only?: number): ParsedPromotion {
   const file = JSON.parse(readFileSync(`${FIXTURES}${capture}/expected.json`, 'utf8')) as {
     promotions: { name: string; components: { vertical: Vertical }[] }[];
   };

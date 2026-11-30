@@ -4,8 +4,7 @@ import type { Product } from '@betpromo/domain';
 import { PRODUCTS } from '@betpromo/domain';
 import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button.tsx';
-import { EXTENSION_ID } from '@/lib/extension-id.ts';
-import type { SendMessage } from './detect.ts';
+import { extensionBridge, reconStatus, startRecon } from '@/lib/extension-bridge.ts';
 import { reconMessage } from './learn.ts';
 
 const PRODUCT_LABEL: Readonly<Record<Product, string>> = {
@@ -24,24 +23,6 @@ type Run =
       readonly reason?: string;
     };
 
-interface Reply {
-  readonly type?: string;
-  readonly run_id?: string;
-  readonly state?: string;
-  readonly log?: readonly string[];
-  readonly reason?: string;
-}
-
-function send(message: unknown): Promise<Reply | undefined> {
-  const runtime = (window as unknown as { chrome?: { runtime?: { sendMessage?: SendMessage } } })
-    .chrome?.runtime;
-  const sendMessage = runtime?.sendMessage;
-  if (sendMessage === undefined) return Promise.resolve(undefined);
-  return new Promise((resolve) =>
-    sendMessage.call(runtime, EXTENSION_ID, message, (r) => resolve(r as Reply | undefined)),
-  );
-}
-
 /**
  * "Learn this site" for gate G4 (S07): starts a reconnaissance in the extension and shows its log
  * in plain words as it runs. The capture screens of S10d replace it.
@@ -57,16 +38,13 @@ export function LearnSite() {
     if (runId === undefined) return;
     let stopped = false;
     const poll = async (): Promise<void> => {
-      const r = await send({ type: 'recon_status', run_id: runId });
+      const r = await reconStatus(extensionBridge(), runId);
       if (stopped) return;
-      if (
-        r?.type === 'recon_status' &&
-        (r.state === 'running' || r.state === 'done' || r.state === 'failed')
-      ) {
+      if (r !== undefined) {
         setRun({
           state: r.state,
-          log: r.log ?? [],
-          ...(r.reason === undefined ? {} : { reason: r.reason }),
+          log: r.log,
+          ...(r.state === 'failed' ? { reason: r.reason } : {}),
         });
         if (r.state !== 'running') return;
       }
@@ -85,13 +63,18 @@ export function LearnSite() {
       return;
     }
     setError(undefined);
-    const reply = await send(request.message);
-    if (reply?.type !== 'recon_started' || reply.run_id === undefined) {
-      setError(reply?.reason ?? 'The extension did not answer');
+    const started = await startRecon(
+      extensionBridge(),
+      request.message.url,
+      request.message.products,
+      request.message.app_origin,
+    );
+    if (typeof started !== 'string') {
+      setError(started.error);
       return;
     }
     setRun({ state: 'running', log: [] });
-    setRunId(reply.run_id);
+    setRunId(started);
   };
 
   const toggle = (p: Product): void =>

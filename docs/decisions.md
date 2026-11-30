@@ -82,6 +82,17 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
 
 ---
 
+## Accounts and email verification (owner decision, 2026-11-30)
+
+- **One operator per installation in the MVP.** Sign-up and log-in guard the single workspace;
+  the tables carry no account id. Several operators on one installation (multi-tenant) is later
+  work, not MVP.
+- **No email verification.** Sign-up does not send a verification email, the app does not ask
+  for one, and there is no "verify your email" reminder. This closes the open question on email
+  verification.
+
+---
+
 ## Compliance scope (owner decision, 2026-11-27)
 
 Compliance checks **the operator's own promotions only**. A competitor's compliance is the
@@ -211,7 +222,7 @@ under G10 they are classified by their logic like every other promotion.)
 2. **Component boundary rules.** Model decided, split rules not.
 3. **Document parsing.** PDF and CSV need different extraction from HTML.
 
-Small: whether email verification is required before entering the app.
+Email verification is decided: there is none (owner decision, 2026-11-30, below).
 
 ---
 

@@ -1,5 +1,9 @@
 {
   "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    // The e2e specs import the web app's copy modules, which use its `@/` alias (apps/web/tsconfig.json).
+    "paths": { "@/*": ["./apps/web/src/*"] }
+  },
   "include": [
     "db",
     "eslint-rules",

@@ -403,6 +403,55 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
   ],
+  // S10d: sign-up, onboarding and capture. Its e2e suite runs logged out on its own server and
+  // database (`onboarding` project, betpromo_e2e_onboarding); the S10a and S10b suites and the
+  // extension suite (S07, local site only) run again because every app screen now sits behind the
+  // shared login (`setup` project). File filters come before `--project`: the flag takes several
+  // values.
+  S10d: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label: 'build the extension (download on onboarding step 4)',
+      command: ['pnpm', 'extension:build'],
+    },
+    {
+      label: 'unit tests (auth, draft, wizard, capture steps, uploads, honesty guards)',
+      command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'unit', 'apps/web', 'tests/guards'],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (accounts, sessions, create, capture and sources reads, migrations)',
+      command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'apps/web', 'db'],
+    },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      label:
+        'e2e: sign-up, onboarding, capture and sources (onboarding server), then the design system, data screens and extension logged in',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10d',
+        'e2e/s10a-design-system.spec.ts',
+        'e2e/s10b-data-screens.spec.ts',
+        'e2e/extension',
+        '--project',
+        'setup',
+        '--project',
+        'chromium',
+        '--project',
+        'onboarding',
+        '--project',
+        'extension',
+      ],
+    },
+  ],
   // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is
   // `pnpm documents:live` (information only, on the owner's go), so it is not a step here.
   // Owner decision 2026-11-30: S11 is done before the document fixtures exist; the owner adds

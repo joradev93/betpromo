@@ -125,6 +125,44 @@ describe('database migrations', () => {
     expect(rowCount).toBe(0);
   });
 
+  it('creates the account and onboarding tables (0006)', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+
+    const tables = await userTables(client);
+    for (const t of ['users', 'sessions', 'own_sources', 'competitor_learning']) {
+      expect(tables).toContain(t);
+    }
+    const { rows: cols } = await client.query(
+      `SELECT 1 FROM information_schema.columns
+       WHERE table_name = 'workspace' AND column_name = 'region'`,
+    );
+    expect(cols).toHaveLength(1);
+
+    await client.query(
+      `INSERT INTO users (id, email, password_hash, created_at) VALUES ('u1', 'a@b.test', 'x', now())`,
+    );
+    await expect(
+      client.query(
+        `INSERT INTO users (id, email, password_hash, created_at) VALUES ('u2', 'a@b.test', 'x', now())`,
+      ),
+    ).rejects.toThrow(/unique/);
+
+    await client.query(
+      `INSERT INTO sessions (token_hash, user_id, created_at, expires_at)
+       VALUES ('h1', 'u1', now(), now() + interval '30 days')`,
+    );
+    await client.query(`DELETE FROM users WHERE id = 'u1'`);
+    expect((await client.query('SELECT 1 FROM sessions')).rowCount).toBe(0);
+
+    await client.query(`INSERT INTO scan_targets (competitor_id, domain, active_verticals)
+                        VALUES ('c-1', 'leovegas.com', '["casino"]')`);
+    await client.query(
+      `INSERT INTO competitor_learning (competitor_id, url) VALUES ('c-1', 'https://leovegas.com/')`,
+    );
+    await client.query(`DELETE FROM scan_targets WHERE competitor_id = 'c-1'`);
+    expect((await client.query('SELECT 1 FROM competitor_learning')).rowCount).toBe(0);
+  });
+
   describe('with a scratch migrations directory', () => {
     let dir: string;
 

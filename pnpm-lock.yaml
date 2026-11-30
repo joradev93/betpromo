@@ -120,6 +120,9 @@ importers:
       '@betpromo/compliance':
         specifier: workspace:^
         version: link:../../packages/compliance
+      '@betpromo/documents':
+        specifier: workspace:^
+        version: link:../../packages/documents
       '@betpromo/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -165,6 +168,9 @@ importers:
       tailwind-merge:
         specifier: 3.7.0
         version: 3.7.0
+      zod:
+        specifier: ^4
+        version: 4.6.7
     devDependencies:
       '@tailwindcss/postcss':
         specifier: 4.3.5

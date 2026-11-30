@@ -8,6 +8,8 @@ coverage/
 test-results/
 playwright-report/
 blob-report/
+# Saved e2e login state (e2e/auth.setup.ts)
+e2e/.auth/
 
 # Local environment
 .env
@@ -25,3 +27,6 @@ apps/web/next-env.d.ts
 # Local Claude Code files (preview launch config, personal settings)
 .claude/launch.json
 .claude/settings.local.json
+
+# Operator uploads (onboarding documents)
+data/uploads/

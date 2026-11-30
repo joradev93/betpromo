@@ -1,5 +1,6 @@
 /// <reference lib="dom" />
 // page.evaluate callbacks run in the browser.
+import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { type BrowserContext, test as base, chromium, expect } from '@playwright/test';
 import pg from 'pg';
@@ -16,15 +17,26 @@ const DIST = fileURLToPath(new URL('../../apps/extension/dist', import.meta.url)
 const EXTENSION_ID = 'cdojlkamdiiglgiphkdcfdepddabhcgi';
 const SITE = 'http://127.0.0.1:4100';
 
+type Cookies = Parameters<BrowserContext['addCookies']>[0];
+
+/** The session saved by e2e/auth.setup.ts: a persistent context does not apply `storageState`. */
+async function sessionCookies(
+  storageState: string | { readonly cookies: Cookies } | undefined,
+): Promise<Cookies> {
+  if (storageState === undefined) throw new Error('the extension project needs storageState');
+  if (typeof storageState !== 'string') return storageState.cookies;
+  return (JSON.parse(await readFile(storageState, 'utf8')) as { cookies: Cookies }).cookies;
+}
+
 const test = base.extend<{ context: BrowserContext }>({
-  // eslint-disable-next-line no-empty-pattern -- Playwright fixtures take an object pattern.
-  context: async ({}, use) => {
+  context: async ({ storageState }, use) => {
     const context = await chromium.launchPersistentContext('', {
       channel: 'chromium',
       viewport: { width: 1280, height: 800 },
       colorScheme: 'dark',
       args: [`--disable-extensions-except=${DIST}`, `--load-extension=${DIST}`],
     });
+    await context.addCookies(await sessionCookies(storageState));
     await use(context);
     await context.close();
   },

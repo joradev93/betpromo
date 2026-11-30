@@ -343,7 +343,7 @@ footer{border-top:1px solid var(--bs);margin-top:56px;padding-top:20px;color:var
         <li>Creates the account and a session</li>
         <li>Creates an operator record holding only the email</li>
         <li>Routes to onboarding if it hasn't been completed, otherwise to the dashboard</li></ul></div>
-      <div class="note i"><div class="nt">Two things to decide</div><p><strong>Email verification</strong> — required before entering the app, or allowed later? Requiring it adds friction at the worst moment; skipping it means unverified accounts consume scanning budget. <strong>Password reset</strong> needs an email sender configured even for the MVP, since there's no social login fallback.</p></div>
+      <div class="note i"><div class="nt">Two things to decide</div><p><strong>Email verification</strong> — decided 2026-11-30 (owner): none in the MVP, see <code>docs/decisions.md</code>. <strong>Password reset</strong> needs an email sender configured even for the MVP, since there's no social login fallback.</p></div>
       <div class="note"><div class="nt">Must exist in the data model</div><p>A flag recording that onboarding finished. Without it there's no way to tell a first-time user from a returning one.</p></div>
     </div>
   </div>

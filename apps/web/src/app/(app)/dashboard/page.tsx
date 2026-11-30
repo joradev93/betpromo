@@ -1,10 +1,12 @@
 import { rulesetVersion } from '@betpromo/compliance';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import type { ClientBase } from 'pg';
 import { CompetitorTable } from '@/components/data/competitor-table.tsx';
 import { NoWorkspace } from '@/components/data/no-workspace.tsx';
 import { changedPromotions, loadActivity } from '@/data/changes.ts';
 import { countTracked, loadCompetitors } from '@/data/competitors.ts';
+import { countUnlearnedCompetitors } from '@/data/capture.ts';
 import { loadCompliance } from '@/data/compliance.ts';
 import { loadComparison } from '@/data/coverage.ts';
 import { loadOwnPromotions } from '@/data/own.ts';
@@ -14,6 +16,7 @@ import type { Workspace } from '@/data/workspace.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
+import { FINISH_SETUP, unlearnedLine } from '../scan/copy.ts';
 import { ActivityPanel } from './activity-panel.tsx';
 import { KpiStrip } from './kpi-strip.tsx';
 import { dashboardSubtitle, limitUsage } from './subtitle.ts';
@@ -57,6 +60,7 @@ async function loadDashboard(client: ClientBase, workspace: Workspace, now: Date
       changes: changesKpi(perCompetitor),
     },
     hasHistory: withHistory.length > 0,
+    unlearned: await countUnlearnedCompetitors(client, workspace.competitorLimit),
     // Only the competitors with history: the panel follows the history rule.
     activity: withHistory.length === 0 ? [] : await loadActivity(client, withHistory, now),
   };
@@ -102,6 +106,17 @@ export default async function DashboardPage({
           {limitUsage(listed, data.workspace.competitorLimit)}
         </p>
       </header>
+      {data.unlearned === 0 ? null : (
+        <div
+          data-testid="finish-setup"
+          className="flex items-center justify-between gap-4 rounded-md border border-subtle bg-surface px-4 py-3"
+        >
+          <p className="text-small text-secondary">{unlearnedLine(data.unlearned)}</p>
+          <Link href="/scan" className="rounded-sm text-small text-accent hover:underline">
+            {FINISH_SETUP}
+          </Link>
+        </div>
+      )}
       <KpiStrip {...data.kpis} />
       <CompetitorTable
         competitors={data.competitors}
