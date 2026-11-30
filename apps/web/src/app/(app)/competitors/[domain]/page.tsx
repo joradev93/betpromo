@@ -55,7 +55,7 @@ export default async function CompetitorDetailPage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">{competitor.domain}</h1>
+        <h1 className="text-xl font-bold tracking-tight">{competitor.domain}</h1>
         <p className="text-small text-tertiary">{subtitle}</p>
       </header>
       <PromotionTable records={records} />

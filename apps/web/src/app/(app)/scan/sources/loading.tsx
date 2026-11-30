@@ -8,7 +8,7 @@ export default function SourcesLoading() {
         <Skeleton className="h-7 w-56" />
         <Skeleton className="h-4 w-72" />
       </div>
-      <div className="grid gap-3 rounded-md border border-subtle bg-surface p-4">
+      <div className="grid gap-3 rounded-md bg-surface shadow-card p-4">
         {['a', 'b', 'c', 'd'].map((k) => (
           <Skeleton key={k} className="h-5 w-full" />
         ))}

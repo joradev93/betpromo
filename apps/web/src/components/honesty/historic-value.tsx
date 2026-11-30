@@ -1,6 +1,6 @@
 /**
  * A value that depends on history (design brief §7a "Em-dash rule", decision 37). When there is
- * no history to compare against it renders an em-dash in --text-disabled with a small caption
+ * no history to compare against it renders an em-dash in --text-tertiary with a small caption
  * saying why — never a zero: a zero claims nothing changed, a dash says there is nothing to
  * compare. The prop type makes the caller say which case it is; a bare number does not compile.
  */
@@ -18,7 +18,7 @@ export function HistoricValue({
   if (value.kind === 'none') {
     return (
       <span data-honesty="historic-value" className="inline-flex flex-col items-start">
-        <span className="text-disabled">—</span>
+        <span className="text-tertiary">—</span>
         <span className="text-[10px] leading-3 text-tertiary">{value.reason}</span>
       </span>
     );

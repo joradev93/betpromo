@@ -19,7 +19,7 @@ export default async function PrimitivesPage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Design system</h1>
+        <h1 className="text-xl font-bold tracking-tight">Design system</h1>
         <p className="text-small text-tertiary">
           Every honesty primitive and component in every state, for review and for end-to-end tests.
         </p>

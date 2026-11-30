@@ -64,10 +64,7 @@ export function ActivityPanel({
   readonly items: readonly ActivityItem[];
 }) {
   return (
-    <section
-      aria-labelledby="activity-heading"
-      className="rounded-md border border-subtle bg-surface"
-    >
+    <section aria-labelledby="activity-heading" className="rounded-md bg-surface shadow-card">
       <h2
         id="activity-heading"
         className="border-b border-subtle px-4 py-3 text-xs font-medium uppercase tracking-wider text-tertiary"

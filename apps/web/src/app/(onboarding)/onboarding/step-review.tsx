@@ -51,8 +51,8 @@ function Row({
         </span>
       ) : (
         <Link
-          href={`/onboarding?step=${String(step)}`}
-          className="rounded-sm text-small text-accent hover:underline"
+          href={`/onboarding?step=${String(step)}&review=1`}
+          className="rounded-sm text-small text-accent-text hover:underline"
           aria-label={name}
         >
           {EDIT}
@@ -92,7 +92,7 @@ export function StepReview({
   return (
     <div className="grid gap-6">
       <StepHeader title={REVIEW_TITLE} sub={REVIEW_SUB} />
-      <dl className="rounded-md border border-subtle bg-surface px-5">
+      <dl className="rounded-md bg-surface shadow-card px-5">
         <Row label={ROW_COMPANY} step={1} locked={pending}>
           {draft.company}
         </Row>

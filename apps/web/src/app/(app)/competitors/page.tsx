@@ -29,7 +29,7 @@ export default async function CompetitorsPage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Competitors</h1>
+        <h1 className="text-xl font-bold tracking-tight">Competitors</h1>
         <p className="text-small text-tertiary">
           The competitors you monitor, and which of your verticals each one offers.
         </p>

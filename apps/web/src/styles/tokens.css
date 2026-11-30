@@ -1,56 +1,67 @@
 /*
  * Design tokens — docs/design-brief.md §5, verbatim. The only file under apps/web/src that may
  * hold a colour literal (S10a; tests/guards/ui-design-audit.unit.test.ts).
+ *
+ * Light theme (owner decision, 2026-11-30; docs/superpowers/specs/2026-11-30-light-theme-design.md):
+ * the Purity UI look. Every text colour passes WCAG AA on white, the page and the hover surface
+ * (contrast.unit.test.ts).
  */
 :root {
   /* Surfaces */
-  --bg-base: #0A0A0B;
-  --bg-surface: #111113;
-  --bg-elevated: #18181B;
-  --bg-overlay: #1F1F23;
+  --bg-base: #F8F9FA;
+  --bg-surface: #FFFFFF;
+  --bg-elevated: #EDF2F7;
+  --bg-overlay: #FFFFFF;
 
   /* Borders */
-  --border-subtle: rgba(255,255,255,0.06);
-  --border-default: rgba(255,255,255,0.10);
-  --border-strong: rgba(255,255,255,0.16);
+  --border-subtle: #EDF2F7;
+  --border-default: #E2E8F0;
+  --border-strong: #CBD5E0;
 
   /* Text */
-  --text-primary: #F4F4F5;
-  --text-secondary: #A1A1AA;
-  --text-tertiary: #71717A;
-  --text-disabled: #52525B;
+  --text-primary: #2D3748;
+  --text-secondary: #4A5568;
+  --text-tertiary: #5A6B80;
+  --text-disabled: #A0AEC0; /* disabled controls and the grey "not checked" dot only */
 
-  /* Accent — used sparingly */
-  --accent-primary: #3DD68C;
-  --accent-primary-hover: #34C478;
-  --accent-primary-muted: rgba(61,214,140,0.12);
+  /* Accent — teal. The light teal is a fill; teal text uses --accent-text. */
+  --accent-primary: #4FD1C5;
+  --accent-primary-hover: #38B2AC;
+  --accent-primary-muted: rgba(79,209,197,0.14);
+  --accent-text: #285E61;
+  --accent-strong: #2C7A7B; /* primary button fill under white text */
 
   /* Semantic (status only — never a vertical) */
-  --success: #3DD68C;
-  --warning: #F5A524;
-  --danger: #F43F5E;
-  --info: #3B82F6;
+  --success: #276749;
+  --warning: #9C4221;
+  --danger: #C53030;
+  --info: #2B6CB0;
 
   /* Vertical colours (verticals only — never status). cross/multi and virtuals are neutral. */
-  --vertical-sports: #3DD68C;
-  --vertical-casino: #A78BFA;
-  --vertical-live-casino: #22D3EE;
-  --vertical-poker: #F5A524;
-  --vertical-bingo: #F43F5E;
+  --vertical-sports: #22543D;
+  --vertical-casino: #6B46C1;
+  --vertical-live-casino: #086F83;
+  --vertical-poker: #975A16;
+  --vertical-bingo: #97266D;
 
-  /* Focus outline: accent at 60%, stronger than the brief's accent/40 (about 2.5:1) so it
-     reaches WCAG 1.4.11's 3:1 on every surface (owner, 2026-11-15; design brief §9). */
-  --focus-outline: rgba(61,214,140,0.6);
+  /* Focus outline: solid teal, 3:1 or more on every surface (WCAG 1.4.11; design brief §9). */
+  --focus-outline: #319795;
 
-  /* Named in the brief §7 but not tokenised in §5 (plan ruling R4). */
-  --on-accent: #000000; /* primary button text, "text-black" */
-  --backdrop: rgba(0,0,0,0.6); /* modal backdrop, "bg-black/60" */
+  --on-accent: #FFFFFF; /* icons on teal tiles, text on --accent-strong */
+  --backdrop: rgba(45,55,72,0.4); /* modal backdrop, never blurred */
 }
 
-/* Radii — §5. Nothing above 8px exists. */
+/* Radii — §5. */
 @theme {
   --radius-*: initial;
-  --radius-sm: 4px; /* buttons, inputs, badges, most things */
-  --radius-md: 6px; /* cards, panels */
-  --radius-lg: 8px; /* modals only */
+  --radius-sm: 8px; /* buttons, inputs, badges, small controls */
+  --radius-icon: 12px; /* icon tiles */
+  --radius-md: 15px; /* cards, panels */
+  --radius-lg: 20px; /* modals */
+}
+
+/* The one shadow (§5 "Elevation"): soft, under cards, panels and the active sidebar item. */
+@theme {
+  --shadow-*: initial;
+  --shadow-card: 0 3.5px 5.5px rgba(0,0,0,0.04);
 }

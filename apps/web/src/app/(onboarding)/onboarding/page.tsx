@@ -12,8 +12,18 @@ export const metadata: Metadata = { title: 'Set up your workspace — BetPromoAI
 export default async function OnboardingPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ readonly step?: string | string[] }>;
+  readonly searchParams: Promise<{
+    readonly step?: string | string[];
+    readonly review?: string | string[];
+  }>;
 }) {
-  const { step } = await searchParams;
-  return <Wizard limit={defaultCompetitorLimit()} requestedStep={parseStep(step)} />;
+  const { step, review } = await searchParams;
+  // `review=1`: the operator opened this step with Edit on Review, so Continue goes back there.
+  return (
+    <Wizard
+      limit={defaultCompetitorLimit()}
+      requestedStep={parseStep(step)}
+      fromReview={review === '1'}
+    />
+  );
 }

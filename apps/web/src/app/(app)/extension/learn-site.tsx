@@ -85,7 +85,7 @@ export function LearnSite() {
     );
 
   return (
-    <section className="grid gap-3 rounded-md border border-subtle bg-surface p-4">
+    <section className="grid gap-3 rounded-md bg-surface shadow-card p-4">
       <h2 className="text-sm font-medium text-primary">Learn a competitor site</h2>
       <label className="grid gap-1 text-small text-secondary">
         Promotions page address
@@ -94,7 +94,7 @@ export function LearnSite() {
           value={url}
           onChange={(e) => setUrl(e.target.value)}
           placeholder="https://"
-          className="h-8 rounded-sm border border-default bg-base px-2 text-sm text-primary"
+          className="h-9 rounded-sm border border-default bg-surface px-2.5 text-sm text-primary"
         />
       </label>
       <fieldset className="flex flex-wrap gap-3 text-small text-secondary">

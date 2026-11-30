@@ -6,6 +6,10 @@ import { type OnboardingDraft, clearDraft, saveDraft } from '@/onboarding/draft.
 import { normaliseLicence } from '@/onboarding/licences.ts';
 import {
   CREATE_FAILED,
+  CREATE_LINE_PROFILE,
+  CREATE_LINE_SCAN,
+  CREATE_LINE_SOURCES,
+  createLineCompetitors,
   DUPLICATE_COMPETITOR,
   DUPLICATE_LICENCE,
   LIMIT_REACHED,
@@ -47,17 +51,91 @@ export function profileComplete(draft: OnboardingDraft): boolean {
   );
 }
 
-/** The requested step, or step 1 while step 1 (the only required one) is incomplete. */
+/** Step 3 is done when at least one competitor is added (owner decision, 2026-11-30). */
+export function competitorsComplete(draft: OnboardingDraft): boolean {
+  return draft.competitors.length > 0;
+}
+
+/**
+ * The requested step, never past a step that blocks: step 1 while the profile is incomplete, step 2
+ * while its promotions page is not a web address, step 3 while no competitor is added.
+ */
 export function allowedStep(requested: Step, draft: OnboardingDraft): Step {
-  return profileComplete(draft) ? requested : 1;
+  if (!profileComplete(draft)) return 1;
+  if (requested > 2 && promotionsUrlError(draft)) return 2;
+  if (requested > 3 && !competitorsComplete(draft)) return 3;
+  return requested;
 }
 
 /**
  * The step to show. An explicit `?step=` wins; without one a returning operator resumes at the
- * draft's saved step. Either way, never ahead of an incomplete step 1.
+ * draft's saved step. Either way, never ahead of an incomplete required step (see allowedStep).
  */
 export function startStep(requested: Step | undefined, draft: OnboardingDraft): Step {
   return allowedStep(requested ?? draft.step, draft);
+}
+
+/**
+ * The address of a step. While the operator changes one answer from Review (`fromReview`), every
+ * step before Review keeps `review=1`, so Continue keeps leading back to Review.
+ */
+export function stepPath(step: Step, fromReview: boolean): string {
+  return `/onboarding?step=${String(step)}${fromReview && step < 5 ? '&review=1' : ''}`;
+}
+
+/** Where Continue goes: straight back to Review when the step was opened from there. */
+export function nextStep(step: Step, fromReview: boolean): Step {
+  return fromReview ? 5 : ((step + 1) as Step);
+}
+
+/** The furthest step opened so far, counting the one on screen. */
+export function reachedStep(draft: OnboardingDraft, current: Step): Step {
+  return Math.max(draft.reached ?? 1, current) as Step;
+}
+
+/**
+ * Whether the stepper may open `target`: any step up to the furthest one opened. A jump forward is
+ * still checked when it is made (the current step, then allowedStep), as Continue is.
+ */
+export function canOpenStep(target: Step, current: Step, draft: OnboardingDraft): boolean {
+  return target !== current && target <= reachedStep(draft, current);
+}
+
+/**
+ * Once the operator has seen Review, Continue on any earlier step goes straight back to it, whether
+ * the step was opened with Edit, the stepper or Back.
+ */
+export function returnsToReview(draft: OnboardingDraft, fromReview: boolean): boolean {
+  return fromReview || (draft.reached ?? 1) === 5;
+}
+
+export type StepState = 'current' | 'done' | 'skipped' | 'todo';
+
+/**
+ * What the stepper shows for `target`, from the answers and not from the position: a step not
+ * reached yet is todo; a reached optional step with nothing in it is skipped, never done (an
+ * unanswered step must not look finished); Review is done only by creating the project.
+ */
+export function stepState(
+  target: Step,
+  current: Step,
+  draft: OnboardingDraft,
+  extension: ExtensionView,
+): StepState {
+  if (target === current) return 'current';
+  if (target > reachedStep(draft, current)) return 'todo';
+  switch (target) {
+    case 1:
+      return profileComplete(draft) ? 'done' : 'todo';
+    case 2:
+      return draft.hasWebsite !== undefined || draft.files.length > 0 ? 'done' : 'skipped';
+    case 3:
+      return competitorsComplete(draft) ? 'done' : 'todo';
+    case 4:
+      return extension === 'connected' ? 'done' : 'skipped';
+    case 5:
+      return 'todo';
+  }
 }
 
 export function toggleProduct(draft: OnboardingDraft, product: Product): OnboardingDraft {
@@ -162,12 +240,31 @@ export function persistDraft(
   return true;
 }
 
-type CreateAction = (draft: OnboardingDraft) => Promise<{ ok: false; message: string } | undefined>;
+type CreateAction = (
+  draft: OnboardingDraft,
+) => Promise<{ ok: false; message: string } | { ok: true } | undefined>;
 
 /**
- * Runs the create action. The draft is cleared first: on success the action redirects (Next.js
- * rejects the call with its redirect error, re-thrown here), so the draft must already be gone.
- * On a refusal or a failed request the draft is saved back and the message returned.
+ * The lines of the create screen, each one work the create action does for this draft: sources
+ * only when a website page or a document was given, competitors only when there are some.
+ */
+export function createLines(draft: OnboardingDraft): string[] {
+  const hasSources =
+    (draft.hasWebsite === true && (draft.promotionsUrl?.trim() ?? '') !== '') ||
+    draft.files.length > 0;
+  return [
+    CREATE_LINE_PROFILE,
+    ...(hasSources ? [CREATE_LINE_SOURCES] : []),
+    ...(draft.competitors.length > 0 ? [createLineCompetitors(draft.competitors.length)] : []),
+    CREATE_LINE_SCAN,
+  ];
+}
+
+/**
+ * Runs the create action. The draft is cleared first, so nothing is left behind on success (the
+ * wizard then shows the created screen and goes to /scan; a redirect error, if the action throws
+ * one, is re-thrown here). On a refusal or a failed request the draft is saved back and the
+ * message returned.
  */
 export async function createFromDraft(
   storage: Pick<Storage, 'setItem' | 'removeItem'>,

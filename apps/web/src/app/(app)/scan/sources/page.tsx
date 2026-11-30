@@ -31,12 +31,12 @@ export default async function SourcesPage({
     <div className="grid gap-6">
       <header className="flex items-end justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">{SOURCES_TITLE}</h1>
+          <h1 className="text-xl font-bold tracking-tight">{SOURCES_TITLE}</h1>
           <p className="text-small text-tertiary">
             {activeVerticalsLine(verticals.map((v) => VERTICAL_LABEL[v]))}
           </p>
         </div>
-        <Link href="/scan" className="rounded-sm text-small text-accent hover:underline">
+        <Link href="/scan" className="rounded-sm text-small text-accent-text hover:underline">
           {CAPTURE_LINK}
         </Link>
       </header>

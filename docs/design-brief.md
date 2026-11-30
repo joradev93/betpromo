@@ -43,16 +43,18 @@ screens with empty states; their value is concentrated in generation.
    command palette everywhere.
 3. **Dense but readable.** Linear, not landing page. Density without clutter comes from
    hierarchy and restraint.
-4. **Professional, not playful.** No emoji in UI copy, no "✨ Welcome!", no confetti.
+4. **Professional, not playful.** No emoji in UI copy, no "✨ Welcome!", no confetti — one
+   exception: the onboarding "project created" screen (owner request, 2026-11-30).
 5. **Honest about what it knows.** See §7a. Outranks aesthetics: the interface must never let
    absence read as reassurance.
 
 ## 4. Visual direction
 
-**Inspiration:** Linear (master reference) · Vercel dashboard · Retool · Attio · Cursor settings.
+**Inspiration:** the Purity UI Dashboard look (owner decision, 2026-11-30): light grey page,
+white cards with a soft shadow, large radii, teal accent, teal icon tiles. Only its visual
+language is used — no code, images or brand.
 
-**Should feel like** a trading desk. Dashboard = operations control room. Forms = command
-interface. Alerts = headline bar.
+**Should feel like** a calm, clear operations dashboard: light, card-based, dense but readable.
 
 **Must not feel like** Bootstrap-era SaaS · web3 trading apps · consumer betting apps (green
 felt, chips, glossy buttons) · typical AI products (purple-pink gradients, sparkles, chat
@@ -62,37 +64,47 @@ bubbles front and centre) · landing pages.
 
 ## 5. Design tokens
 
-Dark theme is the only theme in V1.
+Light theme is the only theme (owner decision, 2026-11-30; it replaced the dark theme, see
+`docs/superpowers/specs/2026-11-30-light-theme-design.md`).
 
 ```
 /* Surfaces */
---bg-base:        #0A0A0B
---bg-surface:     #111113
---bg-elevated:    #18181B
---bg-overlay:     #1F1F23
+--bg-base:        #F8F9FA   page
+--bg-surface:     #FFFFFF   cards, panels, inputs
+--bg-elevated:    #EDF2F7   hover, selected row, skeleton blocks
+--bg-overlay:     #FFFFFF   modals, popovers, toasts
 
 /* Borders */
---border-subtle:  rgba(255,255,255,0.06)
---border-default: rgba(255,255,255,0.10)
---border-strong:  rgba(255,255,255,0.16)
+--border-subtle:  #EDF2F7   row dividers
+--border-default: #E2E8F0   inputs, secondary controls
+--border-strong:  #CBD5E0   hover border
 
 /* Text */
---text-primary:   #F4F4F5
---text-secondary: #A1A1AA
---text-tertiary:  #71717A
---text-disabled:  #52525B
+--text-primary:   #2D3748
+--text-secondary: #4A5568
+--text-tertiary:  #5A6B80
+--text-disabled:  #A0AEC0   disabled controls and the grey "not checked" dot only
 
-/* Accent — used sparingly */
---accent-primary:       #3DD68C
---accent-primary-hover: #34C478
---accent-primary-muted: rgba(61,214,140,0.12)
+/* Accent — teal. The light teal is a fill; teal text uses --accent-text */
+--accent-primary:       #4FD1C5
+--accent-primary-hover: #38B2AC
+--accent-primary-muted: rgba(79,209,197,0.14)
+--accent-text:          #285E61
+--accent-strong:        #2C7A7B   primary button fill under white text
 
 /* Semantic */
---success: #3DD68C
---warning: #F5A524    /* soft compliance flags, stale sites */
---danger:  #F43F5E    /* hard compliance flags, failed reads */
---info:    #3B82F6
+--success: #276749
+--warning: #9C4221    /* soft compliance flags, stale sites */
+--danger:  #C53030    /* hard compliance flags, failed reads */
+--info:    #2B6CB0
+
+--focus-outline: #319795
+--on-accent:     #FFFFFF
+--backdrop:      rgba(45,55,72,0.4)
 ```
+
+Every text colour reaches 4.5:1 on the page, a card and the hover surface, and a semantic or
+vertical colour also on its own 12% badge tint (`apps/web/src/styles/contrast.unit.test.ts`).
 
 ### Vertical colours
 
@@ -100,11 +112,11 @@ Colour-coded consistently everywhere — badges, comparison tables, compliance f
 promotions:
 
 ```
-sports        #3DD68C   emerald
-casino        #A78BFA   violet
-live_casino   #22D3EE   cyan
-poker         #F5A524   amber
-bingo         #F43F5E   rose
+sports        #22543D   green
+casino        #6B46C1   violet
+live_casino   #086F83   cyan
+poker         #975A16   amber
+bingo         #97266D   rose
 cross/multi   neutral — --bg-elevated + subtle border
 ```
 
@@ -128,27 +140,30 @@ xs          12/16   timestamps, captions, badges
 mono-data   13/18   numeric values, IDs, rule references
 ```
 
-Weights: 600 headings and emphasised values, 500 labels and nav, 400 body. No 700. No italics
-outside rare quotes. Slight negative tracking on larger sizes.
+Weights: 700 h1, h2, KPI values and button labels (buttons uppercase, wide tracking); 600 other
+headings and emphasised values, 500 labels and nav, 400 body. No italics outside rare quotes.
+Slight negative tracking on larger sizes.
 
 ### Spacing & radii
 
 ```
 Scale: 4, 8, 12, 16, 20, 24, 32, 48, 64
 Section gap 24 · card padding 16–20 · table row 40 (compact) / 44 (default)
-Sidebar 240 · top bar 48
+Sidebar 260 · top bar 64
 
---radius-sm: 4px   buttons, inputs, badges, most things
---radius-md: 6px   cards, panels
---radius-lg: 8px   modals only
+--radius-sm:   8px    buttons, inputs, badges, small controls
+--radius-icon: 12px   icon tiles
+--radius-md:   15px   cards, panels
+--radius-lg:   20px   modals
 ```
 
-Small radii are critical. Anything `rounded-xl` or larger kills the aesthetic.
+Nothing above 20px; no pills (`rounded-full`).
 
 ### Elevation
 
-Borders and surface shifts, never blur. `border` + slight `bg-elevated` for hover and
-selection; `border` + `shadow-black/40` at 8–12px for popovers and modals. **Never `backdrop-blur`.**
+One soft shadow, `--shadow-card: 0 3.5px 5.5px rgba(0,0,0,0.04)` (`shadow-card`), under cards,
+panels, the active sidebar item, sidebar icon tiles, popovers and modals. Cards have no visible
+border. `bg-elevated` for hover and selection. No other shadow. **Never `backdrop-blur`.**
 
 ---
 
@@ -166,19 +181,22 @@ selection; `border` + `shadow-black/40` at 8–12px for popovers and modals. **N
 └──────────┴───────────────────────────────────────────────────┘
 ```
 
-Sidebar collapses to 56px. Active item: 2px left accent border + `bg-elevated`. Sections
+Sidebar 260px on the page colour, collapses to 80px. Each item 48px with a 30px icon tile
+(`radius-icon`). Active item: a white card with `shadow-card`, teal tile with a white icon,
+primary label. Inactive: white tile with `shadow-card` and a teal icon, tertiary label. Sections
 divided by 1px rules, not headings.
 
-Top bar: project name left (clickable), ⌘K search pill centre-left (~360px), bell with unread
-count as an accent dot (not a red badge), avatar right.
+Top bar (64px, page colour, no border): project name left in 700 uppercase (clickable), then on
+the right the ⌘K search box (~260px, white), bell with unread count as an accent dot (not a red
+badge), avatar.
 
 **Sub-header banner slot.** Directly beneath the top bar, above page content. Persistent,
 dismissible per session, returns until resolved. Used for the product-mix re-scan warning
 (stage 02). Semantic left border, one line of text, one inline action, close control.
 
 Content: page header block (h1 20px, optional 13px tertiary description, actions right) ·
-section h2 16px/600 · card `bg-surface` + `border-subtle` + `radius-md` + padding 20,
-**no shadows** · table full-width in card, horizontal row dividers only.
+section h2 16px/700 · card `bg-surface` + `shadow-card` + `radius-md` + padding 20, no visible
+border · table full-width in card, horizontal row dividers only.
 
 ---
 
@@ -186,16 +204,16 @@ section h2 16px/600 · card `bg-surface` + `border-subtle` + `radius-md` + paddi
 
 Base: **shadcn/ui** + Tailwind. Customise tokens rather than rebuilding.
 
-**Buttons.** Primary `bg-accent` + `text-black` + `radius-sm` + `px-3 py-1.5` + `text-sm` +
-`font-medium`. Secondary `bg-surface` + `border-default`. Ghost no border/bg. Destructive
-`border-danger/40` + `text-danger` + transparent bg, hover `bg-danger/10`. Sizes h-8 / h-7 /
-h-6. Icons Lucide 14px (12px in small). No large buttons except onboarding CTAs. No pills.
+**Buttons.** Labels `text-xs` 700 uppercase, wide tracking, `radius-sm`. Primary
+`bg-accent-strong` + white text. Secondary white + 1px teal border + `text-accent-text`, hover
+`bg-accent-muted`. Ghost no border/bg. Destructive `border-danger/40` + `text-danger` +
+transparent bg, hover `bg-danger/10`. Sizes h-9 / h-7 / h-6. Icons Lucide 14px (12px in small). No large buttons except onboarding CTAs. No pills.
 
-**Inputs.** `h-8` · `bg-surface` · `border-default` · `radius-sm` · `text-sm` · `px-2.5`.
+**Inputs.** `h-9` · `bg-surface` · `border-default` · `radius-sm` · `text-sm` · `px-2.5`.
 Focus = border colour change, no glow, no ring. Labels above, 12px secondary medium, `mb-1.5`.
 Helper below, 12px tertiary. Error: `border-danger/60`, helper in danger.
 
-**Tables.** Header `bg-surface`, 40px, 12px uppercase tertiary with wide tracking. Rows 44px,
+**Tables.** Header on the card's white, 40px, 12px uppercase tertiary with wide tracking. Rows 44px,
 subtle dividers, hover `bg-elevated`. Selected: `bg-elevated` + 2px left accent. Sort chevrons
 on hover. Empty state: centred message, tertiary, one action, no illustration.
 
@@ -204,10 +222,10 @@ neutral, accent, semantic at 12% bg with full-colour text, and **vertical** per 
 
 **Status dots.** 6px circle, semantic colour. Never a badge where a dot suffices.
 
-**Modals.** Max width 480 (actions) / 640 (content). `bg-overlay` + `border-default` +
-`radius-lg`. Backdrop `bg-black/60`, **no blur**. Close top-right.
+**Modals.** Max width 480 (actions) / 640 (content). `bg-overlay` + `shadow-card` +
+`radius-lg`. Backdrop `--backdrop`, **no blur**. Close top-right.
 
-**Toasts.** Top-right stack, `bg-overlay` + 4px semantic left border. 13px, auto-dismiss 4s,
+**Toasts.** Top-right stack, `bg-overlay` + `shadow-card` + 4px semantic left border. 13px, auto-dismiss 4s,
 actionable ones persist.
 
 **Skeletons.** Always. `bg-elevated` pulsing blocks matching final content shape. **Never a
@@ -220,7 +238,7 @@ spinner on page load.** Spinner only inside a submitting button.
 From locked decisions. These outrank visual preference.
 
 **Em-dash rule (37).** Anywhere a value depends on history and no history exists, render `—`
-in `--text-disabled` with a 9–10px tertiary caption explaining why ("first scan"). **Never a
+in `--text-tertiary` (readable on white; light theme, 2026-11-30) with a 9–10px tertiary caption explaining why ("first scan"). **Never a
 zero.** Zero claims nothing changed; a dash says there is nothing to compare. Applies to
 change counts, every delta, and the activity feed.
 
@@ -303,7 +321,7 @@ at the time. Check every promise against the V1 Specification.
 
 150ms ease-out hover, 200ms drawers and modals. No bounce, no spring. Every interactive
 element has a hover state — ~4% lightness shift or a border step. Focus is visible but not
-ringed: border colour change plus a 1px offset outline in `accent/60` (token `--focus-outline`),
+ringed: border colour change plus a 1px offset outline in solid teal (token `--focus-outline`),
 which keeps at least 3:1 contrast against every surface (WCAG 1.4.11). Never remove the outline
 (`outline-none`) without this replacement. Skeletons over spinners. Empty states are copy plus
 one action, no illustration, no icon over 20px. ⌘K (Ctrl K off macOS) opens the command palette,
@@ -334,9 +352,9 @@ For a wireframe instead: a single inline SVG with labelled regions and realistic
 
 ## 12. Explicit don'ts
 
-❌ Purple-to-pink gradients · glassmorphism / backdrop-blur · `rounded-xl`+ on anything but
-modals · cartoon illustrations, mascots, 3D icons · emoji in UI copy · marketing hero sections
-inside the app · light mode · shadows for elevation · pill-shaped buttons · centred
+❌ Purple-to-pink gradients · glassmorphism / backdrop-blur · radii above 20px · cartoon illustrations, mascots, 3D icons · emoji in UI copy · marketing hero sections
+inside the app · a dark mode · any shadow but `shadow-card` · light-grey text below WCAG AA ·
+pill-shaped buttons · centred
 narrow-column layouts outside onboarding · "Get started in minutes ✨" copy · testimonials or
 feature grids inside the app · animated gradients or backgrounds · icons over 16px inside
 buttons · the word "magic" · casino clichés (green felt, chips, dice, cards, roulette)

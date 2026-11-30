@@ -87,7 +87,7 @@ export default async function DashboardPage({
   if (data === undefined) {
     return (
       <div className="grid gap-6">
-        <h1 className="text-xl font-semibold tracking-tight">Dashboard</h1>
+        <h1 className="text-xl font-bold tracking-tight">Dashboard</h1>
         <NoWorkspace />
       </div>
     );
@@ -97,7 +97,7 @@ export default async function DashboardPage({
     <div className="grid gap-6">
       <header className="flex items-end justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">Dashboard</h1>
+          <h1 className="text-xl font-bold tracking-tight">Dashboard</h1>
           <p className="text-small text-tertiary">
             {dashboardSubtitle(data.workspace.products, listed)}
           </p>
@@ -109,10 +109,10 @@ export default async function DashboardPage({
       {data.unlearned === 0 ? null : (
         <div
           data-testid="finish-setup"
-          className="flex items-center justify-between gap-4 rounded-md border border-subtle bg-surface px-4 py-3"
+          className="flex items-center justify-between gap-4 rounded-md bg-surface shadow-card px-4 py-3"
         >
           <p className="text-small text-secondary">{unlearnedLine(data.unlearned)}</p>
-          <Link href="/scan" className="rounded-sm text-small text-accent hover:underline">
+          <Link href="/scan" className="rounded-sm text-small text-accent-text hover:underline">
             {FINISH_SETUP}
           </Link>
         </div>

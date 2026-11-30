@@ -34,7 +34,7 @@ export function SubHeaderBanner({
       role="region"
       aria-label="Notice"
       className={cn(
-        'flex h-10 shrink-0 items-center gap-3 border-b border-l-2 border-b-subtle bg-surface px-4 text-sm',
+        'mx-6 mt-2 flex h-10 shrink-0 items-center gap-3 rounded-md border-l-2 bg-surface px-4 text-sm shadow-card',
         STATUS_BORDER_CLASS[tone],
       )}
     >

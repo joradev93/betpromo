@@ -1,3 +1,4 @@
+import { Activity, Eye, type LucideIcon, Megaphone, ShieldAlert, Target } from 'lucide-react';
 import type { ReactNode } from 'react';
 import type { HistoricNumber } from '@/components/honesty/historic-value.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
@@ -27,19 +28,33 @@ export interface KpiValues {
   };
 }
 
+/** One KPI: label and value left, a decorative 44px teal icon tile right (light theme). */
 function Kpi({
   id,
   label,
+  icon: Icon,
   children,
 }: {
   readonly id: string;
   readonly label: string;
+  readonly icon: LucideIcon;
   readonly children: ReactNode;
 }) {
   return (
-    <div data-kpi={id} className="grid gap-2 rounded-md border border-subtle bg-surface p-4">
-      <dt className="text-xs font-medium uppercase tracking-wider text-tertiary">{label}</dt>
-      <dd className="text-2xl font-semibold">{children}</dd>
+    <div
+      data-kpi={id}
+      className="flex items-start justify-between gap-3 rounded-md bg-surface p-4 shadow-card"
+    >
+      <div className="grid gap-1">
+        <dt className="text-xs font-semibold text-tertiary">{label}</dt>
+        <dd className="text-lg font-bold text-primary">{children}</dd>
+      </div>
+      <span
+        aria-hidden="true"
+        className="flex size-11 shrink-0 items-center justify-center rounded-icon bg-accent text-on-accent"
+      >
+        <Icon className="size-5" />
+      </span>
     </div>
   );
 }
@@ -69,14 +84,14 @@ export function KpiStrip({
       : { kind: 'value', value: changes.value };
   const partial = changes.value !== undefined && changes.withHistory < changes.total;
   return (
-    <dl className="grid grid-cols-5 gap-3">
-      <Kpi id="promos" label="Your promos">
+    <dl className="grid grid-cols-5 gap-5">
+      <Kpi id="promos" label="Your promos" icon={Megaphone}>
         {count(ownPromotions)}
       </Kpi>
-      <Kpi id="tracked" label="Tracked">
+      <Kpi id="tracked" label="Tracked" icon={Eye}>
         {count(tracked)}
       </Kpi>
-      <Kpi id="gaps" label="Your gaps">
+      <Kpi id="gaps" label="Your gaps" icon={Target}>
         {gaps === undefined ? (
           <span className="block text-sm font-normal text-tertiary">
             Add your promotions to see gaps
@@ -93,7 +108,7 @@ export function KpiStrip({
           </span>
         )}
       </Kpi>
-      <Kpi id="flags" label="Flags">
+      <Kpi id="flags" label="Flags" icon={ShieldAlert}>
         {/* Nothing to check: an empty state, never a zero that reads as passed. */}
         {ownPromotions === 0 ? (
           <span className="block text-sm font-normal text-tertiary">No promotions to check</span>
@@ -109,7 +124,7 @@ export function KpiStrip({
           </span>
         )}
       </Kpi>
-      <Kpi id="changes" label={`Changes ${String(CHANGES_WINDOW_DAYS)}d`}>
+      <Kpi id="changes" label={`Changes ${String(CHANGES_WINDOW_DAYS)}d`} icon={Activity}>
         <span className="flex flex-col items-start gap-1">
           <HistoricValue value={historic} />
           {partial ? (

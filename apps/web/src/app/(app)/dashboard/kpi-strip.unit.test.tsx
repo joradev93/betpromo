@@ -41,6 +41,17 @@ describe('KpiStrip', () => {
     expect(slotValue(html, 'flags')).toBe('2');
   });
 
+  it('gives every KPI a 44px teal icon tile (light theme), decorative only', () => {
+    const html = renderToStaticMarkup(<KpiStrip {...base} />);
+    const tiles = [
+      ...html.matchAll(
+        /<span[^>]*class="[^"]*size-11[^"]*rounded-icon[^"]*bg-accent\b[^"]*"[^>]*>/g,
+      ),
+    ];
+    expect(tiles).toHaveLength(5);
+    for (const t of tiles) expect(t[0]).toContain('aria-hidden="true"');
+  });
+
   it('renders Changes 7d with no history as an em-dash and "first scan", never a digit', () => {
     const html = renderToStaticMarkup(
       <KpiStrip {...base} changes={{ withHistory: 0, total: 3 }} />,

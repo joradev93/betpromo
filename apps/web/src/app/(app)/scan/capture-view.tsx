@@ -21,7 +21,7 @@ import type { CaptureStep, SourceLine, StepState } from './steps.ts';
  * `capture.tsx` decides what each one shows. Every text comes from `copy.ts` or from the data.
  */
 
-const PANEL = 'grid gap-3 rounded-md border border-subtle bg-surface p-4';
+const PANEL = 'grid gap-3 rounded-md bg-surface shadow-card p-4';
 
 const ICON: Readonly<Record<StepState, { readonly Icon: typeof Check; readonly tone: string }>> = {
   done: { Icon: Check, tone: 'text-success' },
@@ -174,7 +174,7 @@ export function CaptureEmpty() {
   return (
     <div
       data-testid="capture-empty"
-      className="grid gap-1 rounded-md border border-subtle bg-surface p-5 text-center"
+      className="grid gap-1 rounded-md bg-surface shadow-card p-5 text-center"
     >
       <p className="text-sm font-medium text-primary">{EMPTY_TITLE}</p>
       <p className="text-small text-tertiary">{EMPTY_SUB}</p>

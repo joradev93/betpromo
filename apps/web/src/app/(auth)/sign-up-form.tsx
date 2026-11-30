@@ -5,6 +5,7 @@ import { useActionState } from 'react';
 import { Button } from '@/components/ui/button.tsx';
 import { type AuthFormState, signUpAction } from './actions.ts';
 import { AuthField } from './auth-field.tsx';
+import { keepValuesOnSubmit } from './keep-values.ts';
 import {
   CLOSED_MESSAGE,
   EMAIL_HINT,
@@ -19,8 +20,8 @@ export function SignUpForm({ closed }: { readonly closed: boolean }) {
   if (closed) {
     return (
       <div className="flex flex-col gap-4">
-        <h1 className="text-lg font-semibold text-primary">{CLOSED_MESSAGE}</h1>
-        <Link href="/sign-in" className="text-sm text-accent hover:underline">
+        <h1 className="text-lg font-bold text-primary">{CLOSED_MESSAGE}</h1>
+        <Link href="/sign-in" className="text-sm text-accent-text hover:underline">
           {LOG_IN}
         </Link>
       </div>
@@ -29,8 +30,8 @@ export function SignUpForm({ closed }: { readonly closed: boolean }) {
   const errorFor = (name: 'email' | 'password' | 'confirm'): string | undefined =>
     state?.field === name ? state.error : undefined;
   return (
-    <form action={action} className="flex flex-col gap-4">
-      <h1 className="text-lg font-semibold text-primary">{SIGN_UP_TITLE}</h1>
+    <form onSubmit={keepValuesOnSubmit(action)} className="flex flex-col gap-4">
+      <h1 className="text-lg font-bold text-primary">{SIGN_UP_TITLE}</h1>
       <AuthField
         label="Email"
         name="email"
@@ -65,7 +66,7 @@ export function SignUpForm({ closed }: { readonly closed: boolean }) {
       </Button>
       <p className="text-small text-secondary">
         {SIGN_UP_SWITCH}{' '}
-        <Link href="/sign-in" className="text-accent hover:underline">
+        <Link href="/sign-in" className="text-accent-text hover:underline">
           {LOG_IN}
         </Link>
       </p>

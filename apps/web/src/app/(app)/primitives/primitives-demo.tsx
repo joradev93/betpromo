@@ -26,9 +26,9 @@ function Section({
   readonly children: ReactNode;
 }) {
   return (
-    <section data-testid={id} className="grid gap-4 rounded-md border border-subtle bg-surface p-5">
+    <section data-testid={id} className="grid gap-4 rounded-md bg-surface shadow-card p-5">
       <div className="grid gap-0.5">
-        <h2 className="text-base font-semibold">{title}</h2>
+        <h2 className="text-base font-bold">{title}</h2>
         <p className="text-small text-tertiary">{note}</p>
       </div>
       {children}

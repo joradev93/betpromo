@@ -9,7 +9,7 @@ export default function ComplianceLoading() {
         <Skeleton className="h-4 w-96" />
       </div>
       {['a', 'b', 'c'].map((k) => (
-        <div key={k} className="grid gap-3 rounded-md border border-subtle bg-surface p-4">
+        <div key={k} className="grid gap-3 rounded-md bg-surface shadow-card p-4">
           <Skeleton className="h-5 w-40" />
           <Skeleton className="h-4 w-full" />
           <Skeleton className="h-4 w-2/3" />

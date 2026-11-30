@@ -1,7 +1,6 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
-import { redirect } from 'next/navigation';
 import { currentUser } from '@/auth/current.ts';
 import { defaultCompetitorLimit } from '@/data/config.ts';
 import { dbPool } from '@/lib/db.ts';
@@ -21,12 +20,13 @@ const FAILED = 'The project could not be created. Try again.';
 const MAX_DOMAINS = 20;
 
 /**
- * Creates the project from the onboarding draft and goes to `/scan`. A server action is a public
- * endpoint, so the draft is validated again here with the same rules as the wizard.
+ * Creates the project from the onboarding draft. The wizard shows the created screen and then goes
+ * to `/scan`. A server action is a public endpoint, so the draft is validated again here with the
+ * same rules as the wizard.
  */
 export async function createProjectAction(
   draft: unknown,
-): Promise<Extract<CreateResult, { ok: false }>> {
+): Promise<Extract<CreateResult, { ok: false }> | { ok: true }> {
   if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
   const limit = defaultCompetitorLimit();
   const parsed = createInputSchema(limit).safeParse(draft);
@@ -52,9 +52,7 @@ export async function createProjectAction(
   } finally {
     client.release();
   }
-  if (!result.ok) return result;
-  // Outside the try: redirect() throws NEXT_REDIRECT, which must reach Next.js.
-  redirect('/scan');
+  return result.ok ? { ok: true } : result;
 }
 
 /** The domains among `domains` that are already learned ("ready to scan"). Read only. */

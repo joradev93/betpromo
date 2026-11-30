@@ -40,7 +40,7 @@ export function DestructiveConfirmBody({
         <DialogDescription>{description}</DialogDescription>
         <p className="text-sm text-secondary">It can&apos;t be undone.</p>
       </div>
-      <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 rounded-md border border-subtle bg-surface px-4 py-3 text-sm">
+      <dl className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1.5 rounded-md bg-surface shadow-card px-4 py-3 text-sm">
         {counts.map((c) => (
           <div key={c.label} className="contents">
             <dt className="text-tertiary">{c.label}</dt>

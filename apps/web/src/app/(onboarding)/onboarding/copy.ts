@@ -6,10 +6,20 @@ import type { Product } from '@betpromo/domain';
 import { MAX_UPLOAD_FILES, MAX_UPLOAD_MB } from '@/uploads/limits.ts';
 
 export const STEP_COUNT = 5;
+/** The stepper's names, step 1 to 5. */
+export const STEP_NAMES = ['Profile', 'Your site', 'Competitors', 'Extension', 'Review'] as const;
+/** Read after each step name by screen readers. */
+export const STEP_STATE_LABEL: Readonly<Record<'current' | 'done' | 'skipped' | 'todo', string>> = {
+  current: 'current step',
+  done: 'done',
+  skipped: 'skipped',
+  todo: 'not done yet',
+};
 export const stepLabel = (step: number): string => `Step ${String(step)} of ${String(STEP_COUNT)}`;
 
 export const BACK = 'Back';
 export const CONTINUE = 'Continue';
+export const CONTINUE_TO_REVIEW = 'Continue to review';
 export const EDIT = 'Edit';
 export const REMOVE = 'Remove';
 export const ADD = 'Add';
@@ -79,7 +89,7 @@ export const NEW_SITE = 'new site';
 export const DUPLICATE_COMPETITOR = 'This competitor is already in the list.';
 export const OWN_WEBSITE = 'This is your own website.';
 export const LIMIT_REACHED = 'The competitor limit is reached. Remove one to add another.';
-export const SKIP_FOR_NOW = 'Skip for now';
+export const COMPETITOR_REQUIRED = 'Add at least one competitor to continue.';
 
 // Step 4 — extension
 export const EXTENSION_TITLE = 'Install the browser extension';
@@ -98,6 +108,10 @@ export const GUIDE_STEPS = [
   'Switch on Developer mode, top right.',
   'Click Load unpacked and choose the unzipped folder.',
 ] as const;
+/** Chrome blocks web pages from opening chrome:// pages, so the address is copied instead. */
+export const EXTENSIONS_PAGE = 'chrome://extensions';
+export const COPY_ADDRESS = 'Copy address';
+export const ADDRESS_COPIED = 'Copied. Paste it into a new tab.';
 export const LATER_LINE =
   "Sites that block automated readers can't be read until the extension is installed.";
 export const DO_LATER = "I'll do this later";
@@ -129,5 +143,15 @@ export const EXTENSION_ROW: Readonly<
 export const DRAFT_NOTE = 'Saved on this device for 3 days.';
 export const CREATE_CTA = 'Create project and start generating';
 export const CREATE_FAILED = 'The project was not created. Try again.';
+export const CREATING_TITLE = 'Creating your project';
+export const CREATED_TITLE = 'Your project is ready';
+export const CREATED_NEXT = 'Next, set up your first scan.';
+export const GO_TO_SCAN = 'Go to your first scan';
+// The lines of the create screen: each is work the create action does.
+export const CREATE_LINE_PROFILE = 'Saving your company profile';
+export const CREATE_LINE_SOURCES = 'Saving your sources';
+export const createLineCompetitors = (count: number): string =>
+  `Adding ${String(count)} ${count === 1 ? 'competitor' : 'competitors'}`;
+export const CREATE_LINE_SCAN = 'Preparing your first scan';
 
 export const LOG_OUT = 'Log out';

@@ -1,14 +1,14 @@
 import type { ComponentProps, ReactNode } from 'react';
 import { cn } from '@/lib/cn.ts';
 
-/** Design brief §7 "Inputs": h-8, surface, default border, radius-sm; focus is a border change. */
+/** Design brief §7 "Inputs": h-9, surface, default border, radius-sm; focus is a border change. */
 export const INPUT_CLASS =
-  'h-8 rounded-sm border border-default bg-surface px-2.5 text-sm text-primary placeholder:text-tertiary transition-colors duration-150 ease-out focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-accent disabled:cursor-not-allowed disabled:opacity-50';
+  'h-9 rounded-sm border border-default bg-surface px-2.5 text-sm text-primary placeholder:text-tertiary transition-colors duration-150 ease-out focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50';
 
 export function StepHeader({ title, sub }: { readonly title: string; readonly sub: string }) {
   return (
     <header className="grid gap-1">
-      <h1 className="text-xl font-semibold tracking-tight text-primary">{title}</h1>
+      <h1 className="text-xl font-bold tracking-tight text-primary">{title}</h1>
       <p className="text-small text-tertiary">{sub}</p>
     </header>
   );
@@ -80,7 +80,7 @@ export function Toggle({
       className={cn(
         'h-7 rounded-sm border px-2.5 text-small font-medium transition-colors duration-150 ease-out',
         pressed
-          ? 'border-accent bg-accent-muted text-accent'
+          ? 'border-accent bg-accent-muted text-accent-text'
           : 'border-default bg-surface text-secondary hover:bg-elevated hover:text-primary',
       )}
     >

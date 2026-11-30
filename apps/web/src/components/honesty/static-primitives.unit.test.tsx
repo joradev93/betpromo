@@ -95,3 +95,20 @@ describe('SoonBadge', () => {
     expect(text(html)).not.toMatch(/\d/);
   });
 });
+
+/** Light theme (2026-11-30) Review Focus: loading and "not checked" states stay visible. */
+describe('light theme states', () => {
+  it('a skeleton block is the hover surface (#EDF2F7), visible on white cards', async () => {
+    const { Skeleton } = await import('../ui/skeleton.tsx');
+    expect(renderToStaticMarkup(<Skeleton className="h-4" />)).toMatch(/bg-elevated/);
+  });
+
+  it('the grey "not checked" dot is not the green done dot', async () => {
+    const { StatusDot } = await import('../ui/status-dot.tsx');
+    const neutral = renderToStaticMarkup(<StatusDot status="neutral" />);
+    const success = renderToStaticMarkup(<StatusDot status="success" />);
+    expect(neutral).toMatch(/bg-disabled/);
+    expect(neutral).not.toMatch(/bg-success/);
+    expect(success).toMatch(/bg-success/);
+  });
+});

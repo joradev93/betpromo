@@ -63,7 +63,7 @@ export function ExtensionStatus() {
         <section
           data-testid="extension-state"
           data-state="installed"
-          className="grid gap-1 rounded-md border border-subtle bg-surface p-4"
+          className="grid gap-1 rounded-md bg-surface shadow-card p-4"
         >
           <p className="text-sm font-medium text-primary">
             Extension installed, version {view.version}
@@ -80,7 +80,7 @@ export function ExtensionStatus() {
       <section
         data-testid="extension-state"
         data-state="not_chrome"
-        className="grid gap-1 rounded-md border border-subtle bg-surface p-4"
+        className="grid gap-1 rounded-md bg-surface shadow-card p-4"
       >
         <p className="text-sm font-medium text-primary">
           BetPromoAI&apos;s extension runs in Google Chrome only
@@ -95,7 +95,7 @@ export function ExtensionStatus() {
 
   return (
     <section data-testid="extension-state" data-state="missing" className="grid gap-6">
-      <div className="grid gap-1 rounded-md border border-subtle bg-surface p-4">
+      <div className="grid gap-1 rounded-md bg-surface shadow-card p-4">
         <p className="text-sm font-medium text-primary">The extension is not installed yet</p>
         <p className="text-small text-tertiary">
           This page notices the install by itself. Keep it open while you follow the steps.

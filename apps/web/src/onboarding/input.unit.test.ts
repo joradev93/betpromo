@@ -81,6 +81,13 @@ describe('createInputSchema', () => {
     expect(s.safeParse({ ...base, files: [f(1, 5 * 1024 * 1024)] }).success).toBe(true);
   });
 
+  it('requires at least one competitor', () => {
+    expect(createInputSchema(3).safeParse({ ...base, competitors: [] }).success).toBe(false);
+    expect(createInputSchema(3).safeParse({ ...base, competitors: [comp('a.com')] }).success).toBe(
+      true,
+    );
+  });
+
   it('rejects empty company and region', () => {
     const s = createInputSchema(3);
     expect(s.safeParse({ ...base, company: '' }).success).toBe(false);

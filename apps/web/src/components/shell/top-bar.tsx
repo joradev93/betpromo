@@ -7,8 +7,9 @@ import { shortcutLabel } from './shortcut.ts';
 const noSubscription = (): (() => void) => () => undefined;
 
 /**
- * Top bar (design brief §6): 48px; project name left (clickable), the ⌘K search pill centre-left
- * (~360px), the bell with unread alerts as an accent dot (not a red badge), the avatar right.
+ * Top bar (design brief §6, light theme 2026-11-30): 64px on the page colour, no border; project
+ * name left as the wordmark (clickable), then on the right the ⌘K search box (~260px), the bell
+ * with unread alerts as an accent dot (not a red badge), and the avatar.
  */
 export function TopBar({
   projectName,
@@ -45,23 +46,23 @@ export function TopBar({
     () => '⌘K',
   );
   return (
-    <header className="flex h-12 shrink-0 items-center gap-6 border-b border-subtle bg-canvas px-4">
+    <header className="flex h-16 shrink-0 items-center gap-6 bg-canvas px-6">
       <Link
         href="/dashboard"
-        className="truncate rounded-sm text-sm font-semibold tracking-tight text-primary transition-colors duration-150 ease-out hover:text-secondary"
+        className="truncate rounded-sm text-sm font-bold tracking-wide text-primary uppercase transition-colors duration-150 ease-out hover:text-secondary"
       >
         {projectName}
       </Link>
       <button
         type="button"
         onClick={onOpenPalette}
-        className="flex h-7 w-[360px] items-center gap-2 rounded-sm border border-default bg-surface px-2.5 text-small text-tertiary transition-colors duration-150 ease-out hover:border-strong"
+        className="ml-auto flex h-9 w-[260px] items-center gap-2 rounded-md border border-default bg-surface px-3 text-small text-tertiary transition-colors duration-150 ease-out hover:border-accent"
       >
         <Search className="size-3.5" aria-hidden="true" />
         <span>Search</span>
         <kbd className="ml-auto font-mono text-xs text-tertiary">{shortcut}</kbd>
       </button>
-      <div className="ml-auto flex items-center gap-3">
+      <div className="flex items-center gap-3">
         <button
           type="button"
           aria-label={unread ? 'Alerts, unread' : 'Alerts'}
@@ -92,7 +93,7 @@ export function TopBar({
             id="account-menu"
             role="menu"
             hidden={!menuOpen}
-            className="absolute right-0 top-full z-40 mt-1 w-40 rounded-md border border-default bg-overlay p-1"
+            className="absolute right-0 top-full z-40 mt-1 w-40 rounded-md bg-overlay p-1 shadow-card"
           >
             <form action={logOutAction}>
               <button

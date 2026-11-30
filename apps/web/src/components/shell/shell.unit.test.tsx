@@ -14,6 +14,7 @@ describe('navigation', () => {
     expect(NAV_ITEMS.map((i) => i.label)).toEqual([
       'Dashboard',
       'Competitors',
+      'Scan',
       'Compare',
       'Compliance',
       'Generate',
@@ -30,9 +31,9 @@ describe('Sidebar', () => {
     <Sidebar collapsed activeHref="/compare" onToggle={noop} />,
   );
 
-  it('is 240px wide, and 56px when collapsed', () => {
-    expect(expanded).toMatch(/\bw-60\b/);
-    expect(collapsed).toMatch(/\bw-14\b/);
+  it('is 260px wide, and 80px when collapsed (light theme)', () => {
+    expect(expanded).toMatch(/w-\[260px\]/);
+    expect(collapsed).toMatch(/\bw-20\b/);
   });
 
   it('keeps an accessible name on every item in both states', () => {
@@ -41,12 +42,19 @@ describe('Sidebar', () => {
     }
   });
 
-  it('marks the active item with a 2px left accent border on bg-elevated', () => {
-    const active = /<a[^>]*aria-current="page"[^>]*>/.exec(expanded)?.[0] ?? '';
+  it('marks the active item as a white card with a teal icon tile', () => {
+    const active = /<a[^>]*aria-current="page"[^>]*>[\s\S]*?<\/a>/.exec(expanded)?.[0] ?? '';
     expect(active).toContain('aria-label="Compare"');
-    expect(active).toMatch(/border-l-2/);
-    expect(active).toMatch(/border-accent/);
-    expect(active).toMatch(/bg-elevated/);
+    expect(active).toMatch(/bg-surface/);
+    expect(active).toMatch(/shadow-card/);
+    expect(active).toMatch(/rounded-icon[^"]*bg-accent\b|bg-accent\b[^"]*rounded-icon/);
+  });
+
+  it('gives inactive items a white tile with a teal icon, not a teal tile', () => {
+    const inactive = /<a[^>]*aria-label="Dashboard"[^>]*>[\s\S]*?<\/a>/.exec(expanded)?.[0] ?? '';
+    expect(inactive).not.toMatch(/aria-current/);
+    expect(inactive).toMatch(/rounded-icon[^"]*bg-surface|bg-surface[^"]*rounded-icon/);
+    expect(inactive).toMatch(/text-accent-text/);
   });
 
   it('the toggle says whether the sidebar is expanded and which element it controls', () => {
@@ -69,7 +77,7 @@ describe('Sidebar', () => {
   });
 
   it('divides Settings from the sections with a 1px rule, not a heading', () => {
-    expect(expanded).toMatch(/border-t border-subtle/);
+    expect(expanded).toMatch(/border-t border-default/);
     expect(expanded).not.toMatch(/<h[1-6]/);
   });
 });
@@ -79,8 +87,8 @@ describe('TopBar', () => {
     <TopBar projectName="Northbet" avatarInitials="JK" unread onOpenPalette={noop} />,
   );
 
-  it('is 48px high with the project, the ⌘K search pill, the bell and the avatar', () => {
-    expect(html).toMatch(/\bh-12\b/);
+  it('is 64px high with the project, the ⌘K search box, the bell and the avatar', () => {
+    expect(html).toMatch(/\bh-16\b/);
     expect(text(html)).toContain('Northbet');
     expect(text(html)).toContain('⌘K');
     expect(html).toMatch(/aria-label="Alerts, unread"/);

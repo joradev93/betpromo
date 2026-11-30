@@ -38,7 +38,7 @@ export function SourcesList({
   readonly verticals: readonly Vertical[];
 }) {
   return (
-    <ul className="grid rounded-md border border-subtle bg-surface px-4">
+    <ul className="grid rounded-md bg-surface shadow-card px-4">
       {rows.map((row) => (
         <li
           key={`${row.kind}:${row.name}`}

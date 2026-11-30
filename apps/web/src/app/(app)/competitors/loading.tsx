@@ -8,7 +8,7 @@ export default function CompetitorsLoading() {
         <Skeleton className="h-7 w-40" />
         <Skeleton className="h-4 w-80" />
       </div>
-      <div className="grid gap-3 rounded-md border border-subtle bg-surface p-5">
+      <div className="grid gap-3 rounded-md bg-surface shadow-card p-5">
         <Skeleton className="h-10 w-full" />
         {['a', 'b', 'c'].map((k) => (
           <Skeleton key={k} className="h-11 w-full" />

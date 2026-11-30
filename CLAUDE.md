@@ -97,7 +97,7 @@ live casino products (owner decision, 2026-11-27).
 
 **Explicitly out of scope:** subscriptions and billing · promo calendar assistant · template
 library · Jira and webhook integrations (buttons render, disabled, with a `soon` badge) ·
-light mode · mobile and tablet · publishing promotions to a live betting platform.
+a dark mode · mobile and tablet · publishing promotions to a live betting platform.
 
 **Configurable, not hardcoded:** the 3-competitor limit. It becomes dynamic later.
 
@@ -124,8 +124,10 @@ back-loads every unknown.
 
 ## Design constraints
 
-Dark theme only. Desktop only, min-width 1280. shadcn/ui + Tailwind. Radii ≤ 8px. Borders and
-surface shifts for elevation — **no shadows, no backdrop-blur**. No emoji in UI copy. No
+Light theme only (owner decision, 2026-11-30: the Purity UI look — light grey page, white cards,
+teal accent; the dark theme is removed). Desktop only, min-width 1280. shadcn/ui + Tailwind.
+Radii 8 / 12 / 15 / 20px from the tokens. One soft shadow, `shadow-card`, for cards and panels —
+no other shadow, **never backdrop-blur**. All body text passes WCAG AA. No emoji in UI copy. No
 pill-shaped buttons. Skeletons, never spinners, on page load.
 
 Full system, tokens and per-screen briefs in `docs/design-brief.md`. Section 7a

@@ -186,7 +186,7 @@ export function StepSetup({
           <label
             htmlFor="setup-files"
             className={cn(
-              'inline-flex h-8 items-center rounded-sm border border-default bg-surface px-3 text-sm font-medium text-primary transition-colors duration-150 ease-out peer-focus-visible:border-accent peer-focus-visible:outline-2 peer-focus-visible:outline-accent',
+              'inline-flex h-8 items-center rounded-sm border border-default bg-surface px-3 text-sm font-medium text-primary transition-colors duration-150 ease-out peer-focus-visible:border-accent peer-focus-visible:outline-2 peer-focus-visible:outline-focus',
               slotsLeft <= 0 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer hover:bg-elevated',
             )}
           >

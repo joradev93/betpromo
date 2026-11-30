@@ -60,8 +60,8 @@ export function CoverageTable({
     return count !== undefined && count > 0 ? [{ label: c.label, id: c.id, count }] : [];
   });
   return (
-    <section className="grid gap-3 rounded-md border border-subtle bg-surface p-5">
-      <h2 className="text-lg font-semibold tracking-tight">{`${verticalLabel(table.vertical)} lines`}</h2>
+    <section className="grid gap-3 rounded-md bg-surface shadow-card p-5">
+      <h2 className="text-lg font-bold tracking-tight">{`${verticalLabel(table.vertical)} lines`}</h2>
       <table className="w-full text-left text-small">
         <thead className="text-tertiary">
           <tr>

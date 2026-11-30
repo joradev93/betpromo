@@ -7,13 +7,13 @@ const text = (html: string): string => html.replace(/<[^>]+>/g, '');
 
 /** Design brief §7a "Em-dash rule (37)": never a zero where history is missing. */
 describe('HistoricValue', () => {
-  it('no history: an em-dash in text-disabled with a 9–10px tertiary caption, and no digit', () => {
+  it('no history: an em-dash in text-tertiary (readable, AA) with a 9–10px tertiary caption, and no digit', () => {
     const html = renderToStaticMarkup(
       <HistoricValue value={{ kind: 'none', reason: 'first scan' }} />,
     );
     expect(text(html)).toContain('—');
     expect(text(html)).toContain('first scan');
-    expect(html).toMatch(/text-disabled/);
+    expect(html).toMatch(/<span class="text-tertiary">—<\/span>/);
     expect(html).toMatch(/text-\[10px\][^"]*text-tertiary|text-tertiary[^"]*text-\[10px\]/);
     expect(text(html)).not.toMatch(/\d/);
   });

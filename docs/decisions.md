@@ -82,6 +82,29 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
 
 ---
 
+## Light theme (owner decision, 2026-11-30)
+
+- **The dark theme is replaced by one light theme** in the Purity UI Dashboard look: light grey
+  page, white cards with one soft shadow, radii 8 / 12 / 15 / 20px, teal accent with teal icon
+  tiles, bold headings and uppercase buttons. There is no dark mode and no theme switch.
+- Text stays readable: every text colour passes WCAG AA, so the greys, teal text and status
+  colours are darker than the template's.
+- Honesty conventions (design brief §7a) and every non-negotiable rule are unchanged.
+- Design: `docs/superpowers/specs/2026-11-30-light-theme-design.md`.
+
+---
+
+## At least one competitor at onboarding (owner decision, 2026-11-30)
+
+- **Onboarding step 3 requires at least one competitor.** "Skip for now" is removed, Continue
+  stays disabled until one competitor is added, and the create action refuses a project without
+  one. Without a competitor there is nothing to compare, no gap and no overnight alert, and no
+  screen yet lets the operator add a competitor after onboarding (that is S10c settings).
+- This replaces the "Skip for now" shown on the spec's Onboarding 3 mock. It can come back once
+  competitors can be added later.
+
+---
+
 ## Accounts and email verification (owner decision, 2026-11-30)
 
 - **One operator per installation in the MVP.** Sign-up and log-in guard the single workspace;

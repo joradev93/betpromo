@@ -28,8 +28,8 @@ export default async function OnboardingLayout({ children }: { readonly children
   return (
     <DesktopOnly>
       <div className="flex min-h-screen flex-col bg-canvas">
-        <header className="flex h-12 shrink-0 items-center border-b border-subtle px-4">
-          <span className="text-sm font-semibold tracking-tight text-primary">BetPromoAI</span>
+        <header className="flex h-16 shrink-0 items-center px-6">
+          <span className="text-sm font-bold tracking-wide text-primary uppercase">BetPromoAI</span>
           <form action={logOutAction} className="ml-auto">
             <button
               type="submit"

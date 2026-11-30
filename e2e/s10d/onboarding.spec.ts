@@ -9,11 +9,14 @@ import {
   COMPETITOR_URL_LABEL,
   CONTINUE,
   CREATE_CTA,
+  CREATED_TITLE,
+  CREATING_TITLE,
   DO_LATER,
   DRAFT_NOTE,
   DUPLICATE_COMPETITOR,
   EDIT,
   EXTENSION_CONNECTED,
+  GO_TO_SCAN,
   LATER_LINE,
   NEW_SITE,
   PROFILE_TITLE,
@@ -467,8 +470,22 @@ test('nothing is written before create; one create (even double-clicked) writes 
   await page.getByLabel(`${EDIT} competitors`).click({ force: true });
   await expect(page).toHaveURL(/\/onboarding\?step=5$/);
   expect(await readDraft(page)).toBeNull();
+  // The create screen covers the wizard while the request is held, and lists only real work.
+  const progress = page.getByTestId('create-progress');
+  await expect(progress).toHaveAttribute('data-phase', 'working');
+  await expect(progress.getByRole('heading', { name: CREATING_TITLE })).toBeVisible();
+  await expect(progress.getByRole('listitem')).toHaveText([
+    'Saving your company profile',
+    'Saving your sources',
+    'Adding 2 competitors',
+    'Preparing your first scan',
+  ]);
   release();
 
+  await expect(progress).toHaveAttribute('data-phase', 'done', { timeout: 10_000 });
+  await expect(progress.getByRole('heading', { name: CREATED_TITLE })).toBeVisible();
+  await expectNoForbiddenClaims(page);
+  await progress.getByRole('button', { name: GO_TO_SCAN }).click();
   await expect(page).toHaveURL(/\/scan$/);
   expect(await projectRowCounts()).toEqual({
     workspace: 1,

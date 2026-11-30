@@ -35,7 +35,7 @@ export default async function CompliancePage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Compliance review</h1>
+        <h1 className="text-xl font-bold tracking-tight">Compliance review</h1>
         <p className="text-small text-tertiary">
           Your own promotions, checked against cited rules for your licence jurisdictions.
         </p>

@@ -20,6 +20,11 @@ describe('sign-up screen', () => {
     expect(visibleText(open)).toContain('Already have an account? Log in');
   });
 
+  it('has a show/hide toggle on both password fields', () => {
+    expect(open).toContain('aria-label="Show password: Password"');
+    expect(open).toContain('aria-label="Show password: Confirm password"');
+  });
+
   it('shows the closed message and no form once an account exists', () => {
     expect(visibleText(closed)).toContain(CLOSED_MESSAGE);
     expect(CLOSED_MESSAGE).toBe('This installation already has an account.');
@@ -30,7 +35,7 @@ describe('sign-up screen', () => {
 });
 
 describe('sign-in screen', () => {
-  const html = renderToStaticMarkup(<SignInForm />);
+  const html = renderToStaticMarkup(<SignInForm signUpOpen={false} />);
 
   it('has email, password and a Log in button', () => {
     expect(html).toContain('type="email"');
@@ -41,13 +46,25 @@ describe('sign-in screen', () => {
   it('has no password-reset link', () => {
     expect(visibleText(html).toLowerCase()).not.toContain('forgot');
   });
+
+  it('has a show/hide toggle on the password field', () => {
+    expect(html).toContain('aria-label="Show password: Password"');
+    expect(html).toContain('aria-pressed="false"');
+  });
+
+  it('links to sign-up only while sign-up is open', () => {
+    expect(html).not.toMatch(/href="\/sign-up"/);
+    const open = renderToStaticMarkup(<SignInForm signUpOpen />);
+    expect(open).toMatch(/<a[^>]*href="\/sign-up"/);
+    expect(visibleText(open)).toContain('No account yet? Create one');
+  });
 });
 
 describe('both screens', () => {
   it('offer no SSO or social sign-in', () => {
     for (const html of [
       renderToStaticMarkup(<SignUpForm closed={false} />),
-      renderToStaticMarkup(<SignInForm />),
+      renderToStaticMarkup(<SignInForm signUpOpen />),
     ]) {
       const text = visibleText(html).toLowerCase();
       for (const word of ['sso', 'google', 'continue with']) expect(text).not.toContain(word);

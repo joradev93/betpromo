@@ -2,6 +2,7 @@ import {
   Columns3,
   LayoutDashboard,
   type LucideIcon,
+  ScanSearch,
   Settings,
   ShieldCheck,
   Sparkles,
@@ -21,11 +22,13 @@ export interface NavItem {
 
 /**
  * The sidebar sections (design brief §6). The pages arrive in S10b–S10d (plan ruling R7);
- * Settings sits after a 1px rule.
+ * Settings sits after a 1px rule. Scan (the S10d capture screen) follows Competitors, so the
+ * operator can return to it at any time (owner request, 2026-11-30).
  */
 export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
   { label: 'Competitors', href: '/competitors', icon: Users },
+  { label: 'Scan', href: '/scan', icon: ScanSearch },
   { label: 'Compare', href: '/compare', icon: Columns3 },
   { label: 'Compliance', href: '/compliance', icon: ShieldCheck },
   { label: 'Generate', href: '/generate', icon: Sparkles },

@@ -36,7 +36,7 @@ export default async function ComparePage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Comparison and gaps</h1>
+        <h1 className="text-xl font-bold tracking-tight">Comparison and gaps</h1>
         <p className="text-small text-tertiary">
           Which kinds of promotion you and each competitor offer, and where you have a gap.
         </p>

@@ -4,11 +4,20 @@ import { Button } from './button.tsx';
 
 /** Design brief §7 "Buttons" and "Skeletons" (a spinner only inside a submitting button). */
 describe('Button', () => {
-  it('primary: accent background, black text, small radius', () => {
+  it('primary: strong teal fill, white bold uppercase label, small radius (light theme)', () => {
     const html = renderToStaticMarkup(<Button>Save</Button>);
-    expect(html).toMatch(/bg-accent/);
+    expect(html).toMatch(/bg-accent-strong/);
     expect(html).toMatch(/text-on-accent/);
+    expect(html).toMatch(/font-bold/);
+    expect(html).toMatch(/uppercase/);
     expect(html).toMatch(/rounded-sm/);
+  });
+
+  it('secondary: white with a teal border and teal text', () => {
+    const html = renderToStaticMarkup(<Button variant="secondary">Edit</Button>);
+    expect(html).toMatch(/border-accent\b/);
+    expect(html).toMatch(/text-accent-text/);
+    expect(html).toMatch(/bg-surface/);
   });
 
   it('destructive: danger border and text on a transparent background', () => {
@@ -20,7 +29,7 @@ describe('Button', () => {
   });
 
   it.each([
-    ['md', 'h-8'],
+    ['md', 'h-9'],
     ['sm', 'h-7'],
     ['xs', 'h-6'],
   ] as const)('size %s is %s', (size, height) => {
@@ -45,7 +54,7 @@ describe('Button', () => {
       </Button>,
     );
     expect(html).toMatch(/^<a[^>]*href="\/compare"/);
-    expect(html).toMatch(/border-default/);
+    expect(html).toMatch(/border-accent\b/);
     expect(html).toContain('>Compare</a>');
   });
 });

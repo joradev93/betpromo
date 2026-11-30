@@ -11,7 +11,7 @@ export default function ExtensionPage() {
   return (
     <div className="grid max-w-3xl gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-semibold tracking-tight">Browser extension</h1>
+        <h1 className="text-xl font-bold tracking-tight">Browser extension</h1>
         <p className="text-small text-tertiary">
           The extension reads a competitor&apos;s promotions page once, in your own Chrome, and
           learns how to reach every promotion. After that, BetPromoAI can read the site without it.

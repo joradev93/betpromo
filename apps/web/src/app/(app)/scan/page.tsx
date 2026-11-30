@@ -35,10 +35,13 @@ export default async function ScanPage({
       <ClearOnboardingDraft />
       <header className="flex items-end justify-between gap-4">
         <div className="grid gap-1">
-          <h1 className="text-xl font-semibold tracking-tight">{CAPTURE_TITLE}</h1>
+          <h1 className="text-xl font-bold tracking-tight">{CAPTURE_TITLE}</h1>
           <p className="text-small text-tertiary">{CAPTURE_SUB}</p>
         </div>
-        <Link href="/scan/sources" className="rounded-sm text-small text-accent hover:underline">
+        <Link
+          href="/scan/sources"
+          className="rounded-sm text-small text-accent-text hover:underline"
+        >
           {SOURCES_LINK}
         </Link>
       </header>

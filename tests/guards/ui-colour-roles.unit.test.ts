@@ -23,6 +23,11 @@ describe('colour role detector (not vacuous)', () => {
     'text-destructive',
     'hover:bg-secondary/80',
     'data-[selected=true]:text-accent-foreground',
+    'text-accent',
+    'hover:text-accent',
+    'focus-visible:outline-accent',
+    'peer-focus-visible:outline-accent',
+    'bg-accent-text',
   ])('flags %s', (cls) => {
     expect(colourRoleOffences('x.tsx', `<p className="${cls}" />`)).not.toEqual([]);
   });
@@ -51,6 +56,13 @@ describe('colour role detector (not vacuous)', () => {
     'focus-within:border-strong',
     'placeholder:text-tertiary',
     'bg-canvas',
+    'text-accent-text',
+    'focus-visible:outline-focus',
+    'hover:text-accent-text',
+    'bg-accent-strong',
+    'hover:bg-accent-strong/90',
+    'bg-accent',
+    'border-accent',
   ])('allows %s', (cls) => {
     expect(colourRoleOffences('x.tsx', `<p className="${cls}" />`)).toEqual([]);
   });

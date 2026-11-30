@@ -16,19 +16,19 @@ export default function DashboardLoading() {
       </div>
       <div className="grid grid-cols-5 gap-3">
         {['promos', 'tracked', 'gaps', 'flags', 'changes'].map((k) => (
-          <div key={k} className="grid gap-3 rounded-md border border-subtle bg-surface p-4">
+          <div key={k} className="grid gap-3 rounded-md bg-surface shadow-card p-4">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-12" />
           </div>
         ))}
       </div>
-      <div className="grid gap-3 rounded-md border border-subtle bg-surface p-5">
+      <div className="grid gap-3 rounded-md bg-surface shadow-card p-5">
         <Skeleton className="h-10 w-full" />
         {['a', 'b', 'c'].map((k) => (
           <Skeleton key={k} className="h-11 w-full" />
         ))}
       </div>
-      <div className="grid gap-3 rounded-md border border-subtle bg-surface p-4">
+      <div className="grid gap-3 rounded-md bg-surface shadow-card p-4">
         <Skeleton className="h-3 w-16" />
         {['a', 'b', 'c', 'd'].map((k) => (
           <Skeleton key={k} className="h-10 w-full" />

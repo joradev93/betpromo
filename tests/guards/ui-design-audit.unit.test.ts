@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { UI_SOURCE_EXTENSION, auditSource, uiSources } from './ui-source.ts';
 
 /**
- * Design audit for apps/web (S10a, design brief §5 and §12, CLAUDE.md design constraints):
- * no shadows, no backdrop blur, no radius above 8px, no pills, and no colour that is not a
- * token. Colour literals are allowed only in the token file.
+ * Design audit for apps/web (S10a, design brief §5 and §12, CLAUDE.md design constraints; light
+ * theme, owner 2026-11-30): one soft shadow (`shadow-card`) and nothing else, no backdrop blur, no
+ * radius above 20px, no pills, and no colour that is not a token. Colour literals and the shadow
+ * value are allowed only in the token file.
  */
 const TOKEN_FILE = 'apps/web/src/styles/tokens.css';
 
@@ -18,7 +19,15 @@ describe('design audit detectors (not vacuous)', () => {
     'rounded-xl',
     'rounded-2xl',
     'rounded-full',
-    'rounded-[12px]',
+    'rounded-[24px]',
+    'style={{ borderRadius: 24 }}',
+    'shadow-lg',
+    'drop-shadow-md',
+    'text-shadow-sm',
+    'filter: drop-shadow(0 1px 2px)',
+    'text-shadow: 0 1px 2px',
+    "style={{ filter: 'drop-shadow(0 0 2px)' }}",
+    'shadow-[0_1px_2px_black]',
     'color: #fff',
     'rgb(0 0 0)',
     'hsla(0, 0%, 0%, 1)',
@@ -31,9 +40,8 @@ describe('design audit detectors (not vacuous)', () => {
     'focus-visible:outline-hidden',
     'style={{ boxShadow: "0 1px 2px" }}',
     'style={{ backdropFilter: "blur(4px)" }}',
-    'style={{ borderRadius: 12 }}',
     "style={{ borderRadius: '50%' }}",
-    'rounded-[1rem]',
+    'rounded-[2rem]',
     'rounded-[50%]',
     'rounded-(--radius-xl)',
     'bg-[red]',
@@ -42,9 +50,9 @@ describe('design audit detectors (not vacuous)', () => {
     "stroke='red'",
     'color: black;',
     'background-color: rebeccapurple;',
-    'font-bold',
     'font-extrabold',
-    'font-weight: 700;',
+    'font-black',
+    'font-weight: 900;',
   ])('flags %s', (sample) => {
     expect(auditSource('sample.tsx', sample)).not.toEqual([]);
   });
@@ -64,6 +72,15 @@ describe('design audit detectors (not vacuous)', () => {
     'background: transparent;',
     'font-semibold',
     'font-medium',
+    'font-bold',
+    'font-weight: 700;',
+    'shadow-card',
+    'hover:shadow-card',
+    'rounded-icon',
+    'rounded-[12px]',
+    'rounded-[15px]',
+    'rounded-[1rem]',
+    'style={{ borderRadius: 20 }}',
     'font-mono',
   ])('allows %s', (sample) => {
     expect(auditSource('sample.tsx', sample)).toEqual([]);
@@ -72,6 +89,8 @@ describe('design audit detectors (not vacuous)', () => {
   it('allows colour literals in the token file only', () => {
     expect(auditSource(TOKEN_FILE, '--bg-base: #0A0A0B;')).toEqual([]);
     expect(auditSource(TOKEN_FILE, 'box-shadow: none')).not.toEqual([]);
+    expect(auditSource(TOKEN_FILE, '--shadow-card: 0 3.5px 5.5px rgba(0,0,0,0.04);')).toEqual([]);
+    expect(auditSource('sample.css', '--shadow-card: 0 1px 2px red;')).not.toEqual([]);
   });
 });
 
@@ -86,7 +105,7 @@ describe('apps/web design audit', () => {
     }
   });
 
-  it('has no shadow, blur, large radius, pill or non-token colour', () => {
+  it('has no shadow but shadow-card, no blur, large radius, pill or non-token colour', () => {
     const offences = uiSources().flatMap((s) => auditSource(s.path, s.text));
     expect(offences).toEqual([]);
   });

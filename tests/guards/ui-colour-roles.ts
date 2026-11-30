@@ -24,6 +24,9 @@ const ROLE_OF: Readonly<Record<string, Role>> = {
   accent: 'accent',
   'accent-hover': 'accent',
   'accent-muted': 'accent',
+  'accent-strong': 'accent',
+  'accent-text': 'text',
+  focus: 'accent',
   success: 'status',
   warning: 'status',
   danger: 'status',
@@ -53,6 +56,15 @@ const ALLOWED: Readonly<Record<string, readonly Role[]>> = {
 
 /** A grey status dot fills with the disabled text colour (§7a "grey dot"). */
 const EXCEPTIONS = new Set(['bg-disabled']);
+
+/**
+ * Light theme (owner, 2026-11-30): the light teal is a fill and fails 4.5:1 as text on white, so
+ * teal text uses its own token.
+ */
+const REFUSED: Readonly<Record<string, string>> = {
+  'text-accent': 'the light teal is a fill, not readable as text: use text-accent-text',
+  'outline-accent': 'the light teal outline is under 3:1 on white: use outline-focus',
+};
 
 const KEYWORDS = new Set([
   'transparent',
@@ -135,6 +147,11 @@ export function colourRoleOffences(path: string, text: string): string[] {
       continue;
     }
     if (EXCEPTIONS.has(`${prefix}-${rest}`)) continue;
+    const refused = REFUSED[`${prefix}-${rest}`];
+    if (refused !== undefined) {
+      out.push(`${path}: ${cls}: ${refused}`);
+      continue;
+    }
     const role = ROLE_OF[rest];
     if (!theme.has(rest) || role === undefined) {
       out.push(`${path}: ${cls}: "${rest}" is not a theme colour`);

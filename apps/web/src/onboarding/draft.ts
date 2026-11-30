@@ -9,6 +9,10 @@ export const draftSchema = z.strictObject({
   version: z.literal(1),
   savedAt: z.iso.datetime(),
   step: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  /** The furthest step the operator has opened; the stepper lets them open any step up to it. */
+  reached: z
+    .union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)])
+    .optional(),
   company: z.string().optional(),
   region: z.string().optional(),
   licences: z.array(z.string()),

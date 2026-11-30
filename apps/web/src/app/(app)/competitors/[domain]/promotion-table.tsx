@@ -50,7 +50,7 @@ function Detail({ promotion }: { readonly promotion: ParsedPromotion }) {
             href={promotion.terms_url}
             rel="noreferrer"
             target="_blank"
-            className="text-sm text-accent"
+            className="text-sm text-accent-text"
           >
             Terms
           </a>
@@ -104,12 +104,12 @@ function RecordRow({ record }: { readonly record: PromotionRecord }) {
 export function PromotionTable({ records }: { readonly records: readonly PromotionRecord[] }) {
   if (records.length === 0)
     return (
-      <div className="rounded-md border border-subtle bg-surface p-5 text-center text-sm text-tertiary">
+      <div className="rounded-md bg-surface shadow-card p-5 text-center text-sm text-tertiary">
         No promotions read yet.
       </div>
     );
   return (
-    <div className="overflow-hidden rounded-md border border-subtle bg-surface">
+    <div className="overflow-hidden rounded-md bg-surface shadow-card">
       <div
         className="grid grid-cols-[minmax(0,2fr)_minmax(0,1.5fr)_minmax(0,2fr)_minmax(0,1.5fr)] border-b border-subtle"
         role="presentation"

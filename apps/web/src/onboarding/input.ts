@@ -48,7 +48,12 @@ export function createInputSchema(limit: number) {
           }),
         )
         .max(MAX_UPLOAD_FILES),
-      competitors: z.array(z.object({ url: httpUrl, domain: z.string().min(1) })).max(limit),
+      // At least one: without a competitor there is nothing to compare or watch (owner decision,
+      // 2026-11-30).
+      competitors: z
+        .array(z.object({ url: httpUrl, domain: z.string().min(1) }))
+        .min(1)
+        .max(limit),
     })
     .superRefine((v, ctx) => {
       const domains: string[] = [];

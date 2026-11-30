@@ -15,7 +15,13 @@ import {
   addCompetitor,
   addLicence,
   allowedStep,
+  canOpenStep,
+  returnsToReview,
+  stepState,
   createFromDraft,
+  createLines,
+  nextStep,
+  stepPath,
   emptyDraft,
   parseStep,
   persistDraft,
@@ -338,7 +344,7 @@ describe('step 5 — review', () => {
     ])
       expect(t).toContain(value);
     for (const step of [1, 2, 3, 4])
-      expect(render()).toContain(`href="/onboarding?step=${String(step)}"`);
+      expect(render()).toContain(`href="/onboarding?step=${String(step)}&amp;review=1"`);
   });
 
   it('shows the extension row as not installed or connected', () => {
@@ -525,5 +531,111 @@ describe('forbidden claims', () => {
       typeof v === 'string' ? [v] : Array.isArray(v) ? v.filter((s) => typeof s === 'string') : [],
     );
     for (const s of strings) expect(forbiddenClaimsIn(s)).toEqual([]);
+  });
+});
+
+describe('create screen lines', () => {
+  it('lists only the work this draft gives the create action', () => {
+    expect(createLines(filled())).toEqual([
+      'Saving your company profile',
+      'Saving your sources',
+      'Adding 2 competitors',
+      'Preparing your first scan',
+    ]);
+    expect(
+      createLines(filled({ hasWebsite: false, files: [], competitors: [comp('leovegas.com')] })),
+    ).toEqual(['Saving your company profile', 'Adding 1 competitor', 'Preparing your first scan']);
+    expect(
+      createLines(filled({ hasWebsite: true, promotionsUrl: ' ', files: [], competitors: [] })),
+    ).toEqual(['Saving your company profile', 'Preparing your first scan']);
+  });
+});
+
+describe('extension step', () => {
+  it('offers to copy chrome://extensions, since a page cannot open it', () => {
+    const html = renderToStaticMarkup(<StepExtension extension="missing" />);
+    expect(html).toContain(copy.COPY_ADDRESS);
+    expect(html).not.toMatch(/href="chrome:/);
+  });
+});
+
+describe('required competitor', () => {
+  it('keeps the operator on step 3 until one competitor is added', () => {
+    const none = filled({ competitors: [] });
+    expect(startStep(4, none)).toBe(3);
+    expect(startStep(5, none)).toBe(3);
+    expect(startStep(2, none)).toBe(2);
+    expect(startStep(5, filled())).toBe(5);
+  });
+});
+
+describe('changing an answer from Review', () => {
+  it('keeps review=1 on the address and sends Continue back to Review', () => {
+    expect(stepPath(2, true)).toBe('/onboarding?step=2&review=1');
+    expect(stepPath(5, true)).toBe('/onboarding?step=5');
+    expect(stepPath(2, false)).toBe('/onboarding?step=2');
+    expect(nextStep(1, true)).toBe(5);
+    expect(nextStep(1, false)).toBe(2);
+  });
+
+  it('returns to Review from any step once Review was reached', () => {
+    expect(returnsToReview(filled({ reached: 5 }), false)).toBe(true);
+    expect(returnsToReview(filled({ reached: 4 }), false)).toBe(false);
+    expect(returnsToReview(filled({ reached: 4 }), true)).toBe(true);
+  });
+});
+
+describe('stepper', () => {
+  it('opens any step up to the furthest one reached, and no further', () => {
+    const d = filled({ reached: 4 });
+    expect(canOpenStep(1, 2, d)).toBe(true);
+    expect(canOpenStep(4, 2, d)).toBe(true);
+    expect(canOpenStep(5, 2, d)).toBe(false);
+    expect(canOpenStep(2, 2, d)).toBe(false);
+    expect(canOpenStep(3, 3, filled())).toBe(false);
+  });
+
+  it('shows each step from its answers, and a skipped step never as done', () => {
+    const d = filled({ reached: 5 });
+    const states = (draft: typeof d, ext: 'connected' | 'missing') =>
+      ([1, 2, 3, 4, 5] as const).map((t) => stepState(t, 1, draft, ext));
+    expect(states(d, 'connected')).toEqual(['current', 'done', 'done', 'done', 'todo']);
+    expect(states(d, 'missing')[3]).toBe('skipped');
+    const nothingOnStep2 = filled({ reached: 5, hasWebsite: undefined, files: [] });
+    delete (nothingOnStep2 as { promotionsUrl?: string }).promotionsUrl;
+    expect(states(nothingOnStep2, 'connected')[1]).toBe('skipped');
+    // Not reached yet: todo, whatever the answers.
+    expect(states(filled({ reached: 2 }), 'connected')).toEqual([
+      'current',
+      'done',
+      'todo',
+      'todo',
+      'todo',
+    ]);
+  });
+
+  it('never lets a step past an invalid promotions page', () => {
+    const bad = filled({ hasWebsite: true, promotionsUrl: 'not a url' });
+    expect(startStep(5, bad)).toBe(2);
+    expect(startStep(3, bad)).toBe(2);
+    expect(startStep(2, bad)).toBe(2);
+  });
+});
+
+describe('stepper look', () => {
+  it('draws the current step number white on the strong teal, readable (AA)', async () => {
+    const { Stepper } = await import('./stepper.tsx');
+    const html = renderToStaticMarkup(
+      <Stepper
+        step={3}
+        states={['done', 'skipped', 'current', 'todo', 'todo']}
+        canOpen={() => false}
+        onOpen={() => undefined}
+      />,
+    );
+    const current =
+      /<span[^>]*aria-hidden="true"[^>]*class="[^"]*text-on-accent[^"]*"/.exec(html)?.[0] ?? '';
+    expect(current).toMatch(/bg-accent-strong/);
+    expect(current).not.toMatch(/bg-accent\s|bg-accent"/);
   });
 });

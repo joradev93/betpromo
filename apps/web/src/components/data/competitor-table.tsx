@@ -50,12 +50,12 @@ export function CompetitorTable({
 }) {
   if (competitors.length === 0)
     return (
-      <div className="rounded-md border border-subtle bg-surface p-5 text-center text-sm text-tertiary">
+      <div className="rounded-md bg-surface shadow-card p-5 text-center text-sm text-tertiary">
         No competitors yet.
       </div>
     );
   return (
-    <div className="overflow-hidden rounded-md border border-subtle bg-surface">
+    <div className="overflow-hidden rounded-md bg-surface shadow-card">
       <table className="w-full border-collapse text-sm">
         <thead>
           <tr className="border-b border-subtle">
@@ -81,7 +81,7 @@ export function CompetitorTable({
                 <td className={td}>
                   <Link
                     href={`/competitors/${encodeURIComponent(c.domain)}`}
-                    className="font-medium text-primary hover:text-accent"
+                    className="font-medium text-primary hover:text-accent-text"
                   >
                     {c.domain}
                   </Link>

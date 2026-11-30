@@ -6,7 +6,7 @@ export type BadgeVariant = 'neutral' | 'accent' | Status;
 
 const VARIANT: Readonly<Record<'neutral' | 'accent', string>> = {
   neutral: 'border border-subtle bg-elevated text-secondary',
-  accent: 'bg-accent-muted text-accent',
+  accent: 'bg-accent-muted text-accent-text',
 };
 
 /** Design brief §7 "Badges": radius-sm (not a pill), px-1.5 py-0.5, text-xs, medium weight. */

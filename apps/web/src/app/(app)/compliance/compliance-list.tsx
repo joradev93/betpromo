@@ -24,9 +24,9 @@ function PromotionBlock({
   const report = item.report;
   return (
     <section className="grid gap-3" data-testid="compliance-promotion">
-      <h2 className="text-base font-semibold">{name}</h2>
+      <h2 className="text-base font-bold">{name}</h2>
       {item.state === 'not_checked' || report === undefined ? (
-        <div className="rounded-md border border-subtle bg-surface">
+        <div className="rounded-md bg-surface shadow-card">
           <NotAssessedRow subject={name} reason="Not checked yet" />
         </div>
       ) : (
@@ -36,7 +36,7 @@ function PromotionBlock({
             .map((flag) => (
               <FlagCard key={flag.rule_id} flag={flag} />
             ))}
-          <div className="rounded-md border border-subtle bg-surface empty:hidden">
+          <div className="rounded-md bg-surface shadow-card empty:hidden">
             {report.results.flatMap((r) =>
               r.outcome === 'not_assessed'
                 ? [
@@ -84,9 +84,9 @@ export function ComplianceList({
   const held = new Set(jurisdictions);
   return (
     <div className="grid gap-6">
-      <h2 className="text-sm font-semibold">{`Compliance flags · ${String(flags)} need review`}</h2>
+      <h2 className="text-sm font-bold">{`Compliance flags · ${String(flags)} need review`}</h2>
       {jurisdictions.length === 0 ? (
-        <div className="rounded-md border border-subtle bg-surface">
+        <div className="rounded-md bg-surface shadow-card">
           <NotAssessedRow subject="Licence jurisdictions" reason="No licence jurisdictions set" />
         </div>
       ) : null}

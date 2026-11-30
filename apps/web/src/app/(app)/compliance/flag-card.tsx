@@ -10,7 +10,7 @@ export function FlagCard({ flag }: { readonly flag: Flag }) {
     <article
       data-flag-card
       data-rule-id={flag.rule_id}
-      className="grid gap-2 rounded-md border border-subtle bg-surface p-4 text-sm"
+      className="grid gap-2 rounded-md bg-surface shadow-card p-4 text-sm"
     >
       <div className="flex items-center gap-2">
         <Badge variant={flag.severity === 'hard' ? 'danger' : 'warning'}>
@@ -31,7 +31,7 @@ export function FlagCard({ flag }: { readonly flag: Flag }) {
           href={flag.citation.url}
           target="_blank"
           rel="noreferrer"
-          className="text-accent underline"
+          className="text-accent-text underline"
         >
           {flag.citation.document}
         </a>
