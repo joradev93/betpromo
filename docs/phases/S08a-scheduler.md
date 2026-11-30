@@ -1,6 +1,6 @@
 # S08a — Night scheduler
 
-**Owner:** agent · **Depends on:** S08 · **Blocks:** S08b
+**Owner:** agent · **Depends on:** S08 · **Blocks:** S08b · **Status:** `pending` (owner decision, 2026-11-30)
 
 **Split from S08 on 2026-11-27 (owner decision).** S08 built the fetcher, the night plan, the job
 queue and the night run (`runNight`, `pnpm worker:night`), and is `done`. What is left of the

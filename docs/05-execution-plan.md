@@ -35,7 +35,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `done` |
 | `S07` | Extension: reconnaissance and manifest | both | S02, S03 | `pnpm verify:s07` | `done` |
 | `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `done` |
-| `S08a` | Night scheduler | agent | S08 | `pnpm verify:s08a` | `todo` |
+| `S08a` | Night scheduler | agent | S08 | `pnpm verify:s08a` | `pending` |
 | `S08b` | Nightly runs on real sites | both | S08, S08a | `pnpm verify:s08b` | `pending` |
 | `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
@@ -55,7 +55,7 @@ the owner restarted it on 2026-11-27 ("Yes, start S06") and it is `done`, so S09
 longer wait for it. S08b is `pending` (owner decision,
 2026-11-16): the nightly runs on real sites wait for gate G6 and a proven parser (S03b), so S12
 waits too; S08 itself builds and tests the fetcher against a local fixture server only. S08a
-(split from S08 on 2026-11-27, owner decision) holds the scheduler work left after S08: old
+(split from S08 on 2026-11-27, owner decision; `pending` from 2026-11-30, owner decision) holds the scheduler work left after S08: old
 nights' jobs, the `--night` check and the unattended night start, which the owner installs in S08b.
 
 S03 is split in two (owner decision, 2026-11-27). `S03` is the parser as code: every task and
