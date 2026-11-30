@@ -1,0 +1,21 @@
+{
+  "name": "@betpromo/documents",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Document parsing: PDF, DOCX, TXT, CSV and XLSX into promotions (S11).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^",
+    "@betpromo/parser": "workspace:^",
+    "csv-parse": "^7.0.3",
+    "exceljs": "^4.4.0",
+    "mammoth": "^1.13.0",
+    "unpdf": "^2.2.3"
+  }
+}

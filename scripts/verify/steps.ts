@@ -339,4 +339,31 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', 'exec', 'playwright', 'test', 'e2e/s10a-design-system.spec.ts'],
     },
   ],
+  // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is
+  // `pnpm documents:live` (information only, on the owner's go), so it is not a step here.
+  // Owner decision 2026-11-30: S11 is done before the document fixtures exist; the owner adds
+  // them in the final end-to-end test. The corpus suite checks each fixture once it is added
+  // (exact match for spreadsheets, G7); `scripts/documents/cli.ts check` reports what is missing.
+  S11: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label: 'unit tests (documents, parser, document scripts, verify, guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/documents',
+        'packages/parser',
+        'scripts/documents',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    { label: 'corpus tests', command: ['pnpm', '-s', 'test:corpus'] },
+  ],
 };

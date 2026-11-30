@@ -24,8 +24,8 @@ export { NEVER_WRITTEN_FIELDS, buildInstructions, instructionsHash } from './ins
 export { NOT_STATED, outputJsonSchema } from './output-schema.ts';
 export type { ModelAnswer, ModelPromotion } from './output-schema.ts';
 export { BOUNDARY_EXAMPLES, RULES } from './rules.ts';
-export { gate, toDomainInput } from './gate.ts';
-export type { GateResult, GateResultOf, Rejected } from './gate.ts';
+export { checkBuilt, gate, toDomainInput } from './gate.ts';
+export type { BuiltCheck, GateResult, GateResultOf, Rejected } from './gate.ts';
 export { halve, headingBlocks, mergePromotions, splitAtHeadings } from './chunk.ts';
 export {
   ITEM_PASSES,

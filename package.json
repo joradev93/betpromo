@@ -44,6 +44,8 @@
     "verify:s12": "tsx scripts/verify/cli.ts S12",
     "verify:s13": "tsx scripts/verify/cli.ts S13",
     "eval:corpus": "tsx scripts/eval/cli.ts",
+    "documents:text": "tsx scripts/documents/cli.ts text",
+    "documents:live": "tsx scripts/documents/cli.ts live",
     "capture": "tsx tools/capture/src/cli.ts",
     "eval:gate": "tsx scripts/eval/cli.ts --gate",
     "parse:sample": "tsx scripts/eval/live-cli.ts sample",
@@ -76,6 +78,7 @@
   "dependencies": {
     "@betpromo/alert": "workspace:^",
     "@betpromo/capture": "workspace:^",
+    "@betpromo/documents": "workspace:^",
     "@betpromo/domain": "workspace:^",
     "@betpromo/identity": "workspace:^",
     "@betpromo/manifest": "workspace:^",

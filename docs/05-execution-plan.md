@@ -43,7 +43,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `todo` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
-| `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `todo` |
+| `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
 
@@ -93,11 +93,15 @@ Gate **G7**. These are a proposal until a human confirms them. Once confirmed th
 | S08 | `ssr` and `endpoint` resources fetched with zero browser launches | ☑ 2026-11-16 |
 | S08 | a new promotion on the list page appears in the following run | ☑ 2026-11-16 |
 | S08b | 7 consecutive unattended nightly runs against the 4 corpus sites (adjarabet.am, totogaming.am, vbet.am, daznbet.fr) | ☑ 2026-11-16 |
+| S11 | spreadsheet fixture read exactly as its expected.json (every promotion, component and field value; raw_text excluded) | ☑ 2026-11-27 |
+| S11 | live PDF run: information only, no threshold | ☑ 2026-11-27 |
 | all | e2e covers 4 states × 19 screens | ☐ |
 
 S03 and S04 confirmed by the project owner on 2026-11-14 (the S03 rows gate `S03b` since the split
 of 2026-11-27); S07, S08 and S08b on 2026-11-16. The
 e2e row is still a proposal.
+
+S11 rows confirmed by the project owner on 2026-11-27 (design docs/superpowers/specs/2026-11-27-s11-document-parsing-design.md).
 
 **Ground-truth corrections (S03).** The corpus is AI-drafted (`fixtures/PROVENANCE.md`), so a
 field the parser fills that `expected.json` lacks may be a drafting miss, not an invention. Such a

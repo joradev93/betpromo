@@ -255,6 +255,57 @@ const RANGES_HINT =
   'raw_text is built from your raw_lines: the raw_lines must cover every evidence phrase, and ' +
   'evidence never includes the line numbers';
 
+export type BuiltCheck =
+  | {
+      readonly ok: true;
+      readonly promotion: ParsedPromotion;
+      readonly droppedVerticals: readonly string[];
+    }
+  | { readonly ok: false; readonly outOfScope: true; readonly droppedVerticals: readonly string[] }
+  | { readonly ok: false; readonly outOfScope?: never; readonly reasons: readonly string[] };
+
+/**
+ * The checks every promotion passes, in order: has components, in an active vertical, valid under
+ * the domain schema, raw_text on the page (`plain`, no line numbers). `reorder` sorts raw_text
+ * into page order first (model answers only). `error` is the schema error, for the gate's hint.
+ */
+function checkDecoded(
+  decoded: unknown,
+  verticals: ReadonlySet<Vertical>,
+  plain: string,
+  reorder: boolean,
+): { check: BuiltCheck; error?: ZodError } {
+  const empty = noComponents(decoded);
+  if (empty !== undefined) return { check: { ok: false, reasons: [empty] } };
+  const droppedVerticals: string[] = [];
+  const input = inScope(decoded, verticals, (v) => droppedVerticals.push(v));
+  if (input === undefined) return { check: { ok: false, outOfScope: true, droppedVerticals } };
+  let promotion: ParsedPromotion;
+  try {
+    promotion = parsePromotion(reorder ? inOrder(input, plain) : input);
+  } catch (error) {
+    if (!(error instanceof ZodError)) throw error;
+    const reasons = [z.prettifyError(error).replace(/\n/g, ' ')];
+    return { check: { ok: false, reasons }, error };
+  }
+  const missing = notOnPage(promotion, plain);
+  if (missing.length > 0) {
+    const reasons = [
+      `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,
+    ];
+    return { check: { ok: false, reasons } };
+  }
+  return { check: { ok: true, promotion, droppedVerticals } };
+}
+
+/**
+ * The gate's checks for a promotion that code built (the spreadsheet reader), not the model: no
+ * decoding, no never-written removal, no reordering. `ctx.text` is plain text, without line numbers.
+ */
+export function checkBuilt(input: unknown, ctx: GateContext): BuiltCheck {
+  return checkDecoded(input, ctx.verticals, plainText(ctx.text), false).check;
+}
+
 export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
@@ -263,40 +314,29 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const plain = plainText(ctx.text);
 
   items.forEach((item, index) => {
-    const reject = (reasons: string[]): void => {
+    const reject = (reasons: readonly string[]): void => {
       rejected.push({ index, name: nameOf(item), reasons });
     };
     if (!isRecord(item)) return reject(['not a promotion object']);
 
-    let promotion: ParsedPromotion;
-    let dropped: string[];
+    let written: ReturnType<typeof dropNeverWritten>;
     try {
-      const written = dropNeverWritten(toDomainInput(item, lines));
-      dropped = written.dropped;
-      const decoded = written.input;
-      const empty = noComponents(decoded);
-      if (empty !== undefined) return reject([empty]);
-      const input = inScope(decoded, ctx.verticals);
-      if (input === undefined) return undefined;
-      promotion = parsePromotion(inOrder(input, plain));
+      written = dropNeverWritten(toDomainInput(item, lines));
     } catch (error) {
       if (error instanceof DecodeError) return reject([error.message]);
-      if (!(error instanceof ZodError)) throw error;
-      const reasons = [z.prettifyError(error).replace(/\n/g, ' ')];
-      if ('raw_lines' in item && error.issues.some((i) => /evidence/i.test(i.message))) {
-        reasons.push(RANGES_HINT);
-      }
-      return reject(reasons);
+      throw error;
     }
-
-    const missing = notOnPage(promotion, plain);
-    if (missing.length > 0) {
-      return reject([
-        `raw_text lines not found on the page: ${missing.map((l) => `"${l}"`).join(', ')}`,
-      ]);
+    const { check, error } = checkDecoded(written.input, ctx.verticals, plain, true);
+    if (check.ok) {
+      accepted.push(check.promotion);
+      notWritten.push(...written.dropped);
+    } else if (check.outOfScope === undefined) {
+      const hint =
+        error !== undefined &&
+        'raw_lines' in item &&
+        error.issues.some((i) => /evidence/i.test(i.message));
+      reject(hint ? [...check.reasons, RANGES_HINT] : check.reasons);
     }
-    accepted.push(promotion);
-    notWritten.push(...dropped);
     return undefined;
   });
 

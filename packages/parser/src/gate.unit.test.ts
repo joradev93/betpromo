@@ -1,6 +1,7 @@
 import { activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { dropNeverWritten, gate, salvage, toDomainInput } from './gate.ts';
+import { checkBuilt, dropNeverWritten, gate, salvage, toDomainInput } from './gate.ts';
+import { NEVER_WRITTEN_FIELDS } from './instructions.ts';
 import { numberLines, pageLines } from './lines.ts';
 
 const casino = activeVerticals(['casino']);
@@ -320,4 +321,71 @@ describe('gate and salvage report never-written fields', () => {
     expect(out.accepted[0]?.components[0]).not.toHaveProperty('earn_rate');
     expect(out.notWritten).toEqual(['Weekly Cashback/components[0].earn_rate']);
   });
+});
+
+describe('checkBuilt', () => {
+  const PLAIN = 'Name: Spins\nFree spins: 50\nSome other line';
+  const built = (components: Record<string, unknown>[], extra: Record<string, unknown> = {}) => ({
+    name: 'Spins',
+    raw_text: 'Name: Spins\nFree spins: 50',
+    components,
+    ...extra,
+  });
+  const spins = { vertical: 'casino', logic: {}, spins_count: 50 };
+  const bctx = { verticals: casino, text: PLAIN };
+
+  it('accepts a valid built promotion', () => {
+    const out = checkBuilt(built([spins]), bctx);
+    expect(out).toMatchObject({ ok: true, droppedVerticals: [] });
+    if (out.ok) expect(out.promotion.name).toBe('Spins');
+  });
+
+  it('reports a promotion with only out-of-scope components', () => {
+    const out = checkBuilt(built([{ vertical: 'sports', logic: {} }]), bctx);
+    expect(out).toEqual({ ok: false, outOfScope: true, droppedVerticals: ['sports'] });
+  });
+
+  it('drops out-of-scope components and keeps the rest', () => {
+    const out = checkBuilt(built([{ vertical: 'sports', logic: {} }, spins]), bctx);
+    expect(out).toMatchObject({ ok: true, droppedVerticals: ['sports'] });
+    if (out.ok) expect(out.promotion.components).toHaveLength(1);
+  });
+
+  it('rejects a value the domain refuses, naming the field', () => {
+    const out = checkBuilt(built([{ ...spins, max_win: '£100' }]), bctx);
+    expect(out.ok).toBe(false);
+    if (!out.ok && !out.outOfScope) expect(out.reasons.join(' ')).toContain('max_win');
+  });
+
+  it('rejects raw_text lines that are not on the page', () => {
+    const out = checkBuilt(built([spins], { raw_text: 'Name: Spins\nNot there' }), bctx);
+    expect(out.ok).toBe(false);
+    if (!out.ok && !out.outOfScope) {
+      expect(out.reasons[0]).toMatch(/^raw_text lines not found on the page:/);
+    }
+  });
+
+  it('rejects a promotion without components', () => {
+    const out = checkBuilt(built([]), bctx);
+    expect(out.ok).toBe(false);
+    if (!out.ok && !out.outOfScope) expect(out.reasons[0]).toMatch(/^components is empty/);
+  });
+
+  it('does not reorder raw_text: lines out of page order are rejected, not sorted', () => {
+    // The model path sorts these lines into page order and accepts them; built text must be right.
+    const out = checkBuilt(built([spins], { raw_text: 'Free spins: 50\nName: Spins' }), bctx);
+    expect(out.ok).toBe(false);
+    if (!out.ok && !out.outOfScope) {
+      expect(out.reasons).toEqual(['raw_text lines not found on the page: "Name: Spins"']);
+    }
+  });
+
+  it.each(NEVER_WRITTEN_FIELDS)(
+    'does not strip %s: a built promotion that states it keeps it',
+    (field) => {
+      const out = checkBuilt(built([{ ...spins, [field]: 'stated' }]), bctx);
+      expect(out).toMatchObject({ ok: true });
+      if (out.ok) expect(out.promotion.components[0]).toHaveProperty(field, 'stated');
+    },
+  );
 });

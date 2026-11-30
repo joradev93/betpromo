@@ -678,3 +678,47 @@ client and stores results.
 Open questions: the G5 notes in `packages/compliance/rules/README.md`; poker and live casino
 category mapping; 10x per component or per offer; deferred review minors (evidence length, case of
 jurisdiction names, regex time limit, one terms lookup per rule).
+
+## S11 — Document parsing — 2026-11-27
+Status: blocked
+Acceptance: `pnpm verify:s11` → FAIL only at "document fixtures present (one spreadsheet, one PDF)" (`missing: a spreadsheet fixture, a PDF fixture`). Typecheck, lint, format, the unit step (671 tests) and corpus tests (198) all PASS.
+Regression: `pnpm verify` → not completed. It stops at S00 "postgres up": port 5433 is already used by the `betpromo-postgres-1` container of another checkout. No S11 code is involved. Re-run once that port is free.
+Built (`packages/documents`, entry points `readDocument` and `previewDocument`):
+- Formats: PDF, DOCX, TXT, CSV and XLSX. The format is detected from the content; the file name only breaks the CSV/TXT tie (text is CSV only when its lines form an unbroken table, title rows above it allowed; a `.txt` file also needs at least 3 table lines). Legacy `.xls`/`.doc`, other ZIP archives and files over 20 MB are refused with a reason.
+- Spreadsheets (CSV, XLSX) are read by code only, never by the model (owner decision, Option A). Components get no logic answers.
+  - Header row: the first row in the first 20 non-empty rows with at least two known headers, one of them a promotion name column. The user can override the header row, any column and the product.
+  - Cell kinds read: money, percent, multiplier, odds, count, boolean, text, text_list, date, url, currency. A cell that is ambiguous or does not state a value is left out and listed as not read.
+  - Columns with a header that is not known are not mapped, but their cells stay in raw_text (`Header: cell`), so raw_text is everything the row says.
+  - Merged cells: a merge over several rows is filled down in the master's column; other columns of the range and one-row (horizontal) merges stay empty, so a merged section title stays a name-only row.
+  - Rows with the same name are one promotion with one component per row, also across sheets. A promotion with a rejected row is rejected whole. When a sheet is not read (a mapping problem) but its header row and name column can still be found, every promotion whose name is on that sheet is rejected whole; when they cannot be found, the report gets one line naming the sheet that was not read, and promotions on the other sheets are read.
+  - Vertical rule: the product comes from the product column, else from the user's statement for that sheet, else the sheet fails with "say which product these promotions are for". Components outside the operator's active verticals are dropped and counted (rule 8).
+- Prose (PDF, DOCX, TXT) goes through the S03 parser in two-pass item mode, with the same gate. `readDocument` calls the model for every prose upload; `pnpm documents:live` is only the run over the PDF fixtures. Each promotion carries `sources`: PDF page and line, TXT line in the file, DOCX paragraph, spreadsheet sheet and row.
+- An image-only PDF fails with "This PDF holds only images, no text. Scanned documents are not supported." A file that gives zero promotions is a failed read with a reason, never an empty success.
+- Fixtures loader, corpus test and CLI: `fixtures/documents/<name>/` (README for the owner), `tests/corpus/documents.corpus.test.ts`, `scripts/documents/cli.ts` (`text`, `check`, `live`).
+- Verify wiring: `S11` steps in `scripts/verify/steps.ts`; two ratified threshold rows in `docs/05-execution-plan.md`.
+- One parser change: `checkBuilt` in `packages/parser/src/gate.ts`, so code-built promotions pass the same gate as model answers.
+Tests: 281 unit in `packages/documents`, 22 unit in `scripts/documents`, 12 new in `packages/parser/src/gate.unit.test.ts`; 1 corpus test for documents (more run once fixtures exist). The verify unit step (671) also runs the parser, verify and guard tests.
+Owner decisions:
+- Option A for the document reading design (see `docs/superpowers/specs/2026-11-27-s11-document-parsing-design.md`).
+- Rows are grouped into one promotion by name, also across sheets.
+- Threshold: the spreadsheet fixture must be read exactly as its `expected.json` (every promotion, component and field value; `raw_text` excluded).
+- The live PDF run is information only, with no threshold.
+Not built / moved: storage, upload, the background job and the progress screen move to S10d.
+What the owner must do to unblock:
+1. Add one spreadsheet and one terms PDF under `fixtures/documents/<name>/`, each with `meta.json` and a hand-written `expected.json` (see `fixtures/documents/README.md`).
+2. Run `pnpm verify:s11`.
+3. Optional: `pnpm documents:live` reads the PDF with the live model. It records its cost in `fixtures/parser-runs/spend.json`. It runs on the owner's go only.
+Open questions / rulings for the owner (made by the build controller after the final review, under rule 2; each changed behaviour, please confirm):
+- Name-only rows: a row whose only non-empty cell is the name (a section title, a footer) is not read and is listed as `row N: only a name, no promotion values`.
+- Date order: a `d/m/yyyy` date is read only when it cannot be read the other way (day above 12, or day equal to month). `03/04/2026` is not read.
+- TXT lines: like PDF, every non-empty TXT line stays its own text line; a paragraph is a block between blank lines. DOCX stays one line per paragraph.
+- Line-level locations: PDF `{ page, line }`, TXT `{ line }` (line in the file, blank lines counted), DOCX `{ paragraph }`.
+- Currency codes are case-sensitive: `EUR` or `€` is a currency, `eur`, `all` or `try` is not.
+- Empty result: a file that gives zero promotions is `failed` with a reason.
+- Known limit, not a ruling: exceljs drops `\` escapes in number formats when it loads a workbook, so a cell formatted `0\%` (a literal percent sign) is still read as a percent (5 → 500%). Fixing it needs a direct read of the workbook styles.
+
+## S11 — Document parsing (marked done, owner decision) — 2026-11-30
+Status: done (owner decision: done before the document fixtures exist; the owner adds them in the final end-to-end test of every feature)
+Acceptance: `pnpm verify:s11` no longer has the "document fixtures present" step. It runs typecheck, lint, format, the unit tests (671) and the corpus tests (198), which passed on 2026-11-28. The corpus suite checks each document fixture once it is added (exact match for spreadsheets, G7); `pnpm exec tsx scripts/documents/cli.ts check` still reports what is missing.
+Regression: `pnpm verify` not completed after the rebase onto main (S06, S08): the run reached S08 and was stopped by the owner, who chose to push without it. S00–S07 had passed.
+Notes: since this entry, the S11 work also includes the remaining review fixes of 2026-11-28 (CSV/TXT detection on comma-heavy terms text, name-only footer reason, override column bounds, one-line report lines, `1 000.000` not read, small tests and tidy-ups). `packages/parser/src/gate.ts` changed (`checkBuilt`), so S08's parser version changes once and stored item pages are parsed once more.
