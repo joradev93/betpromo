@@ -545,6 +545,16 @@ describe('runHeader (spec §6.4)', () => {
     );
   });
 
+  it('the month line of an ended run uses the month limit set now; a running run keeps its own', () => {
+    const ended = feed({ run: run({ status: 'stopped', endReason: 'run_limit' }), monthSpent: 3 });
+    expect(runHeader(ended, 30)).toMatchObject({
+      spend: '$0.00 of $5 this run',
+      month: '$3.00 of $30 this month',
+    });
+    const running = feed({ run: run(), monthSpent: 3 });
+    expect(runHeader(running, 30).month).toBe('$3.00 of $10 this month');
+  });
+
   it('an ended run states how it ended', () => {
     expect(runHeader(feed({ run: run({ status: 'done' }) })).state).toBe(copy.RUN_DONE);
     expect(runHeader(feed({ run: run({ status: 'stopped', endReason: 'run_limit' }) })).state).toBe(
@@ -562,7 +572,7 @@ describe('stop notice (§7a: an unfinished scan says why, what was left, what to
     expect(n.tone).toBe('warning');
     expect(n.title).toBe(copy.STOP_TITLE);
     expect(n.why).toBe(
-      'Each scan has a spending limit of $5. This scan used $3.00 and stopped before the next step, because that step could have gone over the limit.',
+      'This scan had a spending limit of $5. It used $3.00 and stopped before the next step, because that step could have gone over the limit.',
     );
     expect(n.next).toBe(copy.RUN_AGAIN);
   });

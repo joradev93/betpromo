@@ -211,7 +211,8 @@ export function endReason(code: string | undefined, limits: ScanLimits): string 
 export const RUN_ENDED = 'The scan ended';
 
 /**
- * The notice of a run that ended before it finished (§7a: an unfinished scan says so, why, what
+ * The notice of a run that ended before it finished. The limits are the run's own, as they were
+ * when it started (the owner may have changed them since), so the words are in the past tense. (§7a: an unfinished scan says so, why, what
  * was left and what to do). `warning` for every early end the owner did not ask for; `info` when
  * the owner stopped it. Absent for a finished run.
  */
@@ -245,21 +246,21 @@ export function stopNotice(
       return {
         tone: 'warning',
         title: STOP_TITLE,
-        why: `Each scan has a spending limit of ${limitMoney(limits.runUsd)}. This scan used ${money(spentUsd)} and stopped before the next step, because that step could have gone over the limit.`,
+        why: `This scan had a spending limit of ${limitMoney(limits.runUsd)}. It used ${money(spentUsd)} and stopped before the next step, because that step could have gone over the limit.`,
         next: RUN_AGAIN,
       };
     case 'month_limit':
       return {
         tone: 'warning',
         title: STOP_TITLE,
-        why: `All scans in one month have a spending limit of ${limitMoney(limits.monthUsd)} together. The scan stopped before the next step, because that step could have gone over the limit.`,
-        next: 'A new scan can start next month.',
+        why: `When this scan ran, all scans in one month had a spending limit of ${limitMoney(limits.monthUsd)} together. It stopped before the next step, because that step could have gone over the limit.`,
+        next: RUN_AGAIN,
       };
     case 'call_limit':
       return {
         tone: 'warning',
         title: STOP_TITLE,
-        why: `Each scan can make up to ${String(limits.modelCalls)} AI calls, and this scan used all of them.`,
+        why: `This scan could make up to ${String(limits.modelCalls)} AI calls, and it used all of them.`,
         next: RUN_AGAIN,
       };
     case 'no_credit':

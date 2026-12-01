@@ -484,13 +484,17 @@ export interface RunHeader {
  * spent nothing reads "$0.00" (a real zero); with no run ever, the amounts are absent and render
  * as a dash, never as a zero.
  */
-export function runHeader(feed: RunFeed): RunHeader {
+export function runHeader(feed: RunFeed, monthLimitNow?: number): RunHeader {
   const run = feed.run;
   if (run === undefined) return { state: '' };
+  // The run's spend and calls are measured against its own limits (fixed when it started). The
+  // month is the current month: once the run ended, its limit is today's setting, which the owner
+  // may have changed since; a running run is still held to the limit it started with.
+  const monthLimit = isActive(run) ? run.limits.monthUsd : (monthLimitNow ?? run.limits.monthUsd);
   return {
     state: runStateText(run, feed.workerRunning),
     spend: runSpend(run.spentUsd, run.limits.runUsd),
-    month: monthSpend(feed.monthSpent, run.limits.monthUsd),
+    month: monthSpend(feed.monthSpent, monthLimit),
     calls: callsLine(run.modelCalls, run.limits.modelCalls),
   };
 }

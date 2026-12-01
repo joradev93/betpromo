@@ -12,7 +12,7 @@ import { ScanView } from './run-view.tsx';
 import { StartDialog } from './start-dialog.tsx';
 
 /** How often an active run's feed is read (spec §6.4, M5). */
-const POLL_MS = 1000;
+const POLL_MS = 5000;
 
 export interface ScanLiveProps {
   /** The feed as the server rendered it: the latest run and all its steps. */

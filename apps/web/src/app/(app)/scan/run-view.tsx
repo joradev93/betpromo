@@ -223,7 +223,7 @@ export function ScanView({
   const refusal =
     preview.refusal === undefined ? undefined : refusalText(preview.refusal, preview.limits);
   const blocks = runBlocks(feed, sources, competitors);
-  const header = runHeader(feed);
+  const header = runHeader(feed, preview.limits.monthUsd);
   const ended = run !== undefined && !active && run.status !== 'done';
   const notice = ended ? stopNotice(run.endReason, run.limits, run.spentUsd) : undefined;
   const progress = runProgress(feed);
