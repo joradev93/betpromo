@@ -4,7 +4,8 @@
  * own sources, plus the writes of a learning failure. The pure step logic the browser runs lives
  * in `app/(app)/scan/steps.ts`. Relative imports only in this folder: scripts load it.
  */
-import type { Product } from '@betpromo/domain';
+import type { Product, Vertical } from '@betpromo/domain';
+import { covers } from '@betpromo/manifest';
 import type { ClientBase } from 'pg';
 import { countTracked } from './competitors.ts';
 import { loadWorkspace } from './workspace.ts';
@@ -17,7 +18,7 @@ export interface CaptureCompetitor {
    * before S10d: they are never learned from the bare domain.
    */
   readonly url?: string;
-  /** A `site_manifests` row exists for the domain. */
+  /** The domain's stored manifest covers the operator's verticals (`learnedDomains`). */
   readonly learned: boolean;
   /** The plain-language reason of the last failed learning run; absent when none or after success. */
   readonly lastFailure?: string;
@@ -43,8 +44,36 @@ interface CompetitorRow {
   domain: string;
   url: string | null;
   last_failure: string | null;
-  learned: boolean;
   scanned: boolean;
+}
+
+/**
+ * The domains among `domains` whose stored manifest covers `verticals`: a `site_manifests` row
+ * exists and no tab of these verticals was skipped as inactive (`covers`, the rule the worker's
+ * scan applies). A site learned before the operator added a vertical is learned again (spec
+ * stage 02, decision 24). Read only.
+ */
+export async function learnedDomains(
+  client: ClientBase,
+  domains: readonly string[],
+  verticals: readonly Vertical[],
+): Promise<Set<string>> {
+  if (domains.length === 0) return new Set();
+  const { rows } = await client.query<{ domain: string; skipped: unknown }>(
+    `SELECT domain, manifest -> 'skipped' AS skipped FROM site_manifests
+      WHERE domain = ANY($1::text[])`,
+    [[...domains]],
+  );
+  const active = new Set(verticals);
+  const learned = new Set<string>();
+  for (const row of rows) {
+    // A stored row without the list (older or test rows) skipped nothing.
+    const skipped = Array.isArray(row.skipped)
+      ? (row.skipped as Parameters<typeof covers>[0]['skipped'])
+      : [];
+    if (covers({ skipped }, active)) learned.add(row.domain);
+  }
+  return learned;
 }
 
 /**
@@ -59,7 +88,6 @@ export async function loadCapture(client: ClientBase): Promise<Capture> {
     return { competitors: [], sources: [], hasWebsite: false, products: [] };
   const { rows } = await client.query<CompetitorRow>(
     `SELECT t.competitor_id, t.domain, l.url, l.last_failure,
-            EXISTS (SELECT 1 FROM site_manifests m WHERE m.domain = t.domain) AS learned,
             EXISTS (SELECT 1 FROM scan_runs s WHERE s.competitor_id = t.competitor_id) AS scanned
        FROM scan_targets t
        LEFT JOIN competitor_learning l ON l.competitor_id = t.competitor_id
@@ -67,6 +95,11 @@ export async function loadCapture(client: ClientBase): Promise<Capture> {
       ORDER BY t.domain COLLATE "C", t.competitor_id COLLATE "C"
       LIMIT $1`,
     [workspace.competitorLimit],
+  );
+  const learned = await learnedDomains(
+    client,
+    rows.map((r) => r.domain),
+    workspace.verticals,
   );
   const competitors: CaptureCompetitor[] = [];
   for (const row of rows) {
@@ -81,7 +114,7 @@ export async function loadCapture(client: ClientBase): Promise<Capture> {
       id: row.competitor_id,
       domain: row.domain,
       ...(row.url === null ? {} : { url: row.url }),
-      learned: row.learned,
+      learned: learned.has(row.domain),
       ...(row.last_failure === null ? {} : { lastFailure: row.last_failure }),
       ...scan,
     });
@@ -99,26 +132,26 @@ export async function loadCapture(client: ClientBase): Promise<Capture> {
 }
 
 /**
- * How many competitors are not learned yet (no `site_manifests` row for the domain): the enabled
- * ones the screens list, ordered by domain, at most `limit` of them (as `loadCapture` reads them).
- * The dashboard links to the capture screen while this is above 0 (owner decision, S10d).
+ * How many competitors are not learned yet (`learnedDomains` for the operator's verticals): the
+ * enabled ones the screens list, ordered by domain, at most `limit` of them (as `loadCapture`
+ * reads them). The dashboard links to the capture screen while this is above 0 (owner decision,
+ * S10d).
  */
 export async function countUnlearnedCompetitors(
   client: ClientBase,
   limit: number,
+  verticals: readonly Vertical[],
 ): Promise<number> {
-  const { rows } = await client.query<{ n: number }>(
-    `SELECT count(*)::int AS n
-       FROM (SELECT t.domain FROM scan_targets t
-              WHERE t.enabled
-              ORDER BY t.domain COLLATE "C", t.competitor_id COLLATE "C"
-              LIMIT $1) listed
-      WHERE NOT EXISTS (SELECT 1 FROM site_manifests m WHERE m.domain = listed.domain)`,
+  const { rows } = await client.query<{ domain: string }>(
+    `SELECT t.domain FROM scan_targets t
+      WHERE t.enabled
+      ORDER BY t.domain COLLATE "C", t.competitor_id COLLATE "C"
+      LIMIT $1`,
     [limit],
   );
-  const count = rows[0]?.n;
-  if (count === undefined) throw new Error('count returned no row');
-  return count;
+  const domains = rows.map((r) => r.domain);
+  const learned = await learnedDomains(client, domains, verticals);
+  return domains.filter((d) => !learned.has(d)).length;
 }
 
 /**

@@ -230,15 +230,15 @@ describe('countUnlearnedCompetitors (the dashboard line to /scan)', () => {
     await competitor('c-3', 'failed.com', 'https://failed.com/p');
     await manifest('learned.com');
     await storeLearningFailure(client, 'c-3', 'Found no promotions on this page', now);
-    expect(await countUnlearnedCompetitors(client, 3)).toBe(2);
+    expect(await countUnlearnedCompetitors(client, 3, ['casino', 'live_casino'])).toBe(2);
     await manifest('new.com');
     await manifest('failed.com');
-    expect(await countUnlearnedCompetitors(client, 3)).toBe(0);
+    expect(await countUnlearnedCompetitors(client, 3, ['casino', 'live_casino'])).toBe(0);
   });
 
   it('is 0 with no competitors', async () => {
     await workspace();
-    expect(await countUnlearnedCompetitors(client, 3)).toBe(0);
+    expect(await countUnlearnedCompetitors(client, 3, ['casino', 'live_casino'])).toBe(0);
   });
 
   it('reads the competitors the screens list: enabled, within the limit', async () => {
@@ -257,8 +257,8 @@ describe('countUnlearnedCompetitors (the dashboard line to /scan)', () => {
       false,
     );
     // a.com is the one listed (limit 1, by domain); b.com is past the limit, 0.com disabled.
-    expect(await countUnlearnedCompetitors(client, 1)).toBe(0);
-    expect(await countUnlearnedCompetitors(client, 2)).toBe(1);
+    expect(await countUnlearnedCompetitors(client, 1, ['casino', 'live_casino'])).toBe(0);
+    expect(await countUnlearnedCompetitors(client, 2, ['casino', 'live_casino'])).toBe(1);
   });
 });
 

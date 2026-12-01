@@ -27,7 +27,13 @@ import {
   stepsAfter,
   workerAlive,
 } from '../../../worker/src/manual/store.ts';
-import { clearStoredFailure, loadCapture, storeLearningFailure } from './capture.ts';
+import {
+  clearStoredFailure,
+  learnedDomains,
+  loadCapture,
+  storeLearningFailure,
+} from './capture.ts';
+import { loadWorkspace } from './workspace.ts';
 
 export { claimLearningDriver, requestStop } from '../../../worker/src/manual/store.ts';
 export type { LearnOutcome, StartRefusal } from '../../../worker/src/manual/store.ts';
@@ -98,11 +104,6 @@ function websiteDomain(url: string): string | undefined {
   return host.startsWith('www.') ? host.slice('www.'.length) : host;
 }
 
-async function hasManifest(client: ClientBase, domain: string): Promise<boolean> {
-  const { rows } = await client.query('SELECT 1 FROM site_manifests WHERE domain = $1', [domain]);
-  return rows.length > 0;
-}
-
 interface PlannedItem extends RunItem {
   readonly label?: string;
 }
@@ -110,8 +111,9 @@ interface PlannedItem extends RunItem {
 /**
  * The run's items in reading order (§6.2, §6.3): the own website (when a website source exists),
  * each document, each listed competitor (as `loadCapture` lists them), then the two checks. A site
- * is learned when it has an address and no `site_manifests` row for its domain; a site without an
- * address cannot be learned and the worker skips it as not learned.
+ * is learned when it has an address and its domain is not learned for the operator's verticals
+ * (`learnedDomains`); a site without an address cannot be learned and the worker skips it as not
+ * learned.
  */
 async function planItems(client: ClientBase): Promise<PlannedItem[]> {
   const capture = await loadCapture(client);
@@ -122,10 +124,12 @@ async function planItems(client: ClientBase): Promise<PlannedItem[]> {
   const site = websites[0];
   if (site !== undefined) {
     const domain = websiteDomain(site.ref);
+    const verticals = (await loadWorkspace(client))?.verticals ?? [];
     items.push({
       key: 'own-website',
       label: site.name,
-      learn: domain !== undefined && !(await hasManifest(client, domain)),
+      learn:
+        domain !== undefined && !(await learnedDomains(client, [domain], verticals)).has(domain),
     });
   }
   for (const source of capture.sources) {

@@ -2,6 +2,7 @@ import { verticalLabel } from '@betpromo/alert/format';
 import type { Cell, CoverageTable as Table } from '@betpromo/compare';
 import { summaryLine } from '@betpromo/compare';
 import type { Vertical } from '@betpromo/domain';
+import type { ReactNode } from 'react';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
 
 export interface Party {
@@ -47,8 +48,14 @@ export function CoverageTable({
   table,
   competitors,
   youAdded = true,
+  notice,
 }: {
   readonly table: Table;
+  /**
+   * A warning shown under the heading: the re-scan notice for a vertical the operator added
+   * after setup (spec stage 02), where the incomplete data actually misleads.
+   */
+  readonly notice?: ReactNode;
   /** False when the operator has added no promotions: the You column then claims nothing. */
   readonly youAdded?: boolean;
   readonly competitors: readonly Party[];
@@ -62,6 +69,7 @@ export function CoverageTable({
   return (
     <section className="grid gap-3 rounded-md bg-surface shadow-card p-5">
       <h2 className="text-lg font-bold tracking-tight">{`${verticalLabel(table.vertical)} lines`}</h2>
+      {notice}
       <table className="w-full text-left text-small">
         <thead className="text-tertiary">
           <tr>

@@ -16,13 +16,15 @@ export const dynamic = 'force-dynamic';
  * scan does, the limits and "Run scan" — nothing runs and the extension is not contacted before
  * the click (owner decision M1). Otherwise the latest run's log, live while it is active, and the
  * earlier runs. The server renders the first feed; `ScanLive` polls while a run is active.
+ * `?start=1` (the re-scan banner's "Re-scan all") opens the start dialog at once.
  */
 export default async function ScanPage({
   searchParams,
 }: {
-  readonly searchParams: Promise<{ readonly delay?: string }>;
+  readonly searchParams: Promise<{ readonly delay?: string; readonly start?: string }>;
 }) {
   await awaitDelay(searchParams);
+  const openStart = (await searchParams).start === '1';
   const now = new Date();
   const client = await dbPool().connect();
   let capture;
@@ -56,6 +58,7 @@ export default async function ScanPage({
           competitors={capture.competitors}
           sites={sites}
           products={capture.products}
+          openStart={openStart}
         />
       )}
     </div>

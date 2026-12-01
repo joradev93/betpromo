@@ -60,7 +60,11 @@ async function loadDashboard(client: ClientBase, workspace: Workspace, now: Date
       changes: changesKpi(perCompetitor),
     },
     hasHistory: withHistory.length > 0,
-    unlearned: await countUnlearnedCompetitors(client, workspace.competitorLimit),
+    unlearned: await countUnlearnedCompetitors(
+      client,
+      workspace.competitorLimit,
+      workspace.verticals,
+    ),
     // Only the competitors with history: the panel follows the history rule.
     activity: withHistory.length === 0 ? [] : await loadActivity(client, withHistory, now),
   };
