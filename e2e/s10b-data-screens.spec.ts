@@ -287,7 +287,9 @@ test.describe('default: two complete scans, changes, a provisional match, a gap 
     expect(gaps).toBeGreaterThan(0);
     await expect(table).toContainText(`${String(gaps)} real ${gaps === 1 ? 'gap' : 'gaps'}.`);
     for (const row of await gapRows.all()) {
-      await expect(row.locator('td[data-party="you"]')).toHaveText('○');
+      await expect(
+        row.locator('td[data-party="you"]').getByRole('img', { name: 'does not offer' }),
+      ).toBeVisible();
       await expect(row.locator(`td[data-party="${SEED.competitors.noCasino.id}"]`)).toHaveText(
         'no casino',
       );

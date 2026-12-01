@@ -50,17 +50,22 @@ describe('CoverageTable', () => {
     expect(plain).toContain('beta.example');
   });
 
-  it('renders an absent competitor as "no casino" in every cell, never an empty circle', () => {
+  it('renders an absent competitor as "no casino" in every cell, never a cross', () => {
     expect(html.match(/data-honesty="absent-vertical"[^>]*>no casino/g)).toHaveLength(3);
     expect(html).toContain('data-honesty="absent-vertical"');
     const betaCells = html.match(/data-party="b"[^>]*>.*?<\/td>/g) ?? [];
     expect(betaCells).toHaveLength(3);
-    for (const c of betaCells) expect(c).not.toContain('○');
+    for (const c of betaCells) expect(c).not.toContain('data-cell=');
   });
 
-  it('labels covered and not covered cells for assistive tech', () => {
-    expect(html).toContain('aria-label="offers"');
-    expect(html).toContain('aria-label="does not offer"');
+  it('draws covered as a green check and not covered as a red cross, labelled', () => {
+    expect(html).toMatch(/aria-label="offers" data-cell="covered" class="[^"]*text-success/);
+    expect(html).toMatch(
+      /aria-label="does not offer" data-cell="not_covered" class="[^"]*text-danger/,
+    );
+    expect(html).toContain('lucide-check');
+    expect(html).toContain('lucide-x');
+    expect(html).not.toMatch(/[●○]/);
   });
 
   it('shows unknown and not scanned as text', () => {
@@ -97,7 +102,7 @@ describe('CoverageTable', () => {
     expect(youCells).toHaveLength(3);
     for (const c of youCells) {
       expect(c).toContain('not added yet');
-      expect(c).not.toMatch(/[●○]/);
+      expect(c).not.toContain('data-cell=');
     }
     expect(h).toContain('aria-label="offers"');
     expect(h).toContain('no casino');
@@ -125,7 +130,7 @@ describe('CoverageTable', () => {
     expect(plain).toContain('2 promotions of You could not be placed in a line');
   });
 
-  it('shows "not placed" for You, never ○, where your promotions could not be placed', () => {
+  it('shows "not placed" for You, never a cross, where your promotions could not be placed', () => {
     const unplacedOnly = {
       ...table,
       youState: 'unplaced_only',
@@ -137,7 +142,7 @@ describe('CoverageTable', () => {
     expect(youCells).toHaveLength(3);
     for (const c of youCells) {
       expect(c).toContain('not placed');
-      expect(c).not.toMatch(/[●○]/);
+      expect(c).not.toContain('data-cell=');
     }
     expect(h).not.toContain('>gap<');
     expect(text(h)).not.toContain('No gaps.');

@@ -2,6 +2,7 @@ import { verticalLabel } from '@betpromo/alert/format';
 import type { Cell, CoverageTable as Table } from '@betpromo/compare';
 import { summaryLine } from '@betpromo/compare';
 import type { Vertical } from '@betpromo/domain';
+import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
 
@@ -18,23 +19,35 @@ function CellView({
   readonly vertical: Vertical;
 }) {
   switch (cell) {
+    // A green check and a red cross (owner request, 2026-12-01; they replace the filled and
+    // empty circles). The label carries the meaning; colour only repeats it.
     case 'covered':
       return (
-        <span role="img" aria-label="offers">
-          ●
+        <span
+          role="img"
+          aria-label="offers"
+          data-cell="covered"
+          className="inline-flex text-success"
+        >
+          <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
         </span>
       );
     case 'not_covered':
       return (
-        <span role="img" aria-label="does not offer">
-          ○
+        <span
+          role="img"
+          aria-label="does not offer"
+          data-cell="not_covered"
+          className="inline-flex text-danger"
+        >
+          <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
         </span>
       );
     case 'absent':
       // A line of a multi-product table never has an absent column; `multi` is not a product.
       return vertical === 'multi' ? null : <AbsentVertical vertical={vertical} />;
     case 'not_placed':
-      // Your promotions here could not be placed in a line: nothing is known, so no circle.
+      // Your promotions here could not be placed in a line: nothing is known, so no mark.
       return <span className="text-xs text-tertiary">not placed</span>;
     case 'not_scanned':
       return <span className="text-xs text-tertiary">not scanned yet</span>;
