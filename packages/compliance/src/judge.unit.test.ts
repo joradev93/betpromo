@@ -165,6 +165,21 @@ describe('modelJudge', () => {
     return { c, sent };
   }
 
+  it('names a rule without a policy document by its id alone', async () => {
+    const { c, sent } = client({
+      ok: true,
+      text: JSON.stringify({ rule_id: 'OWN-007', verdict: 'no_breach', reason: 'fine' }),
+    });
+    await modelJudge(c).judge({
+      rule: { id: 'OWN-007', text: 'We never promise easy wins.' },
+      promotion_text: RAW,
+    });
+    const user = sent[0]?.user ?? '';
+    expect(user).toContain('Rule OWN-007:');
+    expect(user).not.toContain('undefined');
+    expect(user).not.toContain('()');
+  });
+
   it('sends exactly one rule and no other rule id', async () => {
     const { c, sent } = client({
       ok: true,

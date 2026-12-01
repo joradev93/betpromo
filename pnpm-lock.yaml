@@ -126,6 +126,9 @@ importers:
       '@betpromo/domain':
         specifier: workspace:*
         version: link:../../packages/domain
+      '@betpromo/generation':
+        specifier: workspace:^
+        version: link:../../packages/generation
       '@betpromo/identity':
         specifier: workspace:^
         version: link:../../packages/identity
@@ -278,6 +281,24 @@ importers:
 
   packages/domain:
     dependencies:
+      zod:
+        specifier: ^4
+        version: 4.6.7
+
+  packages/generation:
+    dependencies:
+      '@betpromo/alert':
+        specifier: workspace:^
+        version: link:../alert
+      '@betpromo/compare':
+        specifier: workspace:^
+        version: link:../compare
+      '@betpromo/compliance':
+        specifier: workspace:^
+        version: link:../compliance
+      '@betpromo/domain':
+        specifier: workspace:^
+        version: link:../domain
       zod:
         specifier: ^4
         version: 4.6.7

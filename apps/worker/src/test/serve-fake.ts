@@ -186,7 +186,9 @@ async function main(): Promise<void> {
         newId: randomUUID,
         tzOffsetMinutes: -new Date().getTimezoneOffset(),
         parserVersion: 'e2e-fake-1',
-        ruleset: currentRuleset(),
+        // As in serve.ts: the compliance step loads the ruleset with the own rules under the
+        // re-check lock, right before it re-checks.
+        rulesetFor: currentRuleset,
         uploadsDir: uploadsDir(),
       },
       worker: WORKER_NAME,

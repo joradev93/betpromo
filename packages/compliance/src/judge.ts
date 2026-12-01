@@ -15,7 +15,8 @@ import type { RuleOf } from './rule.ts';
 import type { TermsLookup } from './terms.ts';
 
 export interface JudgeRequest {
-  readonly rule: { readonly id: string; readonly text: string; readonly document: string };
+  /** `document` is absent for an own rule with no policy document (decisions.md, 2026-12-01). */
+  readonly rule: { readonly id: string; readonly text: string; readonly document?: string };
   readonly promotion_text: string;
   readonly terms_text?: string;
 }
@@ -69,7 +70,9 @@ const ANSWER_JSON_SCHEMA = {
 
 function userMessage(req: JudgeRequest): string {
   const parts = [
-    `Rule ${req.rule.id} (${req.rule.document}):`,
+    req.rule.document === undefined
+      ? `Rule ${req.rule.id}:`
+      : `Rule ${req.rule.id} (${req.rule.document}):`,
     req.rule.text,
     '',
     'Promotion text:',
@@ -136,7 +139,11 @@ export async function checkJudgement(
   }
 
   const request: JudgeRequest = {
-    rule: { id: rule.id, text: rule.text, document: rule.document },
+    rule: {
+      id: rule.id,
+      text: rule.text,
+      ...(rule.document !== undefined && { document: rule.document }),
+    },
     promotion_text: promotion.raw_text,
     ...(terms !== undefined && { terms_text: terms }),
   };

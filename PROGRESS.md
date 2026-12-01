@@ -823,3 +823,71 @@ Minor items deferred (from review, not fixed):
 - Task 8 (web server side): outcome writes are not atomic; reports are accepted for ended runs; `reportLearningOutcome` returns void even when not the driver; `websiteDomain` and the website-id query are copied; the route's 401 text is inline.
 - Task 9 (screen): `writeLive` after a cancelled check loses the recon id on unmount; a learn item without a `LearnSite` is reported failed with an untrue reason; non-driver `needs_extension` reports are remembered in `settledHere`; `WORKER_NOT_RUNNING` shows twice in the dialog; `reportLines` keeps the first 200 lines; the website counts as read if any own-website `scan_applied` exists; a raw ISO date fallback; the forbidden-claims sweep misses some plural forms; no lease renewal while a failed-start report is retried; the `stopping` prop of `LearningDriver` is always false; `storeLearningOutcome` re-writes its side effects on a retry.
 Open questions: none beyond the open items above; S10f stays `todo` until the owner decides.
+
+## S10f — Manual scan (marked done, owner decision) — 2026-12-01
+Status: done (owner decision, 2026-12-01, after the review of e225198 and the follow-ups in 6c3ed65 and df5d875)
+Acceptance: `pnpm verify:s10f` PASS — typecheck, lint, format, unit, integration 275 in 28 files, e2e `e2e/s10f --project scan` 13 passed, then `pnpm verify:s03` (unit 469, corpus 198) and `pnpm verify:s08` (unit 367, integration 165) again.
+Regression: `pnpm verify` PASS — S00 S01 S02 S03 S04 S05 S06 S07 S08 S10a S10b S10d S11, offline (live-only steps of S02 and S07 not run; S07's offline `manifest check` passed).
+Fixed before the run (the two pre-existing reds from the S10f entry):
+- The 10 alert snapshots in `fixtures/alerts` re-recorded with `pnpm alert scenarios`: the renderer is light since 2352075. Only `style` attributes changed; the text of every email is the same (checked with styles stripped).
+- `e2e/s10a-design-system.spec.ts` follows design brief §6 after the light theme: top bar 64px, sidebar 260px collapsing to 80px, and the banner card 8px below the top bar and above the page content. The §6 ASCII diagram still says 48 and 240 (locked doc, not edited; the prose says 64 and 260).
+Notes:
+- The verify run migrated the dev database `betpromo` to the latest migration.
+- The open items and deferred minors of the S10f entry above still stand.
+
+## S09 — Generation and scoped chat — 2026-12-01
+Status: done
+Acceptance: `pnpm verify:s09` PASS — typecheck, lint, format, unit 589 in 37 files (generation, compliance, compare, domain, guards), integration 18 in 2 files (generation store, migrations).
+Regression: `pnpm verify` PASS — S00 S01 S02 S03 S04 S05 S06 S07 S08 S09 S10a S10b S10c S10d S10f S11, offline (live-only steps of S02 and S07 not run). 13 minutes.
+Built (design `docs/superpowers/specs/2026-12-01-own-rules-and-generation-design.md`, Part 2; owner decision 2026-12-01: no model call anywhere):
+- `packages/generation`: deterministic generator (gaps → one proposal per comparison line, most-covered first; conservative = median competitor value, aggressive = 10% better for the player than the best competitor, at least one unit, with floors and caps; wagering never below 1x; a field no competitor states is omitted); a reason stored beside every value and logic answer; starter lineup with zero gaps, no website or no competitors; never outside the active verticals. `raw_text` is the drafted terms text rendered from the fields, re-rendered after every edit.
+- Chat: `applyPatch` is the only writer (typed `Patch`, validated against the domain schema; text fields cannot be patched). `ChatInterpreter` interface with a deterministic interpreter: edits by field words and numbers (kind-aware pairing: `%` to percents, `x` to wagering, currency amounts to money; asks when unsure), "why" from stored reasons, alternatives, drafted copy and terms, plain help otherwise. No model-backed interpreter.
+- Compliance re-runs on every edit; the reply names breached rules and every licence not assessed, never "passed".
+- Migration `0011_generation.sql`: batches, generated promotions (with `version`), their own compliance results, chat messages (patch only on assistant messages). Store `apps/web/src/data/generation-store.ts`: writes run in savepoints inside the caller's transaction; the chat interprets outside the row lock, then locks and compares `version` (one retry, then `CHANGED_MEANWHILE_REPLY`). `recheckStaleGenerated` keeps results current.
+Review: independent review, 12 findings (chat pairing wrote the wrong field, currency symbols dropped, `.20` read as 20, compound edits lost parts, licences not assessed missing from the reply, no re-check of generated results, wording, 0x wagering, currency choice, questions read as edits, weak test helper, interpreter inside the row lock); all fixed with regression tests first.
+Calls for the owner:
+- Aggressive step 10%, rounded in the player's favour; the starter lists in `STARTERS` (`packages/generation/src/generate.ts`).
+- One component per proposal; logic answers are the most common full set on the line; values inside competitor `levels` are not used; money in one currency (the operator's own currency first), wagering on one basis.
+- The spec mock's "Max win now £200" after "make it 50 spins" is not followed: the owed test says the edit touches `spins_count` only.
+- A question ("can you make it 50 spins?") is answered, not applied.
+
+## S10c — Generation screens, chat, export, settings — 2026-12-01
+Status: done
+Acceptance: `pnpm verify:s10c` PASS — typecheck, lint, format, browsers, unit (apps/web, apps/worker, compliance, generation, guards), integration 312 in 31 files, `db:e2e`, e2e 52 passed (s10c settings and generate suites with s10a and s10b).
+Regression: `pnpm verify` PASS (see S09 above).
+Built (design Parts 1 and 3):
+- Own compliance rules, built first (owner decision): migration `0010_own_rules.sql` (`own_rules`, sequence `own_rule_number`: ids `OWN-001`… never reused); five mechanical kinds in plain words (Maximum wagering, Terms must state, Words we never use, If one thing is stated another must be too, Terms link must work); `jurisdiction: internal`, active, `verified_by` = the account email. `withLatestRuleset` (`apps/web/src/data/ruleset.ts`) holds one advisory lock while the ruleset is loaded and results are re-checked: the web save, the worker's compliance step and `pnpm compliance:recheck` all use it. Every own and generated promotion is re-checked on save. An unreadable rule is skipped, shown with Delete only, and named on `/compliance`.
+- Engine: a conditional rule with a promotion-level "if" accepts a "then" field stated on any part (`packages/compliance/src/fields.ts`); bundled rules unchanged.
+- Flag text in plain labels (`apps/web/src/components/compliance/plain-detail.ts`).
+- Remove competitor on `/settings` (decisions 22, 25): `DestructiveConfirm` with exact promotion and change counts and the history start date, Cancel focused; locks the competitor's jobs and the workspace row against a starting scan; the manual scan log keeps its entries and the dialog says so.
+- `/generate`: settings row (how many, products, conservative / aggressive), one button, result table with compliance per row (breaches, rules checked with no breach, rules and licences not assessed), earlier batches. `/generate/[id]`: the promotion with a reason under every value, live compliance panel, chat scoped to the offer; stale results are re-checked on page load (no model). Export: Copy config and Download (JSON) work; Jira and Webhook at 40% with `SoonBadge`, focusable, one click per option per dialog open recorded in `demand_signals` (migration `0012_demand_signals.sql`).
+- `/compare` no longer runs three queries at once on one pg client.
+Review: two independent reviews (own rules: 7 findings incl. a false conditional breach, a scan overwriting newer results, a run stuck `running`, a removal race; screens: 8 findings incl. stale values after a no-patch turn and licences not assessed hidden in the table cell) and three known issues (nested transactions, field keys in a chat reply, repeated competitor names); all fixed with regression tests first.
+Calls for the owner:
+- Wording of the five kinds and the form (`settings/copy.ts`, `own-rules/kinds.ts`); severity reads "Must not break" / "Warning" on settings, the flag card still says Hard / Soft.
+- A rule limited to some products also covers parts marked as several products (`multi`).
+- The policy link is required (`docs/compliance-rules.md`: every flag shows a working link).
+- "Terms link must work" flags a missing link; a present link is not assessed (nothing opens links).
+- A rule with no breach shows a dot and "No breach", never a tick; Download is JSON only.
+Open items:
+- A model-backed chat or generator is not built (owner decision on spending).
+- The re-check on save runs without a judge: once gate G5 activates judgement rules, it would replace judged results with not assessed ones (comment at the call).
+- The engine's own flag detail text still carries field keys; the screens map them through `plainDetail`.
+- An unknown `/generate/<id>` shows the not-found page with status 200 (streams after loading), as `/competitors/[domain]` does.
+
+## S10c follow-up — owner backlog of 12 (own rules, generation limits, compare drawers) — 2026-12-01
+Status: built; S00–S10c verified, S10d, S10f and S11 not re-run after this work (owner asked to re-run only what failed)
+Checks: `pnpm verify` — S00 to S10b PASS (twice); S10c e2e then failed on three test-side faults, fixed, and the S10c e2e step re-run: 65 passed, plus `e2e/s10c/compare-generate.spec.ts` 7 passed on its own. Typecheck, lint, format clean; unit 3786 in 193 files; integration 340.
+E2e fixes (tests only): `/compare` tests wait for the table before counting; the Generate tests use the gap line "Ranked competition · cash", whose competitors state values (in the S10b seed some gap lines state none, and a draft never invents one); the limits test checks the /settings flow only, because no seeded competitor states a value a limit could change — that drafts follow the limits is covered by `generation-store.integration.test.ts`.
+Built (design `docs/superpowers/specs/2026-12-01-backlog-12-design.md`; owner decisions "Own rules without a policy document" and "Promotion identity: other products section kept" in `docs/decisions.md`):
+- Rule form (items 3–7): "Highest wagering allowed" keeps one number only (a comma becomes a point, a paste that is not one number is refused, "x" is a fixed suffix); "The rule in your words" has a placeholder per kind and a default sentence that follows the values until the operator types; a description with an example per kind; policy document and link optional for `jurisdiction: internal` only (schema `superRefine`; regulatory rules still need both); a rule without a document is cited as "Your rule OWN-007, saved by <account> on <date>" through one helper (`components/compliance/citation.tsx`); "Terms link must work" renamed "Terms link must be present".
+- Generation (items 1, 2, 12): generate, check with the same engine (`checkMechanical`), repair, at most two rounds — wagering lowered to a rule's maximum on its basis and scope, prohibited words removed from generator prose only (never from values, labels or evidence; otherwise a reason says it cannot be removed and the check flags it), required and conditional fields filled from competitor values of the line or left missing with a reason; regulatory caps of the operator's licences obeyed too; chat edits never repaired, the reply names the rule an edit breaks. "Generation limits" on `/settings` (lowest and highest wagering, highest bonus amount, match percent, free spins; migration `0013_generation_limits.sql`), applied before rules; rules beat limits. The terms-link rule on a draft is not assessed ("appears after publishing"). `CHECK_LOGIC_VERSION` makes older generated results stale. One-line generation (`createLineBatch`, validated line).
+- `/compare` (items 8–11): a check mark opens the promotions behind it in the shared drawer (`components/promotion/`), also used by `/competitors/[domain]`; "Open on <site>" links the promotion's current page, else the only list page that shows it, else nothing; `/dashboard` and `/compare` share one comparison builder; focus returns to the opener. A Generate button on gap rows (server refuses non-gap lines) and a "Your draft" column (newest draft per line by stored origin, em-dash when none) opening the draft with reasons and compliance; a failed re-check on page load no longer breaks the screen.
+- `packages/compliance/src/judge.ts`: a rule without a document is named by its id alone (owner approved the change).
+Review: one independent review per part. A: 8 findings (compliance package shipped to the browser, decimal comma read 10x, "added by" naming the last editor, repeated id, weak tests); B: 8 findings (prohibited-word removal cut values and evidence while the check passed, a basis fill contradicting the wagering, duplicate reasons, stale stored results, untrusted line input, integer overflow, removals outliving their rule); C: 5 findings (a moved promotion linked its old page, guessed list-page links, a guessed own-site link, two comparison builders, focus and button names); D: 4 findings (page failing on a re-check error, stuck buttons after a rejected action, non-gap lines accepted by the server, a flaky e2e retry). All fixed with tests first.
+Calls for the owner:
+- Citation wording "saved by" (every save sets who and when), not "added by".
+- Limits list as above; a rule beats a limit; a limit in another currency is not applied.
+- A link without a document name is shown as "Policy link".
+- Multi-product tables get no Generate button and no draft column (nothing is generated for several products).
+- `/compare` now re-checks stale generated results on page load, like `/generate`.

@@ -87,6 +87,50 @@ describe('CONDITIONAL_FIELD', () => {
     expect(checkConditionalField(basis, p).outcome).toBe('no_breach');
   });
 
+  describe('a promotion-level "if" with a component-level "then"', () => {
+    const endsWithExpiry = rule('CONDITIONAL_FIELD', { if: 'ends_on', then: ['expiry_days'] });
+
+    it('passes when a part of the offer states the "then" field', () => {
+      const p = promo([{ expiry_days: 7 }, { spins_count: 50 }], { ends_on: '2026-12-31' });
+      expect(checkConditionalField(endsWithExpiry, p).outcome).toBe('no_breach');
+    });
+
+    it('counts a "then" field set on a level of a part', () => {
+      const p = promo(
+        [
+          {
+            levels: [
+              { condition: 'deposit 20', expiry_days: 7 },
+              { condition: 'deposit 50', expiry_days: 14 },
+            ],
+          },
+        ],
+        { ends_on: '2026-12-31' },
+      );
+      expect(checkConditionalField(endsWithExpiry, p).outcome).toBe('no_breach');
+    });
+
+    it('flags it when no part and not the promotion states it', () => {
+      const p = promo([{ spins_count: 50 }], { ends_on: '2026-12-31' });
+      const r = checkConditionalField(endsWithExpiry, p);
+      expect(r.outcome).toBe('breach');
+      expect(r.outcome === 'breach' && r.detail).toContain('(promotion)');
+    });
+
+    it('does not count a part outside the rule verticals', () => {
+      const casinoOnly = ruleOf({
+        ...ACME_INT_001,
+        template: 'CONDITIONAL_FIELD',
+        verticals: ['casino'],
+        value: { if: 'ends_on', then: ['expiry_days'] },
+      }) as never;
+      const p = promo([{ spins_count: 50 }, { vertical: 'sports', expiry_days: 7 }], {
+        ends_on: '2026-12-31',
+      });
+      expect(checkConditionalField(casinoOnly, p).outcome).toBe('breach');
+    });
+  });
+
   it('does not apply to a promotion outside the rule verticals, even on a promotion field', () => {
     const sportsOnly = ruleOf({
       ...ACME_INT_001,

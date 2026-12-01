@@ -3,7 +3,14 @@
 import { randomUUID } from 'node:crypto';
 import { revalidatePath } from 'next/cache';
 import { currentUser } from '@/auth/current.ts';
-import { addCompetitor, saveProducts } from '@/data/settings.ts';
+import type { FormErrors } from '@/own-rules/kinds.ts';
+import {
+  addCompetitor,
+  removeCompetitor,
+  removeOwnRule,
+  saveOwnRule,
+  saveProducts,
+} from '@/data/settings.ts';
 import { dbPool } from '@/lib/db.ts';
 // Relative path on purpose: the worker's package entry pulls in Playwright and the parser.
 import { saveTarget } from '../../../../../worker/src/targets.ts';
@@ -15,6 +22,12 @@ import {
   OWN_WEBSITE,
   PRODUCTS_FAILED,
   PRODUCTS_REQUIRED,
+  REMOVE_FAILED,
+  REMOVE_WHILE_SCANNING,
+  RULE_DELETE_FAILED,
+  RULE_GONE,
+  RULE_NOT_RECHECKED,
+  RULE_SAVE_FAILED,
   SIGNED_OUT,
 } from './copy.ts';
 
@@ -73,6 +86,95 @@ export async function saveProductsAction(products: unknown): Promise<ActionResul
   } catch (error) {
     console.error('saveProductsAction failed', error);
     return { ok: false, message: PRODUCTS_FAILED };
+  } finally {
+    client.release();
+  }
+}
+
+export type RuleActionResult =
+  { ok: true; notice?: string } | { ok: false; message: string; errors?: FormErrors };
+
+const MAX_ID = 40;
+
+/**
+ * Adds an own compliance rule (`id` undefined) or changes one, then re-checks every own promotion
+ * (design 2026-12-01, "Own rules"). The form is checked again on the server.
+ */
+export async function saveOwnRuleAction(id: unknown, form: unknown): Promise<RuleActionResult> {
+  const user = await currentUser();
+  if (user === undefined) return { ok: false, message: SIGNED_OUT };
+  if (id !== undefined && (typeof id !== 'string' || id.length > MAX_ID)) {
+    return { ok: false, message: RULE_SAVE_FAILED };
+  }
+  const client = await dbPool().connect();
+  try {
+    const result = await saveOwnRule(
+      client,
+      { ...(id === undefined ? {} : { id }), form },
+      { userId: user.userId, now: new Date() },
+    );
+    if (result.ok) {
+      revalidatePath('/', 'layout');
+      return result.rechecked ? { ok: true } : { ok: true, notice: RULE_NOT_RECHECKED };
+    }
+    switch (result.reason) {
+      case 'invalid':
+        return { ok: false, message: RULE_SAVE_FAILED, errors: result.errors };
+      case 'not_found':
+        return { ok: false, message: RULE_GONE };
+      case 'no_account':
+        return { ok: false, message: SIGNED_OUT };
+      case 'no_workspace':
+        return { ok: false, message: NO_PROJECT };
+    }
+  } catch (error) {
+    console.error('saveOwnRuleAction failed', error);
+    return { ok: false, message: RULE_SAVE_FAILED };
+  } finally {
+    client.release();
+  }
+}
+
+/** Deletes an own rule, then re-checks every own promotion without it. */
+export async function deleteOwnRuleAction(id: unknown): Promise<RuleActionResult> {
+  if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
+  if (typeof id !== 'string' || id.length > MAX_ID) {
+    return { ok: false, message: RULE_DELETE_FAILED };
+  }
+  const client = await dbPool().connect();
+  try {
+    const result = await removeOwnRule(client, id, new Date());
+    if (!result.ok) return { ok: false, message: RULE_GONE };
+    revalidatePath('/', 'layout');
+    return result.rechecked ? { ok: true } : { ok: true, notice: RULE_NOT_RECHECKED };
+  } catch (error) {
+    console.error('deleteOwnRuleAction failed', error);
+    return { ok: false, message: RULE_DELETE_FAILED };
+  } finally {
+    client.release();
+  }
+}
+
+/** Removes a competitor for good (decisions 22 and 25), after the confirmation dialog. */
+export async function removeCompetitorAction(competitorId: unknown): Promise<ActionResult> {
+  if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
+  if (typeof competitorId !== 'string' || competitorId.length > 200) {
+    return { ok: false, message: REMOVE_FAILED };
+  }
+  const client = await dbPool().connect();
+  try {
+    const result = await removeCompetitor(client, competitorId);
+    if (result.ok) {
+      revalidatePath('/', 'layout');
+      return { ok: true };
+    }
+    return {
+      ok: false,
+      message: result.reason === 'scan_running' ? REMOVE_WHILE_SCANNING : REMOVE_FAILED,
+    };
+  } catch (error) {
+    console.error('removeCompetitorAction failed', error);
+    return { ok: false, message: REMOVE_FAILED };
   } finally {
     client.release();
   }

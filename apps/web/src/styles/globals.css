@@ -105,6 +105,18 @@
     cursor: not-allowed;
   }
 
+  /*
+   * Dropdowns draw their own chevron 12px in from the right edge, so the arrow never touches the
+   * border (the browser's own arrow sits on it). Give a select room for it with SELECT_CLASS (pr-9).
+   */
+  select:not([multiple]) {
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%235A6B80' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.75rem center;
+    background-size: 1rem 1rem;
+  }
+
   /* §9: focus is visible but not ringed — a 1px offset outline in the accent (WCAG 1.4.11). */
   :focus-visible {
     outline: 1px solid var(--focus-outline);

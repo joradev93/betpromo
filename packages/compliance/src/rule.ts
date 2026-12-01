@@ -142,15 +142,22 @@ const base = {
   severity: z.enum(['hard', 'soft']),
   /** The rule in plain language. */
   text,
-  /** Citation: the document and section, and a link to it. */
-  document: text,
-  url: fieldSchema('url'),
+  /**
+   * Citation: the document and section, and a link to it. Required for every regulatory rule; an
+   * operator's own rule may have neither (owner decision 2026-12-01, "Own rules without a policy
+   * document"): the rule itself, with who added it and when, is then the citation.
+   */
+  document: text.exactOptional(),
+  url: fieldSchema('url').exactOptional(),
   /** When the rule started applying. Absent: it applies at every date. */
   effective_from: date.exactOptional(),
   verified_on: date.exactOptional(),
   verified_by: text.exactOptional(),
   status: z.enum(['active', 'superseded', 'pending']),
 };
+
+/** The operator's own rules' jurisdiction; the same value as `INTERNAL` in load.ts. */
+const OWN_JURISDICTION = 'internal';
 
 const variant = <T extends Template>(template: T) =>
   z.strictObject({ ...base, template: z.literal(template), value: VALUES[template] });
@@ -173,6 +180,14 @@ export const ruleSchema = z
       for (const key of ['verified_on', 'verified_by'] as const) {
         if (rule[key] === undefined) {
           ctx.addIssue({ code: 'custom', path: [key], message: `an active rule needs ${key}` });
+        }
+      }
+    }
+    // Only an own rule may go without a policy document and a link.
+    if (rule.jurisdiction !== OWN_JURISDICTION) {
+      for (const key of ['document', 'url'] as const) {
+        if (rule[key] === undefined) {
+          ctx.addIssue({ code: 'custom', path: [key], message: `a regulatory rule needs ${key}` });
         }
       }
     }

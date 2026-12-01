@@ -76,6 +76,11 @@ export interface ServeDeps {
   readonly client: ClientBase;
   /** The heartbeat's own connection: never queued behind a run's queries. */
   readonly beatClient: ClientBase;
+  /**
+   * What every run uses. The ruleset is not loaded here: the run's compliance step loads it under
+   * the re-check lock right before re-checking (`runDeps.rulesetFor`), so nothing that can fail
+   * runs between claiming a run and `runManualScan`, whose own error handling ends the run.
+   */
   readonly runDeps: RunDeps;
   readonly worker: string;
   readonly pid: number;
@@ -255,7 +260,7 @@ async function main(): Promise<void> {
         newId: randomUUID,
         tzOffsetMinutes: -new Date().getTimezoneOffset(),
         parserVersion: parserVersion(),
-        ruleset: currentRuleset(),
+        rulesetFor: currentRuleset,
         uploadsDir: uploadsDir(),
       },
       worker: WORKER_NAME,

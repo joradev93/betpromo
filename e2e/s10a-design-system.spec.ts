@@ -153,7 +153,11 @@ test.describe('S10a design system', () => {
     await expect(notice).toContainText('You added Casino.');
     const header = await page.locator('header').first().boundingBox();
     const box = await notice.boundingBox();
-    expect(box?.y).toBe((header?.y ?? 0) + (header?.height ?? 0));
+    // Light theme (2026-11-30): the banner is a card with an 8px top margin, directly beneath the
+    // top bar and above the page content.
+    expect(box?.y).toBe((header?.y ?? 0) + (header?.height ?? 0) + 8);
+    const main = await page.locator('main').boundingBox();
+    expect((box?.y ?? 0) + (box?.height ?? 0)).toBeLessThanOrEqual(main?.y ?? 0);
 
     await until(
       () =>
@@ -166,13 +170,13 @@ test.describe('S10a design system', () => {
     await expect(notice).toHaveCount(0);
   });
 
-  test('top bar is 48px; the sidebar is 240px and collapses to 56px', async ({ page }) => {
+  test('top bar is 64px; the sidebar is 260px and collapses to 80px', async ({ page }) => {
     await page.goto('/primitives');
-    expect((await page.locator('header').first().boundingBox())?.height).toBe(48);
+    expect((await page.locator('header').first().boundingBox())?.height).toBe(64);
 
     const nav = page.getByRole('navigation', { name: 'Main' });
     const width = async (): Promise<number | undefined> => (await nav.boundingBox())?.width;
-    expect(await width()).toBe(240);
+    expect(await width()).toBe(260);
 
     await until(
       () => page.getByRole('button', { name: 'Collapse sidebar' }).click({ timeout: 1_000 }),
@@ -181,7 +185,7 @@ test.describe('S10a design system', () => {
           timeout: 1_000,
         }),
     );
-    await expect.poll(width).toBe(56);
+    await expect.poll(width).toBe(80);
     await expect(nav.getByRole('link', { name: 'Compare' })).toBeVisible();
     // Compliance is a normal link (S10b), named even when the sidebar is collapsed.
     await expect(nav.getByRole('link', { name: 'Compliance' })).toHaveAttribute(
@@ -190,7 +194,7 @@ test.describe('S10a design system', () => {
     );
 
     await page.getByRole('button', { name: 'Expand sidebar' }).click();
-    await expect.poll(width).toBe(240);
+    await expect.poll(width).toBe(260);
   });
 
   test('tab order runs top bar, then banner, then sidebar, then content', async ({ page }) => {

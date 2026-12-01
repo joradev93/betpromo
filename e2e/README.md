@@ -88,3 +88,25 @@ writes. A seed truncates only the tables it owns, never `site_manifests` (S07) o
 The states share one database, so `s10b-data-screens.spec.ts` runs serially and holds a Postgres
 advisory lock for its whole run: parallel workers (`--workers`, `--repeat-each`) wait for each
 other instead of reseeding under one another.
+
+## Settings (S10c)
+
+`s10c/settings.spec.ts` (project `chromium`) tests `/settings` in the S10b seeded states
+(`empty`, `first-run`, `default`) and its loading state: the operator's own compliance rules
+editor (add, edit, delete, plain words only), removing a competitor (exact counts, the history
+start date or an em-dash, Cancel focused) and the product-mix banner. It takes the same advisory
+lock as `s10b-data-screens.spec.ts`, so the two files never reseed under each other. The seed
+empties `own_rules` too, because an own rule changes the ruleset version every seeded compliance
+result carries.
+
+## Generate, chat and export (S10c)
+
+`s10c/generate.spec.ts` (project `chromium`) tests `/generate` and `/generate/[id]` with the export
+dialog, in four states: first-run (the S10b `empty` seed: no competitor promotion read, so a
+starter lineup with no values), empty (the `default` seed before any batch), default and loading.
+It covers the tests S10c owes: a chat edit updates the promotion and the compliance panel, 40x
+wagering against a 35x own rule turns that rule red, and the disabled export options render at 40%
+with a soon badge and record each click in `demand_signals`. The own rule is written with the
+product's own storage and re-check (`s10c/generate-seed.ts`), as a save on `/settings` does. It
+takes the same advisory lock as the S10b and settings suites; the seed empties the generation
+tables and `demand_signals`. No model is called: generation and chat are deterministic.

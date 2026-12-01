@@ -5,6 +5,9 @@ import { cn } from '@/lib/cn.ts';
 export const INPUT_CLASS =
   'h-9 rounded-sm border border-default bg-surface px-2.5 text-sm text-primary placeholder:text-tertiary transition-colors duration-150 ease-out focus-visible:border-accent focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50';
 
+/** A dropdown: the input look plus room on the right for the chevron (globals.css, `select`). */
+export const SELECT_CLASS = `${INPUT_CLASS} pr-9`;
+
 export function StepHeader({ title, sub }: { readonly title: string; readonly sub: string }) {
   return (
     <header className="grid gap-1">

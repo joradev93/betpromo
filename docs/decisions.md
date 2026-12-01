@@ -163,6 +163,31 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
 
 ---
 
+## Own rules without a policy document (owner decision, 2026-12-01)
+
+- **An own rule may have no policy document and no link.** A company may have a rule that is
+  simply how it works, written nowhere. For a rule with `jurisdiction: internal`, the document
+  name and the link are optional.
+- **The rule itself is then the citation.** A flag from such a rule shows "Your rule OWN-007,
+  saved by <account> on <date>" (from `verified_by` and `verified_on`, which every save of the
+  rule sets) and no link. The rule id
+  and its text are still shown, so every flag stays traceable to a rule the operator wrote
+  (CLAUDE.md rule 1 still holds: nothing is flagged without a rule id and a citation).
+- **Regulatory rules are unchanged.** A rule of any other jurisdiction still needs its document
+  and a working link; the rule schema refuses one without them.
+- This is an exception to "every flag shows a working link" in `docs/compliance-rules.md`, for
+  own rules only. That document is not edited; this entry is the record.
+- Design: `docs/superpowers/specs/2026-12-01-backlog-12-design.md`, item 5.
+
+---
+
+## Promotion identity: other products section kept (owner decision, 2026-12-01)
+
+- The section "A list card whose own page held only other products" of
+  `docs/promotion-identity.md` (S10f, commit e225198) is accepted as written and stays.
+
+---
+
 ## Compliance scope (owner decision, 2026-11-27)
 
 Compliance checks **the operator's own promotions only**. A competitor's compliance is the

@@ -9,7 +9,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import type { Ruleset } from '@betpromo/compliance';
 import { bundledCategoryMap, bundledRegulatoryRules, loadRuleset } from '@betpromo/compliance';
-import { SCAN_PARSER_MODEL } from '@betpromo/domain';
+import { SCAN_PARSER_MODEL, parsePromotion } from '@betpromo/domain';
 import { parseManifest, saveManifest } from '@betpromo/manifest';
 import type { ModelClient, ModelReply, ModelRequest } from '@betpromo/parser';
 import type pg from 'pg';
@@ -190,7 +190,10 @@ async function upload(id: string, content = CSV): Promise<void> {
 }
 
 let ids = 0;
-function deps(model: ModelClient, ruleset: Ruleset = WITH_OWN_RULE): RunDeps {
+function deps(
+  model: ModelClient,
+  rulesetFor: RunDeps['rulesetFor'] = () => Promise.resolve(WITH_OWN_RULE),
+): RunDeps {
   return {
     clock: fakeClock(NOW),
     launcher: playwrightLauncher({ allowLocal: true }),
@@ -199,7 +202,7 @@ function deps(model: ModelClient, ruleset: Ruleset = WITH_OWN_RULE): RunDeps {
     newId: () => `p${String((ids += 1))}`,
     tzOffsetMinutes: 0,
     parserVersion: 'test-1',
-    ruleset,
+    rulesetFor,
     uploadsDir: uploads,
   };
 }
@@ -210,7 +213,12 @@ const items = (...keys: ItemKey[]): RunItem[] => keys.map((key) => ({ key, learn
 async function run(
   model: ModelClient,
   keys: readonly RunItem[],
-  opts: { limits?: ScanLimits; ruleset?: Ruleset; before?: (id: number) => Promise<void> } = {},
+  opts: {
+    limits?: ScanLimits;
+    ruleset?: Ruleset;
+    rulesetFor?: RunDeps['rulesetFor'];
+    before?: (id: number) => Promise<void>;
+  } = {},
 ): Promise<{ id: number; run: RunRow; steps: StepRow[] }> {
   const created = await createRun(db.client, {
     items: keys,
@@ -221,7 +229,10 @@ async function run(
   await opts.before?.(created.id);
   const claimed = await claimQueued(db.client, new Date(NOW), CLAIMANT);
   if (claimed === undefined) throw new Error('nothing to claim');
-  await runManualScan(db.client, deps(model, opts.ruleset), claimed, { claimant: CLAIMANT });
+  const { ruleset } = opts;
+  const rulesetFor =
+    opts.rulesetFor ?? (ruleset === undefined ? undefined : () => Promise.resolve(ruleset));
+  await runManualScan(db.client, deps(model, rulesetFor), claimed, { claimant: CLAIMANT });
   const { rows } = await db.client.query<{
     status: string;
     end_reason: string | null;
@@ -550,6 +561,48 @@ describe('runManualScan', () => {
     expect(model.requests).toHaveLength(0);
   });
 
+  it('the compliance step re-checks stale generated promotions too, under the same lock', async () => {
+    await db.client.query('TRUNCATE generation_batches CASCADE');
+    const generated = parsePromotion({
+      name: 'Generated welcome',
+      raw_text: 'Generated welcome\nDeposit and get a bonus with 40x wagering.',
+      currency: 'GBP',
+      components: [
+        {
+          vertical: 'casino',
+          logic: {
+            attaches_to: { value: 'deposit', evidence: 'Deposit' },
+            effect: { value: 'deposit_match', evidence: 'get a bonus' },
+            reward_form: { value: 'bonus', evidence: 'bonus' },
+          },
+          match_percent: 100,
+          wagering_requirement: 40,
+        },
+      ],
+    });
+    const { rows: batch } = await db.client.query<{ id: string }>(
+      `INSERT INTO generation_batches (settings, created_at)
+       VALUES ('{"count":1,"verticals":["casino"],"stance":"conservative"}', now()) RETURNING id`,
+    );
+    await db.client.query(
+      `INSERT INTO generated_promotions (batch_id, position, origin, promotion, reasons, created_at, updated_at)
+       VALUES ($1, 0, '{"kind":"starter"}', $2, '[]', now(), now())`,
+      [batch[0]?.id, JSON.stringify(generated)],
+    );
+    try {
+      const out = await run(scriptedModel(), items('compliance'), { ruleset: WITH_OWN_RULE });
+      expect(of(out.steps, 'compliance').map((s) => s.state)).toEqual(['done']);
+      const { rows } = await db.client.query<{ outcome: string }>(
+        `SELECT r ->> 'outcome' AS outcome
+           FROM generated_compliance_results, jsonb_array_elements(report -> 'results') r
+          WHERE r ->> 'rule_id' = 'ACME-INT-001'`,
+      );
+      expect(rows).toEqual([{ outcome: 'breach' }]);
+    } finally {
+      await db.client.query('TRUNCATE generation_batches CASCADE');
+    }
+  });
+
   it('compliance with no active rules is skipped, never done', async () => {
     await upload('d1');
     const out = await run(scriptedModel(), items('doc:d1', 'compliance', 'comparison'), {
@@ -564,6 +617,26 @@ describe('runManualScan', () => {
     expect(of(out.steps, 'comparison').map((s) => [s.kind, s.state, s.data])).toEqual([
       ['comparison', 'skipped', { reason: 'no_competitor_promotions' }],
     ]);
+  });
+
+  it('a ruleset that cannot be loaded fails the compliance step only; the run still ends', async () => {
+    await upload('d1');
+    const out = await run(scriptedModel(), items('doc:d1', 'compliance', 'comparison'), {
+      rulesetFor: () => Promise.reject(new Error('own rule OWN-900 cannot be read')),
+    });
+    expect(out.run.status).toBe('done');
+    expect(of(out.steps, 'compliance').map((s) => [s.kind, s.state, s.data])).toEqual([
+      ['check_failed', 'failed', { failure: 'internal' }],
+    ]);
+    // The failed load wrote no result and left no transaction or lock open on the connection.
+    expect((await db.client.query('SELECT 1 FROM compliance_results')).rows).toEqual([]);
+    expect(
+      (
+        await db.client.query(
+          `SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND pid = pg_backend_pid()`,
+        )
+      ).rows,
+    ).toEqual([]);
   });
 
   it('a competitor disabled after start is skipped as not in setup', async () => {

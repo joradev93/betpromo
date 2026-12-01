@@ -249,6 +249,76 @@ describe('compare', () => {
   });
 });
 
+describe('promotion ids per line', () => {
+  it('names, per party, the promotions that put a covered line there', () => {
+    const welcome = promo('Welcome', [
+      { vertical: 'casino', answers: deposit('bonus') },
+      { vertical: 'casino', answers: deposit('free_spins') },
+    ]);
+    const reload = promo('Reload', [{ vertical: 'casino', answers: deposit('bonus') }]);
+    const theirs = promo('Theirs', [{ vertical: 'casino', answers: deposit('bonus') }]);
+    const table =
+      compare({
+        verticals: ['casino'],
+        own: [welcome, reload],
+        ownIds: ['own-1', 'own-2'],
+        competitors: [{ ...rival('a', [theirs]), promotionIds: ['a-1'] }],
+      }).tables.at(0) ?? fail();
+    expect(lineOf(table, 'deposit_offer:bonus').promotionIds).toEqual({
+      you: ['own-1', 'own-2'],
+      a: ['a-1'],
+    });
+    // A cell that is not covered names nothing.
+    expect(lineOf(table, 'deposit_offer:free_spins').promotionIds).toEqual({ you: ['own-1'] });
+  });
+
+  it('names a promotion once when two of its components make the same line', () => {
+    const double = promo('Double', [
+      { vertical: 'casino', answers: deposit('bonus') },
+      { vertical: 'multi', answers: deposit('bonus') },
+    ]);
+    const table =
+      compare({
+        verticals: ['casino'],
+        own: [double],
+        ownIds: ['own-1'],
+        competitors: [],
+      }).tables.at(0) ?? fail();
+    expect(lineOf(table, 'deposit_offer:bonus').promotionIds).toEqual({ you: ['own-1'] });
+  });
+
+  it('names nothing for a party whose ids were not given, or that is not compared', () => {
+    const own = promo('Mine', [{ vertical: 'casino', answers: deposit('cash') }]);
+    const theirs = promo('Theirs', [{ vertical: 'casino', answers: deposit('cash') }]);
+    const table =
+      compare({
+        verticals: ['casino'],
+        own: [own],
+        competitors: [
+          rival('a', [theirs]),
+          { ...rival('x', [theirs], { casino: 'absent' }), promotionIds: ['x-1'] },
+        ],
+      }).tables.at(0) ?? fail();
+    const line = lineOf(table, 'deposit_offer:cash');
+    expect(line.cells).toEqual({ you: 'covered', a: 'covered', x: 'absent' });
+    expect(line.promotionIds).toEqual({});
+  });
+
+  it('refuses ids that do not match the promotions one to one', () => {
+    const own = promo('Mine', [{ vertical: 'casino', answers: deposit('cash') }]);
+    expect(() =>
+      compare({ verticals: ['casino'], own: [own], ownIds: [], competitors: [] }),
+    ).toThrow(/ids/);
+    expect(() =>
+      compare({
+        verticals: ['casino'],
+        own: [own],
+        competitors: [{ ...rival('a', [own]), promotionIds: ['a-1', 'a-2'] }],
+      }),
+    ).toThrow(/ids/);
+  });
+});
+
 describe('summaryLine', () => {
   it('says "No gaps." when there are none, and counts gaps otherwise', () => {
     const own = promo('Mine', [{ vertical: 'casino', answers: deposit('cash') }]);

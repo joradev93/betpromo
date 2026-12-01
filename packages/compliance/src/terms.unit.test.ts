@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { TermsLookup } from './terms.ts';
-import { checkTermsReachable } from './terms.ts';
+import { checkTermsReachable, draftTerms } from './terms.ts';
 import { promo, ruleOf } from './test-support.ts';
 
 const adv004 = ruleOf('UKGC-ADV-004') as never;
@@ -46,5 +46,13 @@ describe('TERMS_REACHABLE', () => {
       return Promise.resolve({ reachable: true, public: true });
     });
     expect(asked).toEqual(['https://op.example/terms']);
+  });
+
+  it('does not assess a draft: its link appears after publishing, never a breach or a pass', () => {
+    expect(draftTerms(adv004)).toMatchObject({
+      outcome: 'not_assessed',
+      reason: 'not_published',
+      detail: 'The terms link appears after publishing.',
+    });
   });
 });

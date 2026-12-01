@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { CheckInput } from './engine.ts';
-import { checkPromotion } from './engine.ts';
+import { checkMechanical, checkPromotion } from './engine.ts';
 import type { Judge } from './judge.ts';
 import { bundledCategoryMap, bundledRegulatoryRules, loadRuleset } from './load.ts';
 import type { RuleResult } from './result.ts';
 import { kindOf } from './rule.ts';
 import { ACME_INT_001, activated, promo } from './test-support.ts';
+
+const TERMS_LINK_RULE = {
+  ...ACME_INT_001,
+  id: 'ACME-INT-009',
+  template: 'TERMS_REACHABLE',
+  value: {},
+  applies_to: 'every promotion',
+  text: 'Every promotion must have a terms link.',
+} as const;
 
 const categories = bundledCategoryMap();
 const run = (input: Partial<CheckInput> & Pick<CheckInput, 'ruleset'>) =>
@@ -201,5 +210,73 @@ describe('checkPromotion', () => {
 
   it('refuses an observation date that is not a calendar date', async () => {
     await expect(run({ ruleset: loadRuleset({}), observedOn: '2026-13-01' })).rejects.toThrow();
+  });
+
+  it('does not assess the terms link of a draft: it appears after publishing', async () => {
+    const ruleset = loadRuleset({ internal: [TERMS_LINK_RULE] });
+    const live = await run({ ruleset });
+    expect(live.results).toMatchObject([{ rule_id: 'ACME-INT-009', outcome: 'breach' }]);
+    const withLink = promo([{}], { terms_url: 'https://op.example/terms' });
+    for (const promotion of [promo([{}]), withLink]) {
+      const draft = await run({ ruleset, promotion, draft: true });
+      expect(draft.results).toEqual([
+        expect.objectContaining({
+          rule_id: 'ACME-INT-009',
+          outcome: 'not_assessed',
+          reason: 'not_published',
+          detail: 'The terms link appears after publishing.',
+        }),
+      ]);
+    }
+  });
+
+  it('checks a draft against every other rule as it checks a live promotion', async () => {
+    const ruleset = loadRuleset({ internal: [ACME_INT_001] });
+    const forty = promo([{ wagering_requirement: 40 }]);
+    expect(await run({ ruleset, promotion: forty, draft: true })).toEqual(
+      await run({ ruleset, promotion: forty }),
+    );
+  });
+});
+
+describe('checkMechanical', () => {
+  const mechanical = activated().filter((r) => kindOf(r['template'] as never) === 'mechanical');
+  const ruleset = loadRuleset({
+    regulatory: mechanical,
+    internal: [ACME_INT_001, TERMS_LINK_RULE],
+    categories,
+  });
+  const promotion = promo([{ wagering_requirement: 40 }], { min_deposit: 20 });
+
+  it('gives the same results as the full check for the rules it runs, without waiting', async () => {
+    const input = { promotion, observedOn: '2026-11-27', jurisdictions: ['UKGC', 'MGA'], ruleset };
+    const sync = checkMechanical(input);
+    const full = await checkPromotion(input);
+    expect(sync.length).toBeGreaterThan(0);
+    expect(sync).toEqual(full.results.filter((r) => sync.some((s) => s.rule_id === r.rule_id)));
+  });
+
+  it('runs only mechanical rules that need nothing from outside: never a terms link or a model', () => {
+    const results = checkMechanical({
+      promotion,
+      observedOn: '2026-11-27',
+      jurisdictions: ['UKGC', 'MGA'],
+      ruleset: loadRuleset({ regulatory: activated(), internal: [TERMS_LINK_RULE], categories }),
+    });
+    expect(results.length).toBeGreaterThan(0);
+    for (const r of results) {
+      expect(kindOf(r.template)).toBe('mechanical');
+      expect(r.template).not.toBe('TERMS_REACHABLE');
+    }
+  });
+
+  it('skips rules of licences the operator does not hold and rules not yet in force', () => {
+    const results = checkMechanical({
+      promotion,
+      observedOn: '2026-01-18',
+      jurisdictions: [],
+      ruleset: loadRuleset({ regulatory: activated(['UKGC-BON-001']), internal: [ACME_INT_001] }),
+    });
+    expect(results.map((r) => [r.rule_id, r.outcome])).toEqual([['ACME-INT-001', 'breach']]);
   });
 });

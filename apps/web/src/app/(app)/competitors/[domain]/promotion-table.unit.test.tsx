@@ -1,7 +1,7 @@
 import type { ParsedPromotion, PromotionRecord } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PromotionDetail, PromotionTable } from './promotion-table.tsx';
+import { PromotionTable } from './promotion-table.tsx';
 
 const RAW = 'Deposit 50 and get a 100% bonus. Wagering 35x applies to the bonus.';
 
@@ -51,20 +51,6 @@ describe('PromotionTable', () => {
     expect(html).not.toContain(RAW);
   });
 
-  it('details a read promotion: its stated fields and the verbatim source text', () => {
-    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
-    expect(text(html)).toContain('Wagering requirement 35x');
-    expect(html).toContain(RAW);
-    expect(html).toContain('data-vertical="casino"');
-  });
-
-  it('links the terms page safely when stated', () => {
-    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
-    expect(html).toContain('href="https://alpha.example/terms"');
-    expect(html).toContain('rel="noreferrer"');
-    expect(html).toContain('target="_blank"');
-  });
-
   it('says a list-only record has no own page read yet and does not expand it', () => {
     const html = renderToStaticMarkup(
       <PromotionTable records={[record({ id: 'p2', name: 'Listed only' })]} />,
@@ -110,12 +96,16 @@ describe('PromotionTable', () => {
     expect(text(html)).toContain('Not seen in the last scan');
   });
 
-  it('renders no field the promotion does not state', () => {
-    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
-    expect(html).not.toContain('undefined');
-    expect(text(html)).not.toContain('Maximum bonus');
-    expect(text(html)).not.toContain('Minimum deposit');
-    expect(text(html)).not.toMatch(/ 0\b/);
+  it('keeps the detail, with its source link, out of the page until a row opens it', () => {
+    const html = renderToStaticMarkup(
+      <PromotionTable
+        records={[record({ id: 'p1', name: 'Welcome bonus', promotion: parsed })]}
+        sources={{ p1: 'https://alpha.example/promo/welcome' }}
+      />,
+    );
+    // The detail is the shared drawer's (components/promotion), tested there.
+    expect(html).not.toContain('Open on');
+    expect(html).not.toContain('https://alpha.example/promo/welcome');
   });
 
   it('says so when there are no records', () => {

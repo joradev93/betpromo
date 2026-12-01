@@ -75,8 +75,9 @@ describe('no flag without a rule id and a resolvable citation', () => {
         url: rule?.url,
         ...(rule?.effective_from !== undefined && { effective_from: rule.effective_from }),
       });
-      expect(['https:', 'http:']).toContain(new URL(r.citation.url).protocol);
-      expect(r.citation.document.trim()).not.toBe('');
+      // Every regulatory rule has a document and a working link.
+      expect(['https:', 'http:']).toContain(new URL(r.citation.url ?? '').protocol);
+      expect((r.citation.document ?? '').trim()).not.toBe('');
     }
   });
 

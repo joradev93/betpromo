@@ -1,19 +1,11 @@
 'use client';
 
-import type { Component, ParsedPromotion, PromotionRecord } from '@betpromo/domain';
+import type { PromotionRecord } from '@betpromo/domain';
 import { ROW_NAMES, rowOf } from '@betpromo/domain';
-// The pure entry: the package root also loads the email's token file, which Next cannot bundle.
-import { fieldLabel, valueText } from '@betpromo/alert/format';
-import { ChevronRightIcon, ExternalLinkIcon } from 'lucide-react';
+import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
-import {
-  Sheet,
-  SheetBody,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '@/components/ui/sheet.tsx';
+import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
+import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { StatusDot } from '@/components/ui/status-dot.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { ListOnlyReason } from '@/data/competitors.ts';
@@ -28,81 +20,10 @@ const LIST_ONLY_TEXT: Record<ListOnlyReason, string> = {
   not_read: 'Own page not read yet',
 };
 
-const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
-
-/** Label and value for each field the component states, logic answers first. Nothing else. */
-function statedFields(
-  component: Component,
-  currency: string | undefined,
-): readonly (readonly [string, string])[] {
-  const out: (readonly [string, string])[] = [];
-  for (const [question, answer] of Object.entries(component.logic)) {
-    out.push([fieldLabel(`logic.${question}`), valueText(`logic.${question}`, answer.value)]);
-  }
-  for (const [field, value] of Object.entries(component)) {
-    if (field === 'vertical' || field === 'logic' || value === undefined) continue;
-    out.push([fieldLabel(field), valueText(field, value, currency)]);
-  }
-  return out;
-}
-
 function statusOf(record: PromotionRecord) {
   return record.status === 'pending_removal'
     ? ({ label: 'Not seen in the last scan', dot: 'warning' } as const)
     : ({ label: 'Active', dot: 'success' } as const);
-}
-
-/** The fields each component states, then the verbatim source text and the terms link. */
-export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromotion }) {
-  return (
-    <div className="grid gap-8">
-      <section className="grid gap-3">
-        <h3 className={sectionLabel}>
-          {promotion.components.length === 1
-            ? 'Component'
-            : `Components (${String(promotion.components.length)})`}
-        </h3>
-        {promotion.components.map((component, i) => (
-          <div
-            key={`${component.vertical}-${String(i)}`}
-            className="grid gap-3 rounded-sm border border-subtle p-4"
-          >
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-sm font-semibold text-primary">
-                {`${String(i + 1)}. ${ROW_NAMES[rowOf(component.logic)]}`}
-              </p>
-              <VerticalBadge vertical={component.vertical} />
-            </div>
-            <dl className="grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-              {statedFields(component, promotion.currency).map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-tertiary">{label}</dt>
-                  <dd className="text-primary">{value}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-        ))}
-      </section>
-      <section className="grid gap-3">
-        <h3 className={sectionLabel}>Source text</h3>
-        <p className="whitespace-pre-wrap rounded-sm bg-canvas p-4 text-sm leading-relaxed text-secondary">
-          {promotion.raw_text}
-        </p>
-        {promotion.terms_url === undefined ? null : (
-          <a
-            href={promotion.terms_url}
-            rel="noreferrer"
-            target="_blank"
-            className="inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent-text hover:underline"
-          >
-            Terms
-            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
-          </a>
-        )}
-      </section>
-    </div>
-  );
 }
 
 function RecordRow({
@@ -112,7 +33,8 @@ function RecordRow({
 }: {
   readonly record: PromotionRecord;
   readonly listOnly: ListOnlyReason | undefined;
-  readonly onOpen: (record: PromotionRecord) => void;
+  /** `trigger`: the row's name button, where focus returns when the drawer closes. */
+  readonly onOpen: (record: PromotionRecord, trigger: HTMLElement | null) => void;
 }) {
   const { promotion } = record;
   const status = statusOf(record);
@@ -126,7 +48,9 @@ function RecordRow({
     <tr
       data-record={record.id}
       {...(listOnly === undefined ? {} : { 'data-list-only': listOnly })}
-      onClick={openable ? () => onOpen(record) : undefined}
+      onClick={
+        openable ? (e) => onOpen(record, e.currentTarget.querySelector('button')) : undefined
+      }
       className={`border-b border-subtle last:border-b-0 ${rowClass}`}
     >
       <td className={`${td} ${faded ? 'text-tertiary' : 'font-medium text-primary'}`}>
@@ -135,7 +59,7 @@ function RecordRow({
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              onOpen(record);
+              onOpen(record, e.currentTarget);
             }}
             className="cursor-pointer text-left"
           >
@@ -187,15 +111,30 @@ function rankOf(record: PromotionRecord, listOnly: ListOnlyReason | undefined): 
 export function PromotionTable({
   records,
   listOnly = {},
+  sources = {},
 }: {
   readonly records: readonly PromotionRecord[];
   readonly listOnly?: Readonly<Record<string, ListOnlyReason>>;
+  /** The page each record was read from, by record id (`sourceUrlOf`); absent when unknown. */
+  readonly sources?: Readonly<Record<string, string>>;
 }) {
   // The last opened record stays set while the drawer slides out, so it closes with its content.
-  const [open, setOpen] = useState<PromotionRecord | undefined>(undefined);
+  const [open, setOpen] = useState<readonly DrawerPromotion[]>([]);
   const [isOpen, setIsOpen] = useState(false);
-  const show = (record: PromotionRecord) => {
-    setOpen(record);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
+  const show = (record: PromotionRecord, from: HTMLElement | null) => {
+    if (record.promotion === undefined) return;
+    const sourceUrl = sources[record.id];
+    setOpen([
+      {
+        id: record.id,
+        name: record.name,
+        promotion: record.promotion,
+        status: record.status,
+        ...(sourceUrl === undefined ? {} : { sourceUrl }),
+      },
+    ]);
+    setTrigger(from);
     setIsOpen(true);
   };
   if (records.length === 0)
@@ -204,7 +143,6 @@ export function PromotionTable({
         No promotions read yet.
       </div>
     );
-  const status = open === undefined ? undefined : statusOf(open);
   return (
     <>
       <div className="overflow-hidden rounded-md bg-surface shadow-card">
@@ -243,31 +181,13 @@ export function PromotionTable({
           </tbody>
         </table>
       </div>
-      <Sheet open={isOpen} onOpenChange={setIsOpen}>
-        {open?.promotion === undefined || status === undefined ? null : (
-          <SheetContent>
-            <SheetHeader>
-              <SheetTitle>{open.name}</SheetTitle>
-              <SheetDescription asChild>
-                <div className="flex flex-wrap items-center gap-3">
-                  <span className="flex flex-wrap items-center gap-2">
-                    {open.promotion.verticals.map((v) => (
-                      <VerticalBadge key={v} vertical={v} />
-                    ))}
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    <StatusDot status={status.dot} />
-                    <span>{status.label}</span>
-                  </span>
-                </div>
-              </SheetDescription>
-            </SheetHeader>
-            <SheetBody>
-              <PromotionDetail promotion={open.promotion} />
-            </SheetBody>
-          </SheetContent>
-        )}
-      </Sheet>
+      <PromotionDrawer
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        returnFocus={trigger}
+        promotions={open}
+        title={open[0]?.name ?? ''}
+      />
     </>
   );
 }

@@ -5,7 +5,8 @@
  * components computes to that row and states that form. Rows come from `rowOf`; names are never
  * evidence. A line is a gap when a competitor with the product covers it and the operator does not.
  * Where the operator has promotions in a vertical but none could be placed in a line, its cells
- * are `not_placed` and no gap is claimed: an unknown is not an absence.
+ * are `not_placed` and no gap is claimed: an unknown is not an absence. Given the promotions' ids,
+ * each line also names the promotions behind every covered cell.
  */
 import type { ParsedPromotion, RuleRowId, Vertical } from '@betpromo/domain';
 import { ROWS, ROW_NAMES, VERTICALS, rowOf } from '@betpromo/domain';
@@ -50,12 +51,32 @@ const RULE_ROW_IDS: ReadonlySet<string> = new Set(ROWS.map((row) => row.id));
 
 interface Coverage {
   readonly keys: Set<string>;
+  /** Line key → ids of the promotions on it, each once; empty when no ids were given. */
+  readonly ids: Map<string, string[]>;
   unplaced: number;
 }
 
-function coverageOf(promotions: readonly ParsedPromotion[], vertical: Vertical): Coverage {
-  const coverage: Coverage = { keys: new Set(), unplaced: 0 };
-  for (const promotion of promotions) {
+/** Ids, when given, name the promotions one to one. */
+function checkIds(
+  promotions: readonly ParsedPromotion[],
+  ids: readonly string[] | undefined,
+  party: string,
+): void {
+  if (ids !== undefined && ids.length !== promotions.length) {
+    throw new Error(
+      `${party}: ${String(ids.length)} ids for ${String(promotions.length)} promotions`,
+    );
+  }
+}
+
+function coverageOf(
+  promotions: readonly ParsedPromotion[],
+  vertical: Vertical,
+  ids?: readonly string[],
+): Coverage {
+  const coverage: Coverage = { keys: new Set(), ids: new Map(), unplaced: 0 };
+  for (const [i, promotion] of promotions.entries()) {
+    const id = ids?.[i];
     for (const component of promotion.components) {
       if (component.vertical !== vertical && component.vertical !== 'multi') continue;
       const row = rowOf(component.logic);
@@ -64,7 +85,12 @@ function coverageOf(promotions: readonly ParsedPromotion[], vertical: Vertical):
         continue;
       }
       const form: Form = component.logic.reward_form?.value ?? 'not_stated';
-      coverage.keys.add(`${row}:${form}`);
+      const key = `${row}:${form}`;
+      coverage.keys.add(key);
+      if (id === undefined) continue;
+      const onLine = coverage.ids.get(key) ?? [];
+      if (!onLine.includes(id)) onLine.push(id);
+      coverage.ids.set(key, onLine);
     }
   }
   return coverage;
@@ -87,7 +113,7 @@ function byRowThenForm(a: string, b: string): number {
 }
 
 function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): CoverageTable {
-  const own = coverageOf(input.own, vertical);
+  const own = coverageOf(input.own, vertical, input.ownIds);
   const unplaced: Record<string, number> = {};
   if (own.unplaced > 0) unplaced[YOU] = own.unplaced;
   const youState: YouState =
@@ -101,9 +127,9 @@ function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): Cov
   }));
   const compared = parties.flatMap(({ party, presence }) => {
     if (presence !== 'present') return [];
-    const coverage = coverageOf(party.promotions, vertical);
+    const coverage = coverageOf(party.promotions, vertical, party.promotionIds);
     if (coverage.unplaced > 0) unplaced[party.id] = coverage.unplaced;
-    return [{ id: party.id, keys: coverage.keys }];
+    return [{ id: party.id, keys: coverage.keys, ids: coverage.ids }];
   });
 
   const keys = new Set<string>(own.keys);
@@ -112,12 +138,24 @@ function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): Cov
   const lines: Line[] = [...keys].sort(byRowThenForm).map((key) => {
     const { row, form } = splitKey(key);
     const cells: Record<string, Cell> = { [YOU]: own.keys.has(key) ? 'covered' : youMiss };
+    const promotionIds: Record<string, readonly string[]> = {};
+    const ownOnLine = own.ids.get(key);
+    if (ownOnLine !== undefined) promotionIds[YOU] = ownOnLine;
     for (const { party, presence } of parties) {
       const theirs = compared.find((c) => c.id === party.id);
       cells[party.id] =
         presence === 'present' ? (theirs?.keys.has(key) ? 'covered' : 'not_covered') : presence;
+      const theirsOnLine = theirs?.ids.get(key);
+      if (theirsOnLine !== undefined) promotionIds[party.id] = theirsOnLine;
     }
-    return { key, row, form, label: `${ROW_NAMES[row]} · ${FORM_LABELS[form]}`, cells };
+    return {
+      key,
+      row,
+      form,
+      label: `${ROW_NAMES[row]} · ${FORM_LABELS[form]}`,
+      cells,
+      promotionIds,
+    };
   });
 
   const gaps = hasOwn
@@ -150,6 +188,8 @@ function countUnplaced(promotions: readonly ParsedPromotion[], verticals: readon
 }
 
 export function compare(input: CompareInput): CompareResult {
+  checkIds(input.own, input.ownIds, YOU);
+  for (const party of input.competitors) checkIds(party.promotions, party.promotionIds, party.id);
   const hasOwn = input.own.length > 0;
   const tables = VERTICALS.filter((v) => input.verticals.includes(v)).map((v) =>
     tableFor(input, v, hasOwn),

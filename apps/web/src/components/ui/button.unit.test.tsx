@@ -13,6 +13,16 @@ describe('Button', () => {
     expect(html).toMatch(/rounded-sm/);
   });
 
+  it('primary at every size keeps the white label (text-small is a size, not a colour)', () => {
+    for (const size of ['md', 'sm', 'xs'] as const) {
+      const html = renderToStaticMarkup(<Button size={size}>Save</Button>);
+      expect(html).toMatch(/text-on-accent/);
+    }
+    const sm = renderToStaticMarkup(<Button size="sm">Save</Button>);
+    expect(sm).toMatch(/text-small/);
+    expect(sm).not.toMatch(/\btext-xs\b/);
+  });
+
   it('secondary: white with a teal border and teal text', () => {
     const html = renderToStaticMarkup(<Button variant="secondary">Edit</Button>);
     expect(html).toMatch(/border-accent\b/);

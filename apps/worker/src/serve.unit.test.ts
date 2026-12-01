@@ -267,3 +267,53 @@ describe('exitOnConnectionError', () => {
     }
   });
 });
+
+describe('serveLoop and the ruleset', () => {
+  it('loads no ruleset between claim and run: a failing loader cannot leave the run running', async () => {
+    const controller = new AbortController();
+    let loads = 0;
+    const runDeps = {
+      clock: fakeClock(NOW),
+      rulesetFor: () => {
+        loads += 1;
+        return Promise.reject(new Error('own rule OWN-900 cannot be read'));
+      },
+    } as unknown as RunDeps;
+    const handed: RunDeps[] = [];
+    let claims = 0;
+    await serveLoop({
+      client: runClient,
+      beatClient,
+      runDeps,
+      worker: 'serve',
+      pid: 42,
+      tickMs: 2000,
+      signal: controller.signal,
+      ops: {
+        otherWorkerAlive: () => Promise.resolve(undefined),
+        heartbeat: () => Promise.resolve(),
+        clearHeartbeat: () => Promise.resolve(),
+        failDeadRuns: () => Promise.resolve(0),
+        claimQueued: () => {
+          claims += 1;
+          return Promise.resolve(claims === 1 ? RUN : undefined);
+        },
+        runManualScan: (_client, deps) => {
+          handed.push(deps);
+          return Promise.resolve();
+        },
+      },
+      timers: {
+        every: () => () => undefined,
+        sleep: () => {
+          controller.abort();
+          return Promise.resolve();
+        },
+      },
+    });
+    // The claimed run reaches runManualScan, whose own error handling ends it; the ruleset is
+    // loaded inside the run's compliance step, under the re-check lock.
+    expect(handed).toEqual([runDeps]);
+    expect(loads).toBe(0);
+  });
+});

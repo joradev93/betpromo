@@ -7,7 +7,7 @@ import { Sidebar } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
 
 /**
- * The app layout (design brief §6): top bar 48, the sub-header banner slot beneath it, the
+ * The app layout (design brief §6): top bar 64, the sub-header banner slot beneath it, the
  * sidebar 240 collapsing to 56, content max-width 1440. ⌘K (Ctrl+K off macOS) opens the command
  * palette; Esc closes any overlay (Radix). DOM order gives the tab order: top bar, banner,
  * sidebar, content.

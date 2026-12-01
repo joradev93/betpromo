@@ -34,7 +34,7 @@ async function loadDashboard(client: ClientBase, workspace: Workspace, now: Date
   const { flags, notAssessed } = await loadCompliance(
     client,
     workspace,
-    rulesetVersion(currentRuleset()),
+    rulesetVersion(await currentRuleset(client)),
   );
   const perCompetitor = [];
   for (const c of competitors) {

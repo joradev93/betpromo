@@ -1,6 +1,10 @@
 /**
  * TERMS_REACHABLE: `terms_url` is present and resolves. The engine never fetches (owner decision
  * D11): the caller may pass a lookup. Without one, a present link is not assessed.
+ *
+ * A draft (a generated promotion) has no page yet: its terms link appears only once it is
+ * published, so the rule is not assessed for it — never a breach, never a pass (backlog design
+ * 2026-12-01, item 12; CLAUDE.md rule 7).
  */
 import type { ParsedPromotion } from '@betpromo/domain';
 import type { RuleResult } from './result.ts';
@@ -40,4 +44,9 @@ export async function checkTermsReachable(
     return breach(rule, 'The terms cannot be read without logging in.');
   }
   return noBreach(rule);
+}
+
+/** The result for a draft: not assessed until the promotion is published. */
+export function draftTerms(rule: RuleOf<'TERMS_REACHABLE'>): RuleResult {
+  return notAssessed(rule, 'not_published', 'The terms link appears after publishing.');
 }

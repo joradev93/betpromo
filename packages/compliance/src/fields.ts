@@ -51,7 +51,11 @@ export function checkConditionalField(
   const { if: when, then } = rule.value;
   const names = then.join(' or ');
   if (isPromotionField(when) && promotionValue(promotion, when) !== undefined) {
-    if (!then.some((f) => promotionValue(promotion, f) !== undefined)) {
+    // A promotion-level "if" is met by a "then" stated on the promotion or on any part of an
+    // offer component in the rule's verticals (an end date with an expiry stated per part).
+    const statedOnAPart = (f: string): boolean =>
+      components.some((c) => partsOf(c).some((part) => valueIn(part, f) !== undefined));
+    if (!then.some((f) => promotionValue(promotion, f) !== undefined || statedOnAPart(f))) {
       return breach(rule, `${when} is stated but ${names} is not (promotion).`);
     }
   }

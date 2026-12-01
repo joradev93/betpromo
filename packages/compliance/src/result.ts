@@ -21,6 +21,8 @@ export type NotAssessedReason =
   | 'category_unmapped'
   /** A terms link is present but nobody checked whether it resolves. */
   | 'terms_not_checked'
+  /** A draft (a generated promotion): it has no page yet, so its terms link appears after publishing. */
+  | 'not_published'
   /** The linked terms' text is not available to judge. */
   | 'terms_text_unavailable'
   /** A judgement rule, and no model was supplied. */
@@ -38,10 +40,20 @@ export type NotApplicableReason =
   /** An exception rule whose base rule found no breach. */
   | 'exception_not_triggered';
 
+/**
+ * Where a rule comes from. Every regulatory rule has a document and a link. An operator's own rule
+ * may have neither (owner decision 2026-12-01, "Own rules without a policy document"); its
+ * citation is then the rule itself: who added it (`verified_by`) and when (`verified_on`). A key is
+ * present only when the rule states it, so a citation never carries an empty link.
+ */
 export interface Citation {
-  readonly document: string;
-  readonly url: string;
+  readonly document?: string;
+  readonly url?: string;
   readonly effective_from?: string;
+  /** Only for a rule without a document: who added it. */
+  readonly verified_by?: string;
+  /** Only for a rule without a document: when it was added or last checked. */
+  readonly verified_on?: string;
 }
 
 interface Cited {
@@ -76,9 +88,13 @@ function cite(rule: Rule): Cited {
     severity: rule.severity,
     text: rule.text,
     citation: {
-      document: rule.document,
-      url: rule.url,
+      ...(rule.document !== undefined && { document: rule.document }),
+      ...(rule.url !== undefined && { url: rule.url }),
       ...(rule.effective_from !== undefined && { effective_from: rule.effective_from }),
+      ...(rule.document === undefined &&
+        rule.verified_by !== undefined && { verified_by: rule.verified_by }),
+      ...(rule.document === undefined &&
+        rule.verified_on !== undefined && { verified_on: rule.verified_on }),
     },
   };
 }

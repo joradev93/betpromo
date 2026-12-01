@@ -1,5 +1,6 @@
 'use client';
 
+import type { ReactNode } from 'react';
 import { useRef } from 'react';
 import { Button } from '@/components/ui/button.tsx';
 import {
@@ -12,7 +13,8 @@ import {
 
 export interface DestroyedCount {
   readonly label: string;
-  readonly value: string;
+  /** Text, or a `<HistoricValue>` when the value depends on history that may not exist. */
+  readonly value: ReactNode;
 }
 
 interface BodyProps {

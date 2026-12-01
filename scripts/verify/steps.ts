@@ -323,6 +323,46 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'apps/worker', 'db'],
     },
   ],
+  // S09: generation and scoped chat, headless. Deterministic generator and chat interpreter:
+  // no model call anywhere (owner decision, 2026-12-01).
+  S09: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    {
+      label:
+        'unit tests (generation and stances, chat patch path, starter lineup, compliance engine, guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/generation',
+        'packages/compliance',
+        'packages/compare',
+        'packages/domain',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (generation store: an edit re-runs compliance, ACME-INT-001 and UKGC-BON-001 flip; migrations)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'apps/web/src/data/generation-store.integration.test.ts',
+        'db',
+      ],
+    },
+  ],
   S10a: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
@@ -408,6 +448,66 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
   // extension suite (S07, local site only) run again because every app screen now sits behind the
   // shared login (`setup` project). File filters come before `--project`: the flag takes several
   // values.
+  // S10c: own compliance rules and remove competitor on /settings, the generate screens, chat and
+  // export. The chat is deterministic: no model call anywhere (owner decision, 2026-12-01).
+  S10c: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label:
+        'unit tests (own rules, generation, chat turn, compliance engine, honesty and design guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/web',
+        'apps/worker',
+        'packages/compliance',
+        'packages/generation',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (own rules and re-check lock, competitor removal, generation store, screens data, migrations)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'apps/web',
+        'apps/worker',
+        'db',
+      ],
+    },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      label:
+        'e2e: settings (own rules, remove competitor), generate, promotion chat and export, with the design system and data screens',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10c',
+        'e2e/s10a-design-system.spec.ts',
+        'e2e/s10b-data-screens.spec.ts',
+        '--project',
+        'setup',
+        '--project',
+        'chromium',
+      ],
+    },
+  ],
   S10d: [
     { label: 'typecheck', command: ['pnpm', 'typecheck'] },
     { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },

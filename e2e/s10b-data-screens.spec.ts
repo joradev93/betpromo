@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { type Page, expect, test } from '@playwright/test';
-import { currentRuleset } from '../apps/web/src/data/ruleset.ts';
+import { bundledRuleset } from '../apps/web/src/data/ruleset.ts';
 import {
   SEED,
   acquireSeedLock,
@@ -45,7 +45,7 @@ const HEADING: Readonly<Record<keyof typeof SCREENS, string>> = {
 };
 
 /** The bundled ruleset the app checks against (UKGC and MGA rule files). */
-const RULES = new Map(currentRuleset().rules.map((rule) => [rule.id, rule]));
+const RULES = new Map(bundledRuleset().rules.map((rule) => [rule.id, rule]));
 
 /** Clicks sent before React hydrates are lost; retry until the effect is visible. */
 async function until(action: () => Promise<void>, check: () => Promise<void>): Promise<void> {
@@ -293,7 +293,8 @@ test.describe('default: two complete scans, changes, a provisional match, a gap 
       await expect(row.locator(`td[data-party="${SEED.competitors.noCasino.id}"]`)).toHaveText(
         'no casino',
       );
-      await expect(row.getByRole('img', { name: 'offers' }).first()).toBeVisible();
+      // A competitor's check opens the promotions behind it (backlog item 10): a button.
+      await expect(row.getByRole('button', { name: / offers .+ — show / }).first()).toBeVisible();
     }
     await expectNoCasinoCompetitor(page);
     await expectVerticalLabels(page, 'any');

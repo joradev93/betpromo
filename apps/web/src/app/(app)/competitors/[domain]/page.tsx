@@ -37,7 +37,7 @@ export default async function CompetitorDetailPage({
   } finally {
     client.release();
   }
-  const { competitor, records, listOnly } = data;
+  const { competitor, records, listOnly, sources } = data;
   const verticals = new Set<Vertical>();
   for (const record of records) {
     for (const v of record.promotion?.verticals ?? []) verticals.add(v);
@@ -58,7 +58,7 @@ export default async function CompetitorDetailPage({
         <h1 className="text-xl font-bold tracking-tight">{competitor.domain}</h1>
         <p className="text-small text-tertiary">{subtitle}</p>
       </header>
-      <PromotionTable records={records} listOnly={listOnly} />
+      <PromotionTable records={records} listOnly={listOnly} sources={sources} />
     </div>
   );
 }

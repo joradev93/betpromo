@@ -56,4 +56,23 @@ describe('result constructors copy the rule id and citation from the loaded rule
     const plain = must(loadRuleset({ internal: [ACME_INT_001] }).byId('ACME-INT-001'), 'rule');
     expect('effective_from' in noBreach(plain).citation).toBe(false);
   });
+
+  it('an own rule without a policy document is cited by who added it and when, never an empty link', () => {
+    const bare: Record<string, unknown> = { ...ACME_INT_001 };
+    delete bare['document'];
+    delete bare['url'];
+    const own = must(loadRuleset({ internal: [bare] }).byId('ACME-INT-001'), 'rule');
+    expect(noBreach(own).citation).toEqual({
+      verified_by: 'the customer',
+      verified_on: '2026-11-27',
+    });
+  });
+
+  it('a rule with a document keeps its citation as it was: document and link only', () => {
+    const plain = must(loadRuleset({ internal: [ACME_INT_001] }).byId('ACME-INT-001'), 'rule');
+    expect(noBreach(plain).citation).toEqual({
+      document: 'Acme promotional policy v3',
+      url: 'https://acme.example/policy',
+    });
+  });
 });

@@ -1,7 +1,10 @@
 import type { CoverageTable as Table } from '@betpromo/compare';
+import type { ParsedPromotion } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { CoverageTable } from './coverage-table.tsx';
+import type { ComparePromotions } from '@/data/compare-view.ts';
+import type { LineDraft } from '@/data/line-drafts.ts';
+import { CoverageTable, generateSafely } from './coverage-table.tsx';
 
 const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const parties = [
@@ -18,6 +21,7 @@ const table: Table = {
       form: 'cash',
       label: 'Deposit match, cash',
       cells: { you: 'not_covered', a: 'covered', b: 'absent' },
+      promotionIds: {},
     },
     {
       key: 'r2:spins',
@@ -25,6 +29,7 @@ const table: Table = {
       form: 'free_spins',
       label: 'Free spins',
       cells: { you: 'covered', a: 'unknown', b: 'absent' },
+      promotionIds: {},
     },
     {
       key: 'r3:cash',
@@ -32,12 +37,39 @@ const table: Table = {
       form: 'cash',
       label: 'Cashback',
       cells: { you: 'covered', a: 'not_scanned', b: 'absent' },
+      promotionIds: {},
     },
   ],
   gaps: ['r1:cash'],
   excluded: [{ id: 'b', label: 'beta.example', presence: 'absent' }],
   unplaced: { you: 2 },
 } as unknown as Table;
+
+const parsed = (name: string): ParsedPromotion => ({
+  name,
+  raw_text: `${name} text`,
+  verticals: ['casino'],
+  components: [],
+});
+
+/** `table` with the promotions behind its covered cells named, and the drawer's data for them. */
+const named = {
+  ...table,
+  lines: table.lines.map((l, i) =>
+    i === 0
+      ? { ...l, promotionIds: { a: ['a-1', 'a-2'] } }
+      : i === 1
+        ? { ...l, promotionIds: { you: ['own-1'] } }
+        : { ...l, promotionIds: {} },
+  ),
+} as unknown as Table;
+const promotions: ComparePromotions = {
+  you: { 'own-1': { id: 'own-1', name: 'Spins', promotion: parsed('Spins') } },
+  a: {
+    'a-1': { id: 'a-1', name: 'Match', promotion: parsed('Match'), status: 'active' },
+    'a-2': { id: 'a-2', name: 'Reload', promotion: parsed('Reload'), status: 'active' },
+  },
+};
 
 describe('CoverageTable', () => {
   const html = renderToStaticMarkup(<CoverageTable table={table} competitors={parties} />);
@@ -147,5 +179,162 @@ describe('CoverageTable', () => {
     expect(h).not.toContain('>gap<');
     expect(text(h)).not.toContain('No gaps.');
     expect(text(h)).toContain('Gaps not counted');
+  });
+});
+
+describe('CoverageTable marks that open promotions', () => {
+  const html = renderToStaticMarkup(
+    <CoverageTable table={named} competitors={parties} promotions={promotions} />,
+  );
+  const cell = (line: number, party: string): string =>
+    (html.match(/<tr[^>]*>.*?<\/tr>/g) ?? [])
+      .slice(1)
+      [line]?.match(new RegExp(`data-party="${party}"[^>]*>.*?</td>`))?.[0] ?? '';
+
+  it('makes a covered cell a button named by its party, its line and what it opens', () => {
+    expect(cell(0, 'a')).toMatch(
+      /<button[^>]*aria-label="alpha.example offers Deposit match, cash — show 2 promotions"[^>]*data-cell="covered"/,
+    );
+    expect(cell(1, 'you')).toMatch(
+      /<button[^>]*aria-label="You offer Free spins — show promotion"/,
+    );
+    // Still a green check.
+    expect(cell(0, 'a')).toContain('text-success');
+    expect(cell(0, 'a')).toContain('lucide-check');
+  });
+
+  it('keeps a covered cell plain when no promotion behind it is known', () => {
+    expect(cell(2, 'you')).not.toContain('<button');
+    expect(cell(2, 'you')).toContain('aria-label="offers"');
+  });
+
+  it('never makes a cross, an absent, unknown or unscanned cell clickable', () => {
+    expect(cell(0, 'you')).not.toContain('<button');
+    expect(cell(0, 'you')).toContain('does not offer');
+    for (const line of [0, 1, 2]) expect(cell(line, 'b')).not.toContain('<button');
+    expect(cell(1, 'a')).not.toContain('<button');
+    expect(cell(2, 'a')).not.toContain('<button');
+  });
+
+  it('opens nothing for You when no promotions were added', () => {
+    const h = renderToStaticMarkup(
+      <CoverageTable
+        table={named}
+        competitors={parties}
+        promotions={promotions}
+        youAdded={false}
+      />,
+    );
+    const youCells = h.match(/data-party="you"[^>]*>.*?<\/td>/g) ?? [];
+    for (const c of youCells) expect(c).not.toContain('<button');
+  });
+
+  it('keeps the drawer closed: no detail in the page until a mark is clicked', () => {
+    expect(html).not.toContain('Match text');
+  });
+});
+
+describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () => {
+  const draft: LineDraft = {
+    id: '7',
+    origin: { kind: 'common', vertical: 'casino', row: 'R2', form: 'free_spins', covered_by: 1 },
+    promotion: parsed('Free spins drop'),
+    reasons: [],
+    report: undefined,
+    createdAt: '2026-12-01T09:00:00.000Z',
+  } as unknown as LineDraft;
+  const generateDraft = () => Promise.resolve({ ok: false as const, message: 'no' });
+  const html = renderToStaticMarkup(
+    <CoverageTable
+      table={table}
+      competitors={parties}
+      drafts={{ 'r2:spins': draft }}
+      jurisdictions={[]}
+      generateDraft={generateDraft}
+    />,
+  );
+  const rowsOf = (h: string): string[] => (h.match(/<tr[^>]*>.*?<\/tr>/g) ?? []).slice(1);
+  const draftCell = (h: string, line: number): string =>
+    rowsOf(h)[line]?.match(/data-column="draft"[^>]*>.*?<\/td>/)?.[0] ?? '';
+
+  it('puts a "Your draft" column right after You', () => {
+    const headers = (html.match(/<th scope="col"[^>]*>.*?<\/th>/g) ?? []).map((h) =>
+      text(h).trim(),
+    );
+    expect(headers).toEqual(['Line', 'You', 'Your draft', 'alpha.example', 'beta.example']);
+  });
+
+  it("opens a line's newest draft from a button named by the draft and its line", () => {
+    expect(draftCell(html, 1)).toMatch(
+      /<button[^>]*aria-label="Free spins drop — your draft for Free spins"[^>]*>.*Free spins drop/,
+    );
+  });
+
+  it('shows an em-dash, never a zero or a blank, where a line has no draft', () => {
+    for (const line of [0, 2]) {
+      const cell = draftCell(html, line);
+      expect(cell).toContain('data-draft="none"');
+      // The one em-dash convention (design brief §7a): a dash with a caption saying why.
+      expect(cell).toContain('data-honesty="historic-value"');
+      expect(cell).toContain('—');
+      expect(text(cell)).toContain('no draft yet');
+      expect(cell).not.toMatch(/>0</);
+    }
+  });
+
+  it('offers Generate on gap rows only, named by the line', () => {
+    expect(html.match(/aria-label="Generate a draft for [^"]*"/g)).toEqual([
+      'aria-label="Generate a draft for Deposit match, cash"',
+    ]);
+    expect(draftCell(html, 0)).toMatch(/<button[^>]*>Generate<\/button>/);
+  });
+
+  it('offers no Generate when there is nowhere to send it', () => {
+    const h = renderToStaticMarkup(
+      <CoverageTable table={table} competitors={parties} drafts={{}} jurisdictions={[]} />,
+    );
+    expect(h).toContain('Your draft');
+    expect(h).not.toContain('Generate a draft');
+  });
+
+  it('adds no draft column when no drafts are given', () => {
+    const h = renderToStaticMarkup(<CoverageTable table={table} competitors={parties} />);
+    expect(h).not.toContain('Your draft');
+    expect(h).not.toContain('data-column="draft"');
+  });
+
+  it('adds no draft column to a multi-product table: nothing is drafted for it', () => {
+    const multi = { ...table, vertical: 'multi' } as unknown as Table;
+    const h = renderToStaticMarkup(
+      <CoverageTable
+        table={multi}
+        competitors={parties}
+        drafts={{}}
+        jurisdictions={[]}
+        generateDraft={generateDraft}
+      />,
+    );
+    expect(h).not.toContain('Your draft');
+    expect(h).not.toContain('Generate a draft');
+  });
+
+  it('keeps the drawer closed: no draft detail in the page until a draft is opened', () => {
+    expect(html).not.toContain('Open in generator');
+  });
+});
+
+describe('generateSafely', () => {
+  const line = { vertical: 'casino', row: 'deposit_offer', form: 'bonus' } as const;
+
+  it('passes the result of the action through', async () => {
+    const result = { ok: false as const, message: 'This line is not a gap any more.' };
+    expect(await generateSafely(() => Promise.resolve(result), line)).toBe(result);
+  });
+
+  it('turns a failed call (network, signed out, an old page) into the plain failure message', async () => {
+    expect(await generateSafely(() => Promise.reject(new Error('fetch failed')), line)).toEqual({
+      ok: false,
+      message: 'The draft could not be made. Reload the page and try again.',
+    });
   });
 });

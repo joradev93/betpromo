@@ -37,13 +37,13 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S08` | Server-side fetcher and schedule | agent | S02, S04, S07 | `pnpm verify:s08` | `done` |
 | `S08a` | Night scheduler | agent | S08 | `pnpm verify:s08a` | `pending` |
 | `S08b` | Nightly runs on real sites | both | S08, S08a | `pnpm verify:s08b` | `pending` |
-| `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `todo` |
+| `S09` | Generation and scoped chat | agent | S03, S06 | `pnpm verify:s09` | `done` |
 | `S10a` | Design system and honesty primitives | agent | S00 | `pnpm verify:s10a` | `done` |
 | `S10b` | Data screens | agent | S10a, S04, S06 | `pnpm verify:s10b` | `done` |
-| `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
+| `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `done` |
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `done` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
-| `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `todo` |
+| `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `done` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
@@ -68,6 +68,13 @@ a separate worker process (`pnpm worker:serve`), within strict spending limits, 
 compares. It is for runs the operator starts by hand only: S08a and S08b stay `pending` and gate
 G6 stays open. Its acceptance is offline (a test-only worker with a scripted model and a local
 site); the first run on real sites is the owner's own click. See `docs/phases/S10f-manual-scan.md`.
+S10f is `done` by owner decision (2026-12-01) after `pnpm verify:s10f` and the full `pnpm verify`
+(offline, every done phase) both passed on 2026-12-01.
+
+S09 and S10c are `done` (2026-12-01) after `pnpm verify:s09`, `pnpm verify:s10c` and the full
+`pnpm verify` passed. Owner decisions for both: the own-rules editor (five mechanical rule kinds)
+was built first, out of S10c; the generator and the chat interpreter are deterministic, with no
+model call (design `docs/superpowers/specs/2026-12-01-own-rules-and-generation-design.md`).
 
 S10b is `done` by owner decision (2026-11-30) after `pnpm verify:s10b` and each done phase's
 acceptance passed one by one; the full `pnpm verify` was not run because S07's live G4 step

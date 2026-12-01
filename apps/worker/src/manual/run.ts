@@ -23,6 +23,9 @@ import { SCAN_PARSER_MODEL, activeVerticals } from '@betpromo/domain';
 import type { ModelClient } from '@betpromo/parser';
 import type { ClientBase } from 'pg';
 import { activeRuleCount, recheckStale } from '../../../web/src/data/compliance-store.ts';
+import { recheckStaleGenerated } from '../../../web/src/data/generation-store.ts';
+import type { RulesetLoader } from '../../../web/src/data/ruleset.ts';
+import { withLatestRuleset } from '../../../web/src/data/ruleset.ts';
 import type { Workspace } from '../../../web/src/data/workspace.ts';
 import { loadWorkspace } from '../../../web/src/data/workspace.ts';
 import type { BrowserLauncher } from '../browser-fetcher.ts';
@@ -63,7 +66,13 @@ export interface RunDeps {
   readonly tzOffsetMinutes: number;
   /** Part of the D11 key (parser-version.ts). */
   readonly parserVersion: string;
-  readonly ruleset: Ruleset;
+  /**
+   * Loads the workspace ruleset (`currentRuleset` in production). Called by the compliance step
+   * under the re-check lock, right before it re-checks, never at claim time: own rules saved while
+   * the run reads count, and the step never stores results of a ruleset older than a re-check
+   * that ran meanwhile. A loader that fails fails that step only; the run still ends.
+   */
+  readonly rulesetFor: RulesetLoader;
   /** Where uploaded documents are stored. */
   readonly uploadsDir: string;
 }
@@ -389,12 +398,26 @@ async function execute(
 
   const compliance = async (item: Item): Promise<void> => {
     const jurisdictions = workspace?.jurisdictions ?? [];
-    if (workspace === undefined || activeRuleCount(deps.ruleset, jurisdictions) === 0) {
+    const outcome =
+      workspace === undefined
+        ? undefined
+        : await withLatestRuleset(
+            client,
+            async (ruleset: Ruleset) => {
+              if (activeRuleCount(ruleset, jurisdictions) === 0) return undefined;
+              const own = await recheckStale(client, { ruleset, today });
+              // Generated promotions are judged by the same ruleset, so they are re-checked
+              // under the same lock (no model call: mechanical rules only).
+              await recheckStaleGenerated(client, { ruleset, today, now: now() });
+              return own;
+            },
+            deps.rulesetFor,
+          );
+    if (outcome === undefined) {
       await step(item, 'compliance', 'skipped', { reason: 'no_active_rules' });
       return;
     }
-    const { checked } = await recheckStale(client, { ruleset: deps.ruleset, today });
-    await step(item, 'compliance', 'done', { checked });
+    await step(item, 'compliance', 'done', { checked: outcome.checked });
   };
 
   const comparison = async (item: Item): Promise<void> => {

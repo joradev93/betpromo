@@ -1,0 +1,83 @@
+// Generation and scoped chat (S09): deterministic counter-promotions, typed patches, compliance on
+// every edit. Pure: no database, no network, no model.
+export {
+  MAX_COUNT,
+  STARTERS,
+  generate,
+  generateLine,
+  parseSettings,
+  parseTargetLine,
+} from './generate.ts';
+
+export {
+  LIMIT_LABEL,
+  MAX_REPAIR_ROUNDS,
+  applyLimits,
+  removedWords,
+  repairDraft,
+  ruleName,
+} from './repair.ts';
+export type { Fill, Filler } from './repair.ts';
+
+export { MAX_FREE_SPINS, generationLimitsSchema, limitConflicts, parseLimits } from './limits.ts';
+export type { LimitConflict } from './limits.ts';
+
+export {
+  DIRECTED_FIELDS,
+  DIRECTION,
+  STEP_PERCENT,
+  aggressiveValue,
+  bestValue,
+  conservativeValue,
+} from './stance.ts';
+export type { DirectedField } from './stance.ts';
+
+export { LOGIC_PHRASE, finalize, renderTerms, scrub, toDraft } from './render.ts';
+export type { Draft, DraftComponent, FinalizeOptions } from './render.ts';
+
+export {
+  PATCHABLE_COMPONENT_FIELDS,
+  PATCHABLE_PROMOTION_FIELDS,
+  applyPatch,
+  patchSchema,
+  touched,
+} from './patch.ts';
+export type { Patch, PatchOp } from './patch.ts';
+
+export {
+  HELP_REPLY,
+  SYNONYMS,
+  chatTurn,
+  checkGenerated,
+  complianceLine,
+  deterministicInterpreter,
+  draftCopy,
+  recordEdits,
+} from './chat.ts';
+export type {
+  ChatContext,
+  ChatInterpreter,
+  ChatTurn,
+  ChatTurnInput,
+  Intent,
+  Interpretation,
+} from './chat.ts';
+
+export type {
+  At,
+  CompetitorInput,
+  CompetitorPromotion,
+  ComplianceContext,
+  GeneratedPromotion,
+  GenerationInput,
+  GenerationLimits,
+  GenerationSettings,
+  LimitKey,
+  Origin,
+  Reason,
+  RepairedTemplate,
+  SourceValue,
+  Stance,
+  TargetLine,
+  ValueRule,
+} from './types.ts';

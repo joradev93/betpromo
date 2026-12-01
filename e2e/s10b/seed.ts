@@ -38,6 +38,14 @@ const SEEDED_TABLES = [
   // S10d: references scan_targets, so it is emptied with it (the seed writes none).
   'competitor_learning',
   'scan_targets',
+  // S10c: the operator's own rules change the ruleset version every seeded result carries.
+  'own_rules',
+  // S10c generate screens: batches, their promotions, results and chat, and export demand signals.
+  'generation_chat_messages',
+  'generated_compliance_results',
+  'generated_promotions',
+  'generation_batches',
+  'demand_signals',
 ] as const;
 
 const FIXTURES = fileURLToPath(new URL('../../fixtures/', import.meta.url));
@@ -156,6 +164,9 @@ const BREACH_RULE_ID = 'UKGC-BON-001';
  * What the spec asserts against. Ids, domains and counts come from the definitions above; the
  * change counts follow from the second scans (the seed checks the provisional match itself).
  */
+/** How long before the seed's `now` each competitor's first scan ran, by state: its history start. */
+const FIRST_SCAN_HOURS_AGO = { 'first-run': 2, default: 26 } as const;
+
 export const SEED = {
   competitors: {
     leo: {
@@ -163,6 +174,14 @@ export const SEED = {
       domain: LEO.domain,
       firstScan: LEO.first.length,
       secondScan: LEO.second.length,
+      /**
+       * What removing it destroys, by state. The first scan is the baseline and records no change
+       * (D2); the second matches all four pages (the rename provisionally), so it keeps four
+       * promotions and records one change.
+       */
+      promotions: { 'first-run': LEO.first.length, default: LEO.second.length },
+      changes: { 'first-run': 0, default: 1 },
+      firstScanHoursAgo: FIRST_SCAN_HOURS_AGO,
     },
     noCasino: { id: LIVE.id, domain: LIVE.domain },
   },
@@ -237,7 +256,7 @@ async function insertWorkspace(
 }
 
 async function insertOwnPromotions(client: pg.ClientBase, today: string): Promise<void> {
-  const ruleset = currentRuleset();
+  const ruleset = await currentRuleset(client);
   for (const { id, promotion } of OWN) {
     await client.query(
       `INSERT INTO own_promotions (id, source, source_ref, promotion, added_at, updated_at)
@@ -258,7 +277,7 @@ async function insertOwnPromotions(client: pg.ClientBase, today: string): Promis
  * offer's stored result, which stays current (today's ruleset version, the held jurisdictions).
  */
 async function seedBreach(client: pg.ClientBase, today: string): Promise<void> {
-  const ruleset = currentRuleset();
+  const ruleset = await currentRuleset(client);
   const rule = ruleset.rules.find((r) => r.id === BREACH_RULE_ID);
   if (rule === undefined) throw new Error(`${BREACH_RULE_ID} is not in the bundled ruleset`);
   const report = await checkPromotion({
@@ -292,7 +311,9 @@ async function seedCompetitors(
       [competitor.id, competitor.domain, JSON.stringify(verticals)],
     );
     // first-run: one scan two hours ago. default: a day earlier, then two hours ago.
-    const firstAt = new Date(now.getTime() - (scans === 1 ? 2 : 26) * HOUR);
+    const firstAt = new Date(
+      now.getTime() - FIRST_SCAN_HOURS_AGO[scans === 1 ? 'first-run' : 'default'] * HOUR,
+    );
     const first = await storeScan(
       client,
       competitor,
@@ -319,14 +340,17 @@ async function seedCompetitors(
   }
 }
 
-/** Replaces the seeded tables with one state, in one transaction. */
-export async function seedState(state: SeedName): Promise<void> {
+/**
+ * Replaces the seeded tables with one state, in one transaction. Returns the seed's `now`: the
+ * scan times are fixed offsets before it (`SEED.competitors.leo.firstScanHoursAgo`).
+ */
+export async function seedState(state: SeedName): Promise<Date> {
+  const now = new Date();
   const client = new pg.Client({ connectionString: e2eDatabaseUrl() });
   await client.connect();
   try {
     await inTransaction(client, async () => {
       await client.query(`TRUNCATE ${SEEDED_TABLES.join(', ')} RESTART IDENTITY`);
-      const now = new Date();
       if (state === 'empty') {
         await insertWorkspace(client, ['casino'], ['UKGC', 'Curacao']);
         return;
@@ -340,6 +364,7 @@ export async function seedState(state: SeedName): Promise<void> {
   } finally {
     await client.end();
   }
+  return now;
 }
 
 /** A competitor the operator added that no scan has read yet (see `addUnreadCompetitor`). */

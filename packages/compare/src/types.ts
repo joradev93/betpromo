@@ -28,6 +28,11 @@ export interface CompetitorParty {
   readonly id: string;
   readonly label: string;
   readonly promotions: readonly ParsedPromotion[];
+  /**
+   * The id of each promotion, in the order of `promotions` (a `PromotionRecord` id). Optional:
+   * without it the lines name no promotion of this party (`Line.promotionIds`).
+   */
+  readonly promotionIds?: readonly string[];
   readonly presence: Readonly<Partial<Record<Vertical, Presence>>>;
 }
 
@@ -35,6 +40,8 @@ export interface CompareInput {
   /** The operator's active verticals, without `multi`. */
   readonly verticals: readonly Vertical[];
   readonly own: readonly ParsedPromotion[];
+  /** The id of each own promotion, in the order of `own`. Optional, as `promotionIds`. */
+  readonly ownIds?: readonly string[];
   readonly competitors: readonly CompetitorParty[];
 }
 
@@ -46,6 +53,12 @@ export interface Line {
   readonly label: string;
   /** Keyed by `'you'` and each competitor id. */
   readonly cells: Readonly<Record<string, Cell>>;
+  /**
+   * The promotions behind each `covered` cell, keyed like `cells`: the ids of the party's
+   * promotions with a component on this line, in input order, each once. A party has an entry only
+   * when its cell is `covered` and the input gave its ids (`ownIds`, `promotionIds`).
+   */
+  readonly promotionIds: Readonly<Record<string, readonly string[]>>;
 }
 
 export interface CoverageTable {

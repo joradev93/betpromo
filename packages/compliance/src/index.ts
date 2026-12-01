@@ -1,6 +1,6 @@
 // The compliance engine (S06): cited rules as data, nine check templates, honest coverage.
-export { checkPromotion } from './engine.ts';
-export type { CheckInput, ComplianceReport, Coverage } from './engine.ts';
+export { CHECK_LOGIC_VERSION, checkMechanical, checkPromotion } from './engine.ts';
+export type { CheckInput, ComplianceReport, Coverage, MechanicalInput } from './engine.ts';
 
 export { complianceForSource } from './source.ts';
 export type { PromotionSource } from './source.ts';
@@ -8,7 +8,7 @@ export type { PromotionSource } from './source.ts';
 export { INTERNAL, bundledCategoryMap, bundledRegulatoryRules, loadRuleset } from './load.ts';
 export type { CategoryMap, JurisdictionCategories, Ruleset } from './load.ts';
 
-export { TEMPLATES, kindOf, ruleSchema } from './rule.ts';
+export { TEMPLATES, compilePattern, kindOf, ruleSchema } from './rule.ts';
 export type { Condition, Kind, Rule, RuleOf, Template } from './rule.ts';
 
 export type {

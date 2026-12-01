@@ -113,6 +113,12 @@ async function inTransaction<T>(client: ClientBase, fn: () => Promise<T>): Promi
   }
 }
 
+/**
+ * Creates a run. The workspace row is locked first, as removing a competitor does
+ * (apps/web/src/data/settings.ts), so a run is never created between that removal's busy check
+ * and its delete: it is created before (and the removal is refused) or after (and the gone
+ * competitor's item is skipped as not in setup).
+ */
 export async function createRun(
   client: ClientBase,
   input: { items: readonly RunItem[]; limits: ScanLimits; now: Date },
@@ -120,6 +126,7 @@ export async function createRun(
   const status: RunStatus = input.items.some((i) => i.learn) ? 'learning' : 'queued';
   try {
     return await inTransaction(client, async () => {
+      await client.query(`SELECT 1 FROM workspace WHERE id = 'default' FOR UPDATE`);
       const { rows } = await client.query<{ id: string }>(
         `INSERT INTO manual_scans (status, created_at, limits) VALUES ($1, $2, $3) RETURNING id`,
         [

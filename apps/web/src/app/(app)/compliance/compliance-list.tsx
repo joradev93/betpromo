@@ -1,7 +1,7 @@
 import type { Coverage, Flag } from '@betpromo/compliance';
 import { NotAssessedRow } from '@/components/honesty/not-assessed-row.tsx';
 import type { OwnCompliance } from '@/data/compliance.ts';
-import { FlagCard } from './flag-card.tsx';
+import { FlagCard, jurisdictionText } from './flag-card.tsx';
 
 const COVERAGE_REASON: Readonly<Record<NonNullable<Coverage['reason']>, string>> = {
   rules_pending_review: 'rules pending review',
@@ -42,7 +42,7 @@ function PromotionBlock({
                 ? [
                     <NotAssessedRow
                       key={r.rule_id}
-                      subject={`${r.rule_id} · ${r.jurisdiction}`}
+                      subject={`${r.rule_id} · ${jurisdictionText(r.jurisdiction)}`}
                       reason={r.detail}
                     />,
                   ]

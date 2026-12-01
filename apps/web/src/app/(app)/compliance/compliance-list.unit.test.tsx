@@ -135,3 +135,16 @@ describe('ComplianceList', () => {
     expect(text(render([], ['UKGC']))).toContain('No promotions of yours to check yet.');
   });
 });
+
+describe('UnreadableRules', () => {
+  it('says how many own rules could not be read and links to them; nothing when none', async () => {
+    const { UnreadableRules } = await import('./unreadable-rules.tsx');
+    expect(renderToStaticMarkup(<UnreadableRules count={0} />)).toBe('');
+    const one = text(renderToStaticMarkup(<UnreadableRules count={1} />));
+    expect(one).toContain('One of your rules could not be read.');
+    expect(one).toContain('not checked against it');
+    expect(renderToStaticMarkup(<UnreadableRules count={2} />)).toContain(
+      'href="/settings#own-rules"',
+    );
+  });
+});

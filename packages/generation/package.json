@@ -1,0 +1,20 @@
+{
+  "name": "@betpromo/generation",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Generation and scoped chat (S09): deterministic counter-promotions, typed patches, compliance on every edit.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/alert": "workspace:^",
+    "@betpromo/compare": "workspace:^",
+    "@betpromo/compliance": "workspace:^",
+    "@betpromo/domain": "workspace:^",
+    "zod": "^4"
+  }
+}

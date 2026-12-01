@@ -207,6 +207,37 @@ describe('database migrations', () => {
     await insert('done');
   });
 
+  it('creates the one-row generation limits table (0013)', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+    expect(await userTables(client)).toContain('generation_limits');
+
+    const insert = (columns: string, values: string) =>
+      client.query(
+        `INSERT INTO generation_limits (${columns}, updated_at) VALUES (${values}, now())`,
+      );
+    await insert(
+      'min_wagering, max_wagering, max_bonus_amount, max_bonus_currency, max_match_percent, max_free_spins',
+      '20, 35, 500, $$GBP$$, 100, 50',
+    );
+    // One row only.
+    await expect(insert('id, min_wagering', `'other', 10`)).rejects.toThrow(/check constraint/);
+    await expect(insert('min_wagering', '10')).rejects.toThrow(/duplicate key/);
+    await client.query('DELETE FROM generation_limits');
+    for (const [columns, values] of [
+      ['min_wagering', '0'],
+      ['max_free_spins', '-1'],
+      ['max_bonus_amount', '100'],
+      ['max_bonus_currency', `'GBP'`],
+      ['max_bonus_amount, max_bonus_currency', `100, 'pounds'`],
+      ['min_wagering, max_wagering', '40, 35'],
+    ] as const) {
+      await expect(insert(columns, values), `${columns} = ${values}`).rejects.toThrow(
+        /check constraint/,
+      );
+    }
+    await insert('max_wagering', '35');
+  });
+
   describe('with a scratch migrations directory', () => {
     let dir: string;
 

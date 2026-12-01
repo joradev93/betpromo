@@ -34,14 +34,17 @@ export function NotAssessedRow({
  */
 export function NotAssessedNote({
   count,
+  noun,
   reason,
 }: {
   readonly count?: number;
+  /** What is counted, for the count: "2 licences not assessed". */
+  readonly noun?: (count: number) => string;
   readonly reason?: string;
 }) {
   const words =
     count !== undefined
-      ? `${String(count)} not assessed`
+      ? `${String(count)}${noun === undefined ? '' : ` ${noun(count)}`} not assessed`
       : reason !== undefined
         ? `Not assessed — ${reason}`
         : 'Not assessed';

@@ -8,6 +8,7 @@ import type { PromotionRecord, Vertical } from '@betpromo/domain';
 import type { CompetitorState } from '@betpromo/identity';
 import { loadState, normaliseUrl } from '@betpromo/identity';
 import type { ClientBase } from 'pg';
+import { sourceUrlOf } from './promotion-source.ts';
 import { competitorStatus, presenceOf } from './rules.ts';
 import type { Workspace } from './workspace.ts';
 import { loadWorkspace } from './workspace.ts';
@@ -152,7 +153,23 @@ export function listOnlyReasons(
   return out;
 }
 
-/** The competitor page's records (`loadCompetitorRecords`) and why each list-only one is so. */
+/** The page each record of the state was read from (`sourceUrlOf`), by record id; known ones only. */
+export function sourceUrls(
+  state: CompetitorState,
+  records: readonly PromotionRecord[],
+): Readonly<Record<string, string>> {
+  const out: Record<string, string> = {};
+  for (const record of records) {
+    const url = sourceUrlOf(record, state.pages);
+    if (url !== undefined) out[record.id] = url;
+  }
+  return out;
+}
+
+/**
+ * The competitor page's records (`loadCompetitorRecords`), why each list-only one is so, and the
+ * page each was read from where known (the drawer's "Open on <site>").
+ */
 export async function loadCompetitorDetail(
   client: ClientBase,
   competitorId: string,
@@ -160,11 +177,14 @@ export async function loadCompetitorDetail(
 ): Promise<{
   readonly records: PromotionRecord[];
   readonly listOnly: Readonly<Record<string, ListOnlyReason>>;
+  readonly sources: Readonly<Record<string, string>>;
 }> {
   const state = await loadState(client, competitorId);
+  const records = state.promotions.filter((record) => inVerticals(record, verticals));
   return {
-    records: state.promotions.filter((record) => inVerticals(record, verticals)),
+    records,
     listOnly: listOnlyReasons(state, verticals),
+    sources: sourceUrls(state, records),
   };
 }
 
