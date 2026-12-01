@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { NoWorkspace } from '@/components/data/no-workspace.tsx';
 import { relativeTime } from '@/components/data/competitor-table.tsx';
-import { findCompetitorByDomain, loadCompetitorRecords } from '@/data/competitors.ts';
+import { findCompetitorByDomain, loadCompetitorDetail } from '@/data/competitors.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
@@ -32,12 +32,12 @@ export default async function CompetitorDetailPage({
     if (competitor === undefined) notFound();
     data = {
       competitor,
-      records: await loadCompetitorRecords(client, competitor.id, workspace.verticals),
+      ...(await loadCompetitorDetail(client, competitor.id, workspace.verticals)),
     };
   } finally {
     client.release();
   }
-  const { competitor, records } = data;
+  const { competitor, records, listOnly } = data;
   const verticals = new Set<Vertical>();
   for (const record of records) {
     for (const v of record.promotion?.verticals ?? []) verticals.add(v);
@@ -58,7 +58,7 @@ export default async function CompetitorDetailPage({
         <h1 className="text-xl font-bold tracking-tight">{competitor.domain}</h1>
         <p className="text-small text-tertiary">{subtitle}</p>
       </header>
-      <PromotionTable records={records} />
+      <PromotionTable records={records} listOnly={listOnly} />
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { ParsedPromotion, PromotionRecord } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { PromotionTable } from './promotion-table.tsx';
+import { PromotionDetail, PromotionTable } from './promotion-table.tsx';
 
 const RAW = 'Deposit 50 and get a 100% bonus. Wagering 35x applies to the bonus.';
 
@@ -39,21 +39,27 @@ const record = (over: Partial<PromotionRecord> & Pick<PromotionRecord, 'id' | 'n
 const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 describe('PromotionTable', () => {
-  it('expands a read promotion to its stated fields and the verbatim source text', () => {
+  it('lists a read promotion as a row that opens, with its verticals', () => {
     const html = renderToStaticMarkup(
       <PromotionTable records={[record({ id: 'p1', name: 'Welcome bonus', promotion: parsed })]} />,
     );
-    expect(html).toContain('<details');
-    expect(text(html)).toContain('Wagering requirement: 35x');
-    expect(html).toContain(RAW);
+    expect(html).toContain('data-record="p1"');
+    expect(html).toContain('<button');
     expect(html).toContain('data-vertical="casino"');
     expect(text(html)).toContain('casino');
+    // The detail lives in the drawer, which is closed until the row is clicked.
+    expect(html).not.toContain(RAW);
+  });
+
+  it('details a read promotion: its stated fields and the verbatim source text', () => {
+    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
+    expect(text(html)).toContain('Wagering requirement 35x');
+    expect(html).toContain(RAW);
+    expect(html).toContain('data-vertical="casino"');
   });
 
   it('links the terms page safely when stated', () => {
-    const html = renderToStaticMarkup(
-      <PromotionTable records={[record({ id: 'p1', name: 'Welcome bonus', promotion: parsed })]} />,
-    );
+    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
     expect(html).toContain('href="https://alpha.example/terms"');
     expect(html).toContain('rel="noreferrer"');
     expect(html).toContain('target="_blank"');
@@ -64,7 +70,35 @@ describe('PromotionTable', () => {
       <PromotionTable records={[record({ id: 'p2', name: 'Listed only' })]} />,
     );
     expect(text(html)).toContain('Own page not read yet');
-    expect(html).not.toContain('<details');
+    expect(html).not.toContain('<button');
+  });
+
+  it('says why a list-only record has no detail', () => {
+    const html = renderToStaticMarkup(
+      <PromotionTable
+        records={[record({ id: 'p4', name: 'Empty page' }), record({ id: 'p5', name: 'Unread' })]}
+        listOnly={{ p4: 'nothing_found', p5: 'not_read' }}
+      />,
+    );
+    expect(text(html)).toContain('No promotion found on its page');
+    expect(text(html)).toContain('Own page not read yet');
+  });
+
+  it('lists rows that open first, then list-only rows, other products last', () => {
+    const html = renderToStaticMarkup(
+      <PromotionTable
+        records={[
+          record({ id: 'p6', name: 'Sport cashback' }),
+          record({ id: 'p1', name: 'Welcome bonus', promotion: parsed }),
+          record({ id: 'p7', name: 'Not read' }),
+        ]}
+        listOnly={{ p6: 'other_product', p7: 'not_read' }}
+      />,
+    );
+    expect(text(html)).toContain('Not in your products');
+    expect(html).toContain('data-list-only="other_product"');
+    const order = [...html.matchAll(/data-record="(\w+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['p1', 'p7', 'p6']);
   });
 
   it('labels a pending-removal record', () => {
@@ -77,13 +111,11 @@ describe('PromotionTable', () => {
   });
 
   it('renders no field the promotion does not state', () => {
-    const html = renderToStaticMarkup(
-      <PromotionTable records={[record({ id: 'p1', name: 'Welcome bonus', promotion: parsed })]} />,
-    );
+    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
     expect(html).not.toContain('undefined');
     expect(text(html)).not.toContain('Maximum bonus');
     expect(text(html)).not.toContain('Minimum deposit');
-    expect(text(html)).not.toMatch(/: 0\b/);
+    expect(text(html)).not.toMatch(/ 0\b/);
   });
 
   it('says so when there are no records', () => {

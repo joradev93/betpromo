@@ -5,7 +5,8 @@
  */
 import type { Presence, VerticalCounts } from '@betpromo/compare';
 import type { PromotionRecord, Vertical } from '@betpromo/domain';
-import { loadState } from '@betpromo/identity';
+import type { CompetitorState } from '@betpromo/identity';
+import { loadState, normaliseUrl } from '@betpromo/identity';
 import type { ClientBase } from 'pg';
 import { competitorStatus, presenceOf } from './rules.ts';
 import type { Workspace } from './workspace.ts';
@@ -106,6 +107,65 @@ export async function loadCompetitorRecords(
 ): Promise<PromotionRecord[]> {
   const state = await loadState(client, competitorId);
   return state.promotions.filter((record) => inVerticals(record, verticals));
+}
+
+/**
+ * Why a list-only record (no parsed promotion) has no detail, from what the scans stored:
+ * - `other_product`: the list files the card under a product the operator does not run, so its own
+ *   page is not read (decision 18), or its own page held only offers of other products;
+ * - `nothing_found`: its own page was read and the parser found no promotion on it;
+ * - `not_read`: its own page has not been read (not reached yet, or the read failed).
+ */
+export type ListOnlyReason = 'other_product' | 'nothing_found' | 'not_read';
+
+/** `ListOnlyReason` for each list-only record of the state, by record id. */
+export function listOnlyReasons(
+  state: CompetitorState,
+  verticals: readonly Vertical[],
+): Readonly<Record<string, ListOnlyReason>> {
+  const listVertical = new Map<string, Vertical>();
+  const itemPages = new Map<string, CompetitorState['pages'][number]>();
+  for (const page of state.pages) {
+    const cards = page.observations.filter((o) => o.kind === 'listed');
+    if (cards.length > 0) {
+      for (const o of cards) {
+        if (o.listed.url !== undefined && o.listed.vertical !== undefined)
+          listVertical.set(normaliseUrl(o.listed.url), o.listed.vertical);
+      }
+    } else {
+      itemPages.set(normaliseUrl(page.url), page);
+    }
+  }
+  const out: Record<string, ListOnlyReason> = {};
+  for (const record of state.promotions) {
+    if (record.promotion !== undefined) continue;
+    const urls = record.anchors.filter((a) => a.kind === 'page_url').map((a) => a.value);
+    const filedUnder = urls.map((u) => listVertical.get(u)).filter((v) => v !== undefined);
+    const page = urls.map((u) => itemPages.get(u)).find((p) => p !== undefined);
+    if (filedUnder.length > 0 && filedUnder.every((v) => !verticals.includes(v)))
+      out[record.id] = 'other_product';
+    else if (page?.observations.some((o) => o.kind === 'other_products') === true)
+      out[record.id] = 'other_product';
+    else if (page?.observations.length === 0) out[record.id] = 'nothing_found';
+    else out[record.id] = 'not_read';
+  }
+  return out;
+}
+
+/** The competitor page's records (`loadCompetitorRecords`) and why each list-only one is so. */
+export async function loadCompetitorDetail(
+  client: ClientBase,
+  competitorId: string,
+  verticals: readonly Vertical[],
+): Promise<{
+  readonly records: PromotionRecord[];
+  readonly listOnly: Readonly<Record<string, ListOnlyReason>>;
+}> {
+  const state = await loadState(client, competitorId);
+  return {
+    records: state.promotions.filter((record) => inVerticals(record, verticals)),
+    listOnly: listOnlyReasons(state, verticals),
+  };
 }
 
 /**

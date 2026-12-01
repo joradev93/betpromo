@@ -1,6 +1,7 @@
 import type { Vertical } from '@betpromo/domain';
 import Link from 'next/link';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
+import { LinkRow } from '@/components/ui/link-row.tsx';
 import { StatusDot } from '@/components/ui/status-dot.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { CompetitorSummary } from '@/data/competitors.ts';
@@ -76,13 +77,15 @@ export function CompetitorTable({
         <tbody>
           {competitors.map((c) => {
             const status = STATUS[c.status];
+            const href = `/competitors/${encodeURIComponent(c.domain)}`;
             return (
-              <tr key={c.id} className="border-b border-subtle last:border-b-0 hover:bg-elevated">
+              <LinkRow
+                key={c.id}
+                href={href}
+                className="border-b border-subtle last:border-b-0 hover:bg-elevated"
+              >
                 <td className={td}>
-                  <Link
-                    href={`/competitors/${encodeURIComponent(c.domain)}`}
-                    className="font-medium text-primary hover:text-accent-text"
-                  >
+                  <Link href={href} className="font-medium text-primary hover:text-accent-text">
                     {c.domain}
                   </Link>
                 </td>
@@ -117,7 +120,7 @@ export function CompetitorTable({
                     <span>{status.label}</span>
                   </span>
                 </td>
-              </tr>
+              </LinkRow>
             );
           })}
         </tbody>

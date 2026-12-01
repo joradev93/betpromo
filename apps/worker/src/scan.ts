@@ -431,8 +431,9 @@ async function readList(
 }
 
 /**
- * Card observations of a list: name and own-page link only, for items that have a name. A card
- * already given by an earlier list of this scan (same canonical page URL) is not given again.
+ * Card observations of a list: name, own-page link and the product the list files it under (when
+ * the list names one), for items that have a name. A card already given by an earlier list of this
+ * scan (same canonical page URL) is not given again.
  */
 function listedOf(result: ListResult, seen: Set<string>): PageObservation[] {
   return result.items.flatMap((i): PageObservation[] => {
@@ -440,7 +441,11 @@ function listedOf(result: ListResult, seen: Set<string>): PageObservation[] {
     if (seen.has(key)) return [];
     seen.add(key);
     if (i.name === undefined) return [];
-    const listed: ListedPromotion = { name: i.name, url: i.page_url };
+    const listed: ListedPromotion = {
+      name: i.name,
+      url: i.page_url,
+      ...(i.vertical === 'multi' ? {} : { vertical: i.vertical }),
+    };
     return [{ kind: 'listed', listed }];
   });
 }

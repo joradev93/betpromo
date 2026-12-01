@@ -99,9 +99,16 @@ describe('one competitor scan', () => {
       `${s.origin}/promotions/casino`,
     ]);
     for (const l of lists) expect(l.observations?.every((o) => o.kind === 'listed')).toBe(true);
+    // A card carries the product its list files it under: here the sports tab.
     expect(lists[0]?.observations).toEqual([
-      { kind: 'listed', listed: { name: 'Friday Boost', url: `${s.origin}/promo/boost` } },
-      { kind: 'listed', listed: { name: 'Acca Insurance', url: `${s.origin}/promo/acca` } },
+      {
+        kind: 'listed',
+        listed: { name: 'Friday Boost', url: `${s.origin}/promo/boost`, vertical: 'sports' },
+      },
+      {
+        kind: 'listed',
+        listed: { name: 'Acca Insurance', url: `${s.origin}/promo/acca`, vertical: 'sports' },
+      },
     ]);
     expect(items.map((p) => [p.url, p.observations])).toEqual([
       [`${s.origin}/promo/boost`, [{ kind: 'parsed', promotion: BOOST.promotion }]],
