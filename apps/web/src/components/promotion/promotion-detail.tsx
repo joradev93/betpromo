@@ -5,6 +5,7 @@ import { fieldLabel, valueText } from '@betpromo/alert/format';
 import { ExternalLinkIcon } from 'lucide-react';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { webUrl } from '@/data/promotion-source.ts';
+import { SourceText } from './source-text.tsx';
 
 export const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
 const linkClass =
@@ -54,16 +55,10 @@ export function SourceLink({ url }: { readonly url: string }) {
 }
 
 /**
- * The fields each component states, then the verbatim source text, the source page (`sourceUrl`,
- * when known) and the terms link.
+ * The fields each component states, then the verbatim source text (folded when long) and the
+ * terms link. The source page link ("Open on <site>") sits in the drawer header.
  */
-export function PromotionDetail({
-  promotion,
-  sourceUrl,
-}: {
-  readonly promotion: ParsedPromotion;
-  readonly sourceUrl?: string | undefined;
-}) {
+export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromotion }) {
   return (
     <div className="grid gap-8">
       <section className="grid gap-3">
@@ -96,19 +91,12 @@ export function PromotionDetail({
       </section>
       <section className="grid gap-3">
         <h3 className={sectionLabel}>Source text</h3>
-        <p className="whitespace-pre-wrap rounded-sm bg-canvas p-4 text-sm leading-relaxed text-secondary">
-          {promotion.raw_text}
-        </p>
-        {sourceUrl === undefined && promotion.terms_url === undefined ? null : (
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
-            {sourceUrl === undefined ? null : <SourceLink url={sourceUrl} />}
-            {promotion.terms_url === undefined ? null : (
-              <a href={promotion.terms_url} rel="noreferrer" target="_blank" className={linkClass}>
-                Terms
-                <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
-              </a>
-            )}
-          </div>
+        <SourceText text={promotion.raw_text} />
+        {promotion.terms_url === undefined ? null : (
+          <a href={promotion.terms_url} rel="noreferrer" target="_blank" className={linkClass}>
+            Terms
+            <ExternalLinkIcon aria-hidden="true" className="size-3.5" />
+          </a>
         )}
       </section>
     </div>

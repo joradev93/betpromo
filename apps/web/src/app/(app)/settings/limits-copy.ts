@@ -15,6 +15,20 @@ export const CURRENCY_LABEL = 'Currency of the bonus amount';
 export const MAX_MATCH_LABEL = 'Highest match percent';
 export const MAX_SPINS_LABEL = 'Highest free spins';
 
+/** The short text in each limit's info tooltip. */
+export const MIN_WAGERING_INFO =
+  'Drafts never ask for less wagering than this. Example: 20 turns a 10x draft into 20x.';
+export const MAX_WAGERING_INFO =
+  'Drafts never ask for more wagering than this. Example: 35 turns a 40x draft into 35x.';
+export const MAX_MATCH_INFO =
+  'The largest deposit match a draft offers. Example: 100 keeps a 150% match at 100%.';
+export const MAX_BONUS_INFO =
+  'The largest bonus amount a draft offers, in the currency below. Drafts in another currency are not changed.';
+export const CURRENCY_INFO =
+  'The currency of the highest bonus amount, as three letters, for example GBP or EUR.';
+export const MAX_SPINS_INFO =
+  'The most free spins a draft offers. Example: 50 keeps a 100-spin draft at 50.';
+
 export const WAGERING_UNIT = 'x';
 export const PERCENT_UNIT = '%';
 export const SPINS_UNIT = 'spins';

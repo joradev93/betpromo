@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
-import { CoverageTable, generateSafely } from './coverage-table.tsx';
+import { CoverageTable, NAMES_SHOWN, generateSafely } from './coverage-table.tsx';
 
 const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const parties = [
@@ -80,6 +80,17 @@ describe('CoverageTable', () => {
     expect(plain).toContain('You');
     expect(plain).toContain('alpha.example');
     expect(plain).toContain('beta.example');
+  });
+
+  it("shows each line's vertical as its badge, next to the line name", () => {
+    const rows = (html.match(/<tr[^>]*>.*?<\/tr>/g) ?? []).slice(1);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row).toMatch(
+        /<\/th><td data-column="vertical"[^>]*><span data-vertical="casino"[^>]*>casino<\/span><\/td>/,
+      );
+    }
+    expect(html).toMatch(/<th scope="col"[^>]*>Line<\/th><th scope="col"[^>]*>Vertical<\/th>/);
   });
 
   it('renders an absent competitor as "no casino" in every cell, never a cross', () => {
@@ -203,6 +214,38 @@ describe('CoverageTable marks that open promotions', () => {
     expect(cell(0, 'a')).toContain('lucide-check');
   });
 
+  it('names the promotions under a check, each a button that opens that one', () => {
+    expect(cell(0, 'a')).toMatch(/<button[^>]*data-promotion-name="a-1"[^>]*>Match<\/button>/);
+    expect(cell(0, 'a')).toMatch(/<button[^>]*data-promotion-name="a-2"[^>]*>Reload<\/button>/);
+    expect(cell(1, 'you')).toMatch(/data-promotion-name="own-1"[^>]*>Spins<\/button>/);
+    // Under the check, not instead of it.
+    expect(cell(0, 'a').indexOf('data-cell="covered"')).toBeLessThan(
+      cell(0, 'a').indexOf('data-promotion-name'),
+    );
+    expect(cell(0, 'a')).not.toContain('data-promotion-more');
+  });
+
+  it(`shows at most ${String(NAMES_SHOWN)} names, then "+N more" for the whole list`, () => {
+    const ids = ['a-1', 'a-2', 'a-3', 'a-4', 'a-5'];
+    const many = {
+      ...named,
+      lines: named.lines.map((l, i) => (i === 0 ? { ...l, promotionIds: { a: ids } } : l)),
+    } as unknown as Table;
+    const all: ComparePromotions = {
+      ...promotions,
+      a: Object.fromEntries(
+        ids.map((id) => [id, { id, name: `Promo ${id}`, promotion: parsed(`Promo ${id}`) }]),
+      ),
+    };
+    const h = renderToStaticMarkup(
+      <CoverageTable table={many} competitors={parties} promotions={all} />,
+    );
+    const first = (h.match(/<tr[^>]*>.*?<\/tr>/g) ?? [])[1] ?? '';
+    const alpha = first.match(/data-party="a"[^>]*>.*?<\/td>/)?.[0] ?? '';
+    expect(alpha.match(/data-promotion-name="/g)).toHaveLength(NAMES_SHOWN);
+    expect(alpha).toMatch(/<button[^>]*data-promotion-more=""[^>]*>\+2 more<\/button>/);
+  });
+
   it('keeps a covered cell plain when no promotion behind it is known', () => {
     expect(cell(2, 'you')).not.toContain('<button');
     expect(cell(2, 'you')).toContain('aria-label="offers"');
@@ -257,11 +300,18 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
   const draftCell = (h: string, line: number): string =>
     rowsOf(h)[line]?.match(/data-column="draft"[^>]*>.*?<\/td>/)?.[0] ?? '';
 
-  it('puts a "Your draft" column right after You', () => {
+  it('puts the "Your draft" column last, after every competitor', () => {
     const headers = (html.match(/<th scope="col"[^>]*>.*?<\/th>/g) ?? []).map((h) =>
       text(h).trim(),
     );
-    expect(headers).toEqual(['Line', 'You', 'Your draft', 'alpha.example', 'beta.example']);
+    expect(headers).toEqual([
+      'Line',
+      'Vertical',
+      'You',
+      'alpha.example',
+      'beta.example',
+      'Your draft',
+    ]);
   });
 
   it("opens a line's newest draft from a button named by the draft and its line", () => {
@@ -287,6 +337,21 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
       'aria-label="Generate a draft for Deposit match, cash"',
     ]);
     expect(draftCell(html, 0)).toMatch(/<button[^>]*>Generate<\/button>/);
+  });
+
+  it('offers no Generate on a gap line that already has a draft: nothing is drafted twice', () => {
+    const h = renderToStaticMarkup(
+      <CoverageTable
+        table={table}
+        competitors={parties}
+        drafts={{ 'r1:cash': { ...draft, id: '9' } }}
+        jurisdictions={[]}
+        generateDraft={generateDraft}
+      />,
+    );
+    expect(draftCell(h, 0)).toMatch(/data-draft="9"/);
+    expect(draftCell(h, 0)).toMatch(/data-draft-line="r1:cash"/);
+    expect(h).not.toContain('Generate a draft');
   });
 
   it('offers no Generate when there is nowhere to send it', () => {

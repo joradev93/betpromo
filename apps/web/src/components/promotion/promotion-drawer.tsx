@@ -13,7 +13,7 @@ import {
 import { StatusDot } from '@/components/ui/status-dot.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { DrawerPromotion } from '@/data/promotion-source.ts';
-import { PromotionDetail } from './promotion-detail.tsx';
+import { PromotionDetail, SourceLink } from './promotion-detail.tsx';
 
 export type { DrawerPromotion } from '@/data/promotion-source.ts';
 
@@ -107,6 +107,8 @@ export function PromotionDrawerView({
           </button>
         ) : null}
         <SheetTitle>{item.name}</SheetTitle>
+        {/* The source page, at the top of the drawer (owner request, 2026-12-01). */}
+        {item.sourceUrl === undefined ? null : <SourceLink url={item.sourceUrl} />}
         <SheetDescription asChild>
           <div>
             <Facts item={item} />
@@ -114,7 +116,7 @@ export function PromotionDrawerView({
         </SheetDescription>
       </SheetHeader>
       <SheetBody>
-        <PromotionDetail promotion={item.promotion} sourceUrl={item.sourceUrl} />
+        <PromotionDetail promotion={item.promotion} />
       </SheetBody>
     </>
   );

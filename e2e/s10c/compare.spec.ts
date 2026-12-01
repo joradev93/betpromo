@@ -74,7 +74,9 @@ test('a check with one promotion opens its detail and its own page', async ({ pa
   const button = check(page, `${SPIN.domain} offers Deposit offer · bonus — show promotion`);
   // The check sits in that competitor's cell of that line.
   await expect(
-    line(page, 'Deposit offer · bonus').locator(`td[data-party="${SPIN.id}"]`).getByRole('button'),
+    line(page, 'Deposit offer · bonus')
+      .locator(`td[data-party="${SPIN.id}"]`)
+      .locator('button[data-cell="covered"]'),
   ).toHaveAccessibleName(`${SPIN.domain} offers Deposit offer · bonus — show promotion`);
   const drawer = await openCheck(page, button);
   await expect(drawer.getByRole('heading', { level: 2 })).toHaveText(
@@ -112,6 +114,25 @@ test('a check with several promotions lists them by name; a name opens its detai
   await expect(choices).toHaveCount(2);
 });
 
+test('the names under a check open that one promotion straight away', async ({ page }) => {
+  await page.goto('/compare');
+  const cell = line(page, 'Ranked competition · cash').locator(`td[data-party="${SPIN.id}"]`);
+  const names = cell.locator('[data-promotion-name]');
+  await expect(names).toHaveCount(2);
+  await expect(cell.getByRole('button', { name: 'BIG LEAGUE', exact: true })).toBeVisible();
+  const drawer = await openCheck(
+    page,
+    cell.getByRole('button', { name: 'BIG LEAGUE', exact: true }),
+  );
+  // No list first: the detail of that promotion, with no way back to a list.
+  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('BIG LEAGUE');
+  await expect(drawer.locator('[data-promotion-back]')).toHaveCount(0);
+  await expectSourceLink(drawer, SPIN.domain, 'https://spinfield.example/promo/big-league');
+  await page.keyboard.press('Escape');
+  await expect(drawer).toHaveCount(0);
+  await expect(cell.getByRole('button', { name: 'BIG LEAGUE', exact: true })).toBeFocused();
+});
+
 test('your check opens your own promotion, with no link when no web address is stored', async ({
   page,
 }) => {
@@ -136,11 +157,20 @@ test('only checks open: crosses, "no casino" and other text stay plain', async (
   await expect(table.locator('tbody tr').first()).toBeVisible();
   const covered = await table.locator('[data-cell="covered"]').count();
   expect(covered).toBeGreaterThan(0);
-  // Every check is a button, and nothing else in a party's cell is (the draft column has its own).
-  await expect(table.locator('tbody td[data-party] button')).toHaveCount(covered);
-  await expect(table.locator('tbody td[data-party] button:not([data-cell="covered"])')).toHaveCount(
-    0,
+  // Every check is a button; the only other buttons in a party's cell are the names of the
+  // promotions under a check, and "+N more" (the draft column has its own).
+  await expect(table.locator('tbody td[data-party] button[data-cell="covered"]')).toHaveCount(
+    covered,
   );
+  await expect(
+    table.locator(
+      'tbody td[data-party] button:not([data-cell="covered"]):not([data-promotion-name]):not([data-promotion-more])',
+    ),
+  ).toHaveCount(0);
+  // Each check has at least one name under it.
+  for (const cell of await table.locator('tbody td[data-party]:has([data-cell="covered"])').all()) {
+    await expect(cell.locator('[data-promotion-name]').first()).toBeVisible();
+  }
   await expect(table.locator('[data-cell="not_covered"]').first()).toBeVisible();
   await expect(
     table.locator(`td[data-party="${SEED.competitors.noCasino.id}"] button`),

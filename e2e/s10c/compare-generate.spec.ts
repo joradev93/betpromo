@@ -71,10 +71,11 @@ async function generateOn(page: Page, row: Locator, line: string): Promise<Locat
   const before = await draftCount();
   const button = row.getByRole('button', { name: `Generate a draft for ${line}`, exact: true });
   const drawer = page.getByTestId('draft-drawer');
+  // Generate is gone once the line has a draft, so its state is read without waiting for it.
+  const busy = async (): Promise<boolean> =>
+    (await button.getAttribute('aria-busy', { timeout: 500 }).catch(() => null)) === 'true';
   const started = async (): Promise<boolean> =>
-    (await button.getAttribute('aria-busy')) === 'true' ||
-    (await drawer.isVisible()) ||
-    (await draftCount()) > before;
+    (await drawer.isVisible()) || (await draftCount()) > before || (await busy());
   await expect(async () => {
     if (await started()) return;
     await button.click();
@@ -110,14 +111,15 @@ test.afterAll(async () => {
   await releaseSeedLock();
 });
 
-test('"Your draft" sits next to You; with no draft every line shows an em-dash', async ({
+test('"Your draft" is the last column; with no draft every line shows an em-dash', async ({
   page,
 }) => {
   await openCompare(page);
   const headers = (await casinoTable(page).locator('thead th').allInnerTexts()).map((h) =>
     h.trim(),
   );
-  expect(headers.slice(0, 3)).toEqual(['Line', 'You', 'Your draft']);
+  expect(headers.slice(0, 3)).toEqual(['Line', 'Vertical', 'You']);
+  expect(headers.at(-1)).toBe('Your draft');
   const rows = await bodyRows(page).count();
   expect(rows).toBeGreaterThan(0);
   await expect(casinoTable(page).locator('[data-draft="none"]')).toHaveCount(rows);
@@ -185,15 +187,16 @@ test('Generate makes a draft for the line and opens it: values, reasons, complia
   const link = drawer.getByRole('link', { name: 'Open in generator' });
   await expect(link).toHaveAttribute('href', `/generate/${draft.id}`);
 
-  // Closed, the line shows its draft, and focus goes back to Generate.
+  // Closed, the line shows its draft and no longer offers Generate (nothing is drafted twice), and
+  // focus goes to the new draft's button.
   await page.keyboard.press('Escape');
   await expect(drawer).toHaveCount(0);
-  await expect(
-    row.getByRole('button', { name: `Generate a draft for ${line}`, exact: true }),
-  ).toBeFocused();
-  await expect(
-    draftCell(row).getByRole('button', { name: `${draft.name} — your draft for ${line}` }),
-  ).toBeVisible();
+  const draftButton = draftCell(row).getByRole('button', {
+    name: `${draft.name} — your draft for ${line}`,
+  });
+  await expect(draftButton).toBeVisible();
+  await expect(draftButton).toBeFocused();
+  await expect(row.getByRole('button', { name: /^Generate a draft for / })).toHaveCount(0);
 
   // The draft opens from its cell as well; from there, the generator.
   await until(
@@ -209,28 +212,28 @@ test('Generate makes a draft for the line and opens it: values, reasons, complia
   await expect(page.getByRole('heading', { level: 1, name: draft.name })).toBeVisible();
 });
 
-test('the draft stays after a reload, and Generate again makes a newer one that replaces it', async ({
+test('the draft stays after a reload, and its line offers no Generate: nothing is drafted twice', async ({
   page,
 }) => {
   await openCompare(page);
   const row = valuedRow(page);
-  const line = await lineOf(row);
-  const first = await newestDraft();
-  await expect(draftCell(row).locator(`[data-draft="${first.id}"]`)).toBeVisible();
-
-  const drawer = await generateOn(page, row, line);
-  const second = await newestDraft();
-  expect(Number(second.id)).toBeGreaterThan(Number(first.id));
-  await expect(drawer.getByRole('link', { name: 'Open in generator' })).toHaveAttribute(
-    'href',
-    `/generate/${second.id}`,
-  );
-  await page.keyboard.press('Escape');
-  await expect(draftCell(row).locator(`[data-draft="${second.id}"]`)).toBeVisible();
-  await expect(draftCell(row).locator(`[data-draft="${first.id}"]`)).toHaveCount(0);
+  const draft = await newestDraft();
+  await expect(draftCell(row).locator(`[data-draft="${draft.id}"]`)).toBeVisible();
+  await expect(row.getByRole('button', { name: /^Generate a draft for / })).toHaveCount(0);
+  // Other gap lines without a draft still offer it.
+  await expect(
+    casinoTable(page)
+      .getByRole('button', { name: /^Generate a draft for / })
+      .first(),
+  ).toBeVisible();
+  const before = await draftCount();
 
   await page.reload();
-  await expect(draftCell(valuedRow(page)).locator(`[data-draft="${second.id}"]`)).toBeVisible();
+  await expect(draftCell(valuedRow(page)).locator(`[data-draft="${draft.id}"]`)).toBeVisible();
+  await expect(valuedRow(page).getByRole('button', { name: /^Generate a draft for / })).toHaveCount(
+    0,
+  );
+  expect(await draftCount()).toBe(before);
 });
 
 test('a draft from /generate shows on its line too: the newest from any source', async ({

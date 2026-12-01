@@ -2,18 +2,25 @@
 
 import { useState, useTransition } from 'react';
 import { Button } from '@/components/ui/button.tsx';
+import { InfoTip } from '@/components/ui/info-tip.tsx';
 import { cn } from '@/lib/cn.ts';
 import { Field, TextInput } from '../../(onboarding)/onboarding/fields.tsx';
 import { saveGenerationLimitsAction } from './limits-actions.ts';
 import {
   BLANK_HINT,
+  CURRENCY_INFO,
   CURRENCY_LABEL,
   CURRENCY_PLACEHOLDER,
   LIMITS_SAVED,
+  MAX_BONUS_INFO,
   MAX_BONUS_LABEL,
+  MAX_MATCH_INFO,
   MAX_MATCH_LABEL,
+  MAX_SPINS_INFO,
   MAX_SPINS_LABEL,
+  MAX_WAGERING_INFO,
   MAX_WAGERING_LABEL,
+  MIN_WAGERING_INFO,
   MIN_WAGERING_LABEL,
   PERCENT_UNIT,
   SAVE_LIMITS,
@@ -31,6 +38,7 @@ type NumberKey = Exclude<keyof LimitsForm, 'currency'>;
 function NumberBox({
   name,
   label,
+  info,
   unit,
   whole = false,
   form,
@@ -40,6 +48,8 @@ function NumberBox({
 }: {
   readonly name: NumberKey;
   readonly label: string;
+  /** The short explanation in the label's info tooltip. */
+  readonly info: string;
   readonly unit?: string;
   readonly whole?: boolean;
   readonly form: LimitsForm;
@@ -49,7 +59,7 @@ function NumberBox({
 }) {
   const id = `limit-${name}`;
   return (
-    <Field id={id} label={label} error={errors[name]}>
+    <Field id={id} label={label} error={errors[name]} info={<InfoTip label={label} text={info} />}>
       <div className="flex items-center gap-2">
         <TextInput
           id={id}
@@ -124,11 +134,34 @@ export function GenerationLimitsForm({
     >
       <p className="text-xs text-tertiary">{BLANK_HINT}</p>
       <div className="grid grid-cols-3 gap-x-6 gap-y-4">
-        <NumberBox name="min_wagering" label={MIN_WAGERING_LABEL} unit={WAGERING_UNIT} {...box} />
-        <NumberBox name="max_wagering" label={MAX_WAGERING_LABEL} unit={WAGERING_UNIT} {...box} />
-        <NumberBox name="max_match_percent" label={MAX_MATCH_LABEL} unit={PERCENT_UNIT} {...box} />
-        <NumberBox name="max_bonus" label={MAX_BONUS_LABEL} {...box} />
-        <Field id="limit-currency" label={CURRENCY_LABEL} error={errors.currency}>
+        <NumberBox
+          name="min_wagering"
+          label={MIN_WAGERING_LABEL}
+          info={MIN_WAGERING_INFO}
+          unit={WAGERING_UNIT}
+          {...box}
+        />
+        <NumberBox
+          name="max_wagering"
+          label={MAX_WAGERING_LABEL}
+          info={MAX_WAGERING_INFO}
+          unit={WAGERING_UNIT}
+          {...box}
+        />
+        <NumberBox
+          name="max_match_percent"
+          label={MAX_MATCH_LABEL}
+          info={MAX_MATCH_INFO}
+          unit={PERCENT_UNIT}
+          {...box}
+        />
+        <NumberBox name="max_bonus" label={MAX_BONUS_LABEL} info={MAX_BONUS_INFO} {...box} />
+        <Field
+          id="limit-currency"
+          label={CURRENCY_LABEL}
+          error={errors.currency}
+          info={<InfoTip label={CURRENCY_LABEL} text={CURRENCY_INFO} />}
+        >
           <TextInput
             id="limit-currency"
             data-testid="limit-currency"
@@ -141,7 +174,14 @@ export function GenerationLimitsForm({
             onChange={(e) => change('currency', keepCurrency(e.target.value))}
           />
         </Field>
-        <NumberBox name="max_free_spins" label={MAX_SPINS_LABEL} unit={SPINS_UNIT} whole {...box} />
+        <NumberBox
+          name="max_free_spins"
+          label={MAX_SPINS_LABEL}
+          info={MAX_SPINS_INFO}
+          unit={SPINS_UNIT}
+          whole
+          {...box}
+        />
       </div>
       {conflicts.length === 0 ? null : (
         <ul

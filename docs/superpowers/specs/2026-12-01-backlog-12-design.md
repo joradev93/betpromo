@@ -195,8 +195,9 @@ a /generate batch), is shown in a new column "Your draft" next to "You", and ope
 Lines without a draft show an em-dash. A draft is linked to its line by its stored origin
 (vertical, row, form), which every generated promotion already has, so no new table is needed;
 *Claude's call:* migration 0014 is added only if the builder finds the origin insufficient (for
-example, it needs an index). Pressing Generate again on a line with a draft makes a new draft,
-which becomes the newest.
+example, it needs an index). A line that already has a draft does not offer Generate, so nothing
+is drafted twice (owner request, 2026-12-01; this replaces "Generate again makes a newer draft"). A
+draft is changed in the generator's chat.
 
 ---
 

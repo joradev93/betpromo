@@ -5,6 +5,7 @@ import { Sheet } from '@/components/ui/sheet.tsx';
 import type { DrawerPromotion } from '@/data/promotion-source.ts';
 import { PromotionDetail, SourceLink, siteOf } from './promotion-detail.tsx';
 import { PromotionDrawerView } from './promotion-drawer.tsx';
+import { FOLD_CHARS, FOLD_LINES, isLongText } from './source-text.tsx';
 
 const RAW = 'Deposit 50 and get a 100% bonus. Wagering 35x applies to the bonus.';
 
@@ -77,20 +78,26 @@ describe('PromotionDetail', () => {
     expect(text(html)).not.toMatch(/ 0\b/);
   });
 
-  it('opens the source page in a new tab, named by its site', () => {
-    const html = renderToStaticMarkup(
-      <PromotionDetail promotion={parsed} sourceUrl="https://www.totogaming.am/promo/welcome" />,
-    );
-    expect(html).toMatch(
-      /<a href="https:\/\/www\.totogaming\.am\/promo\/welcome" rel="noopener noreferrer" target="_blank"[^>]*>Open on totogaming\.am/,
-    );
-    // The terms link stays.
-    expect(html).toContain('href="https://alpha.example/terms"');
-  });
-
-  it('has no source link without a known page', () => {
+  it('has no source link: the drawer header carries it', () => {
     const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
     expect(text(html)).not.toContain('Open on');
+  });
+
+  it('folds a long source text with "Show more"; a short one shows whole, with no button', () => {
+    const short = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
+    expect(short).toContain('data-source-text="open"');
+    expect(short).not.toContain('data-source-toggle');
+    const long = 'A line of the terms.\n'.repeat(FOLD_LINES + 1);
+    const html = renderToStaticMarkup(
+      <PromotionDetail promotion={{ ...parsed, raw_text: long }} />,
+    );
+    expect(html).toContain('data-source-text="folded"');
+    expect(html).toContain('line-clamp-6');
+    expect(html).toMatch(/<button[^>]*aria-expanded="false"[^>]*>Show more<\/button>/);
+    // Folding only hides it: the whole text is in the page.
+    expect(html).toContain(long.trim());
+    expect(isLongText('x'.repeat(FOLD_CHARS + 1))).toBe(true);
+    expect(isLongText(RAW)).toBe(false);
   });
 });
 
@@ -112,8 +119,22 @@ describe('PromotionDrawerView', () => {
     expect(html).toContain('Welcome bonus');
     expect(text(html)).toContain('Active');
     expect(html).toContain(RAW);
-    expect(text(html)).toContain('Open on totogaming.am');
     expect(html).not.toContain('data-promotion-choice');
+  });
+
+  it('puts "Open on <site>" in the header, in a new tab; the terms link stays in the detail', () => {
+    const html = view({});
+    const header = html.slice(0, html.indexOf('data-slot="sheet-body"'));
+    expect(header).toMatch(
+      /<a href="https:\/\/www\.totogaming\.am\/promo\/welcome" rel="noopener noreferrer" target="_blank"[^>]*>Open on totogaming\.am/,
+    );
+    expect(html.slice(html.indexOf('data-slot="sheet-body"'))).toContain(
+      'href="https://alpha.example/terms"',
+    );
+  });
+
+  it('has no source link without a known page', () => {
+    expect(text(view({ promotions: [reload] }))).not.toContain('Open on');
   });
 
   it('lists several promotions by name first, each a button, with no detail yet', () => {

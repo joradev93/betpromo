@@ -17,25 +17,40 @@ export function StepHeader({ title, sub }: { readonly title: string; readonly su
   );
 }
 
-/** A label above, the control, then an optional helper line and an inline error. */
+/**
+ * A label above, the control, then an optional helper line and an inline error. `info` sits next
+ * to the label, for an info icon with a short explanation.
+ */
 export function Field({
   id,
   label,
   hint,
   error,
+  info,
   children,
 }: {
   readonly id: string;
   readonly label: string;
   readonly hint?: string | undefined;
   readonly error?: string | undefined;
+  readonly info?: ReactNode;
   readonly children: ReactNode;
 }) {
+  const labelNode = (
+    <label htmlFor={id} className="text-xs font-medium text-secondary">
+      {label}
+    </label>
+  );
   return (
     <div className="grid gap-1.5">
-      <label htmlFor={id} className="text-xs font-medium text-secondary">
-        {label}
-      </label>
+      {info === undefined ? (
+        labelNode
+      ) : (
+        <div className="flex items-center gap-1">
+          {labelNode}
+          {info}
+        </div>
+      )}
       {children}
       {hint === undefined ? null : <p className="text-xs text-tertiary">{hint}</p>}
       {error === undefined ? null : (

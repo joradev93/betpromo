@@ -4,6 +4,7 @@ import { ROW_NAMES } from '@betpromo/domain';
 import type { Origin } from '@betpromo/generation';
 import { ChevronRightIcon } from 'lucide-react';
 import Link from 'next/link';
+import { GapBadge } from '@/components/ui/gap-badge.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { ComplianceCell } from './compliance-cell.tsx';
 import { COLUMNS, NO_VALUES, ORIGIN_TEXT, coveredText } from './copy.ts';
@@ -86,11 +87,13 @@ export function BatchTable({
                   <span className="grid gap-0.5">
                     <span>
                       {lineText(row.origin)}
-                      <span
-                        className={`ml-2 rounded-sm border border-subtle px-1.5 py-0.5 text-xs ${row.origin.kind === 'gap' ? 'text-warning' : 'text-tertiary'}`}
-                      >
-                        {ORIGIN_TEXT[row.origin.kind]}
-                      </span>
+                      {row.origin.kind === 'gap' ? (
+                        <GapBadge className="ml-2">{ORIGIN_TEXT.gap}</GapBadge>
+                      ) : (
+                        <span className="ml-2 rounded-sm border border-subtle px-1.5 py-0.5 text-xs text-tertiary">
+                          {ORIGIN_TEXT[row.origin.kind]}
+                        </span>
+                      )}
                     </span>
                     {covered === '' ? null : (
                       <span className="text-xs text-tertiary">{covered}</span>

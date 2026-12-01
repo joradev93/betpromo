@@ -115,6 +115,33 @@ describe('wageringConflicts', () => {
 });
 
 describe('GenerationLimitsForm', () => {
+  it('every limit has an info icon that names it, with a short plain explanation', () => {
+    const html = renderToStaticMarkup(
+      <GenerationLimitsForm saved={EMPTY_FORM} wageringRules={[]} />,
+    );
+    const labels = [
+      copy.MIN_WAGERING_LABEL,
+      copy.MAX_WAGERING_LABEL,
+      copy.MAX_MATCH_LABEL,
+      copy.MAX_BONUS_LABEL,
+      copy.CURRENCY_LABEL,
+      copy.MAX_SPINS_LABEL,
+    ];
+    expect(html.match(/data-info-tip=/g)?.length).toBe(labels.length);
+    for (const label of labels) expect(html).toContain(`aria-label="About ${label}"`);
+    for (const info of [
+      copy.MIN_WAGERING_INFO,
+      copy.MAX_WAGERING_INFO,
+      copy.MAX_MATCH_INFO,
+      copy.MAX_BONUS_INFO,
+      copy.CURRENCY_INFO,
+      copy.MAX_SPINS_INFO,
+    ]) {
+      expect(info.length).toBeLessThanOrEqual(110);
+      expect(info).not.toMatch(/\b[a-z]+_[a-z_]+\b/);
+    }
+  });
+
   it('shows every limit as a numbers-only input with its unit, blank meaning no limit', () => {
     const html = renderToStaticMarkup(
       <GenerationLimitsForm saved={EMPTY_FORM} wageringRules={[]} />,

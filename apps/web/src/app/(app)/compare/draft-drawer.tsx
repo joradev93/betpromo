@@ -87,8 +87,10 @@ export function DraftDrawerView({
 
 /**
  * The side drawer of a line's draft on /compare. Keep the last `draft` set while `open` turns
- * false, so the drawer closes with its content. `returnFocus` is the control that opened it (the
- * draft's button, or Generate): the drawer has no Radix trigger, so focus is sent back there.
+ * false, so the drawer closes with its content. `returnFocus` is the control focus goes back to
+ * on close (the drawer has no Radix trigger): the draft's button that opened it, or, after
+ * Generate (which is gone once the line has a draft), a function that finds the new draft's button
+ * at close time.
  */
 export function DraftDrawer({
   open,
@@ -103,7 +105,7 @@ export function DraftDrawer({
   readonly draft: LineDraft | undefined;
   readonly line: string;
   readonly jurisdictions: readonly string[];
-  readonly returnFocus?: HTMLElement | null | undefined;
+  readonly returnFocus?: HTMLElement | (() => HTMLElement | null | undefined) | null | undefined;
 }) {
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
@@ -111,10 +113,10 @@ export function DraftDrawer({
         <SheetContent
           data-testid="draft-drawer"
           onCloseAutoFocus={(event) => {
-            if (returnFocus === undefined || returnFocus === null || !returnFocus.isConnected)
-              return;
+            const target = typeof returnFocus === 'function' ? returnFocus() : returnFocus;
+            if (target === undefined || target === null || !target.isConnected) return;
             event.preventDefault();
-            returnFocus.focus();
+            target.focus();
           }}
         >
           <DraftDrawerView draft={draft} line={line} jurisdictions={jurisdictions} />

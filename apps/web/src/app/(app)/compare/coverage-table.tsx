@@ -7,12 +7,14 @@ import type { Vertical } from '@betpromo/domain';
 import type { TargetLine } from '@betpromo/generation';
 import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { Fragment, useState, useTransition } from 'react';
+import { useState, useTransition } from 'react';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
 import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
 import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { GapBadge } from '@/components/ui/gap-badge.tsx';
+import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
 import type { GenerateLineResult } from './actions.ts';
@@ -32,6 +34,50 @@ export interface Party {
   readonly label: string;
 }
 
+/** At most this many promotion names under a check; the rest open from "+N more". */
+export const NAMES_SHOWN = 3;
+
+/**
+ * The names of the promotions behind a check, under it (owner request, 2026-12-01): each opens that
+ * promotion in the drawer. Past `NAMES_SHOWN`, "+N more" opens the whole list.
+ */
+function PromotionNames({
+  behind,
+  onOpen,
+}: {
+  readonly behind: readonly DrawerPromotion[];
+  readonly onOpen: (trigger: HTMLElement, items: readonly DrawerPromotion[]) => void;
+}) {
+  const shown = behind.slice(0, NAMES_SHOWN);
+  const more = behind.length - shown.length;
+  return (
+    <span className="grid justify-items-start gap-0.5">
+      {shown.map((item) => (
+        <button
+          key={item.id}
+          type="button"
+          data-promotion-name={item.id}
+          title={item.name}
+          onClick={(e) => onOpen(e.currentTarget, [item])}
+          className="max-w-44 cursor-pointer truncate text-left text-xs text-accent-text hover:underline"
+        >
+          {item.name}
+        </button>
+      ))}
+      {more > 0 ? (
+        <button
+          type="button"
+          data-promotion-more=""
+          onClick={(e) => onOpen(e.currentTarget, behind)}
+          className="cursor-pointer text-left text-xs text-tertiary hover:text-accent-text hover:underline"
+        >
+          {`+${String(more)} more`}
+        </button>
+      ) : null}
+    </span>
+  );
+}
+
 function CellView({
   cell,
   vertical,
@@ -45,24 +91,28 @@ function CellView({
   readonly behind: readonly DrawerPromotion[];
   /** Who offers what, for the check's name: "spinfield.example offers Deposit offer · bonus". */
   readonly openLabel: string;
-  readonly onOpen: (trigger: HTMLElement) => void;
+  /** Opens the drawer on `items`: all of `behind` from the check, one from its name. */
+  readonly onOpen: (trigger: HTMLElement, items: readonly DrawerPromotion[]) => void;
 }) {
   switch (cell) {
     // A green check and a red cross (owner request, 2026-12-01; they replace the filled and
     // empty circles). The label carries the meaning; colour only repeats it.
     case 'covered':
       return behind.length > 0 ? (
-        <button
-          type="button"
-          aria-label={`${openLabel} — show ${
-            behind.length === 1 ? 'promotion' : `${String(behind.length)} promotions`
-          }`}
-          data-cell="covered"
-          onClick={(e) => onOpen(e.currentTarget)}
-          className="-m-1 inline-flex cursor-pointer rounded-sm p-1 text-success transition-colors duration-150 ease-out hover:bg-elevated"
-        >
-          <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-        </button>
+        <span className="grid justify-items-start gap-1">
+          <button
+            type="button"
+            aria-label={`${openLabel} — show ${
+              behind.length === 1 ? 'promotion' : `${String(behind.length)} promotions`
+            }`}
+            data-cell="covered"
+            onClick={(e) => onOpen(e.currentTarget, behind)}
+            className="-m-1 inline-flex cursor-pointer rounded-sm p-1 text-success transition-colors duration-150 ease-out hover:bg-elevated"
+          >
+            <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+          </button>
+          <PromotionNames behind={behind} onOpen={onOpen} />
+        </span>
       ) : (
         <span
           role="img"
@@ -141,10 +191,12 @@ function newer(a: LineDraft | undefined, b: LineDraft | undefined): LineDraft | 
 function DraftView({
   draft,
   line,
+  lineKey,
   onOpen,
 }: {
   readonly draft: LineDraft | undefined;
   readonly line: string;
+  readonly lineKey: string;
   readonly onOpen: (trigger: HTMLElement) => void;
 }) {
   if (draft === undefined) {
@@ -158,6 +210,7 @@ function DraftView({
     <button
       type="button"
       data-draft={draft.id}
+      data-draft-line={lineKey}
       aria-label={draftLabel(draft.promotion.name, line)}
       title={draft.promotion.name}
       onClick={(e) => onOpen(e.currentTarget)}
@@ -169,10 +222,12 @@ function DraftView({
 }
 
 /**
- * One vertical's coverage grid: lines down, You, your draft and each competitor across. A check
- * with known promotions behind it opens them in the shared promotion drawer; a line's newest draft
- * opens in the draft drawer. A gap row offers Generate: one new draft for that line, which becomes
- * its newest and opens at once.
+ * One vertical's coverage grid: lines down, You, each competitor, then your draft across. A check
+ * with known promotions behind it opens them in the shared promotion drawer, and their names under
+ * it open each one; a line's newest draft
+ * opens in the draft drawer. A gap row with no draft yet offers Generate: one draft for that line,
+ * which opens at once. Once a line has a draft, Generate is gone, so nothing is drafted twice
+ * (owner request, 2026-12-01).
  */
 export function CoverageTable({
   table,
@@ -221,16 +276,21 @@ export function CoverageTable({
   const [draftOpened, setDraftOpened] = useState<{
     readonly draft: LineDraft | undefined;
     readonly line: string;
-    readonly trigger?: HTMLElement;
+    /** Where focus goes on close: the draft's button, or a lookup of it after Generate. */
+    readonly trigger?: HTMLElement | (() => HTMLElement | null);
   }>({ draft: undefined, line: '' });
   const [draftIsOpen, setDraftIsOpen] = useState(false);
   const drafting = drafts !== undefined && table.vertical !== 'multi';
   const draftOf = (line: Line): LineDraft | undefined => newer(drafts?.[line.key], made[line.key]);
-  const openDraft = (draft: LineDraft, line: Line, trigger: HTMLElement) => {
+  const openDraft = (
+    draft: LineDraft,
+    line: Line,
+    trigger: HTMLElement | (() => HTMLElement | null),
+  ) => {
     setDraftOpened({ draft, line: line.label, trigger });
     setDraftIsOpen(true);
   };
-  const generate = (line: Line, trigger: HTMLElement) => {
+  const generate = (line: Line, button: HTMLElement) => {
     if (generateDraft === undefined || table.vertical === 'multi') return;
     const target: TargetLine = { vertical: table.vertical, row: line.row, form: line.form };
     setPending(line.key);
@@ -240,7 +300,15 @@ export function CoverageTable({
         const result = await generateSafely(generateDraft, target);
         if (result.ok) {
           setMade((was) => ({ ...was, [line.key]: result.draft }));
-          openDraft(result.draft, line, trigger);
+          // Generate is gone now that the line has a draft: focus returns to the draft's button.
+          const row = button.closest('tr');
+          openDraft(
+            result.draft,
+            line,
+            () =>
+              row?.querySelector<HTMLElement>(`[data-draft-line="${CSS.escape(line.key)}"]`) ??
+              null,
+          );
         } else {
           setFailed(generateFailed(line.label, result.message));
         }
@@ -266,18 +334,20 @@ export function CoverageTable({
             <th scope="col" className="py-2 pr-4 font-medium">
               Line
             </th>
+            <th scope="col" className="px-3 py-2 font-medium">
+              Vertical
+            </th>
             {columns.map((c) => (
-              <Fragment key={c.id}>
-                <th scope="col" className="px-3 py-2 font-medium">
-                  {c.label}
-                </th>
-                {c.id === 'you' && drafting ? (
-                  <th scope="col" className="px-3 py-2 font-medium">
-                    {DRAFT_COLUMN}
-                  </th>
-                ) : null}
-              </Fragment>
+              <th key={c.id} scope="col" className="px-3 py-2 font-medium">
+                {c.label}
+              </th>
             ))}
+            {/* The draft column comes last, after every competitor (owner request, 2026-12-01). */}
+            {drafting ? (
+              <th scope="col" className="px-3 py-2 font-medium">
+                {DRAFT_COLUMN}
+              </th>
+            ) : null}
           </tr>
         </thead>
         <tbody>
@@ -285,67 +355,67 @@ export function CoverageTable({
             <tr key={line.key} className="border-t border-subtle">
               <th scope="row" className="py-2 pr-4 font-normal">
                 {line.label}
-                {gaps.has(line.key) ? (
-                  <span className="ml-2 rounded-sm border border-subtle px-1.5 py-0.5 text-xs text-warning">
-                    gap
-                  </span>
-                ) : null}
+                {gaps.has(line.key) ? <GapBadge className="ml-2" /> : null}
               </th>
+              <td data-column="vertical" className="px-3 py-2">
+                <VerticalBadge vertical={table.vertical} />
+              </td>
               {columns.map((c) => (
-                <Fragment key={c.id}>
-                  <td data-party={c.id} className="px-3 py-2">
-                    {c.id === 'you' && !youAdded ? (
-                      <span className="text-xs text-tertiary">not added yet</span>
-                    ) : (
-                      <CellView
-                        cell={line.cells[c.id]}
-                        vertical={table.vertical}
-                        behind={behindCell(line, c.id, promotions)}
-                        openLabel={
-                          c.id === 'you'
-                            ? `You offer ${line.label}`
-                            : `${c.label} offers ${line.label}`
-                        }
-                        onOpen={(trigger) => {
-                          setOpened({
-                            title: `${line.label} · ${c.id === 'you' ? 'your promotions' : c.label}`,
-                            items: behindCell(line, c.id, promotions),
-                            trigger,
-                          });
-                          setIsOpen(true);
-                        }}
-                      />
-                    )}
-                  </td>
-                  {c.id === 'you' && drafting ? (
-                    <td data-column="draft" className="px-3 py-2">
-                      <span className="flex items-center gap-3">
-                        <DraftView
-                          draft={draftOf(line)}
-                          line={line.label}
-                          onOpen={(trigger) => {
-                            const draft = draftOf(line);
-                            if (draft !== undefined) openDraft(draft, line, trigger);
-                          }}
-                        />
-                        {generateDraft !== undefined && gaps.has(line.key) ? (
-                          <Button
-                            type="button"
-                            size="xs"
-                            variant="secondary"
-                            aria-label={generateLabel(line.label)}
-                            submitting={pending === line.key}
-                            disabled={pending !== undefined}
-                            onClick={(e) => generate(line, e.currentTarget)}
-                          >
-                            {GENERATE}
-                          </Button>
-                        ) : null}
-                      </span>
-                    </td>
-                  ) : null}
-                </Fragment>
+                <td key={c.id} data-party={c.id} className="px-3 py-2">
+                  {c.id === 'you' && !youAdded ? (
+                    <span className="text-xs text-tertiary">not added yet</span>
+                  ) : (
+                    <CellView
+                      cell={line.cells[c.id]}
+                      vertical={table.vertical}
+                      behind={behindCell(line, c.id, promotions)}
+                      openLabel={
+                        c.id === 'you'
+                          ? `You offer ${line.label}`
+                          : `${c.label} offers ${line.label}`
+                      }
+                      onOpen={(trigger, items) => {
+                        setOpened({
+                          title: `${line.label} · ${c.id === 'you' ? 'your promotions' : c.label}`,
+                          items,
+                          trigger,
+                        });
+                        setIsOpen(true);
+                      }}
+                    />
+                  )}
+                </td>
               ))}
+              {drafting ? (
+                <td data-column="draft" className="px-3 py-2">
+                  <span className="flex items-center gap-3">
+                    <DraftView
+                      draft={draftOf(line)}
+                      line={line.label}
+                      lineKey={line.key}
+                      onOpen={(trigger) => {
+                        const draft = draftOf(line);
+                        if (draft !== undefined) openDraft(draft, line, trigger);
+                      }}
+                    />
+                    {generateDraft !== undefined &&
+                    gaps.has(line.key) &&
+                    draftOf(line) === undefined ? (
+                      <Button
+                        type="button"
+                        size="xs"
+                        variant="secondary"
+                        aria-label={generateLabel(line.label)}
+                        submitting={pending === line.key}
+                        disabled={pending !== undefined}
+                        onClick={(e) => generate(line, e.currentTarget)}
+                      >
+                        {GENERATE}
+                      </Button>
+                    ) : null}
+                  </span>
+                </td>
+              ) : null}
             </tr>
           ))}
         </tbody>
