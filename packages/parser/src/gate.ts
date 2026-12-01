@@ -27,13 +27,18 @@ export interface Rejected {
 }
 
 export interface GateResultOf<T> {
+  /** Out-of-scope promotions left out, when the gate counts them (the item gate does). */
+  readonly outOfScope?: number;
   readonly accepted: T[];
   readonly rejected: Rejected[];
   /** Never-written fields removed from the accepted promotions, as "<name>/<path>" (dropNeverWritten). */
   readonly notWritten?: readonly string[];
 }
 
-export type GateResult = GateResultOf<ParsedPromotion>;
+export type GateResult = GateResultOf<ParsedPromotion> & {
+  /** Promotions silently left out because no component is in an active vertical (rule 8). */
+  readonly outOfScope: number;
+};
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
   typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -310,6 +315,7 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
   const accepted: ParsedPromotion[] = [];
   const rejected: Rejected[] = [];
   const notWritten: string[] = [];
+  let outOfScope = 0;
   const lines = pageLines(ctx.text);
   const plain = plainText(ctx.text);
 
@@ -336,11 +342,13 @@ export function gate(items: readonly unknown[], ctx: GateContext): GateResult {
         'raw_lines' in item &&
         error.issues.some((i) => /evidence/i.test(i.message));
       reject(hint ? [...check.reasons, RANGES_HINT] : check.reasons);
+    } else {
+      outOfScope += 1;
     }
     return undefined;
   });
 
-  return { accepted, rejected, notWritten };
+  return { accepted, rejected, notWritten, outOfScope };
 }
 
 export interface SalvageResult extends GateResult {
@@ -381,6 +389,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
   const rejected: Rejected[] = [];
   const removed: string[] = [];
   const notWritten: string[] = [];
+  let outOfScope = 0;
   const lines = pageLines(ctx.text);
   const plain = plainText(ctx.text);
 
@@ -407,7 +416,10 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     const scoped = inScope(input, ctx.verticals, (vertical) =>
       removed.push(`${name}: component in vertical ${vertical} (not an active vertical)`),
     );
-    if (scoped === undefined) return undefined;
+    if (scoped === undefined) {
+      outOfScope += 1;
+      return undefined;
+    }
     input = scoped as Record<string, unknown>;
 
     for (let attempt = 0; attempt < 25; attempt += 1) {
@@ -443,7 +455,7 @@ export function salvage(items: readonly unknown[], ctx: GateContext): SalvageRes
     return reject(['too many invalid values to salvage']);
   });
 
-  return { accepted, rejected, removed, notWritten };
+  return { accepted, rejected, removed, notWritten, outOfScope };
 }
 
 /** An issue inside a logic answer removes the whole answer: a value without evidence is invalid. */

@@ -173,7 +173,19 @@ describe('gate', () => {
 
   it('drops a promotion with no component in the active verticals, without a rejection', () => {
     const item = { ...cashback(), components: [{ vertical: 'sports', logic: shareBack }] };
-    expect(gate([item], ctx)).toEqual({ accepted: [], rejected: [], notWritten: [] });
+    expect(gate([item], ctx)).toEqual({
+      accepted: [],
+      rejected: [],
+      notWritten: [],
+      outOfScope: 1,
+    });
+  });
+
+  it('counts promotions dropped as outside the active verticals', () => {
+    const sportsOnly = { ...cashback(), components: [{ vertical: 'sports', logic: shareBack }] };
+    const out = gate([sportsOnly, cashback()], ctx);
+    expect(out.outOfScope).toBe(1);
+    expect(out.accepted).toHaveLength(1);
   });
 
   it('accepts verbatim raw_text lines given out of order and stores them in page order', () => {

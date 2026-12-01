@@ -6,6 +6,8 @@ import { migrate } from './migrate.ts';
 export const E2E_DATABASE = 'betpromo_e2e';
 /** Onboarding specs start from an empty database (no account, no workspace). */
 export const E2E_ONBOARDING_DATABASE = 'betpromo_e2e_onboarding';
+/** The S10f manual scan suite: its own web server and the test-only scan worker read it. */
+export const E2E_SCAN_DATABASE = 'betpromo_e2e_scan';
 
 /** The configured database URL, pointed at a separate e2e database. */
 export function e2eDatabaseUrl(database: string = E2E_DATABASE): string {
@@ -38,7 +40,7 @@ export async function prepareE2eDatabase(
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  for (const database of [E2E_DATABASE, E2E_ONBOARDING_DATABASE]) {
+  for (const database of [E2E_DATABASE, E2E_ONBOARDING_DATABASE, E2E_SCAN_DATABASE]) {
     const { applied } = await prepareE2eDatabase(database);
     console.log(`e2e database ${database}: migrations applied: ${applied.length}`);
   }

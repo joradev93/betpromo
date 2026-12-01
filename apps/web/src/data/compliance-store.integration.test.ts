@@ -9,7 +9,7 @@ import { parsePromotion } from '@betpromo/domain';
 import type { Client } from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { freshDatabase } from '../../../worker/src/test/db.ts';
-import { checkOwnPromotion, recheckStale } from './compliance-store.ts';
+import { activeRuleCount, checkOwnPromotion, recheckStale } from './compliance-store.ts';
 
 const throwingJudge: JudgeFactory = () => {
   throw new Error('the judge must not be reached');
@@ -120,5 +120,53 @@ describe('recheckStale', () => {
     expect(rows[0]?.stale).toBe(true);
     expect(await recheckStale(client, deps)).toEqual({ checked: 1 });
     expect(await recheckStale(client, deps)).toEqual({ checked: 0 });
+  });
+});
+
+describe('activeRuleCount', () => {
+  const ownRule = {
+    id: 'ACME-INT-001',
+    jurisdiction: 'internal',
+    template: 'MAX_WAGERING',
+    value: { max: 35 },
+    applies_to: 'any component with a wagering requirement',
+    verticals: 'all',
+    severity: 'hard',
+    text: 'We never exceed 35x wagering.',
+    document: 'Acme promotional policy v3',
+    url: 'https://acme.example/policy',
+    verified_on: '2026-11-27',
+    verified_by: 'the customer',
+    status: 'active',
+  };
+  const ukgcActive = bundledRegulatoryRules()
+    .map((r) => r as Record<string, unknown>)
+    .filter((r) => r['jurisdiction'] === 'UKGC')
+    .slice(0, 1)
+    .map((r): Record<string, unknown> => ({
+      ...r,
+      status: 'active',
+      verified_on: '2026-11-27',
+      verified_by: 'test',
+    }));
+
+  it('is 0 with only pending rules (gate G5), whatever the jurisdictions', () => {
+    expect(activeRuleCount(ruleset, ['UKGC', 'MGA'])).toBe(0);
+  });
+
+  it("counts the active rules of the held jurisdictions and the operator's own rules", () => {
+    const withOwn = loadRuleset({
+      regulatory: [
+        ...bundledRegulatoryRules().filter(
+          (r) => !ukgcActive.some((a) => a['id'] === (r as { id: string }).id),
+        ),
+        ...ukgcActive,
+      ],
+      internal: [ownRule],
+      categories: bundledCategoryMap(),
+    });
+    expect(activeRuleCount(withOwn, ['UKGC'])).toBe(2);
+    expect(activeRuleCount(withOwn, ['MGA'])).toBe(1);
+    expect(activeRuleCount(withOwn, [])).toBe(1);
   });
 });

@@ -23,6 +23,9 @@ export type ModelId = (typeof MODELS)[ModelKey];
 /** S03 acceptance runs on Opus (logic classification design, decision 7, 2026-11-14). */
 export const PARSER_MODEL: ModelId = MODELS.opus;
 
+/** Manual and night scans (owner decision M4, 2026-11-30). S03b stays on PARSER_MODEL. */
+export const SCAN_PARSER_MODEL: ModelId = MODELS.sonnet;
+
 /** Dollars per million tokens (Anthropic first-party list prices, checked 2026-11-14). */
 export interface Price {
   readonly input: number;

@@ -1,8 +1,9 @@
 /**
  * The one writer of a scan's record (S10b): the `scan_runs` row, whose report carries the diff
  * count and the per-vertical counts, and the scan's `promotion_changes` rows, provisional matches
- * marked. A competitor's first scan is its baseline and writes no change (D2). The night run calls
- * this inside the transaction that stores the new state; the e2e seed calls it too, so the data
+ * marked. A competitor's first scan is its baseline and writes no change (D2). The night run and the
+ * manual run (scan-store.ts) call this inside the transaction that stores the new state; a manual
+ * run's scans carry its `manual_scan_id`. The e2e seed calls it too, so the data
  * screens are tested against the rows the worker writes. Relative imports only: e2e/s10b/seed.ts
  * loads this file by path.
  */
@@ -27,6 +28,8 @@ export interface ScanRecord<R extends { readonly complete: boolean }> {
   readonly before: CompetitorState;
   readonly scan: Scan;
   readonly result: ScanResult;
+  /** The manual run (`manual_scans.id`) that made this scan; absent for a night scan (NULL). */
+  readonly manualScanId?: number;
 }
 
 /** Writes the scan's run record and change log; returns the `scan_runs` id. */
@@ -35,8 +38,9 @@ export async function recordScan<R extends { readonly complete: boolean }>(
   record: ScanRecord<R>,
 ): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
-    `INSERT INTO scan_runs (competitor_id, night, started_at, finished_at, complete, report)
-     VALUES ($1, $2, $3, $4, $5, $6) RETURNING id`,
+    `INSERT INTO scan_runs
+       (competitor_id, night, started_at, finished_at, complete, report, manual_scan_id)
+     VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id`,
     [
       record.competitorId,
       record.night,
@@ -48,6 +52,7 @@ export async function recordScan<R extends { readonly complete: boolean }>(
         diffs: record.result.diffs.length,
         verticals: verticalCounts(scanObservations(record.before, record.scan), record.verticals),
       }),
+      record.manualScanId ?? null,
     ],
   );
   const scanRunId = rows[0]?.id;

@@ -8,6 +8,7 @@
  */
 import { existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { SCAN_PARSER_MODEL } from '@betpromo/domain';
 import { anthropicClient } from '@betpromo/parser';
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
@@ -33,7 +34,8 @@ const night = flag === -1 ? localToday : (process.argv[flag + 1] ?? '');
 const client = new pg.Client({ connectionString: databaseUrl() });
 await client.connect();
 try {
-  const model = anthropicClient({ effort: 'medium' });
+  // The manual scan's model too, so night and manual runs store comparable reads (S10f §6.6).
+  const model = anthropicClient({ effort: 'medium', model: SCAN_PARSER_MODEL });
   const { runs } = await runNight(
     client,
     {

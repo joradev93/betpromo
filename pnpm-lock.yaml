@@ -196,6 +196,12 @@ importers:
       '@betpromo/compare':
         specifier: workspace:^
         version: link:../../packages/compare
+      '@betpromo/compliance':
+        specifier: workspace:^
+        version: link:../../packages/compliance
+      '@betpromo/documents':
+        specifier: workspace:^
+        version: link:../../packages/documents
       '@betpromo/domain':
         specifier: workspace:^
         version: link:../../packages/domain

@@ -1,6 +1,7 @@
 import { MODELS, PARSER_MODEL, activeVerticals } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { batchParams, buildParams } from './anthropic.ts';
+import Anthropic from '@anthropic-ai/sdk';
+import { batchParams, buildParams, errorReply, toReply } from './anthropic.ts';
 import { extractPromotions } from './extract.ts';
 import type { ModelReply, ModelRequest } from './model-client.ts';
 import { batchingClient } from './model-client.ts';
@@ -106,5 +107,36 @@ describe('batchingClient', () => {
     const client = batchingClient(() => Promise.reject(new Error('batch expired')));
     const reply = await client.complete(req);
     expect(reply).toEqual({ ok: false, error: 'batch failed: batch expired' });
+  });
+});
+
+describe('toReply', () => {
+  it('toReply carries the answering model', () => {
+    const reply = toReply({
+      model: MODELS.sonnet,
+      stop_reason: 'end_turn',
+      content: [{ type: 'text', text: '{}' }],
+      usage: { input_tokens: 1, output_tokens: 1 },
+    });
+    expect(reply).toMatchObject({ ok: true, model: MODELS.sonnet });
+  });
+});
+
+describe('errorReply', () => {
+  it('errorReply keeps status and API error type', () => {
+    const error = Anthropic.APIError.generate(
+      400,
+      { type: 'error', error: { type: 'invalid_request_error', message: 'bad input' } },
+      'bad input',
+      new Headers(),
+    );
+    const reply = errorReply(error);
+    expect(reply).toMatchObject({ ok: false, status: 400, errorType: 'invalid_request_error' });
+    expect(reply.ok === false && reply.error).toMatch(/^HTTP 400: /);
+  });
+
+  it('leaves status and type off for a plain error', () => {
+    const reply = errorReply(new Error('boom'));
+    expect(reply).toEqual({ ok: false, error: 'boom' });
   });
 });

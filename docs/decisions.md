@@ -105,6 +105,33 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
 
 ---
 
+## Manual scan (owner decision, 2026-11-30)
+
+- **Scans can be started by hand.** After onboarding, `/scan` shows an empty view with a
+  "Run scan" button; nothing runs before the click. After a run the button reads "Run new scan"
+  and is always there, because the operator may never set up a schedule.
+- **One run does everything the operator has set up:** it learns every site not learned yet with
+  the extension (the operator's own website and the competitors), reads the own website, the
+  uploaded documents and every competitor, checks the operator's own promotions for compliance,
+  and points to the comparison. Every step is shown live in plain words; nothing looks done before
+  it is (design brief §7a).
+- **Real sites, with hard spending limits.** A manual run reads the real sites from the owner's
+  machine (`direct` egress) and calls the model. Limits, set in `.env`: $5 per run, $10 per
+  calendar month, 150 model calls per run. They are strict: a run never spends past one. A
+  confirmation before every run shows the sites, the month's spend and the limits. A run stops
+  and says why at a limit or when the API account has no credit left.
+- **Scans use Sonnet** (`SCAN_PARSER_MODEL`); the S03b accuracy gate stays on Opus
+  (`PARSER_MODEL`). Sonnet's accuracy is not measured.
+- **A separate worker process runs the scan** (`pnpm worker:serve`); the page follows it from the
+  database. One run at a time, and one scan per competitor at a time, also against a night run.
+- This replaces S10d decisions O3 ("no real scan after create") and O4 ("own promotions wait")
+  for runs the operator starts by hand. Creating a project still starts nothing. The schedule
+  (S08a) and the nightly measurement on real sites (S08b) stay `pending`; gate G6 is not resolved
+  by this.
+- Design: `docs/superpowers/specs/2026-11-30-manual-scan-design.md` (phase S10f).
+
+---
+
 ## Accounts and email verification (owner decision, 2026-11-30)
 
 - **One operator per installation in the MVP.** Sign-up and log-in guard the single workspace;

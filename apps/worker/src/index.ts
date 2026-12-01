@@ -37,9 +37,20 @@ export type { BrowserLauncher, BrowserSession } from './browser-fetcher.ts';
 export { itemPage, parseKey, redirectReason } from './item-page.ts';
 export { PARSER_SOURCES, parserVersion } from './parser-version.ts';
 export type { ItemPageResult } from './item-page.ts';
-export { scanCompetitor } from './scan.ts';
-export type { ResourceReport, ScanDeps, ScanOutput, ScanReport, ScanTarget } from './scan.ts';
+export { listFailureOf, scanCompetitor } from './scan.ts';
+export type {
+  ListFailure,
+  ResourceReport,
+  ScanDeps,
+  ScanEvent,
+  ScanOutput,
+  ScanReport,
+  ScanTarget,
+} from './scan.ts';
+export { scanAndStore } from './scan-store.ts';
+export type { StoreDeps, StoreOptions } from './scan-store.ts';
+export { COMPETITOR_BUSY, CompetitorBusy, withCompetitorLock } from './lock.ts';
 export { loadTargets, saveTarget } from './targets.ts';
 export { runNight } from './night.ts';
 export type { NightDeps, NightRun } from './night.ts';
-export { liveParser } from './live-parser.ts';
+export { ParseFailed, liveParser, parseReportBox } from './live-parser.ts';

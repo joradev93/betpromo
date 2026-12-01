@@ -51,9 +51,38 @@ describe('SourcesList', () => {
     expect(text(read)).not.toContain(copy.NOT_READ_YET);
   });
 
-  it('one count pill per active vertical, with its name', () => {
-    expect((html.match(/data-vertical="casino"/g) ?? []).length).toBe(3);
-    expect((html.match(/data-vertical="live_casino"/g) ?? []).length).toBe(3);
+  it('one count pill per active vertical, with its name, on a competitor row', () => {
+    expect((html.match(/data-vertical="casino"/g) ?? []).length).toBe(1);
+    expect((html.match(/data-vertical="live_casino"/g) ?? []).length).toBe(1);
+  });
+
+  it('an own source shows one promotion count once read, and a dash before (S10f)', () => {
+    const own = renderToStaticMarkup(
+      <SourcesList
+        rows={[
+          {
+            name: 'https://acme.example/promotions',
+            kind: 'website',
+            status: 'read',
+            promotions: 12,
+          },
+          { name: 'empty.pdf', kind: 'document', status: 'read', promotions: 0 },
+          { name: 'later.pdf', kind: 'document', status: 'waiting' },
+        ]}
+        verticals={['casino', 'live_casino']}
+      />,
+    );
+    const [web, empty, waiting] = own
+      .split('<li')
+      .slice(1)
+      .map((r) => text(`<li${r}`));
+    expect(web).toContain(copy.promotionsCount(12));
+    // A file read with no promotion in it: a real zero, from the stored rows.
+    expect(empty).toContain(copy.promotionsCount(0));
+    expect(waiting).toContain('—');
+    expect(waiting).toContain(copy.NOT_READ_YET);
+    expect(waiting?.match(/\d/)).toBeNull();
+    expect(own).not.toContain('data-vertical');
   });
 
   it('copy passes the forbidden claims', () => {

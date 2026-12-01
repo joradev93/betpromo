@@ -59,7 +59,7 @@ interface MessageLike {
   };
 }
 
-function toReply(message: MessageLike): ModelReply {
+export function toReply(message: MessageLike): ModelReply {
   const text = message.content
     .filter((b) => b.type === 'text')
     .map((b) => b.text ?? '')
@@ -68,6 +68,7 @@ function toReply(message: MessageLike): ModelReply {
     ok: true,
     text,
     stopReason: message.stop_reason ?? 'unknown',
+    model: message.model,
     usage: {
       input_tokens: message.usage.input_tokens,
       output_tokens: message.usage.output_tokens,
@@ -77,9 +78,19 @@ function toReply(message: MessageLike): ModelReply {
   };
 }
 
-function errorReply(error: unknown): ModelReply {
+export function errorReply(error: unknown): ModelReply {
   if (error instanceof Anthropic.APIError) {
-    return { ok: false, error: `HTTP ${String(error.status)}: ${error.message}` };
+    const body: unknown = error.error;
+    const nested =
+      typeof body === 'object' && body !== null && 'error' in body ? body.error : undefined;
+    const type =
+      typeof nested === 'object' && nested !== null && 'type' in nested ? nested.type : undefined;
+    return {
+      ok: false,
+      error: `HTTP ${String(error.status)}: ${error.message}`,
+      ...(error.status === undefined ? {} : { status: error.status }),
+      ...(typeof type === 'string' ? { errorType: type } : {}),
+    };
   }
   return { ok: false, error: error instanceof Error ? error.message : String(error) };
 }

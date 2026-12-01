@@ -27,6 +27,11 @@ describe('uploadsDir', () => {
   it('uses BETPROMO_UPLOADS_DIR when set', () => {
     expect(uploadsDir({ BETPROMO_UPLOADS_DIR: '/x/y' })).toBe('/x/y');
   });
+  it('a relative BETPROMO_UPLOADS_DIR is taken from the repo root, as the worker takes it', () => {
+    // The web app runs in apps/web and the worker elsewhere: both must find the same folder.
+    const d = uploadsDir({ BETPROMO_UPLOADS_DIR: 'data/uploads' });
+    expect(d).toBe(uploadsDir({}));
+  });
   it('defaults to data/uploads at the repo root', () => {
     const d = uploadsDir({});
     expect(d.endsWith('/data/uploads')).toBe(true);

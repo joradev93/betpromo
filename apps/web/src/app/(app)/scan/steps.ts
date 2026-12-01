@@ -1,32 +1,17 @@
 /**
- * The capture screen's step logic (S10d spec §5.3), pure and client-safe: what each competitor and
- * own source shows, which site is learned next, and how a learning run ends. No database access
- * and no runtime import from `@/data/` — the loader (`@/data/capture.ts`) is server-only.
+ * The scan screen's learning logic (S10d spec §5.3, S10f spec §6.2), pure and client-safe: the
+ * extension's log as steps, how a learning run ends, and which sites a manual scan still has to
+ * learn. No database access and no runtime import from `@/data/` or the worker.
  */
-import type { CaptureCompetitor, CaptureSource } from '@/data/capture.ts';
 import type { RunState } from '../../../../../extension/src/messages.ts';
-import {
-  ALREADY_LEARNED,
-  LEARNED,
-  LOST_RUN,
-  NEEDS_CHROME,
-  NEEDS_EXTENSION,
-  NOT_STARTED_STOPPED,
-  NO_URL,
-  NO_WEBSITE,
-  READING_NOT_RUN,
-  SCAN_NOT_RUN,
-  STARTING,
-  WAITING_TURN,
-  YOUR_WEBSITE,
-  failureText,
-  ledTo,
-  notLearned,
-  scanDone,
-} from './copy.ts';
+import type { ItemKey, RunRow, StepRow } from '../../../../../worker/src/manual/store.ts';
+import { LOST_RUN, failureText, ledTo } from './copy.ts';
 
-/** `failed`: a learning run that ended without learning the site; it waits for "Try again". */
-export type StepState = 'done' | 'in_progress' | 'waiting' | 'skipped' | 'failed';
+/**
+ * `failed`: the step did not work, with its reason. `partial`: it ended with only part of the work
+ * (a scan that could not read everything) — never drawn as done.
+ */
+export type StepState = 'done' | 'in_progress' | 'waiting' | 'skipped' | 'failed' | 'partial';
 
 export interface CaptureStep {
   readonly state: StepState;
@@ -63,61 +48,13 @@ function lineState(text: string): StepState | undefined {
 /**
  * The recon log as steps. A "Skipped …" line is a skipped step and a failure line a failed one:
  * each carries its own reason. Any other line is done, or in progress when it is the last line of
- * a running run.
+ * a site still being learned.
  */
-function logSteps(log: readonly string[], lastInProgress: boolean): CaptureStep[] {
+export function reconSteps(log: readonly string[], lastInProgress: boolean): CaptureStep[] {
   return log.map((text, i) => ({
     state: lineState(text) ?? (lastInProgress && i === log.length - 1 ? 'in_progress' : 'done'),
     text,
   }));
-}
-
-function learningSteps(
-  c: CaptureCompetitor,
-  live: LiveLearning | undefined,
-  extension: ExtensionState,
-  stopped: boolean,
-): CaptureStep[] {
-  if (live !== undefined) {
-    const { state } = live;
-    if (state.state === 'running') {
-      return state.log.length === 0
-        ? [{ state: 'in_progress', text: STARTING }]
-        : logSteps(state.log, true);
-    }
-    if (state.state === 'done') {
-      return [...logSteps(state.log, false), { state: 'done', text: LEARNED }];
-    }
-    // The extension's last line often states the reason itself: the "Not learned" line says it.
-    const reason = failureText(state.reason);
-    const log = state.log.at(-1) === reason ? state.log.slice(0, -1) : state.log;
-    return [...logSteps(log, false), { state: 'failed', text: notLearned(reason) }];
-  }
-  if (c.learned) return [{ state: 'done', text: ALREADY_LEARNED }];
-  if (c.url === undefined) return [{ state: 'waiting', text: NO_URL }];
-  if (c.lastFailure !== undefined) return [{ state: 'failed', text: notLearned(c.lastFailure) }];
-  if (extension === 'missing') return [{ state: 'waiting', text: NEEDS_EXTENSION }];
-  if (extension === 'not_chrome') return [{ state: 'waiting', text: NEEDS_CHROME }];
-  return [{ state: 'waiting', text: stopped ? NOT_STARTED_STOPPED : WAITING_TURN }];
-}
-
-/**
- * One competitor's steps (spec §5.3): how its site is learned, then the server scan. The server
- * scan waits until a `scan_runs` row exists — S10d never starts one (owner decision O3).
- * `stopped` is the page's Stop control: a site that will not be started says so.
- */
-export function captureSteps(
-  c: CaptureCompetitor,
-  live: LiveLearning | undefined,
-  extension: ExtensionState,
-  stopped = false,
-): CaptureStep[] {
-  return [
-    ...learningSteps(c, live, extension, stopped),
-    c.scan === undefined
-      ? { state: 'waiting', text: SCAN_NOT_RUN }
-      : { state: 'done', text: scanDone(c.scan.promotions) },
-  ];
 }
 
 /**
@@ -167,51 +104,29 @@ export function settleRun(
   return { runId: run.runId, state: answer };
 }
 
-/** Learning would start for this competitor if the extension were connected. */
-export function needsExtension(c: CaptureCompetitor, live: LiveLearning | undefined): boolean {
-  return !c.learned && c.url !== undefined && c.lastFailure === undefined && live === undefined;
-}
-
 /**
- * The competitor (by id) to learn next: the first one not learned, with a stored page address, no
- * stored failure and no run on this page. One site at a time: undefined while a run is in
- * progress or when none is left. A failed site is never retried by itself. When stopped, only a
- * site in `retried` (the operator pressed "Try again" on it) is started.
+ * The sites this run still has to learn, in run order: its learn items without a stored
+ * `learn_outcome` step and not settled on this page already (the poll shows the outcome a moment
+ * later; `settledHere` keeps the page from starting a site twice meanwhile).
  */
-export function nextToLearn(
-  competitors: readonly CaptureCompetitor[],
-  live: Readonly<Record<string, LiveLearning>>,
-  stopped: boolean,
-  retried: ReadonlySet<string> = new Set(),
-): string | undefined {
-  if (Object.values(live).some((l) => l.state.state === 'running')) return undefined;
-  return competitors.find((c) => (!stopped || retried.has(c.id)) && needsExtension(c, live[c.id]))
-    ?.id;
+export function unsettledLearnItems(
+  run: RunRow,
+  steps: readonly StepRow[],
+  settledHere: ReadonlySet<string>,
+): ItemKey[] {
+  const settled = new Set<string>(
+    steps.filter((s) => s.kind === 'learn_outcome').map((s) => s.itemKey),
+  );
+  return run.items
+    .filter((i) => i.learn && !settled.has(i.key) && !settledHere.has(i.key))
+    .map((i) => i.key);
 }
 
-export interface SourceLine {
-  readonly id: string;
-  readonly label: string;
-  /** The website's address, under its label. */
-  readonly detail?: string;
-  readonly step: CaptureStep;
-}
+/** The most lines one learning report carries, and the longest line (`actions.ts` checks both). */
+const MAX_LINES = 200;
+const MAX_LINE = 500;
 
-/**
- * The own-sources block: the website (or skipped when none was given) and each uploaded file,
- * all waiting — reading own promotions needs the model, which S10d never calls (owner decision O4).
- */
-export function sourceSteps(sources: readonly CaptureSource[], hasWebsite: boolean): SourceLine[] {
-  const waiting: CaptureStep = { state: 'waiting', text: READING_NOT_RUN };
-  const lines: SourceLine[] = hasWebsite
-    ? []
-    : [{ id: 'website', label: YOUR_WEBSITE, step: { state: 'skipped', text: NO_WEBSITE } }];
-  for (const s of sources) {
-    lines.push(
-      s.kind === 'website'
-        ? { id: s.id, label: YOUR_WEBSITE, detail: s.name, step: waiting }
-        : { id: s.id, label: s.name, step: waiting },
-    );
-  }
-  return lines;
+/** The extension's log as one learning report sends it: from the start, each line cut to size. */
+export function reportLines(log: readonly string[]): string[] {
+  return log.slice(0, MAX_LINES).map((line) => line.slice(0, MAX_LINE));
 }

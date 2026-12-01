@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@betpromo/compare": "workspace:^",
+    "@betpromo/compliance": "workspace:^",
+    "@betpromo/documents": "workspace:^",
     "@betpromo/domain": "workspace:^",
     "@betpromo/identity": "workspace:^",
     "@betpromo/manifest": "workspace:^",

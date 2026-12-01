@@ -78,6 +78,20 @@ that page may state it. That is new information, not a new promotion. So:
 - in tier 3, `unclassified` on either side passes the row gate (the vertical still must match);
 - the change is reported as a change of the component's logic, never as removed + added.
 
+### A list card whose own page held only other products (S10f, rule 8)
+
+A list that mixes products (a "multi" list) shows cards of products the operator does not run.
+When a card's own page is read and the parser keeps none of its promotions and reports at least
+one left out as another product, the card is not a promotion of the operator's products: the scan
+leaves it out of the list's observations, so no list-only record is made for it. The verdict is
+stored with the item page as a page observation `{ kind: 'other_products', count }` (in
+`competitor_pages.observations`, no schema change), which the engine keeps with the page and
+otherwise ignores. It therefore holds while the page is unchanged (D11, not read again), and while
+it fails or is not reached; reading the page again replaces it. A page that kept none with no
+promotion reported as another product (0 or unknown) is no evidence, and its card stays. Dropping a
+card never removes anything by itself: a record made from it earlier goes the usual way, removed
+only by complete scans (decision 39).
+
 The exact rule is settled in S04 against the corpus; this note fixes the intent.
 
 ### Tier 4 — Whatever remains

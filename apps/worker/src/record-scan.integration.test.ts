@@ -119,4 +119,38 @@ describe('recordScan', () => {
     }
     expect(changes.rows.some((r) => r.provisional !== null)).toBe(true);
   });
+
+  it('manual scans carry manual_scan_id; night scans leave it NULL', async () => {
+    const { rows } = await db.client.query<{ id: string }>(
+      `INSERT INTO manual_scans (status, created_at, limits)
+       VALUES ('running', now(), '{"run_usd":5,"month_usd":10,"model_calls":150}') RETURNING id`,
+    );
+    const manualId = Number(rows[0]?.id);
+    const before = emptyState('c2');
+    const scan: Scan = { ...scanOf('2026-11-30T10:00:00.000Z', []), competitor_id: 'c2' };
+    const result = applyScan(before, scan, () => 'q1');
+    const record = {
+      competitorId: 'c2',
+      startedAt: '2026-11-30T10:00:00.000Z',
+      finishedAt: '2026-11-30T10:05:00.000Z',
+      report: { complete: true },
+      verticals: ['casino'] as const,
+      before,
+      scan,
+      result,
+    };
+    const nightId = await recordScan(db.client, { ...record, night: '2026-11-29' });
+    const manualRunId = await recordScan(db.client, {
+      ...record,
+      night: '2026-11-30',
+      manualScanId: manualId,
+    });
+    const stored = await db.client.query<{ id: string; manual_scan_id: string | null }>(
+      `SELECT id, manual_scan_id FROM scan_runs WHERE competitor_id = 'c2' ORDER BY id`,
+    );
+    expect(stored.rows).toEqual([
+      { id: nightId, manual_scan_id: null },
+      { id: manualRunId, manual_scan_id: String(manualId) },
+    ]);
+  });
 });

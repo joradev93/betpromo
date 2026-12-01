@@ -1,5 +1,5 @@
 // Schemas, the logic classification (gate G10), and the single models module.
-export { MODELS, PARSER_MODEL, PRICES, costUsd } from './models.ts';
+export { MODELS, PARSER_MODEL, PRICES, SCAN_PARSER_MODEL, costUsd } from './models.ts';
 export type { ModelId, ModelKey, Price, TokenUsage } from './models.ts';
 
 export { MVP_PRODUCTS, PRODUCTS, VERTICALS, activeVerticals } from './catalogue.ts';

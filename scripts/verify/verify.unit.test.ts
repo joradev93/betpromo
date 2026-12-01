@@ -46,7 +46,7 @@ describe('parsePhaseTable', () => {
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
   });
 
-  it('parses the real execution plan with all 20 phases', () => {
+  it('parses the real execution plan with all 21 phases', () => {
     const ids = readPlan().map((p) => p.id);
     expect(ids).toEqual([
       'S00',
@@ -67,6 +67,7 @@ describe('parsePhaseTable', () => {
       'S10c',
       'S10d',
       'S10e',
+      'S10f',
       'S11',
       'S12',
       'S13',
@@ -289,6 +290,31 @@ describe('runPhases', () => {
     // Files before `--project`: the flag takes several values, so a path after it reads as a project.
     const e2e: readonly string[] = steps.at(-1)?.command ?? [];
     expect(e2e.indexOf('--project')).toBeGreaterThan(e2e.indexOf('e2e/extension'));
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
+  it('defines S10f acceptance: static checks, extension build, unit, integration, the manual scan e2e on its own server, then S03 and S08 again', () => {
+    const steps = PHASE_STEPS['S10f'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm extension:build',
+      'pnpm exec vitest run --project unit apps/web apps/worker packages/parser packages/domain tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/web apps/worker db',
+      'pnpm db:e2e',
+      'pnpm exec playwright test e2e/s10f --project scan',
+      'pnpm verify:s03',
+      'pnpm verify:s08',
+    ]);
+    // Files before `--project`: the flag takes several values, so a path after it reads as a project.
+    const e2e: readonly string[] =
+      steps.find((s) => s.command.includes('playwright'))?.command ?? [];
+    expect(e2e.indexOf('--project')).toBeGreaterThan(e2e.indexOf('e2e/s10f'));
+    // Offline: the e2e worker uses a scripted model and a local site; real sites are the owner's click.
     expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
   });
 

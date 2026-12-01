@@ -62,7 +62,13 @@ describe('extractPromotions', () => {
     const client = fake([ok([cashback, spins])]);
     const { promotions, report } = await extractPromotions(page, { client, verticals });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback', 'Free Spins Friday']);
-    expect(report).toMatchObject({ chunks: 1, repairs: 0, dropped: [], notWritten: [] });
+    expect(report).toMatchObject({
+      chunks: 1,
+      repairs: 0,
+      dropped: [],
+      notWritten: [],
+      outOfScope: 0,
+    });
     expect(report.failed).toBeUndefined();
     const req = client.requests[0];
     expect(req?.user).toContain('https://example.com/promotions');
@@ -242,6 +248,17 @@ describe('extractPromotions with two passes', () => {
     expect(client.requests.map((r) => r.pass)).toEqual([undefined, 2]);
     expect(client.requests[0]?.user).toBe(client.requests[1]?.user);
     expect(report.chunks).toBe(2);
+  });
+
+  it('two-pass report carries the first pass out-of-scope count', async () => {
+    const onlyCasino = activeVerticals(['casino']);
+    const client = byPass({ 1: [ok([cashback, spins])], 2: [ok([spins])] });
+    const { report } = await extractPromotions(page, {
+      client,
+      verticals: onlyCasino,
+      passes: 2,
+    });
+    expect(report.outOfScope).toBe(1);
   });
 
   it('fails the page when one pass fails: one pass alone is not a consensus', async () => {

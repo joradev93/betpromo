@@ -13,6 +13,11 @@ export interface DoubleScript {
   readonly installed: boolean;
   /** Keyed by the URL passed to `recon`. Each `recon_status` returns the next state, then repeats the last. */
   readonly runs: Readonly<Record<string, readonly RunState[]>>;
+  /**
+   * URLs whose last state waits for the test: until `releaseRecon(page, url)` the double repeats
+   * the state before it, so a test can look at a site while it is still being learned.
+   */
+  readonly hold?: readonly string[];
 }
 
 export async function installExtensionDouble(page: Page, script: DoubleScript): Promise<void> {
@@ -26,6 +31,7 @@ export async function installExtensionDouble(page: Page, script: DoubleScript): 
       byRun: Record<string, string>;
       pings: number;
       recons: string[];
+      released: string[];
     }
     const state: Double = {
       installed: s.installed,
@@ -33,6 +39,7 @@ export async function installExtensionDouble(page: Page, script: DoubleScript): 
       byRun: {},
       pings: 0,
       recons: [],
+      released: [],
     };
     let counter = 0;
     const w = window as unknown as {
@@ -59,8 +66,12 @@ export async function installExtensionDouble(page: Page, script: DoubleScript): 
           const states = url === undefined ? undefined : s.runs[url];
           if (url === undefined || states === undefined || states.length === 0)
             return Promise.resolve({ type: 'error', reason: 'unknown' });
-          const at = Math.min(state.cursor[message.run_id] ?? 0, states.length - 1);
-          state.cursor[message.run_id] = at + 1;
+          const last = states.length - 1;
+          const next = Math.min(state.cursor[message.run_id] ?? 0, last);
+          state.cursor[message.run_id] = next + 1;
+          const held =
+            next === last && (s.hold ?? []).includes(url) && !state.released.includes(url);
+          const at = held ? Math.max(0, last - 1) : next;
           return Promise.resolve({ type: 'recon_status', ...states[at] });
         }
         return Promise.resolve({ type: 'error', reason: 'unknown' });
@@ -75,6 +86,14 @@ export async function setInstalled(page: Page, installed: boolean): Promise<void
     const w = window as unknown as { __betpromoExtensionState?: { installed: boolean } };
     if (w.__betpromoExtensionState !== undefined) w.__betpromoExtensionState.installed = value;
   }, installed);
+}
+
+/** Lets a held run (`DoubleScript.hold`) reach its last state on the next `recon_status`. */
+export async function releaseRecon(page: Page, url: string): Promise<void> {
+  await page.evaluate((u: string) => {
+    const w = window as unknown as { __betpromoExtensionState?: { released: string[] } };
+    w.__betpromoExtensionState?.released.push(u);
+  }, url);
 }
 
 /**

@@ -20,8 +20,22 @@ export interface ModelRequest {
 }
 
 export type ModelReply =
-  | { readonly ok: true; readonly text: string; readonly stopReason: string; readonly usage: Usage }
-  | { readonly ok: false; readonly error: string; readonly usage?: Usage };
+  | {
+      readonly ok: true;
+      readonly text: string;
+      readonly stopReason: string;
+      readonly usage: Usage;
+      /** The model that answered, as the API reports it. Absent in fakes and old recordings. */
+      readonly model?: string;
+    }
+  | {
+      readonly ok: false;
+      readonly error: string;
+      readonly usage?: Usage;
+      /** HTTP status and API error type, when the API gave them (anthropic.ts errorReply). */
+      readonly status?: number;
+      readonly errorType?: string;
+    };
 
 export interface ModelClient {
   complete(req: ModelRequest): Promise<ModelReply>;

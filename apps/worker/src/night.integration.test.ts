@@ -12,6 +12,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { playwrightLauncher } from './browser-fetcher.ts';
 import { loadHealth } from './health.ts';
 import { runNight } from './night.ts';
+import { scanAndStore } from './scan-store.ts';
 import { fakeClock } from './pacer.ts';
 import { saveTarget } from './targets.ts';
 import { freshDatabase } from './test/db.ts';
@@ -19,7 +20,7 @@ import type { TestSite } from './test/site.ts';
 import type { SitePromo } from './test/site.ts';
 import { promo, startTestSite } from './test/site.ts';
 
-let db: { client: pg.Client; drop(): Promise<void> };
+let db: { client: pg.Client; connect(): Promise<pg.Client>; drop(): Promise<void> };
 beforeAll(async () => {
   db = await freshDatabase('betpromo_s08_night');
 });
@@ -136,6 +137,141 @@ describe('runNight', () => {
       '2026-11-18',
     );
     expect(again.runs).toEqual([]);
+  });
+
+  it('a night job for a locked competitor fails with "a scan of this site is already running"', async () => {
+    // A manual scan of c1 holds its lock in another session (S10f §6.5).
+    const other = await db.connect();
+    try {
+      await other.query(`SELECT pg_advisory_lock(hashtext('scan:' || 'c1'))`);
+      const night = await runNight(
+        db.client,
+        {
+          clock: fakeClock(Date.UTC(2026, 10, 19, 0, 0)),
+          launcher: playwrightLauncher({ allowLocal: true }),
+          fetcherOptions: { allowLocal: true },
+          parserFor: () => () => Promise.reject(new Error('must not parse')),
+          newId: () => 'x',
+          tzOffsetMinutes: 0,
+          parserVersion: 'test-1',
+        },
+        '2026-11-19',
+      );
+      expect(night.runs.find((r) => r.competitor_id === 'c1')).toEqual({
+        competitor_id: 'c1',
+        outcome: 'failed',
+        error: 'a scan of this site is already running',
+        diffs: [],
+      });
+      const jobs = await db.client.query<{ status: string; error: string | null }>(
+        `SELECT status, error FROM scan_jobs WHERE night = '2026-11-19' AND competitor_id = 'c1'`,
+      );
+      expect(jobs.rows).toEqual([
+        { status: 'failed', error: 'a scan of this site is already running' },
+      ]);
+      const runs = await db.client.query(`SELECT 1 FROM scan_runs WHERE night = '2026-11-19'`);
+      expect(runs.rows).toEqual([]);
+    } finally {
+      await other.end();
+    }
+  });
+});
+
+describe('scanAndStore, the store path the manual run shares (S10f §6.3 step 3)', () => {
+  let db7: { client: pg.Client; connect(): Promise<pg.Client>; drop(): Promise<void> };
+  beforeAll(async () => {
+    db7 = await freshDatabase('betpromo_s10f_scan_store');
+  });
+  afterAll(async () => {
+    await db7.drop();
+  });
+
+  const C1 = {
+    competitor_id: 'c1',
+    domain: '127.0.0.1',
+    active_verticals: ['sports', 'casino'],
+    egress: { kind: 'direct' },
+  } as const;
+
+  async function manualRun(): Promise<number> {
+    const { rows } = await db7.client.query<{ id: string }>(
+      `INSERT INTO manual_scans (status, created_at, limits)
+       VALUES ('running', now(), '{"run_usd":5,"month_usd":10,"model_calls":150}') RETURNING id`,
+    );
+    return Number(rows[0]?.id);
+  }
+
+  it('stores a manual scan with its run id, and a halted scan removes nothing', async () => {
+    site = await startTestSite([BOOST, CASH]);
+    const s = site;
+    await saveManifest(db7.client, parseManifest(s.manifest()), '2026-11-16T09:00:00.000Z');
+    let n = 0;
+    const deps = {
+      clock: fakeClock(Date.UTC(2026, 10, 30, 10, 0)),
+      launcher: playwrightLauncher({ allowLocal: true }),
+      fetcherOptions: { allowLocal: true },
+      parser: s.parser,
+      newId: () => `p${String((n += 1))}`,
+      parserVersion: 'test-1',
+    };
+    const runId = await manualRun();
+    const first = await scanAndStore(db7.client, deps, C1, {
+      night: '2026-11-30',
+      manualScanId: runId,
+    });
+    expect(first).toEqual(expect.objectContaining({ competitor_id: 'c1', outcome: 'complete' }));
+    expect(first.diffs.map((d) => d.kind)).toEqual(['new', 'new']);
+
+    const stopped = await scanAndStore(
+      db7.client,
+      { ...deps, halt: () => 'stopped_by_you' as const },
+      C1,
+      { night: '2026-11-30', manualScanId: runId },
+    );
+    expect(stopped).toEqual(
+      expect.objectContaining({ outcome: 'incomplete', halted: 'stopped_by_you', diffs: [] }),
+    );
+    const state = await loadState(db7.client, 'c1');
+    expect(state.promotions.map((p) => [p.name, p.status]).sort()).toEqual([
+      ['Casino Cashback', 'active'],
+      ['Friday Boost', 'active'],
+    ]);
+    const runs = await db7.client.query<{ manual_scan_id: string; complete: boolean }>(
+      `SELECT manual_scan_id, complete FROM scan_runs ORDER BY id`,
+    );
+    expect(runs.rows).toEqual([
+      { manual_scan_id: String(runId), complete: true },
+      { manual_scan_id: String(runId), complete: false },
+    ]);
+    // No night job is touched by a manual scan.
+    expect((await db7.client.query(`SELECT 1 FROM scan_jobs`)).rows).toEqual([]);
+  });
+
+  it('a busy lock refuses the scan before anything is read or stored', async () => {
+    const other = await db7.connect();
+    try {
+      await other.query(`SELECT pg_advisory_lock(hashtext('scan:' || 'c1'))`);
+      const before = await db7.client.query(`SELECT count(*)::int AS n FROM scan_runs`);
+      await expect(
+        scanAndStore(
+          db7.client,
+          {
+            clock: fakeClock(Date.UTC(2026, 10, 30, 11, 0)),
+            launcher: playwrightLauncher({ allowLocal: true }),
+            fetcherOptions: { allowLocal: true },
+            parser: () => Promise.reject(new Error('must not parse')),
+            newId: () => 'x',
+            parserVersion: 'test-1',
+          },
+          C1,
+          { night: '2026-11-30' },
+        ),
+      ).rejects.toThrow('a scan of this site is already running');
+      const after = await db7.client.query(`SELECT count(*)::int AS n FROM scan_runs`);
+      expect(after.rows).toEqual(before.rows);
+    } finally {
+      await other.end();
+    }
   });
 });
 

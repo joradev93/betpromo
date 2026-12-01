@@ -15,7 +15,9 @@ afterAll(async () => {
   await drop();
 });
 beforeEach(async () => {
-  await client.query('TRUNCATE workspace, own_sources, scan_targets, scan_runs CASCADE');
+  await client.query(
+    'TRUNCATE workspace, own_sources, own_promotions, scan_targets, scan_runs, manual_scans CASCADE',
+  );
 });
 
 async function workspace(): Promise<void> {
@@ -83,6 +85,55 @@ describe('loadSources', () => {
     expect(await loadSources(client)).toEqual([
       { name: 'betway.com', kind: 'competitor', status: 'read' },
       { name: 'casumo.com', kind: 'competitor', status: 'waiting' },
+    ]);
+  });
+
+  it('own sources once read: the promotion count stored for each, by source id (S10f)', async () => {
+    await workspace();
+    await client.query(
+      `INSERT INTO own_sources (id, kind, ref, name, size_bytes, added_at, read_at) VALUES
+         ('s-web', 'website', 'https://acme.example/promotions', 'https://acme.example/promotions', NULL, $1, NULL),
+         ('s-doc', 'document', 'f-1', 'q3-promos.pdf', 2048, $1, $1),
+         ('s-doc2', 'document', 'f-2', 'empty.pdf', 2048, $1, $1),
+         ('s-doc3', 'document', 'f-3', 'later.pdf', 2048, $1, NULL)`,
+      [now],
+    );
+    const promo = JSON.stringify({ name: 'x', components: [] });
+    await client.query(
+      `INSERT INTO own_promotions (id, source, source_ref, promotion, added_at, updated_at) VALUES
+         ('p-1', 'website', 's-web', $1, $2, $2),
+         ('p-2', 'website', 's-web', $1, $2, $2),
+         ('doc-1', 'document', 's-doc', $1, $2, $2)`,
+      [promo, now],
+    );
+    // The website counts as read once a manual scan applied a reading of it.
+    const { rows } = await client.query<{ id: string }>(
+      `INSERT INTO manual_scans (status, created_at, limits) VALUES ('done', $1, '{}') RETURNING id`,
+      [now],
+    );
+    await client.query(
+      `INSERT INTO manual_scan_steps (run_id, item_key, phase, kind, data, state, at)
+       VALUES ($1, 'own-website', 'read', 'scan_applied', '{"complete":true}', 'done', $2)`,
+      [rows[0]?.id, now],
+    );
+    expect(await loadSources(client)).toEqual([
+      // Same upload time: the website first, then the files by name (as loadCapture orders them).
+      { name: 'https://acme.example/promotions', kind: 'website', status: 'read', promotions: 2 },
+      { name: 'empty.pdf', kind: 'document', status: 'read', promotions: 0 },
+      { name: 'later.pdf', kind: 'document', status: 'waiting' },
+      { name: 'q3-promos.pdf', kind: 'document', status: 'read', promotions: 1 },
+    ]);
+  });
+
+  it('a website no manual scan has read still waits', async () => {
+    await workspace();
+    await client.query(
+      `INSERT INTO own_sources (id, kind, ref, name, size_bytes, added_at) VALUES
+         ('s-web', 'website', 'https://acme.example/promotions', 'https://acme.example/promotions', NULL, $1)`,
+      [now],
+    );
+    expect(await loadSources(client)).toEqual([
+      { name: 'https://acme.example/promotions', kind: 'website', status: 'waiting' },
     ]);
   });
 });

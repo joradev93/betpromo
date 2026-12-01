@@ -35,7 +35,7 @@ setup('log in as the e2e operator', async ({ page }) => {
     await page.goto('/sign-up');
     await page.getByLabel('Email').fill(EMAIL);
     await page.getByLabel('Password', { exact: true }).fill(PASSWORD);
-    await page.getByLabel('Confirm password').fill(PASSWORD);
+    await page.getByLabel('Confirm password', { exact: true }).fill(PASSWORD);
     await page.getByRole('button', { name: 'Create account' }).click();
   }
   // Onboarding while no workspace exists, the dashboard once one does. Stuck on /sign-in means

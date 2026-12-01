@@ -34,7 +34,7 @@ async function until(action: () => Promise<void>, check: () => Promise<void>): P
 async function fillSignUp(page: Page, password: string): Promise<void> {
   await page.getByLabel('Email').fill(EMAIL);
   await page.getByLabel('Password', { exact: true }).fill(password);
-  await page.getByLabel('Confirm password').fill(password);
+  await page.getByLabel('Confirm password', { exact: true }).fill(password);
 }
 
 async function signIn(page: Page): Promise<void> {

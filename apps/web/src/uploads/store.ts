@@ -1,10 +1,10 @@
 // Upload staging for onboarding (S10d). A file is staged under `<uploads>/staging/<uuid>` when the
 // operator picks it, and moved to `<uploads>/<uuid>` when the workspace is created.
 import { randomUUID } from 'node:crypto';
-import { existsSync } from 'node:fs';
 import { mkdir, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { dirname, join, parse } from 'node:path';
+import { isAbsolute, join } from 'node:path';
 import { detectFormat } from '@betpromo/documents';
+import { repoRoot } from '../lib/repo-root.ts';
 
 import { MAX_UPLOAD_BYTES, TOO_LARGE_MESSAGE } from './limits.ts';
 
@@ -24,22 +24,14 @@ export class MissingStagedFile extends Error {
   }
 }
 
-/** Walk up from the working directory to the folder that holds `pnpm-workspace.yaml`. */
-function repoRoot(): string {
-  let current = process.cwd();
-  for (;;) {
-    if (existsSync(join(current, 'pnpm-workspace.yaml'))) return current;
-    const parent = dirname(current);
-    if (parent === current || parse(current).root === current) return process.cwd();
-    current = parent;
-  }
-}
-
 export function uploadsDir(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string {
   const set = env['BETPROMO_UPLOADS_DIR'];
-  return set !== undefined && set !== '' ? set : join(repoRoot(), 'data', 'uploads');
+  // A relative folder is taken from the repo root: the web app (in apps/web) and the worker read it
+  // from the same root .env and must find the same files.
+  if (set !== undefined && set !== '') return isAbsolute(set) ? set : join(repoRoot(), set);
+  return join(repoRoot(), 'data', 'uploads');
 }
 
 export function stagedPath(dir: string, id: string): string {

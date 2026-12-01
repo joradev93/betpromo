@@ -43,6 +43,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10c` | Generation screens, chat, export, settings | agent | S10a, S09 | `pnpm verify:s10c` | `todo` |
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `done` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
+| `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `todo` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
@@ -60,6 +61,13 @@ nights' jobs, the `--night` check and the unattended night start, which the owne
 
 S10d is `done` by owner decision (2026-11-30) after `pnpm verify:s10d` and each done phase's
 acceptance passed one by one (S02 and S07's live steps not run, as for S10b).
+
+S10f (manual scan, owner decision 2026-11-30) adds "Run scan" on `/scan`: one run learns the
+sites not learned yet in the browser, reads the operator's own sources and every competitor with
+a separate worker process (`pnpm worker:serve`), within strict spending limits, and checks and
+compares. It is for runs the operator starts by hand only: S08a and S08b stay `pending` and gate
+G6 stays open. Its acceptance is offline (a test-only worker with a scripted model and a local
+site); the first run on real sites is the owner's own click. See `docs/phases/S10f-manual-scan.md`.
 
 S10b is `done` by owner decision (2026-11-30) after `pnpm verify:s10b` and each done phase's
 acceptance passed one by one; the full `pnpm verify` was not run because S07's live G4 step

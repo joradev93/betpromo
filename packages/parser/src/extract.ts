@@ -39,6 +39,11 @@ export interface ParseReport {
    * order (owner decision 2026-11-16). Reported, not gated (docs/05-execution-plan.md).
    */
   notWritten: string[];
+  /**
+   * Promotions the gate left out because none of their components is in an active vertical
+   * (rule 8), summed over chunks; in two-pass mode the first pass's count, as notWritten.
+   */
+  outOfScope: number;
   failed?: string;
   /**
    * Two-pass consensus (item mode): what the first pass gave and the second did not, removed, as
@@ -126,6 +131,7 @@ async function run<T>(
     dropped: [],
     salvaged: [],
     notWritten: [],
+    outOfScope: 0,
     usage: [],
   };
 
@@ -158,6 +164,7 @@ async function run<T>(
     const gated = 'items' in parsed ? mode.gate(parsed.items, text) : undefined;
     if (gated !== undefined && gated.rejected.length === 0) {
       report.notWritten.push(...(gated.notWritten ?? []));
+      report.outOfScope += gated.outOfScope ?? 0;
       return { kind: 'done', promotions: gated.accepted };
     }
 
@@ -188,6 +195,7 @@ async function run<T>(
     const kept = mode.salvage(parsed.items, text);
     report.salvaged.push(...kept.removed);
     report.notWritten.push(...(kept.notWritten ?? []));
+    report.outOfScope += kept.outOfScope ?? 0;
     for (const r of kept.rejected) report.dropped.push({ name: r.name, reasons: r.reasons });
     return { kind: 'done', promotions: kept.accepted };
   };
@@ -265,6 +273,7 @@ export async function extractPromotions(
     dropped: [...first.report.dropped, ...second.report.dropped],
     salvaged: [...first.report.salvaged, ...second.report.salvaged],
     notWritten: first.report.notWritten,
+    outOfScope: first.report.outOfScope,
     usage: [...first.report.usage, ...second.report.usage],
   };
   // A page is read only when both passes read it: one pass alone is not a consensus.

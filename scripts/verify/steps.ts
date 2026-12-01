@@ -452,6 +452,62 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
   ],
+  // S10f: the manual scan ("Run scan" on /scan). Its e2e suite runs on its own server and
+  // database (`scan` project, betpromo_e2e_scan, port 3103) with a test-only worker
+  // (apps/worker/src/test/serve-fake.ts: scripted model, local site). Offline: real sites are only
+  // ever read by the owner's own click. The parser (M10) and the worker (M12, the shared competitor
+  // scan, the lock) changed, so S03 and S08 run again. File filters come before `--project`.
+  S10f: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label: 'build the extension (download in the confirm dialog)',
+      command: ['pnpm', 'extension:build'],
+    },
+    {
+      label:
+        'unit tests (budget guard, limits, run log words, learning loop, parser replies, model roles, honesty guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/web',
+        'apps/worker',
+        'packages/parser',
+        'packages/domain',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (run store, start refusals, learning reports, executor, own sources, lock, worker loop, migrations)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'integration',
+        'apps/web',
+        'apps/worker',
+        'db',
+      ],
+    },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      label: 'e2e: the manual scan on /scan (scan server, fake worker, extension double)',
+      command: ['pnpm', 'exec', 'playwright', 'test', 'e2e/s10f', '--project', 'scan'],
+    },
+    { label: 'S03 again: the parser as code (M10)', command: ['pnpm', 'verify:s03'] },
+    { label: 'S08 again: the fetcher and night run (M12, lock)', command: ['pnpm', 'verify:s08'] },
+  ],
   // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is
   // `pnpm documents:live` (information only, on the owner's go), so it is not a step here.
   // Owner decision 2026-11-30: S11 is done before the document fixtures exist; the owner adds

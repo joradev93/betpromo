@@ -61,6 +61,8 @@ const DRAFT_KEYS = [
   'version',
   'savedAt',
   'step',
+  // The furthest step reached (a number; commit 2352075, onboarding fixes).
+  'reached',
   'company',
   'region',
   'licences',
@@ -283,7 +285,12 @@ test('step 3: a learned domain is "ready to scan", another is a "new site"', asy
 
 test('step 4 flips to connected without a reload when the extension appears', async ({ page }) => {
   await installExtensionDouble(page, { installed: false, runs: {} });
-  await openWithDraft(page, profileDraft(4), '/onboarding?step=4');
+  // Step 4 opens only once a competitor is added (step 3 blocks; commit 2352075).
+  await openWithDraft(
+    page,
+    { ...profileDraft(4), competitors: [{ url: NEW_URL, domain: 'newsite.example' }] },
+    '/onboarding?step=4',
+  );
   const panel = page.getByTestId('onboarding-extension');
   await expect(panel).toHaveAttribute('data-state', 'missing');
   await expect(page.getByText(LATER_LINE)).toBeVisible();
@@ -473,17 +480,25 @@ test('nothing is written before create; one create (even double-clicked) writes 
   // The create screen covers the wizard while the request is held, and lists only real work.
   const progress = page.getByTestId('create-progress');
   await expect(progress).toHaveAttribute('data-phase', 'working');
-  await expect(progress.getByRole('heading', { name: CREATING_TITLE })).toBeVisible();
-  await expect(progress.getByRole('listitem')).toHaveText([
+  // The title is a live region (role status, commit 2352075), so it is found by that role.
+  await expect(progress.getByRole('status')).toHaveText(CREATING_TITLE);
+  // Each line starts with its state for screen readers (commit 2352075); none is ticked while
+  // the request is held: the transaction saves all of them or none.
+  await expect(progress.getByRole('listitem')).toContainText([
     'Saving your company profile',
     'Saving your sources',
     'Adding 2 competitors',
     'Preparing your first scan',
   ]);
+  await expect(progress.getByRole('listitem')).toHaveCount(4);
+  for (const line of await progress.getByRole('listitem').all()) {
+    await expect(line).toHaveAttribute('data-done', 'false');
+    await expect(line).not.toContainText('Done');
+  }
   release();
 
   await expect(progress).toHaveAttribute('data-phase', 'done', { timeout: 10_000 });
-  await expect(progress.getByRole('heading', { name: CREATED_TITLE })).toBeVisible();
+  await expect(progress.getByRole('status')).toHaveText(CREATED_TITLE);
   await expectNoForbiddenClaims(page);
   await progress.getByRole('button', { name: GO_TO_SCAN }).click();
   await expect(page).toHaveURL(/\/scan$/);

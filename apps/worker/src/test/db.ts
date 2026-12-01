@@ -24,8 +24,8 @@ async function withAdmin<T>(fn: (c: pg.Client) => Promise<T>): Promise<T> {
 
 export async function freshDatabase(
   name: string,
-): Promise<{ client: pg.Client; drop(): Promise<void> }> {
-  if (!/^betpromo_(s08|s10b|s10d)_[a-z0-9_]+$/.test(name))
+): Promise<{ client: pg.Client; connect(): Promise<pg.Client>; drop(): Promise<void> }> {
+  if (!/^betpromo_(s08|s10b|s10d|s10f)_[a-z0-9_]+$/.test(name))
     throw new Error(`bad test database name ${name}`);
   await withAdmin(async (admin) => {
     await admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`);
@@ -36,6 +36,12 @@ export async function freshDatabase(
   await migrate(client, MIGRATIONS_DIR);
   return {
     client,
+    /** Another session on the same database (the caller ends it; drop ends it too). */
+    connect: async () => {
+      const other = new pg.Client({ connectionString: urlFor(name) });
+      await other.connect();
+      return other;
+    },
     drop: async () => {
       await client.end();
       await withAdmin((admin) => admin.query(`DROP DATABASE IF EXISTS ${name} WITH (FORCE)`));

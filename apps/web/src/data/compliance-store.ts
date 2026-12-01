@@ -9,7 +9,7 @@
  * loads this file by relative path.
  */
 import type { ComplianceReport, JudgeFactory, Ruleset } from '@betpromo/compliance';
-import { checkPromotion, rulesetVersion } from '@betpromo/compliance';
+import { INTERNAL, checkPromotion, rulesetVersion } from '@betpromo/compliance';
 import type { ClientBase } from 'pg';
 import { parseStoredPromotion } from './own.ts';
 
@@ -27,6 +27,19 @@ export interface ComplianceDeps {
  */
 function asStored(jurisdictions: readonly string[]): string[] {
   return [...new Set(jurisdictions)].sort();
+}
+
+/**
+ * How many rules a check would run for these jurisdictions: the active rules of the jurisdictions
+ * held plus the operator's own active rules, the same selection as `checkPromotion`. 0 means a
+ * check would assess nothing (UKGC and MGA stay pending until gate G5), so it is reported as not
+ * checked, never as done (CLAUDE.md rule 7; S10f §6.3 step 4).
+ */
+export function activeRuleCount(ruleset: Ruleset, jurisdictions: readonly string[]): number {
+  const held = new Set(jurisdictions.filter((j) => j !== INTERNAL));
+  return ruleset.rules.filter(
+    (r) => r.status === 'active' && (r.jurisdiction === INTERNAL || held.has(r.jurisdiction)),
+  ).length;
 }
 
 async function workspaceJurisdictions(client: ClientBase): Promise<string[] | undefined> {

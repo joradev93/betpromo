@@ -1,7 +1,15 @@
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
-import { E2E_ONBOARDING_DATABASE, e2eDatabaseUrl } from './db/e2e.ts';
+import { E2E_ONBOARDING_DATABASE, E2E_SCAN_DATABASE, e2eDatabaseUrl } from './db/e2e.ts';
 import { ONBOARDING_UPLOADS } from './e2e/s10d/db.ts';
+import {
+  LIMITS_ENV,
+  SCAN_BASE_URL,
+  SCAN_PORT,
+  SCAN_UPLOADS,
+  WORKER_CONTROL_PORT,
+  WORKER_CONTROL_URL,
+} from './e2e/s10f/server.ts';
 
 /**
  * End-to-end tests. Screens arrive from S10a; the suite must then cover
@@ -15,6 +23,10 @@ import { ONBOARDING_UPLOADS } from './e2e/s10d/db.ts';
  * S10d: every app screen needs a session. The `setup` project logs in once on the main server
  * (e2e/auth.setup.ts) and `chromium` and `extension` start from the saved state. The S10d suite
  * (`onboarding`) needs an empty account table instead, so it has its own server and database.
+ *
+ * S10f: the manual scan suite (`scan`) has its own server and database too, and a test-only scan
+ * worker (apps/worker/src/test/serve-fake.ts): the real worker loop with a scripted model and a
+ * local site, so no test reads a real site or calls the Claude API.
  */
 
 /** Written by e2e/auth.setup.ts; git-ignored. */
@@ -51,6 +63,33 @@ export default defineConfig({
       },
     },
     {
+      // S10f: the same build on its own database, read by the test-only scan worker below. The
+      // scan limits are the defaults, set here so the shell's environment cannot change them.
+      command: `pnpm --filter @betpromo/web exec next start -p ${String(SCAN_PORT)}`,
+      url: `${SCAN_BASE_URL}/sign-in`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: {
+        NEXT_TELEMETRY_DISABLED: '1',
+        DATABASE_URL: e2eDatabaseUrl(E2E_SCAN_DATABASE),
+        BETPROMO_UPLOADS_DIR: SCAN_UPLOADS,
+        ...LIMITS_ENV,
+      },
+    },
+    {
+      // S10f: the test-only scan worker on the same database. It never loads .env and refuses any
+      // database but betpromo_e2e_scan.
+      command: 'pnpm exec tsx apps/worker/src/test/serve-fake.ts',
+      url: `${WORKER_CONTROL_URL}/health`,
+      reuseExistingServer: false,
+      timeout: 60_000,
+      env: {
+        DATABASE_URL: e2eDatabaseUrl(E2E_SCAN_DATABASE),
+        BETPROMO_UPLOADS_DIR: SCAN_UPLOADS,
+        BETPROMO_E2E_CONTROL_PORT: String(WORKER_CONTROL_PORT),
+      },
+    },
+    {
       // S07: a local site for the extension (structure only, no real competitor content).
       command: 'pnpm exec tsx e2e/extension/site-server.ts',
       url: 'http://127.0.0.1:4100/promotions.html',
@@ -67,7 +106,7 @@ export default defineConfig({
     { name: 'setup', testMatch: /auth\.setup\.ts/, use: { ...devices['Desktop Chrome'] } },
     {
       name: 'chromium',
-      testIgnore: /(extension|s10d)\//,
+      testIgnore: /(extension|s10d|s10f)\//,
       dependencies: ['setup'],
       use: { ...devices['Desktop Chrome'], storageState: AUTH_FILE },
     },
@@ -87,6 +126,14 @@ export default defineConfig({
       testMatch: /s10d\/.*\.spec\.ts/,
       workers: 1,
       use: { ...devices['Desktop Chrome'], baseURL: 'http://localhost:3101' },
+    },
+    // S10f: the manual scan on `/scan`, on the scan server with the test-only worker. The tests
+    // share one database and one worker, so they run one at a time.
+    {
+      name: 'scan',
+      testMatch: /s10f\/.*\.spec\.ts/,
+      workers: 1,
+      use: { ...devices['Desktop Chrome'], baseURL: SCAN_BASE_URL },
     },
   ],
 });

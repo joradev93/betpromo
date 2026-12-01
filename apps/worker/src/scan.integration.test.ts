@@ -10,7 +10,10 @@ import { playwrightLauncher } from './browser-fetcher.ts';
 import { fetcherFor } from './egress.ts';
 import type { ResourceHealth } from './health.ts';
 import { Pacer, fakeClock } from './pacer.ts';
-import type { ScanTarget } from './scan.ts';
+import { parseReportBox } from './live-parser.ts';
+import { ScanHalted } from './manual/budget.ts';
+import type { HaltReason } from './manual/budget.ts';
+import type { ScanDeps, ScanEvent, ScanTarget } from './scan.ts';
 import { scanCompetitor } from './scan.ts';
 import type { SitePromo, TestSite } from './test/site.ts';
 import { promo, startTestSite } from './test/site.ts';
@@ -45,7 +48,12 @@ async function scanOnce(
   s: TestSite,
   state: CompetitorState,
   health: readonly ResourceHealth[] = [],
-  opts: { manifest?: unknown; target?: ScanTarget; parserVersion?: string } = {},
+  opts: {
+    manifest?: unknown;
+    target?: ScanTarget;
+    parserVersion?: string;
+    deps?: Partial<Pick<ScanDeps, 'parser' | 'onProgress' | 'halt' | 'takeReport'>>;
+  } = {},
 ): Promise<{
   scan: Scan;
   result: ScanResult;
@@ -69,6 +77,7 @@ async function scanOnce(
       parser: s.parser,
       clock,
       parserVersion: opts.parserVersion ?? 'test-1',
+      ...opts.deps,
     },
   );
   return { ...out, result: applyScan(state, out.scan, newId) };
@@ -289,5 +298,192 @@ describe('one competitor scan', () => {
     const h = health.find((x) => x.resource_id === 'list:sports');
     expect(h?.state).toBe('stale');
     expect(h?.tier_override).toBeUndefined();
+  });
+});
+
+const SLOTS = promo('slots', 'Slots Rebate', 'casino');
+const casinoOnly = (): ScanTarget => target(['casino']);
+
+/** A report as S03 gives it, with `outOfScope` promotions left out (rule 8). */
+const reportWith = (
+  outOfScope: number,
+): Parameters<ReturnType<typeof parseReportBox>['onReport']>[0] => ({
+  chunks: 1,
+  repairs: 0,
+  dropped: [],
+  salvaged: [],
+  notWritten: [],
+  outOfScope,
+  usage: [],
+});
+
+describe('scan progress events (S10f §6.4)', () => {
+  it('emits list_read, item_started and item_parsed in order', async () => {
+    const s = await site([CASH, SLOTS]);
+    const box = parseReportBox();
+    const events: ScanEvent[] = [];
+    await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: {
+        // The recorded parser, reporting one promotion of another product on the cashback page.
+        parser: async (page) => {
+          const out = await s.parser(page);
+          box.onReport(reportWith(page.url.endsWith('/promo/cash') ? 1 : 0));
+          return out;
+        },
+        takeReport: box.take,
+        onProgress: (e) => {
+          events.push(e);
+        },
+      },
+    });
+    expect(events).toEqual([
+      { kind: 'list_read', listId: 'casino', count: 2 },
+      { kind: 'item_started', index: 1, total: 2, name: 'Casino Cashback' },
+      { kind: 'item_parsed', index: 1, kept: 1, outOfScope: 1 },
+      { kind: 'item_started', index: 2, total: 2, name: 'Slots Rebate' },
+      { kind: 'item_parsed', index: 2, kept: 1, outOfScope: 0 },
+    ]);
+  });
+
+  it('item_parsed carries no outOfScope count when the parser gave no report (rule 6)', async () => {
+    const s = await site([CASH]);
+    const events: ScanEvent[] = [];
+    await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: { onProgress: (e) => void events.push(e) },
+    });
+    expect(events.find((e) => e.kind === 'item_parsed')).toEqual({
+      kind: 'item_parsed',
+      index: 1,
+      kept: 1,
+    });
+  });
+
+  it('an unchanged page emits item_unchanged and makes no parser call', async () => {
+    const s = await site([CASH, SLOTS]);
+    const first = await scanOnce(s, emptyState('c1'), [], { target: casinoOnly() });
+    s.parsed.length = 0;
+    const events: ScanEvent[] = [];
+    const second = await scanOnce(s, first.result.state, first.health, {
+      target: casinoOnly(),
+      deps: { onProgress: (e) => void events.push(e) },
+    });
+    expect(second.scan.complete).toBe(true);
+    expect(s.parsed).toEqual([]);
+    expect(events).toEqual([
+      { kind: 'list_read', listId: 'casino', count: 2 },
+      { kind: 'item_started', index: 1, total: 2, name: 'Casino Cashback' },
+      { kind: 'item_unchanged', index: 1 },
+      { kind: 'item_started', index: 2, total: 2, name: 'Slots Rebate' },
+      { kind: 'item_unchanged', index: 2 },
+    ]);
+  });
+
+  it('a list that fails emits list_failed with its class', async () => {
+    const s = await site([BOOST, CASH]);
+    s.failList('casino');
+    const events: ScanEvent[] = [];
+    await scanOnce(s, emptyState('c1'), [], {
+      deps: { onProgress: (e) => void events.push(e) },
+    });
+    expect(events.filter((e) => e.kind.startsWith('list_'))).toEqual([
+      { kind: 'list_read', listId: 'sports', count: 1 },
+      { kind: 'list_failed', listId: 'casino', failure: 'other' },
+    ]);
+  });
+
+  it('failed item pages emit item_failed with their class', async () => {
+    const BONUS = promo('bonus', 'Reload Bonus', 'casino');
+    const s = await site([CASH, SLOTS, BONUS]);
+    s.failItem('cash');
+    s.redirectItem('slots', '/promotions/casino');
+    const events: ScanEvent[] = [];
+    const out = await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: {
+        parser: () => Promise.reject(new Error('the model failed')),
+        onProgress: (e) => void events.push(e),
+      },
+    });
+    expect(out.scan.complete).toBe(false);
+    expect(events.filter((e) => e.kind === 'item_failed')).toEqual([
+      { kind: 'item_failed', index: 1, failure: 'unreadable' },
+      { kind: 'item_failed', index: 2, failure: 'redirected' },
+      { kind: 'item_failed', index: 3, failure: 'parse_failed' },
+    ]);
+  });
+});
+
+describe('halting a scan (S10f §6.5, decision 39)', () => {
+  const itemPaths = (s: TestSite): string[] =>
+    s.requests.map((r) => r.path).filter((p) => p.startsWith('/promo/'));
+
+  it('halt before the second item stops fetching and leaves the scan incomplete', async () => {
+    const s = await site([CASH, SLOTS]);
+    const first = await scanOnce(s, emptyState('c1'), [], { target: casinoOnly() });
+    s.requests.length = 0;
+    let done = 0;
+    const events: ScanEvent[] = [];
+    const second = await scanOnce(s, first.result.state, first.health, {
+      target: casinoOnly(),
+      deps: {
+        onProgress: (e) => {
+          events.push(e);
+          if (e.kind === 'item_unchanged' || e.kind === 'item_parsed') done += 1;
+        },
+        halt: (): HaltReason | undefined => (done >= 1 ? 'stopped_by_you' : undefined),
+      },
+    });
+    expect(itemPaths(s)).toEqual(['/promo/cash']);
+    expect(second.report.halted).toBe('stopped_by_you');
+    expect(second.report.complete).toBe(false);
+    expect(second.scan.complete).toBe(false);
+    expect(second.report.reasons).toContain('halted: stopped_by_you');
+    // What was read stays read.
+    expect(second.scan.pages.map((p) => p.url)).toEqual([
+      `${s.origin}/promotions/casino`,
+      `${s.origin}/promo/cash`,
+    ]);
+    expect(events.at(-1)).toEqual({ kind: 'halted', reason: 'stopped_by_you' });
+    expect(events.some((e) => e.kind === 'item_started' && e.index === 2)).toBe(false);
+    // An incomplete scan removes nothing (decision 39).
+    expect(removals(second.result)).toBe(0);
+    expect(second.result.state.promotions.map((p) => [p.name, p.status])).toEqual([
+      ['Casino Cashback', 'active'],
+      ['Slots Rebate', 'active'],
+    ]);
+  });
+
+  it('halt before the first list fetches nothing', async () => {
+    const s = await site([CASH]);
+    const out = await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: { halt: () => 'month_limit' },
+    });
+    expect(s.requests).toEqual([]);
+    expect(out.report.halted).toBe('month_limit');
+    expect(out.report.reasons).toEqual(['halted: month_limit']);
+    expect(out.scan.pages).toEqual([]);
+  });
+
+  it('a ScanHalted from the parser ends the scan with its reason', async () => {
+    const s = await site([CASH, SLOTS]);
+    const events: ScanEvent[] = [];
+    const out = await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: {
+        parser: () => Promise.reject(new ScanHalted('run_limit')),
+        onProgress: (e) => void events.push(e),
+      },
+    });
+    expect(out.report.halted).toBe('run_limit');
+    expect(out.report.complete).toBe(false);
+    // Not an item failure: the page was not read, the run was stopped.
+    expect(out.report.reasons).toEqual(['halted: run_limit']);
+    expect(events.some((e) => e.kind === 'item_failed')).toBe(false);
+    expect(events.at(-1)).toEqual({ kind: 'halted', reason: 'run_limit' });
+    expect(itemPaths(s)).toEqual(['/promo/cash']);
+    expect(out.scan.pages.map((p) => p.url)).toEqual([`${s.origin}/promotions/casino`]);
   });
 });

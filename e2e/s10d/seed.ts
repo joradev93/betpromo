@@ -149,49 +149,62 @@ async function storeScan(client: pg.ClientBase, id: string, domain: string): Pro
 export async function seedProject(project: SeedProject): Promise<void> {
   await withOnboardingDatabase(async (client) => {
     await client.query(`TRUNCATE ${PROJECT_TABLES.join(', ')} RESTART IDENTITY`);
-    const now = new Date();
-    const files = [];
-    for (const [i, text] of (project.documents ?? []).entries()) {
-      files.push(
-        await stageFile(
-          ONBOARDING_UPLOADS,
-          `promotions-${String(i + 1)}.txt`,
-          new TextEncoder().encode(text),
-          now,
-        ),
-      );
-    }
-    const competitors = project.competitors ?? [];
-    const result = await createProject(
-      client,
-      {
-        company: 'Seed Casino',
-        region: 'United Kingdom',
-        licences: ['UKGC'],
-        products: ['casino', 'live_casino'],
-        hasWebsite: project.website !== undefined,
-        ...(project.website === undefined ? {} : { promotionsUrl: project.website }),
-        files,
-        competitors: competitors.map((c) => ({ url: c.url, domain: domainOf(c.url) })),
-        competitorLimit: Math.max(3, competitors.length),
-      },
-      {
-        uploadsDir: ONBOARDING_UPLOADS,
-        saveTarget,
-        promoteFiles,
-        newId: randomUUID,
-        now: () => now,
-      },
-    );
-    if (!result.ok) throw new Error(`seed project not created: ${result.message}`);
-    for (const c of competitors) {
-      const domain = domainOf(c.url);
-      if (c.learned === true) await saveManifest(client, manifestFor(domain), now.toISOString());
-      const id = await competitorId(client, domain);
-      if (c.scanned === true) await storeScan(client, id, domain);
-      if (c.failure !== undefined) {
-        await storeLearningFailure(client, id, failureText(c.failure), now);
-      }
-    }
+    await writeProject(client, ONBOARDING_UPLOADS, project);
   });
+}
+
+/**
+ * Writes the project into a database whose project tables are empty, with documents promoted into
+ * `uploadsDir` (the web server's `BETPROMO_UPLOADS_DIR`). The S10f suite (e2e/s10f/seed.ts) writes
+ * its projects the same way into its own database.
+ */
+export async function writeProject(
+  client: pg.ClientBase,
+  uploadsDir: string,
+  project: SeedProject,
+): Promise<void> {
+  const now = new Date();
+  const files = [];
+  for (const [i, text] of (project.documents ?? []).entries()) {
+    files.push(
+      await stageFile(
+        uploadsDir,
+        `promotions-${String(i + 1)}.txt`,
+        new TextEncoder().encode(text),
+        now,
+      ),
+    );
+  }
+  const competitors = project.competitors ?? [];
+  const result = await createProject(
+    client,
+    {
+      company: 'Seed Casino',
+      region: 'United Kingdom',
+      licences: ['UKGC'],
+      products: ['casino', 'live_casino'],
+      hasWebsite: project.website !== undefined,
+      ...(project.website === undefined ? {} : { promotionsUrl: project.website }),
+      files,
+      competitors: competitors.map((c) => ({ url: c.url, domain: domainOf(c.url) })),
+      competitorLimit: Math.max(3, competitors.length),
+    },
+    {
+      uploadsDir,
+      saveTarget,
+      promoteFiles,
+      newId: randomUUID,
+      now: () => now,
+    },
+  );
+  if (!result.ok) throw new Error(`seed project not created: ${result.message}`);
+  for (const c of competitors) {
+    const domain = domainOf(c.url);
+    if (c.learned === true) await saveManifest(client, manifestFor(domain), now.toISOString());
+    const id = await competitorId(client, domain);
+    if (c.scanned === true) await storeScan(client, id, domain);
+    if (c.failure !== undefined) {
+      await storeLearningFailure(client, id, failureText(c.failure), now);
+    }
+  }
 }

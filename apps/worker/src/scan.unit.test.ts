@@ -10,7 +10,7 @@ import type { BrowserLauncher } from './browser-fetcher.ts';
 import type { ResourceHealth } from './health.ts';
 import { Pacer, REQUEST_SPACING_MS, fakeClock } from './pacer.ts';
 import type { ScanTarget } from './scan.ts';
-import { scanCompetitor } from './scan.ts';
+import { listFailureOf, scanCompetitor } from './scan.ts';
 import { listBody, pageHtml, promo, siteManifest, siteParser } from './test/site.ts';
 import { TierFetchers } from './tiers.ts';
 
@@ -113,5 +113,35 @@ describe('scanCompetitor without a browser', () => {
       parserVersion: 'test-1',
     });
     expect(out.removed_health).toEqual([]);
+  });
+});
+
+describe('listFailureOf (S10f §6.4: a plain reason class for a list that failed)', () => {
+  it.each([
+    [['endpoint: HTTP 451'], 'geo_refused'],
+    [['endpoint: HTTP 403', 'browser: HTTP 403'], 'blocked'],
+    [['endpoint: HTTP 429'], 'blocked'],
+    [['endpoint: request failed: The operation was aborted due to timeout'], 'timeout'],
+    [['browser: request failed: page.goto: Timeout 30000ms exceeded.'], 'timeout'],
+    [['endpoint: no list at data.items'], 'layout_changed'],
+    [['endpoint: list body is not JSON'], 'layout_changed'],
+    [
+      ['endpoint: no promotions found in the list', 'browser: no promotions found in the list'],
+      'layout_changed',
+    ],
+    [['endpoint: HTTP 503', 'browser: HTTP 503'], 'other'],
+    [['endpoint: page limit 2 reached'], 'other'],
+    [['endpoint: HTTP 4510'], 'other'],
+    [[], 'other'],
+  ] as const)('%j is %s', (errors, expected) => {
+    expect(listFailureOf(errors)).toBe(expected);
+  });
+
+  it('a refusal at one tier outranks what the next tier saw', () => {
+    // The browser got a block page with no promotions: the site refused, the layout did not change.
+    expect(listFailureOf(['endpoint: HTTP 403', 'browser: no promotions found in the list'])).toBe(
+      'blocked',
+    );
+    expect(listFailureOf(['endpoint: HTTP 503', 'browser: HTTP 451'])).toBe('geo_refused');
   });
 });

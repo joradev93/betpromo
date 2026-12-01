@@ -12,10 +12,16 @@ import type {
   Vertical,
 } from '@betpromo/domain';
 
-/** What one page stated: a list card (name, link) or a promotion read from its own page. */
+/**
+ * What one page stated: a list card (name, link), a promotion read from its own page, or that a
+ * promotion's own page held only offers of other products (`count` of them, none kept, CLAUDE.md
+ * rule 8). The last is a page-level marker the engine stores with the page and otherwise ignores:
+ * the S10f worker leaves that page's list card out, also while the page is unchanged (D11).
+ */
 export type PageObservation =
   | { readonly kind: 'listed'; readonly listed: ListedPromotion }
-  | { readonly kind: 'parsed'; readonly promotion: ParsedPromotion };
+  | { readonly kind: 'parsed'; readonly promotion: ParsedPromotion }
+  | { readonly kind: 'other_products'; readonly count: number };
 
 export interface ScanPage {
   readonly url: string;

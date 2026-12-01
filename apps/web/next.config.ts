@@ -1,5 +1,10 @@
 import type { NextConfig } from 'next';
+import { loadRootEnv } from './src/lib/root-env.ts';
 import { MAX_BODY_BYTES } from './src/uploads/limits.ts';
+
+// The BETPROMO_* settings of the repo-root .env (scan limits, competitor limit, uploads folder),
+// the same file the worker reads; a variable already set wins.
+loadRootEnv();
 
 const config: NextConfig = {
   reactStrictMode: true,

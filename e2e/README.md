@@ -12,9 +12,10 @@ not done (`AGENTS.md`, "Frontend e2e specifically").
 |---|---|---|
 | `localhost:3100` | `betpromo_e2e` | `setup`, `chromium`, `extension` |
 | `localhost:3101` | `betpromo_e2e_onboarding` | `onboarding` (S10d) |
+| `localhost:3103` | `betpromo_e2e_scan` | `scan` (S10f), with the test-only scan worker |
 
-Both servers run the same production build (`playwright.config.ts` builds once, then starts it
-twice) and read separate e2e databases (`db/e2e.ts`). Create or migrate both with
+The servers run the same production build (`playwright.config.ts` builds once, then starts it
+three times) and read separate e2e databases (`db/e2e.ts`). Create or migrate them with
 `pnpm db:up && pnpm db:e2e` before a run.
 
 ## Logged in (S10d)
@@ -39,7 +40,7 @@ filters before `--project`: the flag takes several values).
 |---|---|
 | `s10d/auth.spec.ts` | Sign-up, log-in, log-out, sign-up closed, the access gate |
 | `s10d/onboarding.spec.ts` | The wizard: empty and restored draft, draft expiry and contents, live products line, domain chips, live extension detection, uploads (UI and endpoint), nothing written before create, one create |
-| `s10d/capture.spec.ts` | `/scan` and `/scan/sources` in four states, and learning through the extension: log lines, failures, a lost run, Stop, the extension-required block |
+| `s10d/capture.spec.ts` | `/scan/sources` in four states, and the links between `/scan`, `/scan/sources` and the dashboard. `/scan` itself is tested in `s10f/` (S10f replaced S10d's learning without a run) |
 
 Each file resets `betpromo_e2e_onboarding` and signs the owner up again (`s10d/session.ts`), so
 the `onboarding` project runs one file at a time (`workers: 1` in `playwright.config.ts`), also
@@ -52,6 +53,22 @@ The extension is replaced by a double (`support/extension-double.ts`): the test 
 answers to `ping`, `recon` and `recon_status`, can switch it on in an open page, and reads how
 often it was pinged and which pages it was asked to learn. The page reads as Google Chrome while
 the double is installed. Its state resets on every navigation, like an extension that restarted.
+
+## Manual scan (S10f)
+
+`s10f/scan.spec.ts` (project `scan`) tests `/scan`: no extension message and no run before the
+click; confirm, learning lines live, reading steps live with a page in progress before the next
+event; reload mid-run; worker not running; run ended and "Run new scan"; the month limit; a failed
+learning, a missing extension and Stop while learning; the four states.
+
+The reading is done by a test-only worker, `apps/worker/src/test/serve-fake.ts`, started by
+`playwright.config.ts` on the same database: the real worker loop and run executor with a scripted
+model (it answers each promotion page with one casino promotion, with usage) and the worker's
+local test site on 127.0.0.1. It never loads `.env`, refuses any database but `betpromo_e2e_scan`,
+reaches no host name, and no product file imports it. Its control port (127.0.0.1:4103) lets a
+test hold the model at a gate, read the number of calls, pause and resume the worker, and fetch
+the local site's manifest; `s10f/seed.ts` stores that manifest under each learned competitor's
+domain. Run it alone with `pnpm exec playwright test e2e/s10f --project scan`.
 
 ## Seeded states (S10b)
 

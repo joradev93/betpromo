@@ -21,15 +21,21 @@ export const OWNER = {
 
 const ONBOARDING_BASE_URL = 'http://localhost:3101';
 
-/** Signs the owner up in a context of its own and returns its cookies (the session). */
-export async function signUpOwner(browser: Browser): Promise<Cookie[]> {
-  const context = await browser.newContext({ baseURL: ONBOARDING_BASE_URL });
+/**
+ * Signs the owner up in a context of its own and returns its cookies (the session). `baseURL` is
+ * the server whose database has no account yet: the onboarding server, or the S10f scan server.
+ */
+export async function signUpOwner(
+  browser: Browser,
+  baseURL: string = ONBOARDING_BASE_URL,
+): Promise<Cookie[]> {
+  const context = await browser.newContext({ baseURL });
   try {
     const page = await context.newPage();
     await page.goto('/sign-up');
     await page.getByLabel('Email').fill(OWNER.email);
     await page.getByLabel('Password', { exact: true }).fill(OWNER.password);
-    await page.getByLabel('Confirm password').fill(OWNER.password);
+    await page.getByLabel('Confirm password', { exact: true }).fill(OWNER.password);
     await page.getByRole('button', { name: 'Create account' }).click();
     await expect(page).toHaveURL(/\/onboarding/);
     return await context.cookies();

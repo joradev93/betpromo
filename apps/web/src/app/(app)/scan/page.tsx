@@ -1,20 +1,21 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { loadCapture } from '@/data/capture.ts';
+import { learnSites, runFeed, startPreview } from '@/data/manual-scan.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
-import { Capture } from './capture.tsx';
 import { CaptureEmpty } from './capture-view.tsx';
 import { ClearOnboardingDraft } from './clear-draft.tsx';
-import { CAPTURE_SUB, CAPTURE_TITLE, SOURCES_LINK } from './copy.ts';
+import { SCAN_TITLE } from './copy.ts';
+import { ScanLive } from './scan-live.tsx';
 
-export const metadata: Metadata = { title: 'Your first scan — BetPromoAI' };
+export const metadata: Metadata = { title: 'Scan — BetPromoAI' };
 export const dynamic = 'force-dynamic';
 
 /**
- * Capture (spec §5.3, screens 8 and 9): where onboarding lands after "Create project". Per
- * competitor and per own source, what is learned, what waits and why. Nothing on this page starts
- * a server scan or a model call (owner decisions O3, O4).
+ * Scan (S10f spec §8; was S10d's capture screen): where onboarding lands. With no run yet, what a
+ * scan does, the limits and "Run scan" — nothing runs and the extension is not contacted before
+ * the click (owner decision M1). Otherwise the latest run's log, live while it is active, and the
+ * earlier runs. The server renders the first feed; `ScanLive` polls while a run is active.
  */
 export default async function ScanPage({
   searchParams,
@@ -22,10 +23,17 @@ export default async function ScanPage({
   readonly searchParams: Promise<{ readonly delay?: string }>;
 }) {
   await awaitDelay(searchParams);
+  const now = new Date();
   const client = await dbPool().connect();
   let capture;
+  let feed;
+  let preview;
+  let sites;
   try {
     capture = await loadCapture(client);
+    feed = await runFeed(client, 0, now);
+    preview = await startPreview(client, now);
+    sites = await learnSites(client);
   } finally {
     client.release();
   }
@@ -33,25 +41,20 @@ export default async function ScanPage({
   return (
     <div className="grid gap-6">
       <ClearOnboardingDraft />
-      <header className="flex items-end justify-between gap-4">
-        <div className="grid gap-1">
-          <h1 className="text-xl font-bold tracking-tight">{CAPTURE_TITLE}</h1>
-          <p className="text-small text-tertiary">{CAPTURE_SUB}</p>
-        </div>
-        <Link
-          href="/scan/sources"
-          className="rounded-sm text-small text-accent-text hover:underline"
-        >
-          {SOURCES_LINK}
-        </Link>
-      </header>
       {empty ? (
-        <CaptureEmpty />
+        <>
+          <h1 className="text-xl font-bold tracking-tight">{SCAN_TITLE}</h1>
+          <CaptureEmpty />
+        </>
       ) : (
-        <Capture
-          competitors={capture.competitors}
+        <ScanLive
+          // A new run, or the end of one, starts the live part afresh from the server's feed.
+          key={`${String(feed.run?.id ?? 'none')}:${feed.run?.status ?? ''}`}
+          initialFeed={feed}
+          preview={preview}
           sources={capture.sources}
-          hasWebsite={capture.hasWebsite}
+          competitors={capture.competitors}
+          sites={sites}
           products={capture.products}
         />
       )}

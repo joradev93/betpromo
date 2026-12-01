@@ -3,7 +3,14 @@ import { StatusDot } from '@/components/ui/status-dot.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
 import type { SourceRow } from '@/data/sources.ts';
-import { KIND_LABEL, NO_SOURCES, NOT_COUNTED, NOT_READ_YET, STATUS_LABEL } from './copy.ts';
+import {
+  KIND_LABEL,
+  NO_SOURCES,
+  NOT_COUNTED,
+  NOT_READ_YET,
+  STATUS_LABEL,
+  promotionsCount,
+} from './copy.ts';
 
 export function SourcesEmpty() {
   return (
@@ -30,6 +37,10 @@ function CountPill({ vertical, row }: { readonly vertical: Vertical; readonly ro
   );
 }
 
+/**
+ * One row per source. A competitor shows its latest count per active vertical; an own source shows
+ * the promotions stored from it once read (its promotions are not split by vertical here).
+ */
 export function SourcesList({
   rows,
   verticals,
@@ -54,11 +65,24 @@ export function SourcesList({
           <span className="rounded-sm border border-subtle px-1.5 py-0.5 text-xs text-secondary">
             {STATUS_LABEL[row.status]}
           </span>
-          <span className="flex flex-wrap gap-3">
-            {verticals.map((vertical) => (
-              <CountPill key={vertical} vertical={vertical} row={row} />
-            ))}
-          </span>
+          {row.kind === 'competitor' ? (
+            <span className="flex flex-wrap gap-3">
+              {verticals.map((vertical) => (
+                <CountPill key={vertical} vertical={vertical} row={row} />
+              ))}
+            </span>
+          ) : (
+            <span data-testid="source-count">
+              <HistoricValue
+                value={
+                  row.promotions === undefined
+                    ? { kind: 'none', reason: NOT_READ_YET }
+                    : { kind: 'value', value: row.promotions }
+                }
+                format={promotionsCount}
+              />
+            </span>
+          )}
         </li>
       ))}
     </ul>

@@ -1,8 +1,11 @@
 /**
- * Every string of the capture screen `/scan` (S10d spec §5.3, §7). The forbidden-claims test and
- * the machinery check (`LOG_FORBIDDEN`) read this file. No line promises a time: nothing here runs
- * by itself after create (owner decision O3).
+ * Every string of the scan screen `/scan` (S10d spec §5.3, §7; S10f spec §6, §8). The
+ * forbidden-claims test and the machinery check (`LOG_FORBIDDEN`, money amounts aside) read this
+ * file. No line promises a time: nothing runs by itself, a scan starts only on the operator's
+ * click (owner decision M1). Step data holds codes and numbers; every code is turned into words
+ * here, and an unknown code gets a generic line, never the code itself.
  */
+import type { ScanLimits } from '../../../../../worker/src/manual/limits.ts';
 import type { StepState } from './steps.ts';
 
 export {
@@ -11,11 +14,7 @@ export {
   GUIDE_STEPS,
 } from '../../(onboarding)/onboarding/copy.ts';
 
-export const CAPTURE_TITLE = 'Your first scan';
-export const CAPTURE_SUB =
-  'What happens next for each competitor and each of your own sources, and why.';
 export const COMPETITORS_HEADING = 'Competitors';
-export const SOURCES_HEADING = 'Your sources';
 /** The header link to the sources screen `/scan/sources`. */
 export const SOURCES_LINK = 'See every source';
 
@@ -27,20 +26,11 @@ export const FINISH_SETUP = 'Finish setting up your scan';
 export const unlearnedLine = (count: number): string =>
   `${String(count)} competitor ${count === 1 ? 'site is' : 'sites are'} not learned yet.`;
 
-// One competitor's steps
+// One site's learning steps (S10d lines the S10f log reuses).
 export const ALREADY_LEARNED = 'Already learned — BetPromoAI knows how to read this site';
 export const LEARNED = 'Learned';
-export const SCAN_NOT_RUN = 'Server scan — not run yet';
-export const scanDone = (promotions: number): string =>
-  `Server scan — ${String(promotions)} ${promotions === 1 ? 'promotion' : 'promotions'}`;
-export const NO_URL = 'No promotions page address saved';
 export const WAITING_TURN = 'Waiting for its turn — one site is learned at a time';
-export const NOT_STARTED_STOPPED = 'Not started — learning was stopped on this page';
-export const STARTING = 'Opening the site in your browser';
-export const NEEDS_EXTENSION = 'Needs the extension — this site is learned in your own browser';
-export const NEEDS_CHROME = 'Needs Google Chrome — this site is learned in your own browser';
 export const notLearned = (reason: string): string => `Not learned — ${reason}`;
-export const TRY_AGAIN = 'Try again';
 
 /** Screen-reader names of the step states; the icon carries the same meaning visually. */
 export const STEP_STATE_LABEL: Readonly<Record<StepState, string>> = {
@@ -49,6 +39,7 @@ export const STEP_STATE_LABEL: Readonly<Record<StepState, string>> = {
   waiting: 'Waiting',
   skipped: 'Skipped',
   failed: 'Failed',
+  partial: 'Partly done',
 };
 
 /**
@@ -85,26 +76,283 @@ export function failureText(reason: string): string {
 
 // Stop
 export const STOP = 'Stop';
-export const STOPS_AFTER_CURRENT = 'Stops after the current site';
-export const STOPPED = 'Stopped — no other site is started. Reload the page to start again.';
-export const LEAVE_PAGE =
-  'The site being learned now finishes in your browser extension if you leave this page. The next site starts when you come back here.';
 
 // The extension-required block (screen 9)
 export const blockedTitle = (domain: string): string => `${domain} needs the browser extension`;
+/** One or more sites a scan would learn: "a.com needs …", "a.com and b.com need …". */
+export function blockedSites(labels: readonly string[]): string {
+  if (labels.length <= 1) return blockedTitle(labels.join(''));
+  return `${labels.slice(0, -1).join(', ')} and ${labels.at(-1) ?? ''} need the browser extension`;
+}
 export const BLOCKED_WHY =
   'This site is learned in your own browser, so it can only be read with the extension installed.';
-export const BLOCKED_RESUME =
-  'This page notices the install by itself and starts learning this site. Other competitors are not held up.';
 export const BLOCKED_NOT_CHROME =
   'The extension works in Google Chrome only. Open this page in Chrome to learn this site.';
 
 // Own sources
 export const YOUR_WEBSITE = 'Your website';
-/** No website row: the operator said "Not yet", or said yes without giving a promotions page. */
-export const NO_WEBSITE = 'No website address was given at setup';
-export const READING_NOT_RUN = 'Reading your promotions — not run yet';
 
 // Empty state
 export const EMPTY_TITLE = 'Nothing to scan yet';
 export const EMPTY_SUB = 'This project has no competitors and no sources of your own.';
+
+// ---------------------------------------------------------------------------------------------
+// S10f — the manual scan (spec §6, §8)
+
+export const SCAN_TITLE = 'Scan';
+export const SCAN_SUB =
+  'Each scan starts only when you click. Every step shows here as it happens.';
+export const RUN_SCAN = 'Run scan';
+export const RUN_NEW_SCAN = 'Run new scan';
+export const START_SCAN = 'Start scan';
+export const CANCEL = 'Cancel';
+export const LEARNING_NEEDS_PAGE = 'Learning needs this page open. Reading does not.';
+export const WORKER_NOT_RUNNING =
+  'The scan worker is not running. Start it with pnpm worker:serve.';
+export const WAITING_FOR_WORKER = 'Waiting for the scan worker — it is not running.';
+export const ALREADY_RUNNING = 'A scan is already running';
+export const NOT_IN_SETUP = 'No longer in your setup';
+export const NO_ACTIVE_RULES = 'Not checked — no active rules yet';
+export const NEEDS_EXTENSION_SKIP = 'Skipped — needs the extension';
+
+/** A dollar amount spent: always two decimals ("$0.00" is a real zero, the run spent nothing). */
+const money = (usd: number): string => `$${usd.toFixed(2)}`;
+/** A limit the owner set: "$5", or "$2.50" when it is not a whole number. */
+const limitMoney = (usd: number): string =>
+  Number.isInteger(usd) ? `$${String(usd)}` : money(usd);
+const plural = (n: number, one: string, many: string): string =>
+  `${String(n)} ${n === 1 ? one : many}`;
+
+// The empty view (no run yet)
+export const INTRO_TITLE = 'What a scan does';
+export const INTRO_LINES = [
+  'Learns each new site in your browser, with the extension, one site at a time.',
+  "Reads your own promotions and your competitors' promotions.",
+  'Checks your own promotions for compliance and updates the comparison.',
+] as const;
+export const limitsLine = (limits: ScanLimits): string =>
+  `Limits: ${limitMoney(limits.runUsd)} per scan, ${limitMoney(limits.monthUsd)} per month, ${String(limits.modelCalls)} model calls per scan.`;
+export const monthLimitReached = (limits: ScanLimits): string =>
+  `The ${limitMoney(limits.monthUsd)} limit for this month is reached. A new scan can start next month.`;
+
+/** Why a start was refused (spec §6.5). */
+export function refusalText(code: string, limits: ScanLimits): string {
+  if (code === 'worker_not_running') return WORKER_NOT_RUNNING;
+  if (code === 'already_running') return ALREADY_RUNNING;
+  if (code === 'month_limit') return monthLimitReached(limits);
+  return 'The scan could not start.';
+}
+
+// The confirm dialog
+export const DIALOG_TITLE = 'Run a scan';
+export const TO_LEARN_HEADING = 'Sites to learn in your browser';
+export const NOTHING_TO_LEARN = 'Every site is learned already.';
+export const TO_READ_HEADING = 'Sources to read';
+export const CHECKS_AFTER = 'Then your promotions are checked and the comparison is updated.';
+export const runMaySpend = (runLimit: number): string =>
+  `This run may spend up to ${limitMoney(runLimit)}.`;
+/** Before the first run ever there is no month spend to show: a dash with this caption. */
+export const MONTH_LABEL = 'This month:';
+export const NO_SCAN_YET = 'no scan yet';
+export const spendLine = (runLimit: number, monthSpent: number, monthLimit: number): string =>
+  `This run may spend up to ${limitMoney(runLimit)}. This month: ${money(monthSpent)} of ${limitMoney(monthLimit)}.`;
+export const WORKER_RUNNING = 'The scan worker is running.';
+export const CHECKING_EXTENSION = 'Looking for the browser extension';
+export const SKIPPED_WITHOUT =
+  'Without the extension these sites are skipped in this scan. You can still start: your other sources and competitors are read.';
+
+// The run log
+export const OWN_HEADING = 'Your promotions';
+export const CHECKS_HEADING = 'Checks';
+export const COMPLIANCE_LABEL = 'Compliance';
+export const COMPARISON_LABEL = 'Comparison';
+export const REMOVED_SOURCE = 'A source no longer in your setup';
+export const NOT_READ_YET = 'Not read yet';
+export const READ_WAITING = 'Waiting for its turn';
+export const CHECK_WAITING = 'Waits for reading to finish';
+export const NOT_READ_RUN_ENDED = 'Not read — the scan ended before this source';
+export const NOT_CHECKED_RUN_ENDED = 'Not checked — the scan ended first';
+export const NOT_FINISHED_RUN_ENDED = 'Not finished — the scan ended before this source was done';
+export const SKIPPED = 'Skipped';
+export const SOURCE_FAILED = 'Could not read this source';
+export const CHECK_FAILED = 'This check could not run';
+
+/**
+ * How a run ended (spec §6.1, §6.5); `worker_stopped` is a run whose worker died. The budget guard
+ * stops BEFORE a call that could pass a money limit, so the limit itself may not be reached: the
+ * words say what is true, that the next call could have passed it. The call limit is reached.
+ */
+export function endReason(code: string | undefined, limits: ScanLimits): string {
+  switch (code) {
+    case 'stopped_by_you':
+      return 'Stopped by you';
+    case 'run_limit':
+      return `Stopped — the next model call could have passed the ${limitMoney(limits.runUsd)} limit for one run`;
+    case 'month_limit':
+      return `Stopped — the next model call could have passed the ${limitMoney(limits.monthUsd)} limit for this month`;
+    case 'call_limit':
+      return `Stopped — the limit of ${String(limits.modelCalls)} model calls was reached`;
+    case 'no_credit':
+      return 'Stopped — the Claude API account has no credit left';
+    case 'worker_stopped':
+      return 'The scan stopped unexpectedly';
+    default:
+      return RUN_ENDED;
+  }
+}
+export const RUN_ENDED = 'The scan ended';
+export const RUN_DONE = 'Scan finished';
+
+/** A source the worker did not read, and why (a `skipped` step's reason code). */
+export function skipText(code: string, limits: ScanLimits): string {
+  switch (code) {
+    case 'not_learned':
+      return 'Skipped — this site is not learned yet';
+    case 'learning_failed':
+      return 'Skipped — learning this site did not work';
+    case 'needs_extension':
+      return NEEDS_EXTENSION_SKIP;
+    case 'not_in_setup':
+      return NOT_IN_SETUP;
+    case 'busy':
+      return 'Skipped — a scan of this site is already running';
+    case 'run_ended':
+      return NOT_READ_RUN_ENDED;
+    case 'stopped_by_you':
+      return 'Not read — stopped by you';
+    case 'run_limit':
+      return `Not read — the next model call could have passed the ${limitMoney(limits.runUsd)} limit for one run`;
+    case 'month_limit':
+      return `Not read — the next model call could have passed the ${limitMoney(limits.monthUsd)} limit for this month`;
+    case 'call_limit':
+      return `Not read — the limit of ${String(limits.modelCalls)} model calls was reached`;
+    case 'no_credit':
+      return 'Not read — the Claude API account has no credit left';
+    default:
+      return SKIPPED;
+  }
+}
+
+/** A check that did not run, and why (a check step's reason code). */
+export function checkSkipText(code: string): string {
+  switch (code) {
+    case 'no_active_rules':
+      return NO_ACTIVE_RULES;
+    case 'no_own_promotions':
+      return NO_OWN_PROMOTIONS;
+    case 'no_competitor_promotions':
+      return NO_COMPETITOR_PROMOTIONS;
+    case 'run_ended':
+      return NOT_CHECKED_RUN_ENDED;
+    default:
+      return 'Not checked';
+  }
+}
+export const NO_OWN_PROMOTIONS = 'Not compared — none of your promotions is stored yet';
+export const NO_COMPETITOR_PROMOTIONS = 'Not compared — no competitor promotions are stored yet';
+export const complianceChecked = (n: number): string =>
+  `Checked ${String(n)} of your promotions — open Compliance`;
+export const COMPARISON_UPDATED = 'Comparison updated — open Comparison and gaps';
+
+// Reading events (ScanEvent kinds, apps/worker/src/scan.ts)
+export const listRead = (n: number): string =>
+  `List read — ${plural(n, 'promotion', 'promotions')}`;
+export function listFailed(code: string): string {
+  switch (code) {
+    case 'blocked':
+      return 'List not read — the site refused the visit';
+    case 'geo_refused':
+      return 'List not read — the site is not open to visitors from here';
+    case 'timeout':
+      return 'List not read — the site took too long to answer';
+    case 'layout_changed':
+      return 'List not read — the page looks different from when the site was learned';
+    default:
+      return 'List not read — the page could not be read';
+  }
+}
+const promotionOf = (i: number, n: number, name?: string): string =>
+  `promotion ${String(i)} of ${String(n)}${name === undefined ? '' : `: "${name}"`}`;
+export const readingItem = (i: number, n: number, name?: string): string =>
+  `Reading ${promotionOf(i, n, name)}`;
+export const itemRead = (i: number, n: number, name?: string): string =>
+  `Read ${promotionOf(i, n, name)}`;
+/** A page whose promotions were all left out as other products (kept 0, at least one left out). */
+export const itemNoneOfYours = (i: number, n: number, name?: string): string =>
+  `Read ${promotionOf(i, n, name)} — none of your products`;
+/** A page that kept no promotion with none left out as another product: no claim why. */
+export const itemNoneRead = (i: number, n: number, name?: string): string =>
+  `Read ${promotionOf(i, n, name)} — no promotion of your products was read from this page`;
+export const itemUnchanged = (i: number, n: number, name?: string): string =>
+  `Unchanged ${promotionOf(i, n, name)} — same text as last time, not read again`;
+export const itemHalted = (i: number, n: number, name?: string): string =>
+  `Not read ${promotionOf(i, n, name)} — the scan stopped`;
+export function itemFailed(i: number, n: number, name: string | undefined, code: string): string {
+  const why =
+    code === 'unreadable'
+      ? '— the page could not be read'
+      : code === 'redirected'
+        ? '— the page led to another address'
+        : code === 'parse_failed'
+          ? '— its text could not be understood'
+          : '— it could not be read';
+  return `Not read ${promotionOf(i, n, name)} ${why}`;
+}
+/**
+ * A site's reading: `read` pages read (parsed or unchanged), of them `parsed` read this time (sent
+ * to the model) and `kept` of those with an offer of the operator's products. With no page read
+ * this time there is nothing to say about offers, so that part is left out (never "0 with").
+ */
+export function itemSummary(read: number, parsed: number, kept: number): string {
+  const pages = `Read ${plural(read, 'promotion page', 'promotion pages')}`;
+  if (parsed === 0) return pages;
+  return `${pages} · ${String(parsed)} read this time: ${String(kept)} with casino or live casino offers, ${String(parsed - kept)} without`;
+}
+export const unchangedPart = (n: number): string => `${String(n)} unchanged since the last scan`;
+export const outOfScopePart = (n: number): string =>
+  `${plural(n, 'promotion', 'promotions')} for other products left out`;
+export const partlyRead = (summary: string): string => `Partly read — ${summary}`;
+export const documentRead = (n: number): string => `Read — ${plural(n, 'promotion', 'promotions')}`;
+export const DOCUMENT_NOT_READ = 'Not read — the file could not be read';
+export const alreadyRead = (date: string): string => `Already read on ${date}`;
+
+/**
+ * A learning failure as stored (`failureText` output, spec §6.2). Only a text `failureText` can
+ * produce is shown; anything else gets its generic line.
+ */
+export function storedFailure(text: string): string {
+  const generic = failureText('');
+  const known = [
+    'no_promotions_found',
+    'no_item_links',
+    'login_required',
+    'no_tab',
+    'timed out',
+    'The extension did not answer',
+    LOST_RUN,
+  ].map(failureText);
+  if (known.includes(text)) return text;
+  const led = /^This address leads to (.+)\. Add that site as the competitor instead\.$/.exec(text);
+  if (led?.[1] !== undefined && failureText(ledTo(led[1])) === text) return text;
+  return generic;
+}
+
+// The run header and the history
+export const RUN_STATE = {
+  learning: 'Learning sites',
+  queued: 'Waiting to read',
+  running: 'Reading',
+} as const;
+export const runSpend = (spent: number, limit: number): string =>
+  `${money(spent)} of ${limitMoney(limit)} this run`;
+export const monthSpend = (spent: number, limit: number): string =>
+  `${money(spent)} of ${limitMoney(limit)} this month`;
+export const callsLine = (calls: number, cap: number): string =>
+  `${String(calls)} of ${String(cap)} calls`;
+export const STOPPING = 'Stopping — the page being read now finishes first';
+export const EARLIER_RUNS = 'Earlier scans';
+export const earlierRunLine = (date: string, outcome: string, spent: number): string =>
+  `${date} · ${outcome} · ${money(spent)}`;
+export const LINK_DASHBOARD = 'Dashboard';
+export const LINK_COMPARE = 'Comparison and gaps';
+export const LINK_COMPLIANCE = 'Compliance';

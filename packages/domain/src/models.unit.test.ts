@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { MODELS, PARSER_MODEL, PRICES, costUsd } from './models.ts';
+import { MODELS, PARSER_MODEL, PRICES, SCAN_PARSER_MODEL, costUsd } from './models.ts';
 
 describe('model roles and prices', () => {
   it('uses the highest-capability model for the parser (owner decision 7 of the logic design)', () => {
+    expect(PARSER_MODEL).toBe(MODELS.opus);
+  });
+
+  it('uses Sonnet for manual and night scans while S03b stays on Opus (owner decision M4)', () => {
+    expect(SCAN_PARSER_MODEL).toBe(MODELS.sonnet);
     expect(PARSER_MODEL).toBe(MODELS.opus);
   });
 

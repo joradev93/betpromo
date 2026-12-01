@@ -11,7 +11,15 @@
  * - The scan is complete only when the manifest is valid and covers the operator's verticals,
  *   every active list loaded completely and every planned item page loaded. Only a complete scan
  *   may remove anything (decision 39); an item page that failed never changes its promotion.
- * - Inactive verticals are never fetched (CLAUDE.md rule 8).
+ * - Inactive verticals are never fetched (CLAUDE.md rule 8). A list card is left out of the scan
+ *   when its own item page held only other products: the parser kept none of its promotions and
+ *   reported at least one out of scope. The page is stored with an `other_products` marker, so the
+ *   verdict holds while the page is unchanged (D11), failed or not reached; a page that kept none
+ *   with no such report (0 or unknown) is no evidence, and its card stays.
+ * - S10f: an optional `onProgress` receives typed events (no prose: the words live in the web app)
+ *   and an optional `halt` is asked before each list and each item. A halt, or a `ScanHalted` the
+ *   parser throws (the budget guard), ends the scan; what was read stays read, and the scan is
+ *   incomplete, so it removes nothing. Without both, the scan behaves exactly as before.
  */
 import type { ListedPromotion, Vertical } from '@betpromo/domain';
 import type { CompetitorState, PageObservation, Scan, ScanPage } from '@betpromo/identity';
@@ -24,11 +32,13 @@ import {
   planItemFetches,
   replayList,
 } from '@betpromo/manifest';
-import type { Parser } from '@betpromo/parser';
+import type { ParseReport, Parser } from '@betpromo/parser';
 import type { Egress } from './egress.ts';
 import type { Outcome, ResourceHealth } from './health.ts';
 import { effectiveTier, nextHealth, resourceId } from './health.ts';
 import { itemPage, parseKey, redirectReason } from './item-page.ts';
+import type { HaltReason } from './manual/budget.ts';
+import { ScanHalted } from './manual/budget.ts';
 import type { Clock } from './pacer.ts';
 import type { TierFetchers } from './tiers.ts';
 import { DEMOTION, fetchAt } from './tiers.ts';
@@ -47,6 +57,48 @@ export interface ScanDeps {
   readonly clock: Clock;
   /** Part of the D11 key: a changed parser reads unchanged pages again (parser-version.ts). */
   readonly parserVersion: string;
+  /** Progress of the scan, awaited in order (S10f §6.4). */
+  readonly onProgress?: (e: ScanEvent) => void | Promise<void>;
+  /** Asked before each list and each item; a reason ends the scan there (Stop, a limit). */
+  readonly halt?: () => HaltReason | undefined;
+  /**
+   * The parse report of the page the parser just read, taken once (`parseReportBox` in
+   * live-parser.ts, filled by the parser's `onReport`). Gives `item_parsed` its out-of-scope count;
+   * without it the count is left out, never guessed (rule 6). `Parser` itself stays unchanged.
+   */
+  readonly takeReport?: () => ParseReport | undefined;
+}
+
+export type ListFailure = 'blocked' | 'geo_refused' | 'timeout' | 'layout_changed' | 'other';
+
+/**
+ * Events of one scan. `index` counts item pages from 1 in reading order, `total` is the number
+ * planned. `item_parsed.kept` is the promotions the parser returned for the page; `outOfScope` the
+ * promotions it left out as other products (ParseReport), absent when no report was given.
+ */
+export type ScanEvent =
+  | { kind: 'list_read'; listId: string; count: number }
+  | { kind: 'list_failed'; listId: string; failure: ListFailure }
+  | { kind: 'item_started'; index: number; total: number; name?: string }
+  | { kind: 'item_unchanged'; index: number }
+  | { kind: 'item_parsed'; index: number; kept: number; outOfScope?: number }
+  | { kind: 'item_failed'; index: number; failure: 'unreadable' | 'redirected' | 'parse_failed' }
+  | { kind: 'halted'; reason: HaltReason };
+
+/**
+ * The plain class of a list that did not load, from its per-tier errors (`<tier>: <reason>`). A
+ * refusal outranks what a later tier saw: a browser that got a block page finds no promotions, but
+ * the site refused, the layout did not change.
+ */
+export function listFailureOf(errors: readonly string[]): ListFailure {
+  const all = errors.join('\n');
+  if (/\bHTTP 451\b/.test(all)) return 'geo_refused';
+  if (/\bHTTP (403|429)\b/.test(all)) return 'blocked';
+  if (/timeout|timed out/i.test(all)) return 'timeout';
+  if (/no list at |list body is not JSON|no promotions found in the list/.test(all)) {
+    return 'layout_changed';
+  }
+  return 'other';
 }
 
 export interface ResourceReport {
@@ -66,6 +118,8 @@ export interface ScanReport {
   readonly ai_calls: number;
   readonly ai_skipped: number;
   readonly browser_launches: number;
+  /** Why the scan was ended before its end (S10f); the scan is then incomplete. */
+  readonly halted?: HaltReason;
 }
 
 export interface ScanOutput {
@@ -128,12 +182,38 @@ export async function scanCompetitor(
   const lists = m.lists.filter((l) => l.vertical === 'multi' || active.has(l.vertical));
   if (lists.length === 0) reasons.push('the manifest has no list of an active vertical');
 
-  // Lists: re-read every run.
+  const emit = async (e: ScanEvent): Promise<void> => {
+    await deps.onProgress?.(e);
+  };
+  let halted: HaltReason | undefined;
+  const stop = async (reason: HaltReason): Promise<void> => {
+    halted = reason;
+    reasons.push(`halted: ${reason}`);
+    await emit({ kind: 'halted', reason });
+  };
+  /** True when the scan must end here; asks `halt` once per list or item. */
+  const haltNow = async (): Promise<boolean> => {
+    if (halted !== undefined) return true;
+    const reason = deps.halt?.();
+    if (reason !== undefined) await stop(reason);
+    return halted !== undefined;
+  };
+
+  // Lists: re-read every run. Their cards are filtered after the item pages (otherProducts).
   const pages: ScanPage[] = [];
+  const listCards: { at: number; listed: PageObservation[] }[] = [];
   const results: ListResult[] = [];
   // A promotion shown by two lists ("All" and a vertical tab) is one card, not two promotions.
   const seenCards = new Set<string>();
+  // Item pages (canonical URL) whose promotions were all other products: the last verdict stored,
+  // replaced by this scan's reading of the page.
+  const otherProducts = new Set(
+    state.pages
+      .filter((p) => p.observations.some((o) => o.kind === 'other_products'))
+      .map((p) => canonicalUrl(p.url, p.url)),
+  );
   for (const list of lists) {
+    if (await haltNow()) break;
     const id = resourceId(list.id, 'list');
     const tier = effectiveTier(list.tier, prior.get(id), m.learned_at);
     const read = await readList(list, tier, deps.fetchers);
@@ -141,15 +221,18 @@ export async function scanCompetitor(
     if (read.result.complete) {
       record(id, { ok: true, tier: read.tier, demoted: read.demoted }, read.result.count);
       const listed = listedOf(read.result, seenCards);
+      listCards.push({ at: pages.length, listed });
       pages.push({
         url: list.page_url,
         kind: 'list',
         text_hash: endpointTextHash(listed),
         observations: listed,
       });
+      await emit({ kind: 'list_read', listId: list.id, count: read.result.count });
     } else {
       record(id, { ok: false, error: read.errors.join('; ') });
       reasons.push(`list ${list.id} incomplete: ${read.errors.join('; ')}`);
+      await emit({ kind: 'list_failed', listId: list.id, failure: listFailureOf(read.errors) });
     }
   }
 
@@ -161,12 +244,22 @@ export async function scanCompetitor(
   let fetched = 0;
   let aiCalls = 0;
   let aiSkipped = 0;
+  let index = 0;
   for (const [listId, items] of byList) {
+    if (halted !== undefined) break;
     const id = resourceId(listId, 'item');
     const errors: string[] = [];
     let usedTier: Tier | undefined;
     let demoted = false;
     for (const item of items) {
+      if (await haltNow()) break;
+      index += 1;
+      await emit({
+        kind: 'item_started',
+        index,
+        total: plan.length,
+        ...(item.name === undefined ? {} : { name: item.name }),
+      });
       const tier = effectiveTier(item.tier, prior.get(id), m.learned_at);
       const res = await fetchAt(
         deps.fetchers,
@@ -182,6 +275,12 @@ export async function scanCompetitor(
       const page = res.ok ? itemPage(item.content, res.body, item.page_url) : undefined;
       if (!res.ok || page === undefined || !page.ok) {
         errors.push(`${item.page_url}: ${res.ok ? 'unreadable' : res.errors.join('; ')}`);
+        const redirected = !res.ok && res.errors.some((e) => e.includes(': redirected to '));
+        await emit({
+          kind: 'item_failed',
+          index,
+          failure: redirected ? 'redirected' : 'unreadable',
+        });
         continue;
       }
       if (usedTier === undefined || res.tier === 'browser') usedTier = res.tier;
@@ -192,20 +291,41 @@ export async function scanCompetitor(
         aiSkipped += 1;
         fetched += 1;
         pages.push({ url: item.page_url, kind: 'item', text_hash: key });
+        await emit({ kind: 'item_unchanged', index });
         continue;
       }
+      // A report left from an earlier page is never counted for this one.
+      deps.takeReport?.();
+      let promotions;
       try {
         aiCalls += 1;
-        const promotions = await deps.parser(page.page);
-        const observations: PageObservation[] = promotions.map((promotion) => ({
-          kind: 'parsed',
-          promotion,
-        }));
-        fetched += 1;
-        pages.push({ url: item.page_url, kind: 'item', text_hash: key, observations });
+        promotions = await deps.parser(page.page);
       } catch (e) {
+        // Stop or a limit, not a failure of this page: the scan ends, the page stays unread.
+        if (e instanceof ScanHalted) {
+          await stop(e.reason);
+          break;
+        }
         errors.push(`${item.page_url}: parser failed: ${message(e)}`);
+        await emit({ kind: 'item_failed', index, failure: 'parse_failed' });
+        continue;
       }
+      const outOfScope = deps.takeReport?.()?.outOfScope;
+      const onlyOther = promotions.length === 0 && outOfScope !== undefined && outOfScope > 0;
+      const observations: PageObservation[] = onlyOther
+        ? [{ kind: 'other_products', count: outOfScope }]
+        : promotions.map((promotion) => ({ kind: 'parsed', promotion }));
+      const itemKey = canonicalUrl(item.page_url, item.page_url);
+      if (onlyOther) otherProducts.add(itemKey);
+      else otherProducts.delete(itemKey);
+      fetched += 1;
+      pages.push({ url: item.page_url, kind: 'item', text_hash: key, observations });
+      await emit({
+        kind: 'item_parsed',
+        index,
+        kept: promotions.length,
+        ...(outOfScope === undefined ? {} : { outOfScope }),
+      });
     }
     if (errors.length > 0) {
       record(id, {
@@ -213,9 +333,25 @@ export async function scanCompetitor(
         error: `${String(errors.length)} of ${String(items.length)} item pages failed: ${errors.join('; ')}`,
       });
       reasons.push(...errors.map((e) => `item failed: ${e}`));
-    } else {
+    } else if (halted === undefined || usedTier !== undefined) {
+      // A group ended by a halt before any page loaded says nothing about its health.
       record(id, { ok: true, tier: usedTier ?? 'ssr', demoted });
     }
+  }
+
+  // Rule 8: a card whose own page held only other products is not a promotion of the operator's.
+  for (const { at, listed } of listCards) {
+    const page = pages[at];
+    if (page === undefined) continue;
+    pages[at] = {
+      ...page,
+      observations: listed.filter(
+        (o) =>
+          o.kind !== 'listed' ||
+          o.listed.url === undefined ||
+          !otherProducts.has(canonicalUrl(o.listed.url, o.listed.url)),
+      ),
+    };
   }
 
   const complete = reasons.length === 0;
@@ -230,6 +366,7 @@ export async function scanCompetitor(
       ai_calls: aiCalls,
       ai_skipped: aiSkipped,
       browser_launches: deps.fetchers.launches,
+      ...(halted === undefined ? {} : { halted }),
     },
     health: nextHealthOf,
     removed_health: removedHealth(m, health),

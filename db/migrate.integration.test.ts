@@ -163,6 +163,50 @@ describe('database migrations', () => {
     expect((await client.query('SELECT 1 FROM competitor_learning')).rowCount).toBe(0);
   });
 
+  it('creates the manual scan tables (0007)', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+
+    const tables = await userTables(client);
+    for (const t of [
+      'manual_scans',
+      'manual_scan_items',
+      'manual_scan_steps',
+      'worker_heartbeat',
+    ]) {
+      expect(tables).toContain(t);
+    }
+    const columns = async (table: string): Promise<string[]> =>
+      (
+        await client.query<{ column_name: string }>(
+          `SELECT column_name FROM information_schema.columns WHERE table_name = $1`,
+          [table],
+        )
+      ).rows.map((r) => r.column_name);
+    expect(await columns('manual_scans')).toEqual(
+      expect.arrayContaining([
+        'claimed_by',
+        'driver_tab',
+        'driver_seen_at',
+        'stop_requested',
+        'end_reason',
+      ]),
+    );
+    expect(await columns('scan_runs')).toContain('manual_scan_id');
+    expect(await columns('own_sources')).toEqual(
+      expect.arrayContaining(['last_failure', 'last_attempt_at', 'read_at', 'read_sha256']),
+    );
+
+    const insert = (status: string) =>
+      client.query(
+        `INSERT INTO manual_scans (status, created_at, limits) VALUES ($1, now(), '{}')`,
+        [status],
+      );
+    await insert('queued');
+    await expect(insert('running')).rejects.toThrow(/manual_scans_one_active/);
+    await expect(insert('bogus')).rejects.toThrow(/check constraint/);
+    await insert('done');
+  });
+
   describe('with a scratch migrations directory', () => {
     let dir: string;
 
