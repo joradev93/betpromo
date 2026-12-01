@@ -261,6 +261,31 @@ describe('extractPromotions with two passes', () => {
     expect(report.outOfScope).toBe(1);
   });
 
+  it('reports a promotion the passes read as different offers as unsure, and keeps none of it', async () => {
+    const asCashback = {
+      ...spins,
+      components: [
+        { vertical: 'casino', logic: { effect: { value: 'share_back', evidence: '20 spins' } } },
+      ],
+    };
+    const asSpins = {
+      ...spins,
+      components: [
+        {
+          vertical: 'casino',
+          logic: { reward_form: { value: 'free_spins', evidence: '20 spins' } },
+          spins_count: 20,
+        },
+      ],
+    };
+    const client = byPass({ 1: [ok([asCashback])], 2: [ok([asSpins])] });
+    const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
+    expect(promotions).toEqual([]);
+    expect(report.failed).toBeUndefined();
+    expect(report.unsure).toEqual(['Free Spins Friday']);
+    expect(report.consensusDropped).toEqual(['Free Spins Friday']);
+  });
+
   it('fails the page when one pass fails: one pass alone is not a consensus', async () => {
     const client = byPass({
       1: [ok([cashback])],

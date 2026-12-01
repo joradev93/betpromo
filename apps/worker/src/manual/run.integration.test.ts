@@ -663,6 +663,58 @@ describe('runManualScan', () => {
     ]);
   });
 
+  it('every model call and every page failure is logged for diagnosis, never in a step', async () => {
+    const s = await site('rival.test', [CASH, SPINS]);
+    await competitor('c-rival', 'rival.test');
+    s.failItem('spins');
+    const model = scriptedModel();
+    const out = await run(model, items('competitor:c-rival'));
+
+    const calls = await db.client.query<{
+      item_key: string;
+      model: string;
+      input_tokens: number;
+      output_tokens: number;
+      cost_usd: string;
+      worst_case: boolean;
+    }>(
+      `SELECT item_key, model, input_tokens, output_tokens, cost_usd, worst_case
+         FROM manual_scan_calls WHERE run_id = $1 ORDER BY id`,
+      [out.id],
+    );
+    expect(calls.rows).toHaveLength(model.requests.length);
+    expect(calls.rows.length).toBeGreaterThan(0);
+    for (const c of calls.rows) {
+      expect(c).toMatchObject({
+        item_key: 'competitor:c-rival',
+        model: SCAN_PARSER_MODEL,
+        input_tokens: 1000,
+        output_tokens: 500,
+        worst_case: false,
+      });
+    }
+    // The log adds up to the run's spend.
+    const logged = calls.rows.reduce((sum, c) => sum + Number(c.cost_usd), 0);
+    expect(logged).toBeCloseTo(out.run.spentUsd, 4);
+
+    const failures = await db.client.query<{
+      item_key: string;
+      failure: string;
+      reason: string;
+    }>(`SELECT item_key, failure, reason FROM manual_scan_failures WHERE run_id = $1`, [out.id]);
+    expect(failures.rows).toEqual([
+      {
+        item_key: 'competitor:c-rival',
+        failure: 'unreadable',
+        reason: expect.stringContaining('/promo/spins: '),
+      },
+    ]);
+    // The step keeps the code only.
+    const failedStep = of(out.steps, 'competitor:c-rival').find((st) => st.state === 'failed');
+    expect(failedStep?.data).toEqual(expect.not.objectContaining({ detail: expect.anything() }));
+    expect(JSON.stringify(failedStep?.data)).not.toContain('/promo/spins');
+  });
+
   it('a card whose page gave no promotion at all is kept: no evidence it is another product', async () => {
     const EMPTY = promo('empty', 'Empty Offer', 'casino');
     await site('rival.test', [CASH, EMPTY]);

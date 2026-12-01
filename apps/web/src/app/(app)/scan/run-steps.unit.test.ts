@@ -6,7 +6,16 @@ import type { RunFeed } from '@/data/manual-scan.ts';
 import type { RunRow, StepRow } from '../../../../../worker/src/manual/store.ts';
 import * as copy from './copy.ts';
 import type { RunBlock } from './run-steps.ts';
-import { earlierRuns, feedCursor, mergeSteps, runBlocks, runHeader } from './run-steps.ts';
+import {
+  earlierRuns,
+  elapsedText,
+  feedCursor,
+  mergeSteps,
+  runBlocks,
+  runHeader,
+  runProgress,
+  unfinishedKeys,
+} from './run-steps.ts';
 
 const limits = { runUsd: 5, monthUsd: 10, modelCalls: 150 };
 
@@ -175,7 +184,10 @@ describe('runBlocks (spec §6.4, §8)', () => {
       ['needs_extension', copy.NEEDS_EXTENSION_SKIP],
       ['not_in_setup', copy.NOT_IN_SETUP],
       ['stopped_by_you', 'Not read — stopped by you'],
-      ['run_limit', 'Not read — the next model call could have passed the $5 limit for one run'],
+      [
+        'run_limit',
+        'Not read — the scan stopped before the $5 spending limit for one scan could be passed',
+      ],
       ['something_new', copy.SKIPPED],
     ];
     for (const [reason, text] of cases) {
@@ -536,11 +548,161 @@ describe('runHeader (spec §6.4)', () => {
   it('an ended run states how it ended', () => {
     expect(runHeader(feed({ run: run({ status: 'done' }) })).state).toBe(copy.RUN_DONE);
     expect(runHeader(feed({ run: run({ status: 'stopped', endReason: 'run_limit' }) })).state).toBe(
-      'Stopped — the next model call could have passed the $5 limit for one run',
+      'Stopped before the $5 spending limit for one scan could be passed',
     );
     expect(
       runHeader(feed({ run: run({ status: 'failed', endReason: 'worker_stopped' }) })).state,
     ).toBe('The scan stopped unexpectedly');
+  });
+});
+
+describe('stop notice (§7a: an unfinished scan says why, what was left, what to do)', () => {
+  it('run limit: names the limit and the spend in plain words; says how to read the rest', () => {
+    const n = copy.stopNotice('run_limit', limits, 3);
+    expect(n.tone).toBe('warning');
+    expect(n.title).toBe(copy.STOP_TITLE);
+    expect(n.why).toBe(
+      'Each scan has a spending limit of $5. This scan used $3.00 and stopped before the next step, because that step could have gone over the limit.',
+    );
+    expect(n.next).toBe(copy.RUN_AGAIN);
+  });
+
+  it('every early end has plain words; stopping it yourself is info, not a warning', () => {
+    expect(copy.stopNotice('stopped_by_you', limits, 0)).toMatchObject({
+      tone: 'info',
+      title: copy.STOP_TITLE_BY_YOU,
+    });
+    expect(copy.stopNotice('month_limit', limits, 1).why).toContain('$10');
+    expect(copy.stopNotice('call_limit', limits, 1).why).toContain('150');
+    for (const code of ['no_credit', 'worker_stopped', 'weird_code']) {
+      const n = copy.stopNotice(code, limits, 1);
+      expect(n.tone).toBe('warning');
+      expect(JSON.stringify(n)).not.toContain(code);
+    }
+  });
+
+  it('the notice is for any user: no setup files, commands or vendor accounts', () => {
+    for (const code of [
+      'stopped_by_you',
+      'run_limit',
+      'month_limit',
+      'call_limit',
+      'no_credit',
+      'worker_stopped',
+      undefined,
+    ]) {
+      const words = JSON.stringify(copy.stopNotice(code, limits, 1));
+      for (const tech of ['.env', 'pnpm', 'BETPROMO_', 'worker', 'API', 'Anthropic', 'Claude']) {
+        expect(words).not.toContain(tech);
+      }
+    }
+  });
+
+  it('unfinished: cut-off and never-reached items; a source that finished on its own is not listed', () => {
+    const items: RunRow['items'] = [
+      { key: 'own-website', learn: false },
+      { key: 'competitor:c-1', learn: false },
+      { key: 'competitor:c-2', learn: false },
+      { key: 'compliance', learn: false },
+      { key: 'comparison', learn: false },
+    ];
+    const steps = [
+      // Own website: finished, some pages not readable — not the stop's doing.
+      step('own-website', 'read', 'scan_applied', 'done', { complete: false, read: 28, kept: 15 }),
+      // c-1: halted in the middle, then its summary.
+      step('competitor:c-1', 'read', 'item_started', 'skipped', { end: 'halted' }),
+      step('competitor:c-1', 'read', 'halted', 'skipped', { reason: 'run_limit' }),
+      step('competitor:c-1', 'read', 'scan_applied', 'done', { complete: false }),
+      // c-2: never reached. Checks: skipped because the run ended.
+      step('compliance', 'check', 'compliance', 'skipped', { reason: 'run_ended' }),
+      step('comparison', 'check', 'comparison', 'skipped', { reason: 'run_ended' }),
+    ];
+    const ended = feed({
+      run: run({ status: 'stopped', endReason: 'run_limit', items }),
+      steps,
+    });
+    expect([...unfinishedKeys(ended)]).toEqual([
+      'competitor:c-1',
+      'competitor:c-2',
+      'compliance',
+      'comparison',
+    ]);
+  });
+
+  it('a check skipped for its own reason (no rules) is not unfinished', () => {
+    const items: RunRow['items'] = [{ key: 'compliance', learn: false }];
+    const steps = [
+      step('compliance', 'check', 'compliance', 'skipped', { reason: 'no_active_rules' }),
+    ];
+    expect(
+      unfinishedKeys(
+        feed({ run: run({ status: 'stopped', endReason: 'run_limit', items }), steps }),
+      ).size,
+    ).toBe(0);
+  });
+
+  it('nothing is unfinished for a finished, active or absent run', () => {
+    expect(unfinishedKeys(feed()).size).toBe(0);
+    expect(unfinishedKeys(feed({ run: run({ status: 'running' }) })).size).toBe(0);
+    expect(unfinishedKeys(feed({ run: run({ status: 'done' }) })).size).toBe(0);
+  });
+});
+
+describe('reading progress (owner requests 2026-12-01)', () => {
+  it('finished promotion lines are foldable; failed, running and other lines are not', () => {
+    const steps = [
+      step('competitor:c-2', 'read', 'list_read', 'done', { count: 3 }),
+      step('competitor:c-2', 'read', 'item_started', 'done', {
+        index: 1,
+        total: 3,
+        end: 'item_parsed',
+        kept: 1,
+      }),
+      step('competitor:c-2', 'read', 'item_started', 'failed', {
+        index: 2,
+        total: 3,
+        end: 'item_failed',
+        failure: 'not_sure',
+      }),
+      step('competitor:c-2', 'read', 'item_started', 'in_progress', { index: 3, total: 3 }),
+    ];
+    const b = blockOf(
+      runBlocks(feed({ run: run(), steps }), sources, competitors),
+      'competitor:c-2',
+    );
+    // Line 0 is "already learned", 1 the list, 2 the finished page.
+    expect([...(b.foldable ?? [])]).toEqual([2]);
+    expect(b.steps[3]).toEqual({
+      state: 'failed',
+      text: copy.itemFailed(2, 3, undefined, 'not_sure'),
+    });
+  });
+
+  it('runProgress: the latest page in progress of an active run, else nothing', () => {
+    const steps = [
+      step('own-website', 'read', 'item_started', 'done', {
+        index: 1,
+        total: 5,
+        end: 'item_parsed',
+        kept: 1,
+      }),
+      step('own-website', 'read', 'item_started', 'in_progress', { index: 2, total: 5 }),
+    ];
+    expect(runProgress(feed({ run: run(), steps }))).toEqual({
+      key: 'own-website',
+      index: 2,
+      total: 5,
+    });
+    expect(runProgress(feed({ run: run({ status: 'stopped' }), steps }))).toBeUndefined();
+    expect(runProgress(feed({ run: run(), steps: steps.slice(0, 1) }))).toBeUndefined();
+  });
+
+  it('elapsedText: minutes and seconds, hours when needed, nothing without a start', () => {
+    const start = '2026-11-30T10:00:00.000Z';
+    expect(elapsedText(start, Date.parse('2026-11-30T10:00:07.000Z'))).toBe('0:07');
+    expect(elapsedText(start, Date.parse('2026-11-30T10:12:30.000Z'))).toBe('12:30');
+    expect(elapsedText(start, Date.parse('2026-11-30T11:02:05.000Z'))).toBe('1:02:05');
+    expect(elapsedText(undefined, 0)).toBeUndefined();
   });
 });
 
@@ -584,29 +746,27 @@ describe('S10f copy (spec §6, §8)', () => {
     expect(copy.START_SCAN).toBe('Start scan');
     expect(copy.LEARNING_NEEDS_PAGE).toBe('Learning needs this page open. Reading does not.');
     expect(copy.WORKER_NOT_RUNNING).toBe(
-      'The scan worker is not running. Start it with pnpm worker:serve.',
+      'Scanning is not available right now. Please try again later.',
     );
-    expect(copy.WAITING_FOR_WORKER).toBe('Waiting for the scan worker — it is not running.');
+    expect(copy.WAITING_FOR_WORKER).toBe('Waiting to start — scanning is not available right now.');
     expect(copy.ALREADY_RUNNING).toBe('A scan is already running');
     expect(copy.NOT_IN_SETUP).toBe('No longer in your setup');
     expect(copy.NO_ACTIVE_RULES).toBe('Not checked — no active rules yet');
     expect(copy.NEEDS_EXTENSION_SKIP).toBe('Skipped — needs the extension');
     // The guard stops BEFORE a call that could pass a money limit: never "was reached".
     expect(copy.endReason('run_limit', limits)).toBe(
-      'Stopped — the next model call could have passed the $5 limit for one run',
+      'Stopped before the $5 spending limit for one scan could be passed',
     );
     expect(copy.endReason('month_limit', limits)).toBe(
-      'Stopped — the next model call could have passed the $10 limit for this month',
+      'Stopped before the $10 spending limit for this month could be passed',
     );
     expect(copy.skipText('month_limit', limits)).toBe(
-      'Not read — the next model call could have passed the $10 limit for this month',
+      'Not read — the scan stopped before the $10 spending limit for this month could be passed',
     );
     expect(copy.endReason('call_limit', limits)).toBe(
-      'Stopped — the limit of 150 model calls was reached',
+      'Stopped — the limit of 150 AI calls was reached',
     );
-    expect(copy.endReason('no_credit', limits)).toBe(
-      'Stopped — the Claude API account has no credit left',
-    );
+    expect(copy.endReason('no_credit', limits)).toBe('Stopped — a problem on our side');
     expect(copy.endReason('stopped_by_you', limits)).toBe('Stopped by you');
     expect(copy.endReason('worker_stopped', limits)).toBe('The scan stopped unexpectedly');
     expect(copy.listRead(12)).toBe('List read — 12 promotions');
@@ -696,7 +856,7 @@ describe('S10f copy (spec §6, §8)', () => {
         copy.itemUnchanged(4, 12, name),
         copy.itemHalted(4, 12, name),
       );
-      for (const f of ['unreadable', 'redirected', 'parse_failed', 'internal', 'zzz']) {
+      for (const f of ['unreadable', 'redirected', 'parse_failed', 'not_sure', 'internal', 'zzz']) {
         out.push(copy.itemFailed(4, 12, name, f));
       }
     }

@@ -22,6 +22,7 @@ import {
   LINK_DASHBOARD,
   NEEDS_EXTENSION_SKIP,
   NOT_CHECKED_RUN_ENDED,
+  NOT_FINISHED_LABEL,
   NOT_READ_RUN_ENDED,
   NOT_READ_YET,
   NO_ACTIVE_RULES,
@@ -35,6 +36,7 @@ import {
   RUN_STATE,
   SCAN_TITLE,
   SKIPPED_WITHOUT,
+  STOPPED_EARLY,
   STEP_STATE_LABEL,
   WAITING_FOR_WORKER,
   WORKER_NOT_RUNNING,
@@ -58,6 +60,7 @@ import {
   runMaySpend,
   runSpend,
   skipText,
+  stopNotice,
   spendLine,
   unchangedPart,
 } from '../../apps/web/src/app/(app)/scan/copy.ts';
@@ -161,19 +164,23 @@ const header = (page: Page): Locator => page.getByTestId('scan-header');
 const dialog = (page: Page): Locator => page.getByTestId('scan-dialog');
 
 /**
- * The block's step lines as [state, text] pairs, in order. Each line starts with its state for
- * screen readers ("Done: "), which must match `data-state`; it is checked and cut off.
+ * The block's step lines as [state, text] pairs, in the order they happened. Each line starts with
+ * its state for screen readers ("Done: "), which must match `data-state`; it is checked and cut
+ * off. The run log shows the newest line first and folds finished promotion lines (still in the
+ * DOM, inside <details>); `data-seq` keeps each line's place in time, so lines are read back
+ * oldest first.
  */
 async function stepsOf(b: Locator): Promise<Line[]> {
-  const out: Line[] = [];
+  const read: { seq: number; line: Line }[] = [];
   for (const line of await b.getByTestId('capture-step').all()) {
     const state = (await line.getAttribute('data-state')) ?? 'none';
     const label = `${STEP_STATE_LABEL[state as keyof typeof STEP_STATE_LABEL]}: `;
     const text = ((await line.textContent()) ?? '').trim();
     expect(text.startsWith(label), `"${text}" starts with "${label}"`).toBe(true);
-    out.push([state, text.slice(label.length).trim()]);
+    const seq = Number((await line.getAttribute('data-seq')) ?? read.length);
+    read.push({ seq, line: [state, text.slice(label.length).trim()] });
   }
-  return out;
+  return read.sort((x, y) => x.seq - y.seq).map((r) => r.line);
 }
 
 /** Every block of the page by its label, with its lines. */
@@ -342,7 +349,7 @@ test.describe('the manual scan', () => {
     await expectNoForbiddenClaims(page);
   });
 
-  test('worker not running → Run scan disabled with the command', async ({ page }) => {
+  test('worker not running → Run scan disabled with a plain notice', async ({ page }) => {
     await seedScanProject(ONE_LEARNED);
     try {
       await worker.pause();
@@ -434,7 +441,16 @@ test.describe('the manual scan', () => {
 
     const stopLine = endReason('month_limit', LIMITS);
     expect(stopLine).toContain(`$${String(LIMITS.monthUsd)}`);
-    await expect(header(page)).toContainText(stopLine);
+    await expect(header(page)).toContainText(STOPPED_EARLY);
+    // The notice under the header says why, what was left and what to do (§7a).
+    const notice = stopNotice('month_limit', LIMITS, 0);
+    const banner = page.getByTestId('scan-stop-notice');
+    await expect(banner).toHaveAttribute('data-tone', 'warning');
+    for (const line of [notice.title, notice.why, notice.next])
+      await expect(banner).toContainText(line);
+    await expect(page.getByTestId('scan-stop-unfinished')).toHaveText(
+      `${NOT_FINISHED_LABEL} ${ALPHA.domain}, ${COMPLIANCE_LABEL}, ${COMPARISON_LABEL}`,
+    );
     await expect(header(page)).toContainText(
       [
         runSpend(0, LIMITS.runUsd),
@@ -603,6 +619,7 @@ test.describe('learning inside a run', () => {
     await page.getByTestId('scan-stop').click();
     await waitForEnd(page, 'stopped');
     await expect(header(page)).toContainText(endReason('stopped_by_you', LIMITS));
+    await expect(page.getByTestId('scan-stop-notice')).toHaveAttribute('data-tone', 'info');
     await expect
       .poll(() => stepsOf(block(page, BETA.domain)))
       .toEqual([

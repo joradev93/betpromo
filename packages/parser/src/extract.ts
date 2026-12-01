@@ -50,6 +50,11 @@ export interface ParseReport {
    * consensus.ts names it. Absent when the page was parsed once.
    */
   consensusDropped?: string[];
+  /**
+   * Two-pass consensus: the promotions both passes saw but read as different offers (consensus.ts
+   * `unsure`), dropped. Absent when the page was parsed once.
+   */
+  unsure?: string[];
   usage: Usage[];
 }
 
@@ -283,7 +288,10 @@ export async function extractPromotions(
   if (failed.length > 0)
     return { promotions: [], report: { ...report, failed: failed.join('; ') } };
   const agreed = consensus(first.promotions, second.promotions);
-  return { promotions: agreed.promotions, report: { ...report, consensusDropped: agreed.dropped } };
+  return {
+    promotions: agreed.promotions,
+    report: { ...report, consensusDropped: agreed.dropped, unsure: agreed.unsure },
+  };
 }
 
 /** List mode: the names of the promotions a list page lists. Never logic, terms or values. */

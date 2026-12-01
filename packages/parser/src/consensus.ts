@@ -9,6 +9,9 @@
  *   them), so list order does not decide.
  * - A field or logic answer is kept when both passes give it; the value and evidence come from the
  *   first pass. A promotion or component without a partner is dropped whole.
+ * - A promotion both passes name but with no component pair (they read every part as a different
+ *   kind of offer) is dropped whole too, and listed in `unsure`: the passes saw the promotion and
+ *   disagree on what it is (manual run 1, 2026-12-01; before, an empty `components` threw).
  * - raw_text, name and verticals come from the first pass.
  */
 import type { Component, LogicAnswers, ParsedPromotion } from '@betpromo/domain';
@@ -98,11 +101,12 @@ function canonicalChoiceGroups(components: Loose[]): void {
   }
 }
 
+/** What both passes state of one promotion; undefined when no component pairs. */
 function sharedPromotion(
   a: ParsedPromotion,
   b: ParsedPromotion,
   dropped: string[],
-): ParsedPromotion {
+): ParsedPromotion | undefined {
   const prefix = `${a.name}/`;
   const kept = sharedFields(a as unknown as Loose, b as unknown as Loose, prefix, dropped);
   const partner = pairComponents(a.components, b.components);
@@ -113,6 +117,7 @@ function sharedPromotion(
     if (other === undefined) dropped.push(`${prefix}components[${i}]`);
     else components.push(sharedComponent(c, other, `${prefix}components[${i}].`, dropped));
   });
+  if (components.length === 0) return undefined;
   canonicalChoiceGroups(components);
   kept['components'] = components;
   // verticals are derived from the components again.
@@ -122,21 +127,33 @@ function sharedPromotion(
 
 /**
  * What both passes state. `dropped` lists, in page order of the first pass, every promotion,
- * component, field and logic answer removed because only the first pass gave it.
+ * component, field and logic answer removed because only the first pass gave it. `unsure` names
+ * the promotions both passes saw but read as different offers (no component pair); they are in
+ * `dropped` too.
  */
 export function consensus(
   first: readonly ParsedPromotion[],
   second: readonly ParsedPromotion[],
-): { promotions: ParsedPromotion[]; dropped: string[] } {
+): { promotions: ParsedPromotion[]; dropped: string[]; unsure: string[] } {
   const dropped: string[] = [];
+  const unsure: string[] = [];
   const unused = second.map((p) => ({ p, key: normaliseName(p.name) }));
   const promotions: ParsedPromotion[] = [];
   for (const a of first) {
     let at = unused.findIndex((u) => u.key === normaliseName(a.name));
     if (at === -1 && first.length === 1 && second.length === 1) at = 0;
     const match = at === -1 ? undefined : unused.splice(at, 1)[0];
-    if (match === undefined) dropped.push(a.name);
-    else promotions.push(sharedPromotion(a, match.p, dropped));
+    if (match === undefined) {
+      dropped.push(a.name);
+      continue;
+    }
+    // The component-level entries of a promotion dropped whole are replaced by its name.
+    const mark = dropped.length;
+    const shared = sharedPromotion(a, match.p, dropped);
+    if (shared === undefined) {
+      dropped.splice(mark, dropped.length - mark, a.name);
+      unsure.push(a.name);
+    } else promotions.push(shared);
   }
-  return { promotions, dropped };
+  return { promotions, dropped, unsure };
 }

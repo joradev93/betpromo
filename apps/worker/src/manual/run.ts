@@ -42,7 +42,15 @@ import type { SiteSteps } from './scan-steps.ts';
 import { siteSteps } from './scan-steps.ts';
 import { ownWebsiteTarget, readOwnWebsite } from './own-website.ts';
 import type { ItemKey, LearnOutcome, RunRow, StepPhase, StepState } from './store.ts';
-import { addSpend, appendStep, finishRun, monthSpent, setStepState } from './store.ts';
+import {
+  addSpend,
+  appendStep,
+  finishRun,
+  monthSpent,
+  recordCall,
+  recordFailure,
+  setStepState,
+} from './store.ts';
 
 export interface RunDeps {
   readonly clock: Clock;
@@ -152,12 +160,20 @@ async function execute(
   // the worker reads it after midnight at the month's end.
   const monthBefore =
     (await monthSpent(client, new Date(run.createdAt), deps.tzOffsetMinutes)) - run.spentUsd;
+  // The source in hand, for the call log: every model call is made while one source is read.
+  let current: ItemKey = run.items[0]?.key ?? 'own-website';
   const model = budgetedClient(
     deps.model,
     {
       limits: run.limits,
       monthSpentBefore: Math.max(0, monthBefore),
-      record: (usd) => addSpend(client, run.id, usd, 1),
+      record: async (usd, call) => {
+        await addSpend(client, run.id, usd, 1);
+        // The call log is diagnosis: a failed write never fails the call or the run.
+        await recordCall(client, run.id, current, call, usd, now()).catch((error: unknown) => {
+          console.error(`manual scan ${String(run.id)}: cannot store a call`, error);
+        });
+      },
     },
     SCAN_PARSER_MODEL,
   );
@@ -354,6 +370,14 @@ async function execute(
         parserVersion: deps.parserVersion,
         onProgress: async (e) => {
           await site.onProgress(e);
+          if (e.kind === 'item_failed' && e.detail !== undefined && !lost) {
+            const failure = { index: e.index, code: e.failure, reason: e.detail };
+            await recordFailure(client, run.id, item.key, failure, now()).catch(
+              (error: unknown) => {
+                console.error(`manual scan ${String(run.id)}: cannot store a failure`, error);
+              },
+            );
+          }
           await refreshStop();
         },
         halt,
@@ -428,6 +452,7 @@ async function execute(
 
   let halted: HaltReason | undefined;
   for (const { key } of run.items) {
+    current = key;
     if (key === 'compliance' || key === 'comparison') {
       const item: Item = { key, phase: 'check' };
       if (halted !== undefined) {

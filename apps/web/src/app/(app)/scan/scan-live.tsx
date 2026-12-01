@@ -48,6 +48,21 @@ export function ScanLive({
   }, [feed]);
 
   const active = isActive(feed.run);
+  // The clock of the "Running for" line: set after mount (no server/client mismatch), ticking
+  // only while a run is active.
+  const [now, setNow] = useState<number | undefined>(undefined);
+  useEffect(() => {
+    if (!active) return;
+    const tick = (): void => setNow(Date.now());
+    const first = setTimeout(tick, 0);
+    const timer = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(timer);
+      // A later run starts its clock afresh, never from this run's last tick.
+      setNow(undefined);
+    };
+  }, [active]);
 
   useEffect(() => {
     if (!active) return;
@@ -108,6 +123,7 @@ export function ScanLive({
         }}
         onStop={stop}
         stopping={stopping}
+        {...(now === undefined ? {} : { now })}
       />
       {run?.status === 'learning' && !run.stopRequested && !stopping ? (
         <LearningDriver

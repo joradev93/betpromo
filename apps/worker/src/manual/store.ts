@@ -7,6 +7,7 @@
  * 'call_limit' | 'no_credit' | 'worker_stopped'. The words live in the web app (`scan/copy.ts`).
  */
 import type { ClientBase } from 'pg';
+import type { CallRecord } from './budget.ts';
 import type { ScanLimits } from './limits.ts';
 
 export type RunStatus = 'learning' | 'queued' | 'running' | 'done' | 'stopped' | 'failed';
@@ -336,6 +337,52 @@ export async function addSpend(
     `UPDATE manual_scans SET spent_usd = spent_usd + $2, model_calls = model_calls + $3
      WHERE id = $1`,
     [runId, usd, calls],
+  );
+}
+
+/** One model call of a run, for the call log (manual_scan_calls; worker only). */
+export async function recordCall(
+  client: ClientBase,
+  runId: number,
+  itemKey: ItemKey,
+  call: CallRecord,
+  costUsd: number,
+  at: Date,
+): Promise<void> {
+  const u = call.usage;
+  await client.query(
+    `INSERT INTO manual_scan_calls (run_id, item_key, at, model, input_tokens, output_tokens,
+       cache_read_tokens, cache_write_tokens, cost_usd, worst_case, status, error)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12)`,
+    [
+      runId,
+      itemKey,
+      at,
+      call.model,
+      u?.input_tokens ?? null,
+      u?.output_tokens ?? null,
+      u?.cache_read_input_tokens ?? null,
+      u?.cache_creation_input_tokens ?? null,
+      costUsd,
+      call.worstCase,
+      call.status ?? null,
+      call.error ?? null,
+    ],
+  );
+}
+
+/** Why a page of a run was not read, for diagnosis (manual_scan_failures; worker only). */
+export async function recordFailure(
+  client: ClientBase,
+  runId: number,
+  itemKey: ItemKey,
+  failure: { readonly index: number; readonly code: string; readonly reason: string },
+  at: Date,
+): Promise<void> {
+  await client.query(
+    `INSERT INTO manual_scan_failures (run_id, item_key, page_index, failure, reason, at)
+     VALUES ($1, $2, $3, $4, $5, $6)`,
+    [runId, itemKey, failure.index, failure.code, failure.reason, at],
   );
 }
 

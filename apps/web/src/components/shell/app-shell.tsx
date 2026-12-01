@@ -55,7 +55,9 @@ export function AppShell({
           activeHref={pathname}
           onToggle={() => setCollapsed((c) => !c)}
         />
-        <main className="min-w-0 flex-1 overflow-y-auto">
+        {/* relative: absolute children (sr-only labels) belong to the scrolling content; without
+            it they are placed against the page and make the page itself scroll (two scrollbars). */}
+        <main className="relative min-w-0 flex-1 overflow-y-auto">
           <div className="mx-auto max-w-[1440px] px-6 py-6">{children}</div>
         </main>
       </div>

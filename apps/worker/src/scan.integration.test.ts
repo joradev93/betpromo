@@ -407,11 +407,75 @@ describe('scan progress events (S10f §6.4)', () => {
       },
     });
     expect(out.scan.complete).toBe(false);
-    expect(events.filter((e) => e.kind === 'item_failed')).toEqual([
+    const failed = events.filter((e) => e.kind === 'item_failed');
+    // toEqual ignores the undefined `detail`, checked on its own below.
+    expect(failed.map((e) => ({ ...e, detail: undefined }))).toEqual([
       { kind: 'item_failed', index: 1, failure: 'unreadable' },
       { kind: 'item_failed', index: 2, failure: 'redirected' },
       { kind: 'item_failed', index: 3, failure: 'parse_failed' },
     ]);
+    // Each carries its reason for the worker's diagnosis, page URL first.
+    expect(failed.map((e) => e.detail)).toEqual([
+      expect.stringMatching(/\/promo\/cash: /),
+      expect.stringMatching(/\/promo\/slots: .*redirected to /),
+      expect.stringMatching(/\/promo\/bonus: parser failed: the model failed$/),
+    ]);
+  });
+
+  it('a page with one agreed and one unsure promotion also fails as not_sure: never stored without it', async () => {
+    const s = await site([CASH]);
+    const box = parseReportBox();
+    const events: ScanEvent[] = [];
+    const out = await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: {
+        parser: async (page) => {
+          const agreed = await s.parser(page);
+          box.onReport({ ...reportWith(0), unsure: ['Second offer'] });
+          return agreed;
+        },
+        takeReport: box.take,
+        onProgress: (e) => void events.push(e),
+      },
+    });
+    expect(out.scan.complete).toBe(false);
+    expect(out.scan.pages.some((p) => p.kind === 'item')).toBe(false);
+    expect(events.find((e) => e.kind === 'item_failed')).toMatchObject({ failure: 'not_sure' });
+  });
+
+  it('a page whose promotions the two readings disagreed on fails as not_sure and is read again next scan', async () => {
+    const s = await site([CASH]);
+    const box = parseReportBox();
+    const events: ScanEvent[] = [];
+    const unsureParser: ScanDeps['parser'] = () => {
+      box.onReport({ ...reportWith(0), unsure: ['Casino Cashback'] });
+      return Promise.resolve([]);
+    };
+    const first = await scanOnce(s, emptyState('c1'), [], {
+      target: casinoOnly(),
+      deps: { parser: unsureParser, takeReport: box.take, onProgress: (e) => void events.push(e) },
+    });
+    expect(first.scan.complete).toBe(false);
+    expect(events.find((e) => e.kind === 'item_failed')).toEqual({
+      kind: 'item_failed',
+      index: 1,
+      failure: 'not_sure',
+      detail: expect.stringMatching(
+        /\/promo\/cash: the two readings disagreed on Casino Cashback$/,
+      ),
+    });
+    // No D11 key was stored, so the same unchanged page is parsed again.
+    let parsed = 0;
+    await scanOnce(s, first.result.state, [], {
+      target: casinoOnly(),
+      deps: {
+        parser: (page) => {
+          parsed += 1;
+          return s.parser(page);
+        },
+      },
+    });
+    expect(parsed).toBe(1);
   });
 });
 

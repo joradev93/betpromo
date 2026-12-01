@@ -1,6 +1,7 @@
-import { Check, Circle, CircleDot, CircleX, Minus, TriangleAlert } from 'lucide-react';
+import { Check, Circle, CircleX, LoaderCircle, Minus, TriangleAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button.tsx';
 import { Skeleton } from '@/components/ui/skeleton.tsx';
+import { cn } from '@/lib/cn.ts';
 import {
   BLOCKED_NOT_CHROME,
   BLOCKED_WHY,
@@ -8,7 +9,10 @@ import {
   EMPTY_SUB,
   EMPTY_TITLE,
   GUIDE_STEPS,
+  HIDE,
+  SHOW_ALL,
   STEP_STATE_LABEL,
+  foldedSummary,
 } from './copy.ts';
 import type { CaptureStep, StepState } from './steps.ts';
 
@@ -22,17 +26,23 @@ const PANEL = 'grid gap-3 rounded-md bg-surface shadow-card p-4';
 
 const ICON: Readonly<Record<StepState, { readonly Icon: typeof Check; readonly tone: string }>> = {
   done: { Icon: Check, tone: 'text-success' },
-  in_progress: { Icon: CircleDot, tone: 'text-info' },
+  // A step that is running now turns (not a page-load spinner: no data-spinner).
+  in_progress: { Icon: LoaderCircle, tone: 'animate-spin text-info' },
   waiting: { Icon: Circle, tone: 'text-tertiary' },
   skipped: { Icon: Minus, tone: 'text-tertiary' },
   failed: { Icon: CircleX, tone: 'text-danger' },
   partial: { Icon: TriangleAlert, tone: 'text-warning' },
 };
 
-function StepLine({ step }: { readonly step: CaptureStep }) {
+function StepLine({ step, seq }: { readonly step: CaptureStep; readonly seq?: number }) {
   const { Icon, tone } = ICON[step.state];
   return (
-    <li data-testid="capture-step" data-state={step.state} className="flex items-start gap-2">
+    <li
+      data-testid="capture-step"
+      data-state={step.state}
+      {...(seq === undefined ? {} : { 'data-seq': seq })}
+      className="flex items-start gap-2"
+    >
       <Icon aria-hidden="true" className={`mt-0.5 size-3.5 shrink-0 ${tone}`} />
       <span className="sr-only">{STEP_STATE_LABEL[step.state]}: </span>
       <span className={step.state === 'done' ? 'text-primary' : 'text-secondary'}>{step.text}</span>
@@ -115,25 +125,86 @@ export function ExtensionRequired({
   );
 }
 
+/**
+ * A run's step list: newest line first, so the line being read is on top. The lines at `foldable`
+ * (finished promotion pages) are folded into one summary line with "Show all"; failed, skipped and
+ * running lines stay in view. Each line keeps its place in time as `data-seq` (0 = oldest).
+ */
+function NewestFirst({
+  steps,
+  foldable,
+}: {
+  readonly steps: readonly CaptureStep[];
+  readonly foldable: ReadonlySet<number>;
+}) {
+  const order = steps.map((step, seq) => ({ step, seq })).reverse();
+  const folded = order.filter((l) => foldable.has(l.seq));
+  const at = order.findIndex((l) => foldable.has(l.seq));
+  const line = (l: { step: CaptureStep; seq: number }) => (
+    <StepLine key={`${String(l.seq)}-${l.step.text}`} step={l.step} seq={l.seq} />
+  );
+  return (
+    <ul className="grid gap-1.5 text-sm">
+      {order.map((l, i) => {
+        if (foldable.has(l.seq)) {
+          return i === at ? (
+            <li key="folded" data-testid="scan-folded">
+              <details className="group">
+                <summary className="flex cursor-pointer list-none items-start gap-2 text-secondary [&::-webkit-details-marker]:hidden">
+                  <Check aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-success" />
+                  <span>
+                    {foldedSummary(folded.length)}{' '}
+                    <span className="text-accent-text group-open:hidden">{SHOW_ALL}</span>
+                    <span className="hidden text-accent-text group-open:inline">{HIDE}</span>
+                  </span>
+                </summary>
+                <ul className="mt-1.5 grid gap-1.5 pl-5.5">{folded.map(line)}</ul>
+              </details>
+            </li>
+          ) : null;
+        }
+        return line(l);
+      })}
+    </ul>
+  );
+}
+
 /** One source or check of a scan: its name, the website's address, and its steps. */
 export function SourceBlock({
   label,
   detail,
   steps,
+  newestFirst = false,
+  foldable,
+  current = false,
 }: {
   readonly label: string;
   readonly detail?: string;
   readonly steps: readonly CaptureStep[];
+  /** A run's log: newest line first, finished promotion lines folded (`foldable`). */
+  readonly newestFirst?: boolean;
+  readonly foldable?: ReadonlySet<number>;
+  /** The source being read right now: marked with the accent border. */
+  readonly current?: boolean;
 }) {
   return (
-    <section data-testid="scan-block" data-label={label} className={PANEL}>
+    <section
+      data-testid="scan-block"
+      data-label={label}
+      {...(current ? { 'data-current': 'true' } : {})}
+      className={cn(PANEL, current && 'border-l-2 border-l-accent')}
+    >
       <h3 className="text-sm font-medium text-primary">
         {label}
         {detail === undefined ? null : (
           <span className="ml-2 font-mono text-small font-normal text-tertiary">{detail}</span>
         )}
       </h3>
-      <StepList steps={steps} />
+      {newestFirst ? (
+        <NewestFirst steps={steps} foldable={foldable ?? new Set()} />
+      ) : (
+        <StepList steps={steps} />
+      )}
     </section>
   );
 }

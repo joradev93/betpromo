@@ -130,6 +130,26 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
   by this.
 - Design: `docs/superpowers/specs/2026-11-30-manual-scan-design.md` (phase S10f).
 
+### Follow-ups after the first real run (owner decisions, 2026-12-01)
+
+- **The run log turns a loader on the step being read.** A running step shows a turning loader
+  (lucide `LoaderCircle`). This is the one exception to "a spinner only inside a submitting
+  button" (design brief §7): it marks work running now, not a page that is loading, so "skeletons,
+  never spinners, on page load" still holds. The guard `tests/guards/ui-spinner.unit.test.ts`
+  allows it in the scan run log only.
+- **The run log is newest first.** Inside a source the line being read is on top; finished
+  promotion lines fold into one line with "Show all". The header shows the site and page being
+  read, a progress bar and the time running.
+- **An early end says so.** A run that stopped before it finished shows a notice under the
+  header: why, what was not finished, and what to do, in plain words.
+- **No developer instructions on screens.** Scan screens never name a command, a configuration
+  file, an environment variable, the worker or the model vendor.
+- **Two readings that disagree on every part of a promotion** drop it and fail the page as "the AI
+  was not sure" (read again next scan) instead of failing as unreadable.
+- **Every model call and every page failure of a manual run is logged** for diagnosis
+  (`manual_scan_calls`, `manual_scan_failures`, migration 0008; worker only).
+- Plan: `docs/superpowers/plans/2026-12-01-scan-improvements.md`.
+
 ---
 
 ## Accounts and email verification (owner decision, 2026-11-30)

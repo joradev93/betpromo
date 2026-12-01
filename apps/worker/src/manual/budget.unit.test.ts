@@ -7,6 +7,7 @@ import {
   inputTokenBound,
   isNoCredit,
   worstCaseUsd,
+  type CallRecord,
   type Ledger,
 } from './budget.ts';
 import type { ScanLimits } from './limits.ts';
@@ -26,15 +27,17 @@ const BIG: ModelRequest = {
 
 function ledger(limits: Partial<ScanLimits> = {}, monthSpentBefore = 0) {
   const recorded: number[] = [];
+  const calls: CallRecord[] = [];
   const l: Ledger = {
     limits: { runUsd: 1, monthUsd: 100, modelCalls: 150, ...limits },
     monthSpentBefore,
-    record(usd) {
+    record(usd, call) {
       recorded.push(usd);
+      calls.push(call);
       return Promise.resolve();
     },
   };
-  return { l, recorded };
+  return { l, recorded, calls };
 }
 
 const okReply = (over: Partial<Extract<ModelReply, { ok: true }>> = {}): ModelReply => ({
@@ -165,6 +168,37 @@ describe('budgetedClient', () => {
     expect(client.calls).toBe(150);
     expect(await haltReason(client.complete(small))).toBe('call_limit');
     expect(client.calls).toBe(150);
+  });
+
+  it('every call is recorded with what the API reported and how it was counted (call log)', async () => {
+    const { l, calls } = ledger({ runUsd: 5 });
+    const replies: (ModelReply | Error)[] = [
+      okReply({ model: SONNET, usage: { input_tokens: 1000, output_tokens: 500 } }),
+      { ok: false, status: 529, errorType: 'overloaded_error', error: 'HTTP 529: Overloaded' },
+      { ok: false, error: 'stream ended' },
+      new Error('socket hang up'),
+    ];
+    const inner = {
+      complete: () => {
+        const next = replies.shift();
+        return next instanceof Error ? Promise.reject(next) : Promise.resolve(next as ModelReply);
+      },
+    };
+    const client = budgetedClient(inner, l, SONNET);
+    await client.complete(BIG);
+    await client.complete(BIG);
+    await client.complete(BIG);
+    await expect(client.complete(BIG)).rejects.toThrow('socket hang up');
+    expect(calls).toEqual([
+      {
+        model: SONNET,
+        usage: { input_tokens: 1000, output_tokens: 500 },
+        worstCase: false,
+      },
+      { model: SONNET, worstCase: false, status: 529, error: 'HTTP 529: Overloaded' },
+      { model: SONNET, worstCase: true, error: 'stream ended' },
+      { model: SONNET, worstCase: true, error: 'socket hang up' },
+    ]);
   });
 
   it('real cost replaces the reservation', async () => {

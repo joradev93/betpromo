@@ -82,7 +82,16 @@ export type ScanEvent =
   | { kind: 'item_started'; index: number; total: number; name?: string }
   | { kind: 'item_unchanged'; index: number }
   | { kind: 'item_parsed'; index: number; kept: number; outOfScope?: number }
-  | { kind: 'item_failed'; index: number; failure: 'unreadable' | 'redirected' | 'parse_failed' }
+  | {
+      kind: 'item_failed';
+      index: number;
+      failure: 'unreadable' | 'redirected' | 'parse_failed' | 'not_sure';
+      /**
+       * Why, in the words of the fetcher or the parser (page URL first). Worker only: stored for
+       * diagnosis (manual_scan_failures), never written to a step or shown on a page.
+       */
+      detail?: string;
+    }
   | { kind: 'halted'; reason: HaltReason };
 
 /**
@@ -274,12 +283,14 @@ export async function scanCompetitor(
       );
       const page = res.ok ? itemPage(item.content, res.body, item.page_url) : undefined;
       if (!res.ok || page === undefined || !page.ok) {
-        errors.push(`${item.page_url}: ${res.ok ? 'unreadable' : res.errors.join('; ')}`);
+        const detail = `${item.page_url}: ${res.ok ? 'unreadable' : res.errors.join('; ')}`;
+        errors.push(detail);
         const redirected = !res.ok && res.errors.some((e) => e.includes(': redirected to '));
         await emit({
           kind: 'item_failed',
           index,
           failure: redirected ? 'redirected' : 'unreadable',
+          detail,
         });
         continue;
       }
@@ -306,11 +317,24 @@ export async function scanCompetitor(
           await stop(e.reason);
           break;
         }
-        errors.push(`${item.page_url}: parser failed: ${message(e)}`);
-        await emit({ kind: 'item_failed', index, failure: 'parse_failed' });
+        const detail = `${item.page_url}: parser failed: ${message(e)}`;
+        errors.push(detail);
+        await emit({ kind: 'item_failed', index, failure: 'parse_failed', detail });
         continue;
       }
-      const outOfScope = deps.takeReport?.()?.outOfScope;
+      const parseReport = deps.takeReport?.();
+      const outOfScope = parseReport?.outOfScope;
+      // The two readings saw a promotion of the page but disagreed on what it is. Storing the page
+      // without it would let an unchanged page (not parsed again, D11) hide it until a complete
+      // scan removes it. So the page fails: no D11 key, read again next scan, and the scan is
+      // incomplete, so nothing is removed (decision 39).
+      const unsure = parseReport?.unsure ?? [];
+      if (unsure.length > 0) {
+        const detail = `${item.page_url}: the two readings disagreed on ${unsure.join(', ')}`;
+        errors.push(detail);
+        await emit({ kind: 'item_failed', index, failure: 'not_sure', detail });
+        continue;
+      }
       const onlyOther = promotions.length === 0 && outOfScope !== undefined && outOfScope > 0;
       const observations: PageObservation[] = onlyOther
         ? [{ kind: 'other_products', count: outOfScope }]

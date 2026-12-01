@@ -7,6 +7,16 @@ import { uiSources } from './ui-source.ts';
  */
 const SPINNER_IMPORT = /from\s+['"][^'"]*\/spinner(?:\.tsx)?['"]/;
 
+/**
+ * The one exception (owner decision 2026-12-01, docs/decisions.md "Manual scan" follow-ups): the
+ * scan run log turns a loader on the step being read now. It marks running work, never a page
+ * that is loading, and carries no `data-spinner`.
+ */
+const RUN_LOG_LOADER: ReadonlySet<string> = new Set([
+  'apps/web/src/app/(app)/scan/capture-view.tsx',
+  'apps/web/src/app/(app)/scan/run-view.tsx',
+]);
+
 describe('spinner use', () => {
   it('detects an import of the spinner (the pattern is not vacuous)', () => {
     expect(SPINNER_IMPORT.test("import { Spinner } from './spinner.tsx';")).toBe(true);
@@ -19,6 +29,7 @@ describe('spinner use', () => {
     expect(SPINNING.test('<Loader2 className="animate-spin" />')).toBe(true);
     const offenders = uiSources()
       .filter((s) => s.path !== 'apps/web/src/components/ui/spinner.tsx')
+      .filter((s) => !RUN_LOG_LOADER.has(s.path))
       .filter((s) => SPINNING.test(s.text))
       .map((s) => s.path);
     expect(offenders).toEqual([]);

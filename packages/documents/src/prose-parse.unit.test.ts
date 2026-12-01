@@ -148,6 +148,26 @@ describe('parseProse', () => {
     ]);
   });
 
+  it('is not read when the two readings disagree on what a promotion is (read again next time)', async () => {
+    const as = (q: string, value: string) => {
+      const e = envelope('Free Spins Friday', [{ from: 6, to: 7 }]);
+      const c = e.components[0] as Record<string, unknown>;
+      c[q] = { value, evidence: '20 spins' };
+      return e;
+    };
+    const replies = [
+      answer([as('effect', 'share_back')]),
+      answer([as('reward_form', 'free_spins')]),
+    ];
+    const client: ModelClient = {
+      complete: () => Promise.resolve(replies.shift() ?? answer([])),
+    };
+    const result = await parseProse(doc, opts(client));
+    expect(result.ok).toBe(false);
+    if (result.ok) return;
+    expect(result.reason).toBe('the two readings disagreed on Free Spins Friday');
+  });
+
   it('lists every occurrence of a repeated raw_text line', async () => {
     const client = fake(answer([envelope('Terms', [{ from: 4, to: 4 }])]));
     const result = await parseProse(doc, opts(client));

@@ -11,7 +11,7 @@
  * a thrown call) counts its worst case, because it may have been billed.
  */
 import { PRICES, costUsd, type ModelId, type Price } from '@betpromo/domain';
-import type { ModelClient, ModelReply, ModelRequest } from '@betpromo/parser';
+import type { ModelClient, ModelReply, ModelRequest, Usage } from '@betpromo/parser';
 import type { ScanLimits } from './limits.ts';
 
 /**
@@ -29,11 +29,25 @@ export class ScanHalted extends Error {
   }
 }
 
+/** One model call as the guard saw it: what the API reported and how it was counted. */
+export interface CallRecord {
+  /** The answering model, or the requested one when there was no answer. */
+  readonly model: string;
+  /** The usage the reply reported; absent when it reported none. */
+  readonly usage?: Usage;
+  /** Counted at its worst case: a failure that may have been billed but reported no usage. */
+  readonly worstCase: boolean;
+  /** HTTP status of an error answer. */
+  readonly status?: number;
+  /** The error of a failed call (an error answer or a thrown call). */
+  readonly error?: string;
+}
+
 export interface Ledger {
   readonly limits: ScanLimits;
   readonly monthSpentBefore: number;
-  /** Persists spend (via addSpend). Awaited after every completed call. */
-  record(usd: number): Promise<void>;
+  /** Persists spend (via addSpend) and the call. Awaited after every completed call. */
+  record(usd: number, call: CallRecord): Promise<void>;
 }
 
 /**
@@ -159,7 +173,11 @@ export function budgetedClient(
         reserved -= worst;
         spent += worst;
         try {
-          await ledger.record(worst);
+          await ledger.record(worst, {
+            model,
+            worstCase: true,
+            error: error instanceof Error ? error.message : String(error),
+          });
         } catch (recordError) {
           console.error('budget guard: cannot store the spend of a failed call', recordError);
         }
@@ -171,9 +189,16 @@ export function budgetedClient(
       if (!known) escalated = true;
       const real = realCostUsd(known ? model : answered, reply);
       // No usage: an error answer with an HTTP status was not billed; anything else may have been.
-      const cost = real ?? (!reply.ok && reply.status !== undefined ? 0 : worst);
+      const worstCase = real === undefined && (reply.ok || reply.status === undefined);
+      const cost = real ?? (worstCase ? worst : 0);
       spent += cost;
-      await ledger.record(cost);
+      await ledger.record(cost, {
+        model: answered,
+        ...(reply.usage === undefined ? {} : { usage: reply.usage }),
+        worstCase,
+        ...(!reply.ok && reply.status !== undefined ? { status: reply.status } : {}),
+        ...(reply.ok ? {} : { error: reply.error }),
+      });
       if (!reply.ok && isNoCredit(reply)) throw halt('no_credit');
       return reply;
     },

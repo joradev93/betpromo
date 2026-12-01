@@ -72,7 +72,7 @@ const feed = (over: Partial<RunFeed> = {}): RunFeed => ({
   ...over,
 });
 
-const view = (f: RunFeed, p: StartPreview = preview, stopping = false): string =>
+const view = (f: RunFeed, p: StartPreview = preview, stopping = false, now?: number): string =>
   renderToStaticMarkup(
     <ScanView
       feed={f}
@@ -82,8 +82,27 @@ const view = (f: RunFeed, p: StartPreview = preview, stopping = false): string =
       onRun={noop}
       onStop={noop}
       stopping={stopping}
+      {...(now === undefined ? {} : { now })}
     />,
   );
+
+/** How React writes a text into HTML (quotes escaped). */
+const esc = (t: string): string => t.replace(/"/g, '&quot;');
+
+let stepId = 1;
+const item = (
+  index: number,
+  state: 'in_progress' | 'done' | 'failed',
+  data: Record<string, unknown> = {},
+) => ({
+  id: stepId++,
+  itemKey: 'own-website' as const,
+  phase: 'read' as const,
+  kind: 'item_started',
+  state,
+  at: '2026-11-30T10:00:00.000Z',
+  data: { index, total: 30, name: `Promo ${String(index)}`, ...data },
+});
 
 describe('ScanView (spec §8)', () => {
   it('the empty view renders "Run scan", what a scan does and the limits; nothing is done', () => {
@@ -104,7 +123,7 @@ describe('ScanView (spec §8)', () => {
     clean(html);
   });
 
-  it('the worker not running: a notice with the command, and "Run scan" disabled', () => {
+  it('the worker not running: a plain notice, and "Run scan" disabled', () => {
     const html = view(feed(), { ...preview, workerRunning: false, refusal: 'worker_not_running' });
     expect(text(html)).toContain(copy.WORKER_NOT_RUNNING);
     expect(html).toMatch(/<button[^>]*disabled=""[^>]*data-testid="scan-run"/);
@@ -137,9 +156,13 @@ describe('ScanView (spec §8)', () => {
       feed({ run: run({ status: 'stopped', endReason: 'run_limit' }), recent: [] }),
     );
     expect(text(html)).toContain(copy.RUN_NEW_SCAN);
-    expect(text(html)).toContain(
-      'Stopped — the next model call could have passed the $5 limit for one run',
-    );
+    expect(text(html)).toContain(copy.STOPPED_EARLY);
+    // The notice: why it stopped, what it left, what to do (§7a).
+    const notice = copy.stopNotice('run_limit', limits, 0);
+    expect(html).toContain('data-testid="scan-stop-notice"');
+    expect(html).toContain('data-tone="warning"');
+    for (const line of [notice.title, notice.next]) expect(text(html)).toContain(line);
+    expect(text(html)).toContain(`${copy.NOT_FINISHED_LABEL} Your website`);
     expect(html).not.toContain('data-testid="scan-stop"');
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*data-testid="scan-run"/);
     expect(html).toContain('href="/dashboard"');
@@ -157,6 +180,64 @@ describe('ScanView (spec §8)', () => {
     expect((html.match(/data-testid="earlier-run"/g) ?? []).length).toBe(1);
     expect(text(html)).toContain('The scan stopped unexpectedly');
     expect(text(html)).toContain('$0.10');
+    // A finished run shows no stop notice.
+    expect(html).not.toContain('data-testid="scan-stop-notice"');
+  });
+});
+
+describe('the run log while reading (owner requests 2026-12-01)', () => {
+  const reading = feed({
+    run: run({ startedAt: '2026-11-30T10:00:00.000Z' }),
+    steps: [
+      item(1, 'done', { end: 'item_parsed', kept: 1 }),
+      item(2, 'failed', { end: 'item_failed', failure: 'parse_failed' }),
+      item(3, 'done', { end: 'item_parsed', kept: 1 }),
+      item(4, 'in_progress'),
+    ],
+  });
+
+  it('newest line first: the page being read is on top, with a turning loader', () => {
+    const html = view(reading);
+    const block = html.slice(html.indexOf('data-label="Your website"'));
+    const first = /<li data-testid="capture-step"[^>]*>.*?<\/li>/.exec(block)?.[0] ?? '';
+    expect(first).toContain('data-state="in_progress"');
+    expect(first).toContain('animate-spin');
+    expect(first).toContain(esc(copy.readingItem(4, 30, 'Promo 4')));
+    // The loader of a running step is not the page-load spinner the tests forbid.
+    expect(html).not.toContain('data-spinner');
+  });
+
+  it('finished promotion lines fold into one summary; a failed line stays in view', () => {
+    const html = view(reading);
+    expect(html).toContain('data-testid="scan-folded"');
+    expect(text(html)).toContain(`${copy.foldedSummary(2)} ${copy.SHOW_ALL}`);
+    // Folded lines stay in the page (inside <details>), each with its place in time.
+    const folded = html.slice(html.indexOf('data-testid="scan-folded"'));
+    expect(folded).toContain(esc(copy.itemRead(1, 30, 'Promo 1')));
+    expect(folded).toContain(esc(copy.itemRead(3, 30, 'Promo 3')));
+    const failedLine = html.indexOf(esc(copy.itemFailed(2, 30, 'Promo 2', 'parse_failed')));
+    // The failed line is outside the fold: in view.
+    expect(failedLine).toBeGreaterThan(html.indexOf('</details>'));
+    // data-seq keeps the order of time: 0 is the oldest line of the block.
+    expect(html).toMatch(/data-state="in_progress" data-seq="3"/);
+  });
+
+  it('the header names the site and page being read, the progress and the time running', () => {
+    const html = view(reading, preview, false, Date.parse('2026-11-30T10:02:05.000Z'));
+    expect(text(html)).toContain('Reading your website — promotion 4 of 30');
+    expect(html).toContain('role="progressbar"');
+    expect(html).toContain('aria-valuenow="3"');
+    expect(text(html)).toContain(copy.runningFor('2:05'));
+    // The block being read is marked.
+    expect(html).toMatch(/data-label="Your website" data-current="true"/);
+  });
+
+  it('no progress, no timer and no marked block once the run ended', () => {
+    const ended = feed({ ...reading, run: run({ status: 'done' }) });
+    const html = view(ended, preview, false, Date.parse('2026-11-30T10:02:05.000Z'));
+    expect(html).not.toContain('data-testid="scan-progress"');
+    expect(html).not.toContain('data-testid="scan-elapsed"');
+    expect(html).not.toContain('data-current');
   });
 });
 

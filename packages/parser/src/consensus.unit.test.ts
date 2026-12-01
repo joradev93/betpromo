@@ -61,6 +61,24 @@ describe('consensus', () => {
     expect(dropped).toContain('Offer/components[1]');
   });
 
+  it('drops the whole promotion, without throwing, when no component pairs (the passes disagree on every row)', () => {
+    // Seen live (manual run 1): one pass read a deposit match, the other a cashback. Nothing both
+    // passes state is left, so the promotion is not kept; before, parsePromotion threw on [].
+    const a = promo('Captain', [{ vertical: 'casino', logic: deposit, match_percent: 100 }]);
+    const b = promo('Captain', [{ vertical: 'casino', logic: cashback }]);
+    const { promotions, dropped, unsure } = consensus([a], [b]);
+    expect(promotions).toEqual([]);
+    expect(dropped).toEqual(['Captain']);
+    expect(unsure).toEqual(['Captain']);
+  });
+
+  it('counts as unsure only promotions both passes saw; one only the first pass gave is dropped, not unsure', () => {
+    const a = promo('Big League', [{ vertical: 'casino', logic: cashback }]);
+    const d = promo('D', [{ vertical: 'casino', logic: cashback }]);
+    const c = promo('Other name', [{ vertical: 'casino', logic: cashback }]);
+    expect(consensus([a, d], [c]).unsure).toEqual([]);
+  });
+
   it('pairs components by row, the most agreeing pair first, not by list order', () => {
     const a = promo('Drops', [
       { vertical: 'casino', logic: cashback, cashback_percent: 10 },

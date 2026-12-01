@@ -107,9 +107,8 @@ export const RUN_NEW_SCAN = 'Run new scan';
 export const START_SCAN = 'Start scan';
 export const CANCEL = 'Cancel';
 export const LEARNING_NEEDS_PAGE = 'Learning needs this page open. Reading does not.';
-export const WORKER_NOT_RUNNING =
-  'The scan worker is not running. Start it with pnpm worker:serve.';
-export const WAITING_FOR_WORKER = 'Waiting for the scan worker — it is not running.';
+export const WORKER_NOT_RUNNING = 'Scanning is not available right now. Please try again later.';
+export const WAITING_FOR_WORKER = 'Waiting to start — scanning is not available right now.';
 export const ALREADY_RUNNING = 'A scan is already running';
 export const NOT_IN_SETUP = 'No longer in your setup';
 export const NO_ACTIVE_RULES = 'Not checked — no active rules yet';
@@ -131,7 +130,7 @@ export const INTRO_LINES = [
   'Checks your own promotions for compliance and updates the comparison.',
 ] as const;
 export const limitsLine = (limits: ScanLimits): string =>
-  `Limits: ${limitMoney(limits.runUsd)} per scan, ${limitMoney(limits.monthUsd)} per month, ${String(limits.modelCalls)} model calls per scan.`;
+  `Limits: ${limitMoney(limits.runUsd)} per scan, ${limitMoney(limits.monthUsd)} per month, ${String(limits.modelCalls)} AI calls per scan.`;
 export const monthLimitReached = (limits: ScanLimits): string =>
   `The ${limitMoney(limits.monthUsd)} limit for this month is reached. A new scan can start next month.`;
 
@@ -156,12 +155,21 @@ export const MONTH_LABEL = 'This month:';
 export const NO_SCAN_YET = 'no scan yet';
 export const spendLine = (runLimit: number, monthSpent: number, monthLimit: number): string =>
   `This run may spend up to ${limitMoney(runLimit)}. This month: ${money(monthSpent)} of ${limitMoney(monthLimit)}.`;
-export const WORKER_RUNNING = 'The scan worker is running.';
+export const WORKER_RUNNING = 'Scanning is available.';
 export const CHECKING_EXTENSION = 'Looking for the browser extension';
 export const SKIPPED_WITHOUT =
   'Without the extension these sites are skipped in this scan. You can still start: your other sources and competitors are read.';
 
 // The run log
+export const SHOW_ALL = 'Show all';
+export const HIDE = 'Hide';
+/** The folded finished promotion lines of a source (the run log, newest first). */
+export const foldedSummary = (n: number): string =>
+  `${plural(n, 'promotion', 'promotions')} done ·`;
+/** The run header while a source's promotion pages are read. */
+export const readingNow = (site: string, i: number, n: number): string =>
+  `Reading ${site === YOUR_WEBSITE ? 'your website' : site} — promotion ${String(i)} of ${String(n)}`;
+export const runningFor = (elapsed: string): string => `Running for ${elapsed}`;
 export const OWN_HEADING = 'Your promotions';
 export const CHECKS_HEADING = 'Checks';
 export const COMPLIANCE_LABEL = 'Compliance';
@@ -185,15 +193,15 @@ export const CHECK_FAILED = 'This check could not run';
 export function endReason(code: string | undefined, limits: ScanLimits): string {
   switch (code) {
     case 'stopped_by_you':
-      return 'Stopped by you';
+      return STOPPED_BY_YOU;
     case 'run_limit':
-      return `Stopped — the next model call could have passed the ${limitMoney(limits.runUsd)} limit for one run`;
+      return `Stopped before the ${limitMoney(limits.runUsd)} spending limit for one scan could be passed`;
     case 'month_limit':
-      return `Stopped — the next model call could have passed the ${limitMoney(limits.monthUsd)} limit for this month`;
+      return `Stopped before the ${limitMoney(limits.monthUsd)} spending limit for this month could be passed`;
     case 'call_limit':
-      return `Stopped — the limit of ${String(limits.modelCalls)} model calls was reached`;
+      return `Stopped — the limit of ${String(limits.modelCalls)} AI calls was reached`;
     case 'no_credit':
-      return 'Stopped — the Claude API account has no credit left';
+      return 'Stopped — a problem on our side';
     case 'worker_stopped':
       return 'The scan stopped unexpectedly';
     default:
@@ -201,6 +209,70 @@ export function endReason(code: string | undefined, limits: ScanLimits): string 
   }
 }
 export const RUN_ENDED = 'The scan ended';
+
+/**
+ * The notice of a run that ended before it finished (§7a: an unfinished scan says so, why, what
+ * was left and what to do). `warning` for every early end the owner did not ask for; `info` when
+ * the owner stopped it. Absent for a finished run.
+ */
+export interface StopNotice {
+  readonly tone: 'warning' | 'info';
+  readonly title: string;
+  readonly why: string;
+  readonly next: string;
+}
+export const STOP_TITLE = 'This scan stopped before it finished';
+export const STOP_TITLE_BY_YOU = 'You stopped this scan';
+export const NOT_FINISHED_LABEL = 'Not finished:';
+export const RUN_AGAIN = 'To read the rest, run a new scan.';
+/** The run header's state line of a run that ended early; the notice under it says why. */
+export const STOPPED_EARLY = 'Stopped early';
+export const STOPPED_BY_YOU = 'Stopped by you';
+export function stopNotice(
+  code: string | undefined,
+  limits: ScanLimits,
+  spentUsd: number,
+): StopNotice {
+  switch (code) {
+    case 'stopped_by_you':
+      return {
+        tone: 'info',
+        title: STOP_TITLE_BY_YOU,
+        why: 'It stopped when you clicked Stop.',
+        next: RUN_AGAIN,
+      };
+    case 'run_limit':
+      return {
+        tone: 'warning',
+        title: STOP_TITLE,
+        why: `Each scan has a spending limit of ${limitMoney(limits.runUsd)}. This scan used ${money(spentUsd)} and stopped before the next step, because that step could have gone over the limit.`,
+        next: RUN_AGAIN,
+      };
+    case 'month_limit':
+      return {
+        tone: 'warning',
+        title: STOP_TITLE,
+        why: `All scans in one month have a spending limit of ${limitMoney(limits.monthUsd)} together. The scan stopped before the next step, because that step could have gone over the limit.`,
+        next: 'A new scan can start next month.',
+      };
+    case 'call_limit':
+      return {
+        tone: 'warning',
+        title: STOP_TITLE,
+        why: `Each scan can make up to ${String(limits.modelCalls)} AI calls, and this scan used all of them.`,
+        next: RUN_AGAIN,
+      };
+    case 'no_credit':
+    case 'worker_stopped':
+    default:
+      return {
+        tone: 'warning',
+        title: STOP_TITLE,
+        why: 'The scan stopped because of a problem on our side.',
+        next: 'Please run a new scan later.',
+      };
+  }
+}
 export const RUN_DONE = 'Scan finished';
 
 /** A source the worker did not read, and why (a `skipped` step's reason code). */
@@ -221,13 +293,13 @@ export function skipText(code: string, limits: ScanLimits): string {
     case 'stopped_by_you':
       return 'Not read — stopped by you';
     case 'run_limit':
-      return `Not read — the next model call could have passed the ${limitMoney(limits.runUsd)} limit for one run`;
+      return `Not read — the scan stopped before the ${limitMoney(limits.runUsd)} spending limit for one scan could be passed`;
     case 'month_limit':
-      return `Not read — the next model call could have passed the ${limitMoney(limits.monthUsd)} limit for this month`;
+      return `Not read — the scan stopped before the ${limitMoney(limits.monthUsd)} spending limit for this month could be passed`;
     case 'call_limit':
-      return `Not read — the limit of ${String(limits.modelCalls)} model calls was reached`;
+      return `Not read — the limit of ${String(limits.modelCalls)} AI calls was reached`;
     case 'no_credit':
-      return 'Not read — the Claude API account has no credit left';
+      return 'Not read — the scan stopped because of a problem on our side';
     default:
       return SKIPPED;
   }
@@ -295,7 +367,9 @@ export function itemFailed(i: number, n: number, name: string | undefined, code:
         ? '— the page led to another address'
         : code === 'parse_failed'
           ? '— its text could not be understood'
-          : '— it could not be read';
+          : code === 'not_sure'
+            ? '— the AI was not sure about this promotion; it is read again next scan'
+            : '— it could not be read';
   return `Not read ${promotionOf(i, n, name)} ${why}`;
 }
 /**

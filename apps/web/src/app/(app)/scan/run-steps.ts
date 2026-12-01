@@ -68,6 +68,8 @@ export interface RunBlock {
   /** The website's address, under its label. */
   readonly detail?: string;
   readonly steps: readonly CaptureStep[];
+  /** Indexes in `steps` of finished promotion pages, which the run log folds. */
+  readonly foldable?: ReadonlySet<number>;
 }
 
 const ACTIVE: ReadonlySet<RunRow['status']> = new Set(['learning', 'queued', 'running']);
@@ -346,7 +348,14 @@ export function runBlocks(
       : learned === true
         ? [{ state: 'done', text: ALREADY_LEARNED }]
         : [];
-    for (const s of own) if (s.phase !== 'learn') lines.push(stepLine(s, run.limits, active));
+    // Finished promotion pages: the run log folds them (newest first, run-view.tsx).
+    const foldable = new Set<number>();
+    for (const s of own) {
+      if (s.phase === 'learn') continue;
+      const line = stepLine(s, run.limits, active);
+      if (s.kind === 'item_started' && line.state === 'done') foldable.add(lines.length);
+      lines.push(line);
+    }
     const reached = own.some((s) => s.phase !== 'learn');
     const finished = own.some((s) => FINAL_KINDS.has(s.kind));
     if (active) {
@@ -371,8 +380,79 @@ export function runBlocks(
       label,
       ...(detail === undefined ? {} : { detail }),
       steps: lines,
+      ...(foldable.size === 0 ? {} : { foldable }),
     };
   });
+}
+
+/** Where an active run is: the source and the promotion page being read now. */
+export interface RunProgress {
+  readonly key: ItemKey;
+  readonly index: number;
+  readonly total: number;
+}
+
+/** The promotion page being read now, or undefined (not reading a page, or the run ended). */
+export function runProgress(feed: RunFeed): RunProgress | undefined {
+  const run = feed.run;
+  if (run === undefined || !isActive(run)) return undefined;
+  let latest: StepRow | undefined;
+  for (const s of feed.steps) {
+    if (s.kind === 'item_started' && s.state === 'in_progress' && (latest?.id ?? -1) < s.id) {
+      latest = s;
+    }
+  }
+  if (latest === undefined) return undefined;
+  const index = count(latest.data['index']);
+  const total = count(latest.data['total']);
+  if (index === undefined || total === undefined || total === 0) return undefined;
+  return { key: latest.itemKey, index, total };
+}
+
+/** "2:05" or "1:02:05": how long a run has been running, from its start to `now`. */
+export function elapsedText(startedAt: string | undefined, now: number): string | undefined {
+  if (startedAt === undefined) return undefined;
+  const start = new Date(startedAt).getTime();
+  if (Number.isNaN(start)) return undefined;
+  const total = Math.max(0, Math.floor((now - start) / 1000));
+  const h = Math.floor(total / 3600);
+  const m = Math.floor((total % 3600) / 60);
+  const sec = String(total % 60).padStart(2, '0');
+  return h > 0 ? `${String(h)}:${String(m).padStart(2, '0')}:${sec}` : `${String(m)}:${sec}`;
+}
+
+/** Reasons a step was cut off by the end of the run (not by the source itself). */
+const ENDED_BY_RUN: ReadonlySet<string> = new Set([
+  'run_ended',
+  'stopped_by_you',
+  'run_limit',
+  'month_limit',
+  'call_limit',
+  'no_credit',
+]);
+
+/**
+ * The items an ended run left unfinished because it ended: never reached or cut off in the middle,
+ * stopped by a halt, or a check skipped because the run ended. A source that finished with some
+ * pages it could not read is not in it: that is the source, not the stop. Empty for a finished
+ * or active run.
+ */
+export function unfinishedKeys(feed: RunFeed): ReadonlySet<string> {
+  const run = feed.run;
+  if (run === undefined || isActive(run) || run.status === 'done') return new Set();
+  const keys = new Set<string>();
+  for (const item of run.items) {
+    const own = feed.steps.filter((s) => s.itemKey === item.key && s.phase !== 'learn');
+    const finished = own.some((s) => FINAL_KINDS.has(s.kind));
+    const cut = own.some(
+      (s) =>
+        s.kind === 'halted' ||
+        (s.kind === 'item_started' && s.data['end'] === 'halted') ||
+        (s.state === 'skipped' && ENDED_BY_RUN.has(String(s.data['reason']))),
+    );
+    if (!finished || cut) keys.add(item.key);
+  }
+  return keys;
 }
 
 /** How a run ended, or where it stands. */

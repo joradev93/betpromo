@@ -68,6 +68,15 @@ export async function parseProse(doc: DocumentText, opts: ParseProseOptions): Pr
     { client: opts.client, verticals: opts.verticals, passes: ITEM_PASSES },
   );
   if (report.failed !== undefined) return { ok: false, reason: report.failed, parse: report };
+  // The two readings disagreed on what a promotion is: the document is not read, so it is read
+  // again next time instead of being stored without that promotion (marked read by its bytes).
+  if (report.unsure !== undefined && report.unsure.length > 0) {
+    return {
+      ok: false,
+      reason: `the two readings disagreed on ${report.unsure.join(', ')}`,
+      parse: report,
+    };
+  }
   return {
     ok: true,
     promotions: promotions.map((promotion) => ({
