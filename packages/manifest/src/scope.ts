@@ -6,7 +6,7 @@
  */
 import type { SiteManifest, Vertical } from './schema.ts';
 
-export function covers(m: SiteManifest, active: ReadonlySet<Vertical>): boolean {
+export function covers(m: Pick<SiteManifest, 'skipped'>, active: ReadonlySet<Vertical>): boolean {
   return !m.skipped.some((s) => s.reason === 'inactive_vertical' && active.has(s.vertical));
 }
 

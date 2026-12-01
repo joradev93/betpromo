@@ -22,6 +22,11 @@ export interface ScanLiveProps {
   readonly competitors: readonly CaptureCompetitor[];
   readonly sites: readonly LearnSite[];
   readonly products: readonly Product[];
+  /**
+   * Open the start dialog at once: the re-scan banner's "Re-scan all" links here with `?start=1`
+   * (spec stage 02, one click). Ignored while a run is active.
+   */
+  readonly openStart?: boolean;
 }
 
 /**
@@ -37,10 +42,16 @@ export function ScanLive({
   competitors,
   sites,
   products,
+  openStart = false,
 }: ScanLiveProps) {
   const router = useRouter();
   const [feed, setFeed] = useState(initialFeed);
-  const [dialog, setDialog] = useState(false);
+  const [dialog, setDialog] = useState(openStart && !isActive(initialFeed.run));
+  // The address loses `?start=1` at once, so a reload, or the remount when a run starts or ends,
+  // never opens the dialog again.
+  useEffect(() => {
+    if (openStart) router.replace('/scan', { scroll: false });
+  }, [openStart, router]);
   const [stopping, setStopping] = useState(false);
   const feedRef = useRef(feed);
   useEffect(() => {

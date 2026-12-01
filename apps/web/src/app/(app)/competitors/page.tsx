@@ -5,6 +5,7 @@ import { loadCompetitors } from '@/data/competitors.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
+import { AddCompetitor } from '../settings/add-competitor.tsx';
 
 export const metadata: Metadata = { title: 'Competitors — BetPromoAI' };
 export const dynamic = 'force-dynamic';
@@ -28,11 +29,16 @@ export default async function CompetitorsPage({
   }
   return (
     <div className="grid gap-6">
-      <header className="grid gap-1">
-        <h1 className="text-xl font-bold tracking-tight">Competitors</h1>
-        <p className="text-small text-tertiary">
-          The competitors you monitor, and which of your verticals each one offers.
-        </p>
+      <header className="flex items-start justify-between gap-6">
+        <div className="grid gap-1">
+          <h1 className="text-xl font-bold tracking-tight">Competitors</h1>
+          <p className="text-small text-tertiary">
+            The competitors you monitor, and which of your verticals each one offers.
+          </p>
+        </div>
+        {data === undefined ? null : (
+          <AddCompetitor count={data.competitors.length} limit={data.workspace.competitorLimit} />
+        )}
       </header>
       {data === undefined ? (
         <NoWorkspace />
