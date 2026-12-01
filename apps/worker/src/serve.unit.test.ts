@@ -35,6 +35,7 @@ function harness(opts: {
   failClaimOnce?: boolean;
   abortInRun?: boolean;
   otherPid?: number;
+  failClear?: boolean;
 }) {
   const controller = new AbortController();
   const calls: string[] = [];
@@ -55,6 +56,12 @@ function harness(opts: {
     heartbeat: vi.fn((client: ClientBase, worker: string, pid: number) => {
       calls.push(`beat:${(client as unknown as { name: string }).name}:${worker}:${String(pid)}`);
       return Promise.resolve();
+    }),
+    clearHeartbeat: vi.fn((client: ClientBase, worker: string, pid: number) => {
+      calls.push(`clear:${(client as unknown as { name: string }).name}:${worker}:${String(pid)}`);
+      return opts.failClear === true
+        ? Promise.reject(new Error('connection lost'))
+        : Promise.resolve();
     }),
     failDeadRuns: vi.fn((client: ClientBase, _now: Date, deadAfterMs: number) => {
       calls.push(`dead:${(client as unknown as { name: string }).name}:${String(deadAfterMs)}`);
@@ -141,8 +148,25 @@ describe('serveLoop', () => {
       'claim:run:serve:42',
       'sleep:2000',
       'beat:beat:serve:42',
+      // A clean stop removes this process's heartbeat row, on the beat's own connection.
+      'clear:beat:serve:42',
     ]);
     expect(h.timerStopped()).toBe(true);
+  });
+
+  it('a heartbeat row that cannot be cleared is logged; the loop still ends', async () => {
+    const error = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      const h = harness({ ticks: 1, failClear: true });
+      expect(await h.loop()).toEqual({});
+      expect(h.calls.at(-1)).toBe('clear:beat:serve:42');
+      expect(error).toHaveBeenCalledWith(
+        'worker:serve: could not clear the heartbeat',
+        expect.any(Error),
+      );
+    } finally {
+      error.mockRestore();
+    }
   });
 
   it('Ctrl+C during a run reaches the run as its stop signal, and the loop ends after it', async () => {
@@ -169,9 +193,10 @@ describe('serveLoop', () => {
   it('refuses to start while another process of the same worker is alive, touching nothing', async () => {
     const h = harness({ ticks: 2, otherPid: 100 });
     expect(await h.loop()).toEqual({ refusedBy: 100 });
-    // No heartbeat, no dead-run check, no claim, no timer.
+    // No heartbeat, no dead-run check, no claim, no timer, and the other process's row stays.
     expect(h.calls).toEqual(['other:beat:serve:42:15000']);
     expect(h.ops.heartbeat).not.toHaveBeenCalled();
+    expect(h.ops.clearHeartbeat).not.toHaveBeenCalled();
     expect(h.ops.failDeadRuns).not.toHaveBeenCalled();
     expect(h.ops.claimQueued).not.toHaveBeenCalled();
   });
@@ -189,6 +214,7 @@ describe('serveLoop', () => {
           beats += 1;
           return beats === 1 ? new Promise<void>(() => undefined) : Promise.resolve();
         },
+        clearHeartbeat: () => Promise.resolve(),
         failDeadRuns: () => Promise.resolve(0),
         claimQueued: () => Promise.resolve(undefined),
       };

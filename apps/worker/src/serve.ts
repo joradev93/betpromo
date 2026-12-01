@@ -11,7 +11,8 @@
  *
  * Only one process of this worker runs at a time: while another one has beaten within 15 s, it
  * refuses to start (exit 3) and touches nothing, so two processes never fail each other's runs or
- * split the month's spend between two budget guards.
+ * split the month's spend between two budget guards. A worker that stops cleanly (Ctrl+C) removes
+ * its heartbeat row, so the next one can start at once; one that dies leaves the row to age out.
  *
  * Ctrl+C during a run stops it as Stop does: the page in hand is finished, nothing else is read,
  * the run ends 'stopped', then the process exits. A second Ctrl+C exits at once.
@@ -35,7 +36,13 @@ import { uploadsDir } from '../../web/src/uploads/store.ts';
 import { playwrightLauncher } from './browser-fetcher.ts';
 import type { RunDeps } from './manual/run.ts';
 import { runManualScan } from './manual/run.ts';
-import { claimQueued, failDeadRuns, heartbeat, otherWorkerAlive } from './manual/store.ts';
+import {
+  claimQueued,
+  clearHeartbeat,
+  failDeadRuns,
+  heartbeat,
+  otherWorkerAlive,
+} from './manual/store.ts';
 import { realClock } from './pacer.ts';
 import { parserVersion } from './parser-version.ts';
 
@@ -51,6 +58,7 @@ export const BEAT_TIMEOUT_MS = 10_000;
 export interface ServeOps {
   readonly otherWorkerAlive: typeof otherWorkerAlive;
   readonly heartbeat: typeof heartbeat;
+  readonly clearHeartbeat: typeof clearHeartbeat;
   readonly failDeadRuns: typeof failDeadRuns;
   readonly claimQueued: typeof claimQueued;
   readonly runManualScan: typeof runManualScan;
@@ -111,6 +119,7 @@ export async function serveLoop(deps: ServeDeps): Promise<{ refusedBy?: number }
   const ops: ServeOps = {
     otherWorkerAlive,
     heartbeat,
+    clearHeartbeat,
     failDeadRuns,
     claimQueued,
     runManualScan,
@@ -127,10 +136,7 @@ export async function serveLoop(deps: ServeDeps): Promise<{ refusedBy?: number }
   // One beat at a time: a slow database never piles beats up. A beat that does not answer in time
   // failed, so a hung query never blocks the later beats.
   const beatTimeoutMs = deps.beatTimeoutMs ?? BEAT_TIMEOUT_MS;
-  let beating = false;
-  const beat = async (): Promise<void> => {
-    if (beating) return;
-    beating = true;
+  const beatOnce = async (): Promise<void> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       await Promise.race([
@@ -145,8 +151,16 @@ export async function serveLoop(deps: ServeDeps): Promise<{ refusedBy?: number }
       console.error('worker:serve: heartbeat failed', error);
     } finally {
       clearTimeout(timer);
-      beating = false;
     }
+  };
+  // The beat in flight, if any. The clean stop waits for it before removing the row; the row is
+  // removed on the beat's own connection, which runs its queries in order, so no beat writes after.
+  let beating: Promise<void> | undefined;
+  const beat = (): Promise<void> => {
+    beating ??= beatOnce().finally(() => {
+      beating = undefined;
+    });
+    return beating;
   };
   await beat();
   const stopBeating = timers.every(tickMs, () => void beat());
@@ -170,6 +184,14 @@ export async function serveLoop(deps: ServeDeps): Promise<{ refusedBy?: number }
     }
   } finally {
     stopBeating();
+    // A clean stop: no beat is left to come, so the row goes and a new worker may start at once.
+    await beating;
+    try {
+      await ops.clearHeartbeat(beatClient, worker, pid);
+    } catch (error) {
+      // The row then ages out: a new worker starts once it is ALIVE_WITHIN_MS old.
+      console.error('worker:serve: could not clear the heartbeat', error);
+    }
   }
   return {};
 }

@@ -422,6 +422,19 @@ export async function heartbeat(
   );
 }
 
+/**
+ * Removes this process's heartbeat row on a clean stop, so a worker started right after it is not
+ * refused as a second live process (`otherWorkerAlive`). Only the row of this pid: a row another
+ * process has taken over is left alone.
+ */
+export async function clearHeartbeat(
+  client: ClientBase,
+  worker: string,
+  pid: number,
+): Promise<void> {
+  await client.query(`DELETE FROM worker_heartbeat WHERE worker = $1 AND pid = $2`, [worker, pid]);
+}
+
 export async function workerAlive(
   client: ClientBase,
   now: Date,

@@ -7,6 +7,7 @@ import {
   appendStep,
   claimLearningDriver,
   claimQueued,
+  clearHeartbeat,
   createRun,
   failDeadRuns,
   finishRun,
@@ -268,6 +269,17 @@ describe('manual scan store', () => {
     // Its last beat is older than 15 s: dead, so a restart may take over.
     await heartbeat(client, 'serve', 100, new Date(T0.getTime() - 16_000));
     expect(await otherWorkerAlive(client, 'serve', 200, T0, 15_000)).toBeUndefined();
+  });
+
+  it('clearHeartbeat removes only the row of this pid, so the next worker may start at once', async () => {
+    await heartbeat(client, 'serve', 100, new Date(T0.getTime() - 1_000));
+    // Another pid does not remove the row: it is not its own.
+    await clearHeartbeat(client, 'serve', 200);
+    expect(await otherWorkerAlive(client, 'serve', 300, T0, 15_000)).toBe(100);
+    // Its own clean stop does.
+    await clearHeartbeat(client, 'serve', 100);
+    expect(await otherWorkerAlive(client, 'serve', 300, T0, 15_000)).toBeUndefined();
+    expect(await workerAlive(client, T0, 15_000)).toBe(false);
   });
 
   it('month spend counts manual runs of the local calendar month', async () => {
