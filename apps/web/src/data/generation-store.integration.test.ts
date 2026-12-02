@@ -11,7 +11,7 @@ import {
   rulesetVersion,
 } from '@betpromo/compliance';
 import type { LogicQuestion, Vertical } from '@betpromo/domain';
-import { parsePromotion } from '@betpromo/domain';
+import { CHAT_MODEL, parsePromotion } from '@betpromo/domain';
 import type { ChatInterpreter } from '@betpromo/generation';
 import { deterministicInterpreter } from '@betpromo/generation';
 import type { Client } from 'pg';
@@ -21,15 +21,20 @@ import { inTransaction } from '@betpromo/identity';
 import type { GenerationDeps } from './generation-store.ts';
 import { saveGenerationLimits } from './generation-limits.ts';
 import {
+  commitChatPatch,
   createBatch as createBatchInTransaction,
   createLineBatch as createLineBatchInTransaction,
   listBatches,
+  loadChatSetup,
   loadSavedStance,
   loadBatch,
   loadChat,
   loadGeneratedPromotion,
+  loadPromotionLibrary,
   recheckStaleGenerated,
   sendChatMessage as sendChatMessageInTransaction,
+  storeAssistantMessage,
+  storeUserMessage,
 } from './generation-store.ts';
 import { insertOwnRule } from './own-rules.ts';
 import { currentRuleset } from './ruleset.ts';
@@ -641,5 +646,288 @@ describe('a result made by older check logic is stale (review fix 5)', () => {
     expect(checked).toBeGreaterThan(0);
     const fresh = await loadGeneratedPromotion(client, id, { ruleset: internalOnly });
     expect(fresh?.compliance?.stale).toBe(false);
+  });
+});
+
+describe('the AI chat store (S10g): one short transaction per saved change', () => {
+  /** An own 35x rule, so a 40x edit is a breach whatever ran earlier in this file. */
+  const OWN_35X = loadRuleset({
+    internal: [{ ...ACME_INT_001, id: 'OWN-035', text: 'Never above 35x.' }],
+    categories: bundledCategoryMap(),
+  }).rules[0];
+  const LATER = new Date('2026-12-01T11:00:00.000Z');
+  const FORTY = { ops: [{ op: 'set', at: 0, field: 'wagering_requirement', value: 40 }] } as const;
+
+  async function fresh(): Promise<string> {
+    await setJurisdictions([]);
+    const batch = await createBatch(
+      client,
+      { count: 1, verticals: ['casino'], stance: 'conservative' },
+      deps(await currentRuleset(client)),
+    );
+    return batch.promotions[0]?.id as string;
+  }
+
+  async function version(id: string): Promise<number> {
+    const { rows } = await client.query<{ version: number }>(
+      `SELECT version FROM generated_promotions WHERE id = $1`,
+      [id],
+    );
+    return rows[0]?.version as number;
+  }
+
+  beforeAll(async () => {
+    const { rows } = await client.query(`SELECT 1 FROM own_rules WHERE id = 'OWN-035'`);
+    if (rows.length === 0) await insertOwnRule(client, OWN_35X as never, NOW);
+  });
+
+  it('a stale expected version is refused as changed meanwhile and nothing is written', async () => {
+    const id = await fresh();
+    const before = await loadGeneratedPromotion(client, id);
+    const v = await version(id);
+    const result = await commitChatPatch(client, id, FORTY, v - 1, LATER);
+    expect(result).toMatchObject({ ok: false, reason: 'changed_meanwhile' });
+    expect(await version(id)).toBe(v);
+    expect(await loadGeneratedPromotion(client, id)).toEqual(before);
+  });
+
+  it('a valid patch bumps the version and stores the promotion, reasons and compliance', async () => {
+    const id = await fresh();
+    const v = await version(id);
+    const result = await commitChatPatch(client, id, FORTY, v, LATER);
+    if (!result.ok) throw new Error(result.message);
+    expect(result.version).toBe(v + 1);
+    expect(await version(id)).toBe(v + 1);
+    expect(result.promotion.components[0]?.wagering_requirement).toBe(40);
+    expect(
+      result.reasons.some((r) => r.kind === 'edited' && r.field === 'wagering_requirement'),
+    ).toBe(true);
+    expect(result.report?.results.find((r) => r.rule_id === 'OWN-035')?.outcome).toBe('breach');
+
+    const stored = await loadGeneratedPromotion(client, id);
+    expect(stored?.promotion).toEqual(result.promotion);
+    expect(stored?.reasons).toEqual(result.reasons);
+    expect(stored?.updatedAt).toBe(LATER.toISOString());
+    expect(stored?.compliance?.checkedAt).toBe(LATER.toISOString());
+    expect(stored?.compliance?.stale).toBe(false);
+    expect(stored?.compliance?.report).toEqual(result.report);
+  });
+
+  it('a patch applyPatch refuses is invalid and nothing is written', async () => {
+    const id = await fresh();
+    const before = await loadGeneratedPromotion(client, id);
+    const v = await version(id);
+    const bad = { ops: [{ op: 'set', at: 7, field: 'wagering_requirement', value: 40 }] } as const;
+    const result = await commitChatPatch(client, id, bad, v, LATER);
+    expect(result).toMatchObject({ ok: false, reason: 'invalid' });
+    expect(await version(id)).toBe(v);
+    expect(await loadGeneratedPromotion(client, id)).toEqual(before);
+  });
+
+  it('loadChatSetup reads the promotion, its line and the workspace; undefined when unknown', async () => {
+    const id = await fresh();
+    const ruleset = await currentRuleset(client);
+    const setup = await loadChatSetup(client, id, { ruleset, now: LATER });
+    expect(setup?.version).toBe(await version(id));
+    expect(setup?.facts.promotion).toEqual((await loadGeneratedPromotion(client, id))?.promotion);
+    expect(setup?.facts.offers.map((o) => o.competitor)).toEqual(['rival.example']);
+    expect(setup?.facts.report).toBeDefined();
+    expect(setup?.workspace).toMatchObject({ licences: [], verticals: ['casino'] });
+    // Only rules in play: the own rules; regulatory rules of licences not held are left out.
+    expect(setup?.workspace.rules.map((r) => r.id)).toContain('OWN-035');
+    expect(setup?.workspace.rules.every((r) => r.jurisdiction === 'internal')).toBe(true);
+    expect(setup?.history).toEqual([]);
+    expect(await loadChatSetup(client, '999999', { ruleset, now: LATER })).toBeUndefined();
+  });
+
+  it("loadChatSetup gives the stance of the promotion's own batch, not the newest one", async () => {
+    await setJurisdictions([]);
+    const ruleset = await currentRuleset(client);
+    const aggressive = await createBatch(
+      client,
+      { count: 1, verticals: ['casino'], stance: 'aggressive' },
+      deps(ruleset),
+    );
+    await createBatch(
+      client,
+      { count: 1, verticals: ['casino'], stance: 'conservative' },
+      deps(ruleset),
+    );
+    expect(await loadSavedStance(client)).toBe('conservative');
+    const id = aggressive.promotions[0]?.id as string;
+    const setup = await loadChatSetup(client, id, { ruleset, now: LATER });
+    expect(setup?.workspace.stance).toBe('aggressive');
+  });
+
+  it('loadChat orders by the numeric id, not its text: 100000 comes after 99999', async () => {
+    const id = await fresh();
+    await client.query(
+      `SELECT setval(pg_get_serial_sequence('generation_chat_messages', 'id'), 99997)`,
+    );
+    for (const text of ['m1', 'm2', 'm3']) await storeUserMessage(client, id, text, LATER);
+    const chat = await loadChat(client, id);
+    expect(chat.map((m) => m.id)).toEqual(['99998', '99999', '100000']);
+    expect(chat.map((m) => m.text)).toEqual(['m1', 'm2', 'm3']);
+  });
+
+  it('stores a user and an assistant message; loadChat returns the new fields', async () => {
+    const id = await fresh();
+    // A message from the rule-based chat: stored before S10g, it reads as complete.
+    await sendChatMessage(client, id, 'Why this wagering?', deps(internalOnly));
+    await storeUserMessage(client, id, '  Make it 40x  ', LATER);
+    await storeAssistantMessage(
+      client,
+      id,
+      {
+        text: 'Done.',
+        thinking: 'The operator wants 40x.',
+        steps: [{ code: 'read' }, { code: 'try_change', detail: 'wagering_requirement' }],
+        drafts: [],
+        notices: [{ kind: 'unknown_rule', detail: 'OWN-031' }],
+        patch: FORTY,
+        status: 'stopped',
+        model: CHAT_MODEL,
+      },
+      LATER,
+    );
+    const chat = await loadChat(client, id);
+    expect(chat).toHaveLength(4);
+    // NULL columns are absent fields, never undefined values.
+    for (const [old, role] of [
+      [chat[0], 'user'],
+      [chat[1], 'assistant'],
+    ] as const) {
+      expect(old).toMatchObject({ role, status: 'complete' });
+      expect(Object.keys(old ?? {}).sort()).toEqual(['createdAt', 'id', 'role', 'status', 'text']);
+    }
+    expect(chat[2]).toEqual({
+      id: chat[2]?.id,
+      role: 'user',
+      text: 'Make it 40x',
+      status: 'complete',
+      createdAt: LATER.toISOString(),
+    });
+    expect(chat[3]).toEqual({
+      id: chat[3]?.id,
+      role: 'assistant',
+      text: 'Done.',
+      patch: FORTY,
+      steps: [{ code: 'read' }, { code: 'try_change', detail: 'wagering_requirement' }],
+      thinking: 'The operator wants 40x.',
+      notices: [{ kind: 'unknown_rule', detail: 'OWN-031' }],
+      status: 'stopped',
+      createdAt: LATER.toISOString(),
+    });
+    const setup = await loadChatSetup(client, id, {
+      ruleset: await currentRuleset(client),
+      now: LATER,
+    });
+    expect(setup?.history.map((h) => h.role)).toEqual(['user', 'assistant', 'user', 'assistant']);
+    expect(setup?.history[3]).toEqual({ role: 'assistant', text: 'Done.' });
+  });
+
+  it('loadChatSetup gives the model the drafts each reply showed, after its text', async () => {
+    const id = await fresh();
+    const reply = (text: string, drafts: { kind: 'headline' | 'terms'; text: string }[]) =>
+      storeAssistantMessage(
+        client,
+        id,
+        { text, thinking: '', steps: [{ code: 'draft' }], drafts, notices: [], status: 'complete' },
+        LATER,
+      );
+    await storeUserMessage(client, id, 'Write a headline and terms', LATER);
+    await reply('Here they are.', [
+      { kind: 'headline', text: 'Spin more this week' },
+      { kind: 'terms', text: '30x wagering applies.' },
+    ]);
+    await storeUserMessage(client, id, 'Only a headline', LATER);
+    // A reply that said nothing besides its draft still reaches the model.
+    await reply('', [{ kind: 'headline', text: 'Spin more' }]);
+    const setup = await loadChatSetup(client, id, {
+      ruleset: await currentRuleset(client),
+      now: LATER,
+    });
+    expect(setup?.history).toEqual([
+      { role: 'user', text: 'Write a headline and terms' },
+      {
+        role: 'assistant',
+        text: [
+          'Here they are.',
+          '[Draft headline shown to the operator]\nSpin more this week',
+          '[Draft terms shown to the operator]\n30x wagering applies.',
+        ].join('\n\n'),
+      },
+      { role: 'user', text: 'Only a headline' },
+      { role: 'assistant', text: '[Draft headline shown to the operator]\nSpin more' },
+    ]);
+  });
+});
+
+describe('loadPromotionLibrary: the chat looks up the other promotions (S10g spec §3a)', () => {
+  const SPORTS_BOOST: Answers = {
+    attaches_to: 'selection',
+    effect: 'better_odds',
+    reward_form: 'cash',
+  };
+
+  beforeAll(async () => {
+    await client.query(
+      `INSERT INTO own_sources (id, kind, ref, name, added_at)
+       VALUES ('src-doc', 'document', 'uploads/terms.pdf', 'Spring terms.pdf', now())`,
+    );
+    // A sports-only own promotion: the workspace runs casino only, so it is never listed.
+    await client.query(
+      `INSERT INTO own_promotions (id, source, source_ref, promotion, added_at, updated_at)
+       VALUES ('own-doc', 'document', 'src-doc', $1, now(), now()),
+              ('own-sports', 'document', 'src-doc', $2, now(), now())`,
+      [
+        JSON.stringify(promo('Spring offer', 'casino', DEPOSIT_BONUS, { match_percent: 50 })),
+        JSON.stringify(promo('Acca offer', 'sports', SPORTS_BOOST, { boost_percent: 25 })),
+      ],
+    );
+  });
+
+  afterAll(async () => {
+    await client.query(`DELETE FROM own_promotions WHERE id IN ('own-doc', 'own-sports')`);
+    await client.query(`DELETE FROM own_sources WHERE id = 'src-doc'`);
+  });
+
+  it('lists own and generated promotions, without the current one or other products', async () => {
+    const batch = await createBatch(
+      client,
+      { count: 1, verticals: ['casino'], stance: 'conservative' },
+      deps(await currentRuleset(client)),
+    );
+    const current = batch.promotions[0]?.id as string;
+    // Earlier tests in this file generated more: any one of them is "another" promotion.
+    const { rows } = await client.query<{ id: string }>(
+      `SELECT id::text AS id FROM generated_promotions WHERE id <> $1 ORDER BY id LIMIT 1`,
+      [current],
+    );
+    const other = rows[0]?.id as string;
+    expect(other).toBeDefined();
+    const library = await loadPromotionLibrary(client, current, ['casino']);
+    const refs = library.map((e) => e.ref);
+
+    expect(refs).toContain('own:own-1');
+    expect(refs).toContain('own:own-doc');
+    expect(refs).not.toContain('own:own-sports');
+    expect(refs).toContain(`generated:${other}`);
+    expect(refs).not.toContain(`generated:${current}`);
+
+    const doc = library.find((e) => e.ref === 'own:own-doc');
+    expect(doc).toMatchObject({ source: 'own_document', where: 'Spring terms.pdf' });
+    expect(doc?.promotion.raw_text).toContain('Spring offer');
+    // No own_sources row for the website promotion: no `where`, nothing made up.
+    const site = library.find((e) => e.ref === 'own:own-1');
+    expect(site?.source).toBe('own_website');
+    expect(site).not.toHaveProperty('where');
+    expect(library.find((e) => e.ref === `generated:${other}`)).toMatchObject({
+      source: 'generated',
+      link: `/generate/${other}`,
+    });
+    // No website reading stored a page for it, and a document is a file: no link, none made up.
+    expect(site).not.toHaveProperty('link');
+    expect(doc).not.toHaveProperty('link');
   });
 });

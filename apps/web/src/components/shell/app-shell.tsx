@@ -56,8 +56,10 @@ export function AppShell({
           onToggle={() => setCollapsed((c) => !c)}
         />
         {/* relative: absolute children (sr-only labels) belong to the scrolling content; without
-            it they are placed against the page and make the page itself scroll (two scrollbars). */}
-        <main className="relative min-w-0 flex-1 overflow-y-auto">
+            it they are placed against the page and make the page itself scroll (two scrollbars).
+            A size container: a screen can size a panel to the scrolling area with `cqh` units
+            (the generated promotion's chat), which leaves out the top bar and any banner. */}
+        <main className="relative min-w-0 flex-1 overflow-y-auto [container-type:size]">
           <div className="mx-auto max-w-[1440px] px-6 py-6">{children}</div>
         </main>
       </div>

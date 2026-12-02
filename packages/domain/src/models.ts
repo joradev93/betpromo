@@ -26,6 +26,9 @@ export const PARSER_MODEL: ModelId = MODELS.opus;
 /** Manual and night scans (owner decision M4, 2026-11-30). S03b stays on PARSER_MODEL. */
 export const SCAN_PARSER_MODEL: ModelId = MODELS.sonnet;
 
+/** The generation chat (S10g, decision C1, 2026-12-01). */
+export const CHAT_MODEL: ModelId = MODELS.sonnet;
+
 /** Dollars per million tokens (Anthropic first-party list prices, checked 2026-11-14). */
 export interface Price {
   readonly input: number;

@@ -29,7 +29,8 @@ export const PATCHABLE_COMPONENT_FIELDS: readonly string[] = Object.entries(FIEL
   .filter(([, kind]) => PATCHABLE_KINDS.has(kind))
   .map(([field]) => field);
 
-const PROMOTION_FIELD_KIND = {
+/** The kind of each promotion-level field a patch may write. */
+export const PROMOTION_FIELD_KIND = {
   min_deposit: 'money',
   currency: 'currency',
   new_customers_only: 'boolean',

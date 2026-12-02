@@ -81,3 +81,39 @@ export type {
   TargetLine,
   ValueRule,
 } from './types.ts';
+
+export type {
+  ChatStreamEvent,
+  DraftKind,
+  NoticeKind,
+  StepCode,
+  StepEvent,
+} from './agent/events.ts';
+export type {
+  ChatModel,
+  ChatUsage,
+  ModelCall,
+  ModelEvent,
+  ModelMessage,
+  PartialUsage,
+  StopReason,
+  SystemBlock,
+  ToolDefinition,
+  UsageIteration,
+} from './agent/model.ts';
+export { StoppedCallError } from './agent/model.ts';
+export { E2E_CHAT_SCRIPT, scriptedChatModel } from './agent/fake-model.ts';
+export { CHAT_TOOLS, tryPatch } from './agent/tools.ts';
+export { buildSystem, sameLineOffers, visibleRuleIds } from './agent/context.ts';
+export type {
+  ChatTurnFacts,
+  ChatWorkspace,
+  CompetitorOffer,
+  HistoryMessage,
+} from './agent/context.ts';
+export { unknownRuleIds } from './agent/honesty.ts';
+export { inActiveVerticals } from './agent/library.ts';
+export type { LibraryPromotion, LibrarySource, PromotionLibrary } from './agent/library.ts';
+export type { ScriptedReply } from './agent/fake-model.ts';
+export { MAX_MODEL_CALLS, streamChatTurn } from './agent/loop.ts';
+export type { AgentHooks, AgentTurnInput, AgentTurnResult, CommitResult } from './agent/loop.ts';

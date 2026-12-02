@@ -608,6 +608,56 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
     { label: 'S03 again: the parser as code (M10)', command: ['pnpm', 'verify:s03'] },
     { label: 'S08 again: the fetcher and night run (M12, lock)', command: ['pnpm', 'verify:s08'] },
   ],
+  // S10g: the real AI chat, offline. Every model turn is the scripted model (no paid call): in the
+  // unit and integration tests directly, in the e2e through the web server's
+  // BETPROMO_E2E_FAKE_CHAT. The first live turn is the owner's click.
+  S10g: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label:
+        'unit tests (agent loop, tools, context, honesty check, spend guard, stream, chat panel, verify steps, model ids, design guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/web',
+        'packages/generation',
+        'packages/domain',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (chat turn with the scripted model, spend guard, chat store, migrations)',
+      command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'apps/web', 'db'],
+    },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      // The web server plays a scripted model (BETPROMO_E2E_FAKE_CHAT): no test calls the Claude API.
+      label: 'e2e: the AI chat on a scripted model, then the S10c generate screens again',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10g',
+        'e2e/s10c',
+        '--project',
+        'setup',
+        '--project',
+        'chromium',
+      ],
+    },
+  ],
   // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is
   // `pnpm documents:live` (information only, on the owner's go), so it is not a step here.
   // Owner decision 2026-11-30: S11 is done before the document fixtures exist; the owner adds

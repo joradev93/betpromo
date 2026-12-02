@@ -5,11 +5,13 @@ import { acquireSeedLock, releaseSeedLock, seedState } from '../s10b/seed.ts';
 import {
   addOwnRule,
   addWageringRule,
+  clearChatSpend,
   clearGenerationLimits,
   demandSignals,
   generateBatch,
   newestBatchWith,
   query,
+  spendOnChatToday,
   storedPromotion,
 } from './generate-seed.ts';
 
@@ -29,6 +31,11 @@ import {
  * The states are the S10b seeds in the shared e2e database, so this file takes the same advisory
  * lock as the S10b and settings suites. The seed empties the generation tables, `own_rules` and
  * `demand_signals`; this suite clears the generation limits itself.
+ *
+ * S10g: the chat is answered by AI. The e2e server plays a scripted model that always sets the first
+ * component's wagering requirement to 40x and answers "Done." (e2e/s10g/ai-chat.spec.ts covers its
+ * steps and streaming). A test that needs another edit or a drafted text uses the rule-based chat,
+ * which answers once the chat's day limit is reached (`spendOnChatToday`), as it does in the product.
  */
 test.describe.configure({ mode: 'serial' });
 
@@ -79,6 +86,9 @@ async function openPromotion(page: Page, name: string): Promise<string> {
   await page.waitForLoadState('networkidle');
   return id;
 }
+
+/** The chat's day limit on the e2e server ($5): at it, the rule-based chat answers. */
+const DAY_LIMIT_USD = 5;
 
 /** Sends one chat message and waits until the reply is on screen. */
 async function send(page: Page, text: string): Promise<void> {
@@ -179,10 +189,11 @@ test.describe('first-run: no competitor promotion read, no own promotion', () =>
     await openGenerate(page);
     const name = (await rows(page).first().getByRole('link').innerText()).trim();
     await openPromotion(page, name);
-    await send(page, 'max bonus 200');
-    await expect(field(page, 'max_bonus').locator('[data-value]')).toHaveText('200');
-    await expect(field(page, 'max_bonus')).toHaveAttribute('data-changed', 'true');
-    await expect(field(page, 'max_bonus').locator('[data-reason]')).toHaveText(
+    // The scripted AI answer sets the wagering requirement to 40x.
+    await send(page, 'make the wagering 40x');
+    await expect(field(page, 'wagering_requirement').locator('[data-value]')).toHaveText('40x');
+    await expect(field(page, 'wagering_requirement')).toHaveAttribute('data-changed', 'true');
+    await expect(field(page, 'wagering_requirement').locator('[data-reason]')).toHaveText(
       'You set this in the chat',
     );
     await expect(page.getByTestId('no-values')).toHaveCount(0);
@@ -271,7 +282,13 @@ test.describe('default: competitors with history, own promotions', () => {
     await expect(rule(page, ruleId)).toHaveAttribute('data-outcome', 'not_assessed');
     await expect(field(page, 'wagering_requirement')).toHaveCount(0);
 
+    // 30x is not what the scripted AI answer sets: the rule-based chat answers this one.
+    await spendOnChatToday(DAY_LIMIT_USD);
     await send(page, 'wagering 30x');
+    await expect(page.getByTestId('chat').getByTestId('chat-notice')).toHaveAttribute(
+      'data-kind',
+      'limit_reached',
+    );
     await expect(field(page, 'wagering_requirement').locator('[data-value]')).toHaveText('30x');
     await expect(field(page, 'wagering_requirement')).toHaveAttribute('data-changed', 'true');
     await expect(rule(page, ruleId)).toHaveAttribute('data-outcome', 'no_breach');
@@ -281,19 +298,21 @@ test.describe('default: competitors with history, own promotions', () => {
     // The message and the reply are in the chat; the reply is not in the promotion.
     const messages = page.getByTestId('messages');
     await expect(messages.locator('li[data-role="user"] p')).toHaveText(['wagering 30x']);
-    const reply = (await messages.locator('li[data-role="assistant"] p').innerText()).trim();
-    expect(reply).toContain('Done.');
+    await expect(messages.locator('li[data-role="assistant"]')).toContainText('Done.');
     await expect(page.getByTestId('promotion-card')).not.toContainText('Done.');
     const stored = (await storedPromotion(promotionId)) as {
       components: { wagering_requirement?: number }[];
     };
     expect(stored.components[0]?.wagering_requirement).toBe(30);
     expect(JSON.stringify(stored)).not.toContain('Done.');
+    await clearChatSpend();
   });
 
   test('requesting 40x wagering against a 35x internal rule turns that rule red', async ({
     page,
   }) => {
+    // Within the chat's limits again: the scripted AI answer sets 40x.
+    await clearChatSpend();
     const [own] = await query<{ id: string }>('SELECT id FROM own_rules ORDER BY id DESC LIMIT 1');
     const ruleId = own?.id ?? '';
     await openGenerate(page);
@@ -456,11 +475,14 @@ test.describe('drafts obey your rules and generation limits', () => {
     await expect(page.getByTestId('drafted-terms')).not.toContainText(/\bqualifying\b/i);
     await expect(rule(page, id)).toHaveAttribute('data-outcome', 'no_breach');
     expect(await page.getByTestId('promotion-card').innerText()).not.toMatch(FIELD_KEY);
-    // The drafted copy (headline, significant terms, full terms) leaves it out too.
+    // The drafted copy (headline, significant terms, full terms) leaves it out too. The scripted
+    // AI answer drafts nothing: the rule-based chat's draft is checked.
+    await spendOnChatToday(DAY_LIMIT_USD);
     await send(page, 'draft the terms');
     const reply = page.locator('[data-testid="messages"] li[data-role="assistant"]').last();
     await expect(reply).toContainText('Headline:');
     await expect(reply).not.toContainText(/\bqualifying\b/i);
+    await clearChatSpend();
   });
 
   test('the terms-link rule is not assessed on a draft: it appears after publishing', async ({

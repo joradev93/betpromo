@@ -1,26 +1,20 @@
 'use server';
 
-import type { ComplianceReport } from '@betpromo/compliance';
-import type { ParsedPromotion } from '@betpromo/domain';
-import type { Patch, Reason } from '@betpromo/generation';
 import { revalidatePath } from 'next/cache';
 import { currentUser } from '@/auth/current.ts';
 import { isDemandOption, recordDemandSignal } from '@/data/demand-signals.ts';
 import { shownCompliance } from '@/data/generated-compliance.ts';
-import type { ChatMessage } from '@/data/generation-store.ts';
-import { MAX_MESSAGE_LENGTH, createBatch, sendChatMessage } from '@/data/generation-store.ts';
+import {
+  createBatch,
+  loadChat,
+  loadGeneratedPromotion,
+  recheckStaleForScreens,
+} from '@/data/generation-store.ts';
 import { withLatestRuleset } from '@/data/ruleset.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
-import {
-  CHAT_FAILED,
-  GENERATE_FAILED,
-  MESSAGE_TOO_LONG,
-  NO_PRODUCTS,
-  NO_PROJECT,
-  PRODUCTS_REQUIRED,
-  SIGNED_OUT,
-} from './copy.ts';
+import { GENERATE_FAILED, NO_PRODUCTS, NO_PROJECT, PRODUCTS_REQUIRED, SIGNED_OUT } from './copy.ts';
+import type { Screen } from './[id]/turn.ts';
 
 const dayOf = (now: Date): string => now.toISOString().slice(0, 10);
 
@@ -58,57 +52,30 @@ export async function generateAction(settings: unknown): Promise<GenerateResult>
   }
 }
 
-export type ChatResult =
-  | {
-      ok: true;
-      reply: string;
-      /** Present only when the message changed the promotion. */
-      patch?: Patch;
-      /** The promotion as stored after the turn: read back, never built from the reply. */
-      promotion: ParsedPromotion;
-      reasons: readonly Reason[];
-      /** Undefined when there is no current result (not checked yet). */
-      report: ComplianceReport | undefined;
-      messages: readonly ChatMessage[];
-    }
-  | { ok: false; message: string };
-
 /**
- * One chat turn on one generated promotion (decision 32). The reply is stored as a chat message
- * only; the promotion changes only through the structured patch the store applies, and what comes
- * back is the stored promotion with its compliance result, so the screen shows what was saved.
+ * One generated promotion as stored, read again after every chat turn ends (S10g spec §6): its
+ * promotion, reasons, current compliance result and chat, read the way the page reads them. A
+ * stopped or broken turn may have saved a change whose `change` event never arrived, so the screen
+ * never keeps a compliance result older than the stored one (design brief §7a). Undefined when it
+ * cannot be read.
  */
-export async function sendChatAction(promotionId: unknown, message: unknown): Promise<ChatResult> {
-  if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
-  if (typeof promotionId !== 'string' || promotionId.length > 20 || typeof message !== 'string') {
-    return { ok: false, message: CHAT_FAILED };
-  }
-  if (message.trim().length > MAX_MESSAGE_LENGTH) return { ok: false, message: MESSAGE_TOO_LONG };
-  if (message.trim() === '') return { ok: false, message: CHAT_FAILED };
+export async function loadScreenAction(promotionId: unknown): Promise<Screen | undefined> {
+  if ((await currentUser()) === undefined) return undefined;
+  if (typeof promotionId !== 'string' || promotionId.length > 20) return undefined;
   const client = await dbPool().connect();
   try {
-    const workspace = await loadWorkspace(client);
-    if (workspace === undefined) return { ok: false, message: NO_PROJECT };
-    const now = new Date();
-    const today = dayOf(now);
-    // Under the re-check lock, like every writer of compliance results (ruleset.ts).
-    const turn = await withLatestRuleset(client, (ruleset) =>
-      sendChatMessage(client, promotionId, message, { ruleset, today, now }),
-    );
-    const report = shownCompliance(turn.promotion.compliance);
-    revalidatePath('/generate');
+    const ruleset = await recheckStaleForScreens(client, new Date());
+    const view = await loadGeneratedPromotion(client, promotionId, { ruleset });
+    if (view === undefined) return undefined;
     return {
-      ok: true,
-      reply: turn.reply,
-      ...(turn.patch === undefined ? {} : { patch: turn.patch }),
-      promotion: turn.promotion.promotion,
-      reasons: turn.promotion.reasons,
-      report,
-      messages: turn.messages,
+      promotion: view.promotion,
+      reasons: view.reasons,
+      report: shownCompliance(view.compliance),
+      messages: await loadChat(client, promotionId),
     };
   } catch (error) {
-    console.error('sendChatAction failed', error);
-    return { ok: false, message: CHAT_FAILED };
+    console.error('loadScreenAction failed', error);
+    return undefined;
   } finally {
     client.release();
   }

@@ -18,7 +18,7 @@ import { sourceUrlOf } from './promotion-source.ts';
 import type { Workspace } from './workspace.ts';
 
 /** The identity state the website reading keeps (apps/worker/src/manual/own-website.ts). */
-const OWN_WEBSITE_ID = 'own-website';
+export const OWN_WEBSITE_ID = 'own-website';
 const YOU = 'you';
 
 /** Party (`'you'` or a competitor id) → promotion id → what the drawer shows. */

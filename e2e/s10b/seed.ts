@@ -41,6 +41,8 @@ const SEEDED_TABLES = [
   // S10c: the operator's own rules change the ruleset version every seeded result carries.
   'own_rules',
   // S10c generate screens: batches, their promotions, results and chat, and export demand signals.
+  // S10g: the chat's model calls reference the promotions, so they are emptied with them.
+  'ai_calls',
   'generation_chat_messages',
   'generated_compliance_results',
   'generated_promotions',

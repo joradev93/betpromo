@@ -167,6 +167,22 @@ const source = (m: Match, value: string | number): SourceValue => ({
   value,
 });
 
+/**
+ * Whether a competitor component is on one comparison line: the competitor reads that vertical,
+ * the component is in it (or is multi-product), and its row and reward form are the line's. The
+ * generator and the chat context both use it, so "same line" means one thing.
+ */
+export function onLine(
+  competitor: CompetitorInput,
+  component: Component,
+  line: TargetLine,
+): boolean {
+  if (competitor.presence[line.vertical] !== 'present') return false;
+  if (component.vertical !== line.vertical && component.vertical !== 'multi') return false;
+  if (rowOf(component.logic) !== line.row) return false;
+  return (component.logic.reward_form?.value ?? 'not_stated') === line.form;
+}
+
 function matchesOf(
   competitors: readonly CompetitorInput[],
   vertical: Vertical,
@@ -175,12 +191,9 @@ function matchesOf(
 ): Match[] {
   const out: Match[] = [];
   for (const competitor of competitors) {
-    if (competitor.presence[vertical] !== 'present') continue;
     for (const { id, promotion } of competitor.promotions) {
       for (const component of promotion.components) {
-        if (component.vertical !== vertical && component.vertical !== 'multi') continue;
-        if (rowOf(component.logic) !== row) continue;
-        if ((component.logic.reward_form?.value ?? 'not_stated') !== form) continue;
+        if (!onLine(competitor, component, { vertical, row, form })) continue;
         out.push({ competitor, promotionId: id, promotion, component });
       }
     }

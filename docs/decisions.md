@@ -137,6 +137,13 @@ casino**. Sports betting (with virtuals), poker and bingo come later.
   button" (design brief §7): it marks work running now, not a page that is loading, so "skeletons,
   never spinners, on page load" still holds. The guard `tests/guards/ui-spinner.unit.test.ts`
   allows it in the scan run log only.
+- **C5 (owner decision, 2026-12-01): a loader marks a running step: scan run log and chat
+  chain-of-thought; skeletons on page or whole-component load.** The chat (phase S10g) turns the
+  same loader on the step it is running now, so the exception above widens from the scan run log
+  to any step that is running. A page or a whole component that is loading still shows a skeleton,
+  never a spinner. The guard `tests/guards/ui-spinner.unit.test.ts` allows a loader in the scan
+  run log files and in `apps/web/src/components/ai-elements/` (`loader.tsx`,
+  `chain-of-thought.tsx`). Design: `docs/superpowers/specs/2026-12-01-ai-chat-design.md`.
 - **The run log is newest first.** Inside a source the line being read is on top; finished
   promotion lines fold into one line with "Show all". The header shows the site and page being
   read, a progress bar and the time running.

@@ -22,6 +22,8 @@ export interface CompetitorPromotion {
   /** The competitor promotion's permanent id (docs/promotion-identity.md). */
   readonly id: string;
   readonly promotion: ParsedPromotion;
+  /** The page a scan read it from, when known. The generator does not use it; the chat links it. */
+  readonly link?: string;
 }
 
 export interface CompetitorInput {

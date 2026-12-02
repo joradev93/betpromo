@@ -16,7 +16,15 @@ export default defineConfig({
   // React components are unit-tested with renderToStaticMarkup (apps/web, S10a).
   esbuild: { jsx: 'automatic' },
   // The web app's `@/` import alias (apps/web/tsconfig.json paths).
-  resolve: { alias: { '@/': fileURLToPath(new URL('./apps/web/src/', import.meta.url)) } },
+  // `server-only` throws outside a React Server Components build; tests load its no-op file.
+  resolve: {
+    alias: {
+      '@/': fileURLToPath(new URL('./apps/web/src/', import.meta.url)),
+      'server-only': fileURLToPath(
+        new URL('./apps/web/node_modules/server-only/empty.js', import.meta.url),
+      ),
+    },
+  },
   test: {
     projects: [
       {

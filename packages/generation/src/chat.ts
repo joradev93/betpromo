@@ -789,11 +789,13 @@ export function checkGenerated(
 /**
  * The rules an edit newly breaks, in plain words. A chat edit is the operator's explicit choice:
  * it is never repaired to fit a rule; the reply names each rule it breaks, and the check flags it.
+ * `applied` false is a check only: nothing was kept, so the words say what the change would break.
  */
-function newlyBroken(
+export function newlyBroken(
   before: ParsedPromotion,
   report: ComplianceReport,
   compliance: ComplianceContext,
+  applied = true,
 ): string | undefined {
   const was = new Set(
     checkMechanical({ promotion: before, ...compliance })
@@ -807,7 +809,9 @@ function newlyBroken(
   const named = now.map(
     (r) => `${ruleName({ id: r.rule_id, jurisdiction: r.jurisdiction })} (${r.text})`,
   );
-  return `This change breaks ${named.join(' and ')}. It is kept as you asked; the compliance check flags it.`;
+  return applied
+    ? `This change breaks ${named.join(' and ')}. It is kept as you asked; the compliance check flags it.`
+    : `This change would break ${named.join(' and ')}.`;
 }
 
 /** Plain words for a jurisdiction (or the operator's own rules) that was not fully assessed. */
@@ -880,14 +884,20 @@ const knownLabel = (field: unknown): string | undefined =>
 
 /**
  * Why a patch was refused, in plain words with the shared field labels. Never the validation
- * error text: that names field keys and schema terms.
+ * error text: that names field keys and schema terms. Without a promotion, only the field and
+ * value problems are named (a component number cannot be checked).
  */
-function whyRefused(promotion: ParsedPromotion, patch: Patch): string {
+export function whyRefused(promotion: ParsedPromotion | undefined, patch: Patch): string {
   const ops: readonly unknown[] = Array.isArray(patch.ops) ? patch.ops : [];
   const lines = new Set<string>();
   for (const op of ops) {
     const at = (op as { at?: unknown } | null)?.at;
-    if (typeof at === 'number' && Number.isInteger(at) && at >= promotion.components.length) {
+    if (
+      promotion !== undefined &&
+      typeof at === 'number' &&
+      Number.isInteger(at) &&
+      at >= promotion.components.length
+    ) {
       lines.add(`This promotion has no part ${String(at + 1)}.`);
     }
   }

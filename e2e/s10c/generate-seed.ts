@@ -5,6 +5,7 @@
  * what the screens wrote. Test data only.
  */
 import type { Rule } from '@betpromo/compliance';
+import { CHAT_MODEL } from '@betpromo/domain';
 import pg from 'pg';
 import { createBatch, recheckStaleGenerated } from '../../apps/web/src/data/generation-store.ts';
 import { insertOwnRule, nextOwnRuleId } from '../../apps/web/src/data/own-rules.ts';
@@ -124,4 +125,22 @@ export async function newestBatchWith(reason: Record<string, unknown>): Promise<
     [JSON.stringify([reason])],
   );
   return rows.map((r) => r.name);
+}
+
+/**
+ * Records chat spend for today, as model calls of the AI chat would (S10g): one settled call of
+ * `usd`. From 80% of the day limit the screen warns; at the limit the rule-based chat answers.
+ * `clearChatSpend` takes it away again.
+ */
+export async function spendOnChatToday(usd: number): Promise<void> {
+  await query(
+    `INSERT INTO ai_calls (feature, at, model, state, cost_usd, worst_case)
+     VALUES ('generation_chat', now(), $1, 'settled', $2, false)`,
+    [CHAT_MODEL, usd],
+  );
+}
+
+/** Removes every recorded chat model call, so the chat is within its limits again. */
+export async function clearChatSpend(): Promise<void> {
+  await query('DELETE FROM ai_calls');
 }

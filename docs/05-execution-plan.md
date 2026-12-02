@@ -44,6 +44,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `done` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
 | `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `done` |
+| `S10g` | Real AI chat | agent | S10c | `pnpm verify:s10g` | `pending` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
@@ -70,6 +71,15 @@ G6 stays open. Its acceptance is offline (a test-only worker with a scripted mod
 site); the first run on real sites is the owner's own click. See `docs/phases/S10f-manual-scan.md`.
 S10f is `done` by owner decision (2026-12-01) after `pnpm verify:s10f` and the full `pnpm verify`
 (offline, every done phase) both passed on 2026-12-01.
+
+S10g (real AI chat, owner decisions C1–C10, 2026-12-01) replaces the rule-based answers of the
+chat on `/generate/[id]` with Claude Sonnet 5.5: the reply streams, the steps of the turn show while
+it runs, and a change still goes into the promotion only as a typed patch through `applyPatch`,
+checked again at once. Chat spend has its own day and month limits, apart from the scan limit; past
+a limit, or with no key on the server, the rule-based chat answers and the screen says so. Its
+acceptance is offline (the e2e web server plays a scripted model); the first live turn is the
+owner's own click. See `docs/phases/S10g-ai-chat.md` and
+`docs/superpowers/specs/2026-12-01-ai-chat-design.md`.
 
 S09 and S10c are `done` (2026-12-01) after `pnpm verify:s09`, `pnpm verify:s10c` and the full
 `pnpm verify` passed. Owner decisions for both: the own-rules editor (five mechanical rule kinds)

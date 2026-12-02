@@ -8,13 +8,16 @@ import { uiSources } from './ui-source.ts';
 const SPINNER_IMPORT = /from\s+['"][^'"]*\/spinner(?:\.tsx)?['"]/;
 
 /**
- * The one exception (owner decision 2026-12-01, docs/decisions.md "Manual scan" follow-ups): the
- * scan run log turns a loader on the step being read now. It marks running work, never a page
- * that is loading, and carries no `data-spinner`.
+ * A turning loader may mark a step that is running now (owner decision C5, 2026-12-01,
+ * docs/decisions.md "The run log turns a loader"): the scan run log on the step being read, and
+ * the chat chain-of-thought on its active step. It marks running work, never a page or a whole
+ * component that is loading (skeletons stay for those), and carries no `data-spinner`.
  */
-const RUN_LOG_LOADER: ReadonlySet<string> = new Set([
+const RUNNING_STEP_LOADER: ReadonlySet<string> = new Set([
   'apps/web/src/app/(app)/scan/capture-view.tsx',
   'apps/web/src/app/(app)/scan/run-view.tsx',
+  'apps/web/src/components/ai-elements/loader.tsx',
+  'apps/web/src/components/ai-elements/chain-of-thought.tsx',
 ]);
 
 describe('spinner use', () => {
@@ -29,10 +32,15 @@ describe('spinner use', () => {
     expect(SPINNING.test('<Loader2 className="animate-spin" />')).toBe(true);
     const offenders = uiSources()
       .filter((s) => s.path !== 'apps/web/src/components/ui/spinner.tsx')
-      .filter((s) => !RUN_LOG_LOADER.has(s.path))
+      .filter((s) => !RUNNING_STEP_LOADER.has(s.path))
       .filter((s) => SPINNING.test(s.text))
       .map((s) => s.path);
     expect(offenders).toEqual([]);
+  });
+
+  it('every file allowed a running-step loader exists (the exceptions do not go stale)', () => {
+    const paths = new Set(uiSources().map((s) => s.path));
+    expect([...RUNNING_STEP_LOADER].filter((p) => !paths.has(p))).toEqual([]);
   });
 
   it('only the button imports the spinner', () => {

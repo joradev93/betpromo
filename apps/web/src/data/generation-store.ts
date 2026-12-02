@@ -17,33 +17,51 @@
  * only, like the rest of this folder.
  */
 import type { ComplianceReport, Ruleset } from '@betpromo/compliance';
-import { CHECK_LOGIC_VERSION, rulesetVersion } from '@betpromo/compliance';
-import type { ParsedPromotion } from '@betpromo/domain';
+import { CHECK_LOGIC_VERSION, INTERNAL, rulesetVersion } from '@betpromo/compliance';
+import type { ParsedPromotion, Vertical } from '@betpromo/domain';
 import type {
+  AgentTurnResult,
   ChatInterpreter,
+  ChatTurnFacts,
+  ChatWorkspace,
+  CommitResult,
   CompetitorInput,
   ComplianceContext,
+  DraftKind,
   GeneratedPromotion,
   GenerationInput,
   GenerationSettings,
+  HistoryMessage,
   Intent,
+  LibraryPromotion,
+  NoticeKind,
   Origin,
   Patch,
   Reason,
   Stance,
+  StepCode,
   TargetLine,
 } from '@betpromo/generation';
 import {
   chatTurn,
   checkGenerated,
   generate,
+  inActiveVerticals,
   parseSettings,
   parseTargetLine,
+  recordEdits,
+  sameLineOffers,
+  tryPatch,
 } from '@betpromo/generation';
 import type { ClientBase } from 'pg';
-import { loadCompetitorRecords, loadCompetitors } from './competitors.ts';
-import { loadGenerationLimits } from './generation-limits.ts';
+import { MAX_MESSAGE_LENGTH } from '../lib/chat-limits.ts';
+import { loadState } from '@betpromo/identity';
+import { OWN_WEBSITE_ID } from './compare-view.ts';
+import { loadCompetitorDetail, loadCompetitors } from './competitors.ts';
+import { shownCompliance } from './generated-compliance.ts';
+import { loadGenerationLimits, loadGenerationLimitsView } from './generation-limits.ts';
 import { loadOwnPromotions, parseStoredPromotion } from './own.ts';
+import { sourceUrlOf } from './promotion-source.ts';
 import { currentRuleset, withLatestRuleset } from './ruleset.ts';
 import type { Workspace } from './workspace.ts';
 import { loadWorkspace } from './workspace.ts';
@@ -117,11 +135,22 @@ export interface BatchView {
   readonly promotions: readonly GeneratedPromotionView[];
 }
 
+/** How a chat turn ended. Messages stored before the AI chat (S10g) are complete. */
+export type ChatMessageStatus = 'complete' | 'stopped' | 'failed';
+
 export interface ChatMessage {
   readonly id: string;
   readonly role: 'user' | 'assistant';
   readonly text: string;
   readonly patch?: Patch;
+  /** The work an AI turn did, as step codes; the screen words them. */
+  readonly steps?: readonly { code: StepCode; detail?: string }[];
+  /** The model's summarized reasoning. Never promotion content. */
+  readonly thinking?: string;
+  /** Drafted headline, copy or terms. Never promotion content. */
+  readonly drafts?: readonly { kind: DraftKind; text: string }[];
+  readonly notices?: readonly { kind: NoticeKind; detail?: string }[];
+  readonly status: ChatMessageStatus;
   readonly createdAt: string;
 }
 
@@ -134,9 +163,6 @@ export interface ChatResult {
   readonly messages: readonly ChatMessage[];
 }
 
-/** The longest chat message accepted. */
-export const MAX_MESSAGE_LENGTH = 2000;
-
 /** The generator's input, read from the database for the workspace's verticals. */
 export async function loadGenerationInput(
   client: ClientBase,
@@ -145,9 +171,30 @@ export async function loadGenerationInput(
   now: Date,
 ): Promise<GenerationInput> {
   const own = await loadOwnPromotions(client);
+  return {
+    verticals: workspace.verticals,
+    own: own.map((p) => p.promotion),
+    competitors: await loadCompetitorInputs(client, workspace, now),
+    settings,
+  };
+}
+
+/**
+ * Each competitor with its active parsed promotions in the workspace's verticals, each with the
+ * page a scan read it from when known (the chat links it; the generator does not use it).
+ */
+async function loadCompetitorInputs(
+  client: ClientBase,
+  workspace: Workspace,
+  now: Date,
+): Promise<CompetitorInput[]> {
   const competitors: CompetitorInput[] = [];
   for (const competitor of await loadCompetitors(client, workspace, now)) {
-    const records = await loadCompetitorRecords(client, competitor.id, workspace.verticals);
+    const { records, sources } = await loadCompetitorDetail(
+      client,
+      competitor.id,
+      workspace.verticals,
+    );
     competitors.push({
       id: competitor.id,
       label: competitor.domain,
@@ -155,17 +202,18 @@ export async function loadGenerationInput(
       // Only active records with a parsed promotion, as on the comparison screen.
       promotions: records.flatMap((r) =>
         r.status === 'active' && r.promotion !== undefined
-          ? [{ id: r.id, promotion: parseStoredPromotion(r.promotion) }]
+          ? [
+              {
+                id: r.id,
+                promotion: parseStoredPromotion(r.promotion),
+                ...(sources[r.id] === undefined ? {} : { link: sources[r.id] }),
+              },
+            ]
           : [],
       ),
     });
   }
-  return {
-    verticals: workspace.verticals,
-    own: own.map((p) => p.promotion),
-    competitors,
-    settings,
-  };
+  return competitors;
 }
 
 async function requireWorkspace(client: ClientBase): Promise<Workspace> {
@@ -549,10 +597,18 @@ export async function loadChat(client: ClientBase, promotionId: string): Promise
     role: 'user' | 'assistant';
     text: string;
     patch: Patch | null;
+    steps: NonNullable<ChatMessage['steps']> | null;
+    thinking: string | null;
+    drafts: NonNullable<ChatMessage['drafts']> | null;
+    notices: NonNullable<ChatMessage['notices']> | null;
+    status: ChatMessageStatus;
     created_at: Date;
   }>(
-    `SELECT id::text AS id, role, text, patch, created_at FROM generation_chat_messages
-      WHERE promotion_id = $1 ORDER BY id`,
+    `SELECT id::text AS id, role, text, patch, steps, thinking, drafts, notices, status,
+            created_at
+       FROM generation_chat_messages m
+      -- By the numeric column: the output alias "id" is text, where '10' sorts before '9'.
+      WHERE promotion_id = $1 ORDER BY m.id`,
     [promotionId],
   );
   return rows.map((row) => ({
@@ -560,6 +616,11 @@ export async function loadChat(client: ClientBase, promotionId: string): Promise
     role: row.role,
     text: row.text,
     ...(row.patch === null ? {} : { patch: row.patch }),
+    ...(row.steps === null ? {} : { steps: row.steps }),
+    ...(row.thinking === null ? {} : { thinking: row.thinking }),
+    ...(row.drafts === null ? {} : { drafts: row.drafts }),
+    ...(row.notices === null ? {} : { notices: row.notices }),
+    status: row.status,
     createdAt: row.created_at.toISOString(),
   }));
 }
@@ -660,4 +721,276 @@ export async function sendChatMessage(
     promotion,
     messages: await loadChat(client, promotionId),
   };
+}
+
+/** Everything an AI chat turn starts from, read before the turn's own message is stored. */
+export interface ChatSetup {
+  readonly workspace: ChatWorkspace;
+  readonly facts: ChatTurnFacts;
+  /** The promotion version the turn read; a save checks it has not moved. */
+  readonly version: number;
+  /** The chat so far, oldest first, as plain text; each reply carries the drafts it showed. */
+  readonly history: readonly HistoryMessage[];
+}
+
+/**
+ * What the AI chat model is given for one turn (S10g spec §2): the operator's licences, products,
+ * currency, the stance of the promotion's own batch, generation limits and the rules in play
+ * (`ruleset`'s active rules of the licences held, plus own rules); the promotion with its
+ * reasons, origin and current compliance report (none when stale or missing); the competitor
+ * promotions on its comparison line; the chat history. Undefined for an unknown promotion. Reads
+ * only: no transaction needed.
+ */
+export async function loadChatSetup(
+  client: ClientBase,
+  promotionId: string,
+  deps: { readonly ruleset: Ruleset; readonly now: Date },
+): Promise<ChatSetup | undefined> {
+  if (!isId(promotionId)) return undefined;
+  const { rows } = await client.query<{ version: number; stance: string | null }>(
+    `SELECT p.version, b.settings ->> 'stance' AS stance
+       FROM generated_promotions p JOIN generation_batches b ON b.id = p.batch_id
+      WHERE p.id = $1`,
+    [promotionId],
+  );
+  const read = rows[0];
+  if (read === undefined) return undefined;
+  // The stance this promotion was generated with; the newest batch's only when its own has none.
+  const stance: Stance =
+    read.stance === 'aggressive' || read.stance === 'conservative'
+      ? read.stance
+      : await loadSavedStance(client);
+  const view = await loadGeneratedPromotion(client, promotionId, { ruleset: deps.ruleset });
+  if (view === undefined) return undefined;
+  const workspace = await requireWorkspace(client);
+  const limits = await loadGenerationLimitsView(client);
+  const held = workspace.jurisdictions.filter((j) => j !== INTERNAL);
+  const rules = deps.ruleset.rules
+    .filter(
+      (r) =>
+        r.status === 'active' && (r.jurisdiction === INTERNAL || held.includes(r.jurisdiction)),
+    )
+    .map((r) => ({ id: r.id, jurisdiction: r.jurisdiction, text: r.text }));
+  const competitors = await loadCompetitorInputs(client, workspace, deps.now);
+  return {
+    workspace: {
+      licences: workspace.jurisdictions,
+      verticals: workspace.verticals,
+      ...(limits.currency === undefined ? {} : { currency: limits.currency }),
+      stance,
+      limits: limits.limits,
+      rules,
+    },
+    facts: {
+      promotion: view.promotion,
+      reasons: view.reasons,
+      origin: view.origin,
+      report: shownCompliance(view.compliance),
+      offers: sameLineOffers(view.origin, competitors, workspace.verticals),
+    },
+    // The version is read before the promotion: a change in between is caught at the first save.
+    version: read.version,
+    history: (await loadChat(client, promotionId)).map((m) => ({
+      role: m.role,
+      text: historyText(m),
+    })),
+  };
+}
+
+/**
+ * A stored message as the model reads it back. A reply's drafts go only through `draft_text`, never
+ * into its text, so each draft follows the text in a marked block: on the next turn the model can
+ * see what it drafted ("make that headline shorter").
+ */
+function historyText(message: ChatMessage): string {
+  const drafts = (message.drafts ?? []).map(
+    (d) => `[Draft ${d.kind} shown to the operator]\n${d.text}`,
+  );
+  return [message.text, ...drafts].filter((part) => part !== '').join('\n\n');
+}
+
+/**
+ * The operator's other promotions for the AI chat's lookups (S10g spec §3a): the own promotions
+ * (website and document, with the source's name) and every generated promotion but `exceptId`,
+ * newest first. A website promotion links the page the website reading read it from
+ * (`sourceUrlOf`, as the compare drawer does); a generated one links its screen; a document has
+ * no link. Each keeps only its components in `verticals`; one with none left is not listed
+ * (CLAUDE.md rule 8). Reads only.
+ */
+export async function loadPromotionLibrary(
+  client: ClientBase,
+  exceptId: string,
+  verticals: readonly Vertical[],
+): Promise<LibraryPromotion[]> {
+  const own = await client.query<{
+    id: string;
+    source: 'website' | 'document';
+    name: string | null;
+    promotion: unknown;
+  }>(
+    `SELECT p.id, p.source, s.name, p.promotion
+       FROM own_promotions p
+       LEFT JOIN own_sources s ON s.id = p.source_ref AND s.kind = p.source
+      ORDER BY p.id COLLATE "C"`,
+  );
+  const generated = await client.query<{ id: string; promotion: unknown }>(
+    `SELECT id::text AS id, promotion FROM generated_promotions
+      WHERE id::text <> $1
+      ORDER BY id DESC`,
+    [exceptId],
+  );
+  const website = await loadState(client, OWN_WEBSITE_ID);
+  const pageOf = (id: string): string | undefined => {
+    const record = website.promotions.find((r) => r.id === id);
+    return record === undefined ? undefined : sourceUrlOf(record, website.pages);
+  };
+  const out: LibraryPromotion[] = [];
+  for (const row of own.rows) {
+    const promotion = inActiveVerticals(parseStoredPromotion(row.promotion), verticals);
+    if (promotion === undefined) continue;
+    const link = row.source === 'website' ? pageOf(row.id) : undefined;
+    out.push({
+      ref: `own:${row.id}`,
+      source: row.source === 'website' ? 'own_website' : 'own_document',
+      ...(row.name === null ? {} : { where: row.name }),
+      ...(link === undefined ? {} : { link }),
+      promotion,
+    });
+  }
+  for (const row of generated.rows) {
+    const promotion = inActiveVerticals(parseStoredPromotion(row.promotion), verticals);
+    if (promotion === undefined) continue;
+    out.push({
+      ref: `generated:${row.id}`,
+      source: 'generated',
+      link: `/generate/${row.id}`,
+      promotion,
+    });
+  }
+  return out;
+}
+
+/** Stores the operator's message at the start of an AI chat turn (spec §5). */
+export async function storeUserMessage(
+  client: ClientBase,
+  promotionId: string,
+  text: string,
+  now: Date,
+): Promise<void> {
+  await client.query(
+    `INSERT INTO generation_chat_messages (promotion_id, role, text, created_at)
+     VALUES ($1, 'user', $2, $3)`,
+    [promotionId, text.trim(), now],
+  );
+}
+
+/** Said to the model when the promotion changed since the turn last read it. */
+const CHANGED_MEANWHILE =
+  'Not saved: the promotion was changed by someone else since this turn read it. Nothing changed. Tell the operator to look at the new values.';
+
+/**
+ * Saves one change the AI chat proposed (spec §5), in its own short transaction under the
+ * re-check lock with the latest ruleset (`withLatestRuleset`): lock the row, compare its version
+ * with `expectedVersion`, apply the patch through `applyPatch` (the one write path, decision 32),
+ * record the edit in the reasons, re-check, and write the promotion, reasons and result. Returns
+ * the promotion as stored with its current result; `changed_meanwhile` or `invalid` write nothing.
+ * It throws only from inside the transaction, so a throw means nothing was written.
+ */
+export async function commitChatPatch(
+  client: ClientBase,
+  promotionId: string,
+  patch: Patch,
+  expectedVersion: number,
+  now: Date,
+): Promise<CommitResult> {
+  return withLatestRuleset(client, async (ruleset) => {
+    const { rows } = await client.query<{ promotion: unknown; reasons: Reason[]; version: number }>(
+      `SELECT promotion, reasons, version FROM generated_promotions WHERE id = $1 FOR UPDATE`,
+      [promotionId],
+    );
+    const row = rows[0];
+    if (row === undefined) throw new Error(`generated promotion ${promotionId} not found`);
+    if (row.version !== expectedVersion) {
+      return { ok: false, reason: 'changed_meanwhile', message: CHANGED_MEANWHILE };
+    }
+    const workspace = await requireWorkspace(client);
+    const recheck: RecheckDeps = { ruleset, today: now.toISOString().slice(0, 10), now };
+    const before = parseStoredPromotion(row.promotion);
+    const trial = await tryPatch(before, row.reasons, patch, rulesOf(workspace, recheck));
+    if (!trial.ok) return { ok: false, reason: 'invalid', message: trial.message };
+    const updated = await client.query<{ version: number }>(
+      `UPDATE generated_promotions
+          SET promotion = $2, reasons = $3, updated_at = $4, version = version + 1
+        WHERE id = $1 RETURNING version`,
+      [
+        promotionId,
+        JSON.stringify(trial.promotion),
+        JSON.stringify(recordEdits(row.reasons, patch, before)),
+        now,
+      ],
+    );
+    await storeResult(client, promotionId, trial.report, workspace.jurisdictions, recheck);
+    // Read back: what the screen shows is what was stored, never built from the reply.
+    const stored = await loadGeneratedPromotion(client, promotionId, { ruleset });
+    const version = updated.rows[0]?.version;
+    if (stored === undefined || version === undefined) {
+      throw new Error(`generated promotion ${promotionId} vanished`);
+    }
+    return {
+      ok: true,
+      version,
+      promotion: stored.promotion,
+      reasons: stored.reasons,
+      report: shownCompliance(stored.compliance),
+    };
+  });
+}
+
+/**
+ * Puts notices on one stored chat message: the rule-based chat's reply says why it answered
+ * (no AI, or a spending limit reached), so a reload shows it again.
+ */
+export async function storeMessageNotices(
+  client: ClientBase,
+  messageId: string,
+  notices: readonly { kind: NoticeKind; detail?: string }[],
+): Promise<void> {
+  await client.query(`UPDATE generation_chat_messages SET notices = $2 WHERE id = $1`, [
+    messageId,
+    JSON.stringify(notices),
+  ]);
+}
+
+/** Absent when empty, so loadChat leaves the field out. */
+const jsonOrNull = (list: readonly unknown[]): string | null =>
+  list.length === 0 ? null : JSON.stringify(list);
+
+/**
+ * Stores the assistant's message at the end of an AI chat turn (spec §5): its text, the ops it
+ * saved (merged), steps, reasoning summary, drafts, notices, how it ended and the model. The text,
+ * reasoning and drafts are chat content only, never promotion content.
+ */
+export async function storeAssistantMessage(
+  client: ClientBase,
+  promotionId: string,
+  result: AgentTurnResult,
+  now: Date,
+): Promise<void> {
+  await client.query(
+    `INSERT INTO generation_chat_messages
+       (promotion_id, role, text, patch, steps, thinking, drafts, notices, status, model, created_at)
+     VALUES ($1, 'assistant', $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+    [
+      promotionId,
+      result.text,
+      result.patch === undefined ? null : JSON.stringify(result.patch),
+      jsonOrNull(result.steps),
+      result.thinking === '' ? null : result.thinking,
+      jsonOrNull(result.drafts),
+      jsonOrNull(result.notices),
+      result.status,
+      result.model ?? null,
+      now,
+    ],
+  );
 }

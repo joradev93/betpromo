@@ -1,9 +1,9 @@
 /**
  * The words of the generate screens (design brief screens 15–17). Plain user words only: no field
- * keys, no technical terms. The chat is answered by fixed rules from the promotion's values and
- * the competitor data behind them, so nothing here calls it "AI".
+ * keys, no technical terms. The chat says "AI answers" only where the operator must know whether
+ * the assistant or the rule-based answers replied (spec S10g §7); it never names a vendor or model.
  */
-import type { LimitKey, Stance } from '@betpromo/generation';
+import type { DraftKind, LimitKey, NoticeKind, Stance, StepCode } from '@betpromo/generation';
 
 export const GENERATE_TITLE = 'Generate promotions';
 export const GENERATE_SUB =
@@ -140,16 +140,67 @@ export const UNCHANGED_LINE = 'Checked again after your change. No result change
 // Chat (screen 16)
 export const CHAT_TITLE = 'Discuss this promotion';
 export const CHAT_SUB =
-  'Ask for a change, ask why a value was chosen, see alternatives or draft the terms. A change goes straight into the values on the left.';
+  'Ask for a change, ask why a value was chosen, see alternatives or draft the terms. A change goes into the values on the left and is checked again at once.';
 export const CHAT_EMPTY = 'No messages yet. Try one of these:';
 export const CHAT_EXAMPLES = ['Why this value?', 'Show alternatives', 'Draft the terms'] as const;
 export const CHAT_PLACEHOLDER = 'Ask or request a change…';
 export const CHAT_LABEL = 'Your message';
 export const SEND = 'Send';
+export const STOP = 'Stop';
+export const SCROLL_DOWN = 'Show the newest message';
 export const YOU = 'You';
 export const ASSISTANT = 'Reply';
 export const CHAT_FAILED = 'The message could not be sent. Try again.';
 export const MESSAGE_TOO_LONG = 'The message is too long.';
+export const PROMOTION_NOT_FOUND = 'This promotion was not found.';
+/** A reply that broke off: the stored message is empty, or the stream reported a failure. */
+export const REPLY_FAILED = 'The answer could not be finished. Ask again.';
+export const REPLY_REFUSED = 'This could not be answered. Ask in another way.';
+/** Under a reply the operator stopped: what is above it is all that was written. */
+export const STOPPED = 'Stopped';
+
+// The work behind one AI answer (spec S10g §6, §8)
+export const WORKING = 'Working…';
+export const WORKED_FOR = (seconds: number): string => `Worked for ${String(seconds)} s`;
+/** The header of the steps of a stored answer whose duration is not known. */
+export const STEPS = 'Steps';
+export const SHOW_REASONING = 'Show reasoning';
+export const HIDE_REASONING = 'Hide reasoning';
+export const STEP_LABEL: Readonly<Record<StepCode, string>> = {
+  read: 'Reading the offer and competitor promotions',
+  think: 'Thinking',
+  try_change: 'Trying a change',
+  check: 'Checking the rules',
+  saved: 'Change saved',
+  refused: 'Change not saved',
+  draft: 'Drafting text',
+  look_up: 'Looking up your promotions',
+  write: 'Writing the answer',
+};
+/** A `look_up` step that read one promotion in full: "Reading Spring offer". */
+export const READING = 'Reading';
+export const DRAFT_KIND: Readonly<Record<DraftKind, string>> = {
+  headline: 'Headline',
+  copy: 'Promotion copy',
+  terms: 'Terms',
+};
+export const DRAFT_NOTE = "Draft text. Compliance checks the promotion's values, not this text.";
+export const DRAFT_COPY_FAILED = 'Could not copy. Select the text and copy it.';
+/** The spending limit a limit notice is about: its `detail` is `day` or `month`. */
+const limitWords = (detail: string | undefined, day: string, month: string, other: string) =>
+  detail === 'day' ? day : detail === 'month' ? month : other;
+export const NOTICE_TEXT: Readonly<Record<NoticeKind, (detail?: string) => string>> = {
+  limit_near: (period) =>
+    `You have used most of ${limitWords(period, "today's", "this month's", 'your')} AI answers.`,
+  limit_reached: (period) =>
+    `AI answers are paused${limitWords(period, ' until tomorrow', ' until next month', '')}. Simple answers are on.`,
+  limit_stopped: () => 'AI answers stopped: the spending limit was reached.',
+  simple_mode: () => 'AI answers are off. Simple answers are on.',
+  unknown_rule: (id) => `${id ?? 'A rule'} is not one of your rules.`,
+  changed_meanwhile: () => 'Someone changed this promotion meanwhile, so one change was not saved.',
+  cut_short: () => 'The answer was cut short. Ask again for the rest.',
+  refused: () => REPLY_REFUSED,
+};
 
 // Export (screen 17, decision 33)
 export const EXPORT_TITLE = 'Export';

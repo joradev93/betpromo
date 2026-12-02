@@ -27,7 +27,17 @@ import {
  * S10f: the manual scan suite (`scan`) has its own server and database too, and a test-only scan
  * worker (apps/worker/src/test/serve-fake.ts): the real worker loop with a scripted model and a
  * local site, so no test reads a real site or calls the Claude API.
+ *
+ * S10g: the main server's chat answers with a scripted model (`BETPROMO_E2E_FAKE_CHAT`), so the AI
+ * chat suite (e2e/s10g) and the S10c generate suite run offline.
  */
+
+/**
+ * S10g: the web server copies ANTHROPIC_API_KEY from the root `.env` unless the variable is already
+ * set (apps/web/src/lib/root-env.ts). Set empty on every e2e web server, so no test can reach the
+ * paid API even if the scripted model were not selected.
+ */
+const NO_MODEL_KEY = { ANTHROPIC_API_KEY: '' } as const;
 
 /** Written by e2e/auth.setup.ts; git-ignored. */
 const AUTH_FILE = fileURLToPath(new URL('./e2e/.auth/user.json', import.meta.url));
@@ -48,7 +58,16 @@ export default defineConfig({
       timeout: 240_000,
       // S07: the extension e2e posts manifests for the local site at 127.0.0.1 (review I7).
       // The app layout reads the workspace, so the web server needs the e2e database (S10b).
-      env: { BETPROMO_ALLOW_LOCAL_SITES: '1', DATABASE_URL: e2eDatabaseUrl() },
+      // S10g: the chat plays a scripted model (packages/generation/src/agent/fake-model.ts), never
+      // a paid call; the chat limits are the defaults, set here so the shell cannot change them.
+      env: {
+        BETPROMO_ALLOW_LOCAL_SITES: '1',
+        DATABASE_URL: e2eDatabaseUrl(),
+        ...NO_MODEL_KEY,
+        BETPROMO_E2E_FAKE_CHAT: '1',
+        BETPROMO_CHAT_DAY_USD: '5',
+        BETPROMO_CHAT_MONTH_USD: '50',
+      },
     },
     {
       // S10d: the same build on its own database, which starts with no account and no workspace.
@@ -58,6 +77,7 @@ export default defineConfig({
       timeout: 60_000,
       env: {
         NEXT_TELEMETRY_DISABLED: '1',
+        ...NO_MODEL_KEY,
         DATABASE_URL: e2eDatabaseUrl(E2E_ONBOARDING_DATABASE),
         BETPROMO_UPLOADS_DIR: ONBOARDING_UPLOADS,
       },
@@ -71,6 +91,7 @@ export default defineConfig({
       timeout: 60_000,
       env: {
         NEXT_TELEMETRY_DISABLED: '1',
+        ...NO_MODEL_KEY,
         DATABASE_URL: e2eDatabaseUrl(E2E_SCAN_DATABASE),
         BETPROMO_UPLOADS_DIR: SCAN_UPLOADS,
         ...LIMITS_ENV,

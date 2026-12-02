@@ -238,6 +238,65 @@ describe('database migrations', () => {
     await insert('max_wagering', '35');
   });
 
+  it('adds the AI chat columns and the ai_calls table (0014)', async () => {
+    await migrate(client, MIGRATIONS_DIR);
+    expect(await userTables(client)).toContain('ai_calls');
+
+    const { rows } = await client.query<{
+      column_name: string;
+      data_type: string;
+      column_default: string | null;
+    }>(
+      `SELECT column_name, data_type, column_default FROM information_schema.columns
+       WHERE table_name = 'generation_chat_messages'`,
+    );
+    const byName = new Map(rows.map((r) => [r.column_name, r]));
+    expect(byName.get('steps')?.data_type).toBe('jsonb');
+    expect(byName.get('thinking')?.data_type).toBe('text');
+    expect(byName.get('drafts')?.data_type).toBe('jsonb');
+    expect(byName.get('notices')?.data_type).toBe('jsonb');
+    expect(byName.get('model')?.data_type).toBe('text');
+    expect(byName.get('status')?.column_default).toContain('complete');
+
+    await client.query(
+      `INSERT INTO generation_batches (settings, created_at) VALUES ('{}', now())`,
+    );
+    await client.query(
+      `INSERT INTO generated_promotions (batch_id, position, origin, promotion, reasons, created_at, updated_at)
+       VALUES (1, 0, '{}', '{}', '{}', now(), now())`,
+    );
+    const message = (status?: string) =>
+      client.query(
+        `INSERT INTO generation_chat_messages (promotion_id, role, text, created_at${status ? ', status' : ''})
+         VALUES (1, 'user', 'hi', now()${status ? `, '${status}'` : ''})`,
+      );
+    await message();
+    const { rows: stored } = await client.query<{ status: string }>(
+      'SELECT status FROM generation_chat_messages',
+    );
+    expect(stored[0]?.status).toBe('complete');
+    await message('stopped');
+    await message('failed');
+    await expect(message('bogus')).rejects.toThrow(/check constraint/);
+
+    const call = (feature: string, state: string) =>
+      client.query(
+        `INSERT INTO ai_calls (feature, promotion_id, at, model, state, cost_usd, worst_case)
+         VALUES ($1, 1, now(), 'm', $2, 0.01, false)`,
+        [feature, state],
+      );
+    await call('generation_chat', 'reserved');
+    await call('generation_chat', 'settled');
+    await expect(call('scan', 'settled')).rejects.toThrow(/check constraint/);
+    await expect(call('generation_chat', 'other')).rejects.toThrow(/check constraint/);
+    // Deleting the promotion keeps the call record.
+    await client.query('DELETE FROM generated_promotions');
+    const { rows: kept } = await client.query<{ promotion_id: string | null }>(
+      'SELECT promotion_id FROM ai_calls',
+    );
+    expect(kept.map((r) => r.promotion_id)).toEqual([null, null]);
+  });
+
   describe('with a scratch migrations directory', () => {
     let dir: string;
 

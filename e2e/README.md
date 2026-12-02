@@ -109,4 +109,18 @@ wagering against a 35x own rule turns that rule red, and the disabled export opt
 with a soon badge and record each click in `demand_signals`. The own rule is written with the
 product's own storage and re-check (`s10c/generate-seed.ts`), as a save on `/settings` does. It
 takes the same advisory lock as the S10b and settings suites; the seed empties the generation
-tables and `demand_signals`. No model is called: generation and chat are deterministic.
+tables and `demand_signals`. No model is called: generation is deterministic, and the chat meets
+the scripted model below. Its chat tests that need another edit than 40x, or a drafted text, reach
+the rule-based chat through the chat's day limit (`spendOnChatToday`), as the product does.
+
+## AI chat (S10g)
+
+`s10g/ai-chat.spec.ts` (project `chromium`) tests the AI chat on `/generate/[id]`: the steps and
+the reply of a turn on its way, the change on the card and in the compliance panel, the stored
+answer after a reload ("Worked for N s", steps closed), Stop while a turn runs, and the limit
+notices. The main server (port 3100) answers the chat with a scripted model
+(`BETPROMO_E2E_FAKE_CHAT=1` in `playwright.config.ts`; `E2E_CHAT_SCRIPT` in
+`packages/generation/src/agent/fake-model.ts`): every turn thinks, sets the first component's
+wagering requirement to 40x and answers "Done.". Every e2e web server runs with
+`ANTHROPIC_API_KEY` empty, so no test reaches the Claude API. The seed empties `ai_calls` with the
+generation tables; the suite takes the same advisory lock.

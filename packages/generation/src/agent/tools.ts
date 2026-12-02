@@ -1,0 +1,272 @@
+/**
+ * The tools the chat model may call. `propose_change` and `check_change` carry a patch (the one
+ * write path, decision 32); `draft_text` carries text that is shown to the operator and never
+ * becomes promotion content; `list_promotions` and `get_promotion` read the operator's other
+ * promotions (spec §3a) and write nothing. The JSON schemas are strict-ready: no extra keys, every property
+ * required. Validation of the patch itself stays in `patchSchema`, so field-kind checks live in
+ * one place.
+ */
+import type { ComplianceReport } from '@betpromo/compliance';
+import type { ParsedPromotion } from '@betpromo/domain';
+import { z } from 'zod';
+import { checkGenerated, complianceLine, newlyBroken, whyRefused } from '../chat.ts';
+import type { Patch, PatchOp } from '../patch.ts';
+import {
+  PATCHABLE_COMPONENT_FIELDS,
+  PATCHABLE_PROMOTION_FIELDS,
+  applyPatch,
+  patchSchema,
+} from '../patch.ts';
+import { removedWords } from '../repair.ts';
+import type { ComplianceContext, Reason } from '../types.ts';
+import type { DraftKind } from './events.ts';
+import type { LibraryFilter } from './library.ts';
+import type { ToolDefinition } from './model.ts';
+
+export const TOOL_NAMES = {
+  propose: 'propose_change',
+  check: 'check_change',
+  draft: 'draft_text',
+  list: 'list_promotions',
+  get: 'get_promotion',
+} as const;
+
+const LIBRARY_FILTERS = ['all', 'own', 'generated'] as const satisfies readonly LibraryFilter[];
+
+const DRAFT_KINDS = ['headline', 'copy', 'terms'] as const satisfies readonly DraftKind[];
+
+const PATCHABLE_FIELDS: readonly string[] = [
+  ...new Set([...PATCHABLE_COMPONENT_FIELDS, ...PATCHABLE_PROMOTION_FIELDS]),
+];
+
+const patchProperty = {
+  type: 'object',
+  description:
+    'The change to make: a list of operations. Use at "promotion" for a promotion-level field, or the number of the component (0 is the first).',
+  additionalProperties: false,
+  required: ['ops'],
+  properties: {
+    ops: {
+      type: 'array',
+      minItems: 1,
+      items: {
+        type: 'object',
+        additionalProperties: false,
+        required: ['op', 'at', 'field', 'value'],
+        properties: {
+          op: { type: 'string', enum: ['set', 'remove'] },
+          at: {
+            anyOf: [{ type: 'string', enum: ['promotion'] }, { type: 'integer' }],
+          },
+          field: { type: 'string', enum: PATCHABLE_FIELDS },
+          value: {
+            anyOf: [{ type: 'number' }, { type: 'string' }, { type: 'boolean' }, { type: 'null' }],
+            description: 'The new value. Ignored for remove.',
+          },
+        },
+      },
+    },
+  },
+} as const;
+
+/** The tool list sent with every model call. */
+export const CHAT_TOOLS: readonly ToolDefinition[] = [
+  {
+    name: TOOL_NAMES.propose,
+    description:
+      "Change the operator's promotion. The change is applied and the promotion is checked against the operator's rules. Use it when the operator asks for a change.",
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['patch', 'summary'],
+      properties: {
+        patch: patchProperty,
+        summary: { type: 'string', description: 'One short plain sentence saying what changes.' },
+      },
+    },
+  },
+  {
+    name: TOOL_NAMES.check,
+    description:
+      'Try a change and check it against the operator\'s rules without applying it. Use it to answer "what if" questions.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['patch'],
+      properties: { patch: patchProperty },
+    },
+  },
+  {
+    name: TOOL_NAMES.draft,
+    description:
+      'Show the operator a piece of draft text (headline, marketing copy or terms). A draft is shown only; it never changes the promotion.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['kind', 'text'],
+      properties: {
+        kind: { type: 'string', enum: DRAFT_KINDS },
+        text: { type: 'string' },
+      },
+    },
+  },
+  {
+    name: TOOL_NAMES.list,
+    description:
+      "List the operator's other promotions: those read from the operator's own website or documents (own), and the other generated promotions (generated). Gives a short summary of each with a ref, without the source text. Use it only when the operator asks about their other promotions.",
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['source'],
+      properties: { source: { type: 'string', enum: LIBRARY_FILTERS } },
+    },
+  },
+  {
+    name: TOOL_NAMES.get,
+    description: `Read one of the operator's other promotions in full, with its source text (raw_text), by a ref that ${TOOL_NAMES.list} gave.`,
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['ref'],
+      properties: { ref: { type: 'string' } },
+    },
+  },
+];
+
+export type ToolInput =
+  | { readonly tool: 'propose_change'; readonly patch: Patch; readonly summary: string }
+  | { readonly tool: 'check_change'; readonly patch: Patch }
+  | { readonly tool: 'draft_text'; readonly kind: DraftKind; readonly text: string }
+  | { readonly tool: 'list_promotions'; readonly source: LibraryFilter }
+  | { readonly tool: 'get_promotion'; readonly ref: string };
+
+const at = z.union([z.literal('promotion'), z.int().min(0)]);
+const toolOp = z.strictObject({
+  op: z.enum(['set', 'remove']),
+  at,
+  field: z.string(),
+  value: z.unknown().optional(),
+});
+const toolPatch = z.strictObject({ ops: z.array(toolOp).min(1) });
+const proposeInput = z.strictObject({ patch: toolPatch, summary: z.string().trim().min(1) });
+const checkInput = z.strictObject({ patch: toolPatch });
+const draftInput = z.strictObject({
+  kind: z.enum(DRAFT_KINDS),
+  text: z.string().trim().min(1),
+});
+const listInput = z.strictObject({ source: z.enum(LIBRARY_FILTERS) });
+const getInput = z.strictObject({ ref: z.string().trim().min(1) });
+
+/** The tool's ops as a `Patch`: a remove carries no value. */
+function toPatch(ops: z.infer<typeof toolPatch>['ops']): Patch {
+  return {
+    ops: ops.map((o): PatchOp =>
+      o.op === 'set'
+        ? { op: 'set', at: o.at, field: o.field, value: o.value ?? null }
+        : { op: 'remove', at: o.at, field: o.field },
+    ),
+  };
+}
+
+type Parsed = { ok: true; value: ToolInput } | { ok: false; message: string };
+
+function parsePatch(ops: z.infer<typeof toolPatch>['ops']): { patch: Patch } | { message: string } {
+  const patch = toPatch(ops);
+  const checked = patchSchema.safeParse(patch);
+  if (!checked.success) return { message: whyRefused(undefined, patch) };
+  return { patch };
+}
+
+/** The first problem in a tool input, in plain words, so the model can correct it. */
+function badInput(error: z.ZodError): string {
+  const issue = error.issues[0];
+  const where = issue === undefined || issue.path.length === 0 ? '' : ` at ${issue.path.join('.')}`;
+  return `The tool input was not in the expected shape${where}: ${issue?.message ?? 'invalid input'}.`;
+}
+
+/** Checks what the model sent to a tool. A bad input is never applied; the message is plain words. */
+export function parseToolInput(name: string, input: unknown): Parsed {
+  if (name === TOOL_NAMES.propose) {
+    const parsed = proposeInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    const result = parsePatch(parsed.data.patch.ops);
+    if ('message' in result) return { ok: false, message: result.message };
+    return {
+      ok: true,
+      value: { tool: 'propose_change', patch: result.patch, summary: parsed.data.summary },
+    };
+  }
+  if (name === TOOL_NAMES.check) {
+    const parsed = checkInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    const result = parsePatch(parsed.data.patch.ops);
+    if ('message' in result) return { ok: false, message: result.message };
+    return { ok: true, value: { tool: 'check_change', patch: result.patch } };
+  }
+  if (name === TOOL_NAMES.draft) {
+    const parsed = draftInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    return { ok: true, value: { tool: 'draft_text', ...parsed.data } };
+  }
+  if (name === TOOL_NAMES.list) {
+    const parsed = listInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    return { ok: true, value: { tool: 'list_promotions', source: parsed.data.source } };
+  }
+  if (name === TOOL_NAMES.get) {
+    const parsed = getInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    return { ok: true, value: { tool: 'get_promotion', ref: parsed.data.ref } };
+  }
+  return { ok: false, message: `There is no tool called ${name}.` };
+}
+
+/** A patch tried on a promotion: the patched promotion and its compliance report. */
+export interface Trial {
+  readonly ok: true;
+  readonly promotion: ParsedPromotion;
+  readonly report: ComplianceReport;
+}
+
+/**
+ * Applies the patch to a copy and re-checks it, as `chatTurn` does. Nothing is stored. A patch
+ * that cannot be applied returns the plain-words reason and no promotion.
+ */
+export async function tryPatch(
+  promotion: ParsedPromotion,
+  reasons: readonly Reason[],
+  patch: Patch,
+  compliance: ComplianceContext,
+): Promise<Trial | { ok: false; message: string }> {
+  let patched: ParsedPromotion;
+  try {
+    // Words a rule repair took out of the generated text stay out of the text rendered again.
+    const ruleIds = new Set(compliance.ruleset.rules.map((r) => r.id));
+    patched = applyPatch(promotion, patch, { remove: removedWords(reasons, ruleIds) });
+  } catch {
+    return { ok: false, message: whyRefused(promotion, patch) };
+  }
+  return { ok: true, promotion: patched, report: await checkGenerated(patched, compliance) };
+}
+
+/**
+ * What the model reads back after a tool ran. It names every breach, and every rule or licence
+ * that was not assessed, by id. It never says anything passed (CLAUDE.md rule 7).
+ */
+export function outcomeText(
+  before: ParsedPromotion,
+  trial: Trial,
+  compliance: ComplianceContext,
+  applied: boolean,
+): string {
+  const broken = newlyBroken(before, trial.report, compliance, applied);
+  const notAssessed = trial.report.results
+    .filter((r) => r.outcome === 'not_assessed')
+    .map((r) => r.rule_id);
+  return [
+    applied ? 'Applied.' : 'Not applied (check only).',
+    ...(broken === undefined ? [] : [broken]),
+    complianceLine(trial.report),
+    ...(notAssessed.length === 0 ? [] : [`Not assessed: ${notAssessed.join(', ')}.`]),
+  ].join(' ');
+}

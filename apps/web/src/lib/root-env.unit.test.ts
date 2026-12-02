@@ -19,7 +19,7 @@ function envFile(text: string): string {
 }
 
 describe('loadRootEnv (the web app reads the BETPROMO_ settings of the repo-root .env)', () => {
-  it('loads only BETPROMO_ keys: never the API key or any other variable', () => {
+  it('loads only BETPROMO_ keys and the API key: never any other variable', () => {
     const path = envFile(
       [
         'DATABASE_URL=postgres://elsewhere',
@@ -33,9 +33,25 @@ describe('loadRootEnv (the web app reads the BETPROMO_ settings of the repo-root
     const env: Record<string, string | undefined> = {};
     loadRootEnv(path, env);
     expect(env).toEqual({
+      ANTHROPIC_API_KEY: 'sk-test-not-real',
       BETPROMO_SCAN_RUN_LIMIT_USD: '2.5',
       BETPROMO_SCAN_MONTH_LIMIT_USD: '7',
     });
+  });
+
+  it('copies ANTHROPIC_API_KEY and no other non-BETPROMO key', () => {
+    const path = envFile('ANTHROPIC_API_KEY=k\nOTHER=x\nBETPROMO_A=1\n');
+    const env: Record<string, string | undefined> = {};
+    loadRootEnv(path, env);
+    expect(env).toEqual({ ANTHROPIC_API_KEY: 'k', BETPROMO_A: '1' });
+    expect(env).not.toHaveProperty('OTHER');
+  });
+
+  it('does not overwrite an ANTHROPIC_API_KEY that is already set', () => {
+    const path = envFile('ANTHROPIC_API_KEY=from-file\n');
+    const env: Record<string, string | undefined> = { ANTHROPIC_API_KEY: 'from-shell' };
+    loadRootEnv(path, env);
+    expect(env).toEqual({ ANTHROPIC_API_KEY: 'from-shell' });
   });
 
   it('never overrides a variable already set (the shell, the e2e servers)', () => {
