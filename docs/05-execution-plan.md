@@ -44,7 +44,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10d` | Onboarding, auth, capture UI | agent | S10a, S07, S08 | `pnpm verify:s10d` | `done` |
 | `S10e` | Landing page | agent | S10b, S10c, S10d | `pnpm verify:s10e` | `todo` |
 | `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `done` |
-| `S10g` | Real AI chat | agent | S10c | `pnpm verify:s10g` | `pending` |
+| `S10g` | Real AI chat | agent | S10c | `pnpm verify:s10g` | `done` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |

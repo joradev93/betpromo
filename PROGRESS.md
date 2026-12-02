@@ -893,7 +893,7 @@ Calls for the owner:
 - `/compare` now re-checks stale generated results on page load, like `/generate`.
 
 ## S10g — Real AI chat — 2026-12-01
-Status: built — not done until the owner says so (`pending` in `docs/05-execution-plan.md`); uncommitted.
+Status: done (owner, 2026-12-02). `pnpm verify:s10g` and the full `pnpm verify` passed before the owner-testing follow-ups below; the owner chose not to re-run them after the follow-ups (his dev server holds port 3100), so the new scroll e2e test has not run yet.
 Acceptance: `pnpm verify:s10g` PASS (2026-12-02, after the final-review fix wave) — typecheck, lint, format, browsers, unit 2615, integration 212, `db:e2e`, e2e 44 passed (s10g and s10c suites on the scripted fake model; every e2e web server runs with an empty `ANTHROPIC_API_KEY`).
 Regression: `pnpm verify` PASS (2026-12-02) — S00 S01 S02 S03 S04 S05 S06 S07 S08 S09 S10a S10b S10c S10d S10f S11, offline (live-only steps of S02 and S07 not run), about 14 minutes. S10g is not in it while it is `pending`.
 Final whole-branch review: three Important findings fixed (drafts now reach the model's history; limit notices name the day or the month and a limit hit mid-turn has its own wording, stored notices render under their reply only; Stop aborts the turn from the response stream's cancel as well as the request signal) plus seven Minors (check-only wording never says "kept", honesty check uses only the rules the model was shown, `OWN-1000`+ ids, a stopped call is settled from its usage so far, SSE headers, verify step and comment fixes); re-review approved.
