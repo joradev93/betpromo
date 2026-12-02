@@ -119,7 +119,11 @@ export interface GeneratedPromotionView {
  * A batch's settings as stored: the settings row, plus the line for a one-line batch ("Generate"
  * on a /compare row).
  */
-export type BatchSettings = GenerationSettings & { readonly line?: TargetLine };
+export type BatchSettings = GenerationSettings & {
+  readonly line?: TargetLine;
+  /** `chat`: the line's draft made in the AI chat (S10h). */
+  readonly source?: 'chat';
+};
 
 export interface BatchSummary {
   readonly id: string;
@@ -338,6 +342,56 @@ async function storeBatch(
 }
 
 /**
+ * Stores a draft the AI chat made for a line (S10h) as a one-line batch with its compliance result,
+ * the same way as every batch, so "Your draft", compliance and Export keep working. Runs inside
+ * the caller's transaction.
+ */
+export async function storeChatDraft(
+  client: ClientBase,
+  line: TargetLine,
+  generated: GeneratedPromotion,
+  deps: GenerationDeps,
+): Promise<GeneratedPromotionView> {
+  const workspace = await requireWorkspace(client);
+  const settings: BatchSettings = {
+    count: 1,
+    verticals: [line.vertical],
+    stance: await loadSavedStance(client),
+    line,
+    source: 'chat',
+  };
+  const batch = await storeBatch(client, settings, [generated], workspace, deps);
+  const view = batch.promotions[0];
+  if (view === undefined) throw new Error(`batch ${batch.id} holds no promotion`);
+  return view;
+}
+
+/**
+ * The generator's draft of one line, not stored: what Generate would make (S10h, the `generator`
+ * base of a chat draft). Throws like `createLineBatch` when no competitor promotion is on the line.
+ */
+export async function generatorDraft(
+  client: ClientBase,
+  line: TargetLine,
+  deps: GenerationDeps,
+): Promise<GeneratedPromotion> {
+  const workspace = await requireWorkspace(client);
+  const settings = parseSettings(
+    { count: 1, verticals: [line.vertical], stance: await loadSavedStance(client) },
+    workspace.verticals,
+  );
+  const input = await loadGenerationInput(client, workspace, settings, deps.now);
+  const [one] = generate({
+    ...input,
+    limits: await loadGenerationLimits(client),
+    rules: rulesOf(workspace, deps),
+    line,
+  });
+  if (one === undefined) throw new Error('nothing was generated for the line');
+  return one;
+}
+
+/**
  * Generates a batch from the workspace and stores it with a compliance result per promotion. The
  * generator obeys the operator's generation limits and the ruleset in `deps` (repairing what it
  * can; what it cannot is said in a reason and flagged by the check). Throws on settings outside
@@ -362,12 +416,23 @@ export async function createBatch(
 
 /** The stance the operator last generated with (the newest batch's); conservative before any. */
 export async function loadSavedStance(client: ClientBase): Promise<Stance> {
+  // Saved on Settings (S10h); before that, the stance of the newest batch.
+  const saved = await client.query<{ stance: string | null }>(
+    `SELECT generation_stance AS stance FROM workspace WHERE id = 'default'`,
+  );
+  const own = saved.rows[0]?.stance;
+  if (own === 'aggressive' || own === 'conservative') return own;
   const { rows } = await client.query<{ stance: unknown }>(
     `SELECT settings ->> 'stance' AS stance FROM generation_batches
       ORDER BY created_at DESC, id DESC LIMIT 1`,
   );
   const stance = rows[0]?.stance;
   return stance === 'aggressive' ? 'aggressive' : 'conservative';
+}
+
+/** Saves the counter-offer stance on the workspace (S10h: it moved from /generate to Settings). */
+export async function saveStance(client: ClientBase, stance: Stance): Promise<void> {
+  await client.query(`UPDATE workspace SET generation_stance = $1 WHERE id = 'default'`, [stance]);
 }
 
 /**
@@ -782,11 +847,21 @@ export async function loadChatSetup(
       rules,
     },
     facts: {
-      promotion: view.promotion,
-      reasons: view.reasons,
-      origin: view.origin,
-      report: shownCompliance(view.compliance),
+      line: {
+        vertical: view.origin.vertical,
+        row: view.origin.row,
+        form: view.origin.form,
+        label: view.promotion.name,
+        gap: view.origin.kind === 'gap',
+      },
+      own: [],
       offers: sameLineOffers(view.origin, competitors, workspace.verticals),
+      draft: {
+        promotion: view.promotion,
+        reasons: view.reasons,
+        origin: view.origin,
+        report: shownCompliance(view.compliance),
+      },
     },
     // The version is read before the promotion: a change in between is caught at the first save.
     version: read.version,
@@ -802,7 +877,7 @@ export async function loadChatSetup(
  * into its text, so each draft follows the text in a marked block: on the next turn the model can
  * see what it drafted ("make that headline shorter").
  */
-function historyText(message: ChatMessage): string {
+export function historyText(message: ChatMessage): string {
   const drafts = (message.drafts ?? []).map(
     (d) => `[Draft ${d.kind} shown to the operator]\n${d.text}`,
   );
@@ -833,8 +908,8 @@ export async function loadPromotionLibrary(
        LEFT JOIN own_sources s ON s.id = p.source_ref AND s.kind = p.source
       ORDER BY p.id COLLATE "C"`,
   );
-  const generated = await client.query<{ id: string; promotion: unknown }>(
-    `SELECT id::text AS id, promotion FROM generated_promotions
+  const generated = await client.query<{ id: string; promotion: unknown; origin: Origin }>(
+    `SELECT id::text AS id, promotion, origin FROM generated_promotions
       WHERE id::text <> $1
       ORDER BY id DESC`,
     [exceptId],
@@ -863,7 +938,8 @@ export async function loadPromotionLibrary(
     out.push({
       ref: `generated:${row.id}`,
       source: 'generated',
-      link: `/generate/${row.id}`,
+      // Its line page, on the draft tab (S10h: /generate/<id> is gone).
+      link: `/compare/${row.origin.vertical}/${row.origin.row}/${row.origin.form}?tab=draft`,
       promotion,
     });
   }

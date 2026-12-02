@@ -41,12 +41,21 @@ function must<T>(value: T | undefined): T {
   return value;
 }
 
-const facts = (offers: ChatTurnFacts['offers']): ChatTurnFacts => ({
-  promotion: first.promotion,
-  reasons: first.reasons,
-  origin: first.origin,
-  report: undefined,
+/** The chat of the line `first` was drafted for, with that draft (S10h: the chat is about a line). */
+const facts = (
+  offers: ChatTurnFacts['offers'],
+  report?: NonNullable<ChatTurnFacts['draft']>['report'],
+): ChatTurnFacts => ({
+  line: {
+    vertical: first.origin.vertical,
+    row: first.origin.row,
+    form: first.origin.form,
+    label: 'line',
+    gap: true,
+  },
+  own: [],
   offers,
+  draft: { promotion: first.promotion, reasons: first.reasons, origin: first.origin, report },
 });
 
 describe('buildSystem', () => {
@@ -74,6 +83,15 @@ describe('buildSystem', () => {
     // History carries drafts after a "[Draft ...]" line (loadChatSetup); the model must not copy it.
     expect(SYSTEM_RULES).toContain('never write it yourself');
     expect(buildSystem(workspace)[0]?.text).toBe(SYSTEM_RULES);
+  });
+
+  it('asks for plain words and never "no breaches" when nothing was checked (user test 2)', () => {
+    // Second user test, 2026-12-02: the reply said "the compliance re-check reported no breaches"
+    // in a workspace with no rule, and used the words "stance" and "field".
+    expect(SYSTEM_RULES).toContain('never say "no breaches", "no issues" or "all clear"');
+    expect(SYSTEM_RULES).toContain('Never show the operator an internal word');
+    expect(SYSTEM_RULES).toContain('one operation per level');
+    expect(SYSTEM_RULES).toContain('set it only after the operator says yes');
   });
 
   it('lists the patchable fields in the catalogue', () => {
@@ -169,7 +187,7 @@ describe('buildMessages', () => {
 
   it('holds the five facts sections', () => {
     const content = String(buildMessages([], facts([]), 'hi').at(-1)?.content);
-    for (const tag of ['promotion', 'reasons', 'origin', 'compliance', 'competitor_offers']) {
+    for (const tag of ['line', 'own_promotions', 'competitor_offers', 'draft', 'compliance']) {
       expect(content).toContain(`<${tag}>`);
     }
   });
@@ -282,9 +300,7 @@ describe('buildMessages hardening', () => {
       compliance,
     );
     if (!trial.ok) throw new Error(trial.message);
-    const content = String(
-      buildMessages([], { ...facts([]), report: trial.report }, 'x').at(-1)?.content,
-    );
+    const content = String(buildMessages([], facts([], trial.report), 'x').at(-1)?.content);
     const match = /<compliance>\n(.*)\n<\/compliance>/.exec(content);
     const section = JSON.parse(must(match?.[1])) as {
       checked: boolean;
@@ -300,6 +316,33 @@ describe('buildMessages hardening', () => {
     expect(JSON.stringify(section)).not.toContain('no_breach');
     expect(JSON.stringify(section)).not.toContain('not_applicable');
     for (const n of section.not_assessed) expect(n.reason).not.toBe('');
+  });
+});
+
+describe('<compliance> when no rule was assessed (third user test, 2026-12-02)', () => {
+  it('says nothing was checked and holds no empty breach list to read as "no breaches"', async () => {
+    const compliance: ComplianceContext = {
+      ruleset: loadRuleset({ internal: [], categories: bundledCategoryMap() }),
+      jurisdictions: [],
+      observedOn: '2026-12-02',
+    };
+    const bonus = must(generate(input())[0]);
+    const trial = await tryPatch(
+      bonus.promotion,
+      bonus.reasons,
+      { ops: [{ op: 'set', at: 0, field: 'wagering_requirement', value: 20 }] },
+      compliance,
+    );
+    if (!trial.ok) throw new Error(trial.message);
+    const content = String(buildMessages([], facts([], trial.report), 'x').at(-1)?.content);
+    const raw = must(/<compliance>\n(.*)\n<\/compliance>/.exec(content)?.[1]);
+    const section = JSON.parse(raw) as Record<string, unknown>;
+    expect(section['assessed']).toBe(false);
+    expect(section['note']).toBe(
+      'Nothing was checked: no active compliance rule applies to this draft. This is not a pass.',
+    );
+    expect(raw).not.toContain('breaches');
+    expect(raw).not.toContain('"checked":true');
   });
 });
 
@@ -344,5 +387,43 @@ describe('visibleRuleIds', () => {
       'UKGC-001',
       'ACME-INT-001',
     ]);
+  });
+});
+
+describe('the line in the context (S10h)', () => {
+  const line = {
+    vertical: 'casino',
+    row: 'deposit_offer',
+    form: 'bonus',
+    label: 'Deposit offer · bonus',
+    gap: false,
+  } as const;
+
+  it('holds the line, your promotions and says when there is no draft', () => {
+    const content = String(
+      buildMessages(
+        [],
+        {
+          line,
+          own: [{ ref: 'own:o1', name: 'Our reload', promotion: first.promotion }],
+          offers: [],
+        },
+        'Can we beat them?',
+      ).at(-1)?.content,
+    );
+    expect(content).toContain('<line>');
+    expect(content).toContain('<own_promotions>');
+    expect(content).toContain('own:o1');
+    expect(content).toContain('<draft>\n{"exists":false}');
+  });
+
+  it('gives each competitor offer a ref the create tool can name', () => {
+    const offers = sameLineOffers(first.origin, COMPETITORS, ['casino']);
+    expect(offers.every((o) => o.ref?.startsWith('competitor:'))).toBe(true);
+  });
+
+  it('tells the model when it may create a draft', () => {
+    expect(SYSTEM_RULES).toContain(TOOL_NAMES.create);
+    expect(SYSTEM_RULES).toContain('only after');
   });
 });

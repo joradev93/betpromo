@@ -46,7 +46,7 @@ describe('parsePhaseTable', () => {
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
   });
 
-  it('parses the real execution plan with all 23 phases', () => {
+  it('parses the real execution plan with all 24 phases', () => {
     const ids = readPlan().map((p) => p.id);
     expect(ids).toEqual([
       'S00',
@@ -69,6 +69,7 @@ describe('parsePhaseTable', () => {
       'S10e',
       'S10f',
       'S10g',
+      'S10h',
       'S11',
       'S12',
       'S13',
@@ -331,10 +332,31 @@ describe('runPhases', () => {
       'pnpm db:migrate',
       'pnpm exec vitest run --project integration apps/web db',
       'pnpm db:e2e',
-      'pnpm exec playwright test e2e/s10g e2e/s10c --project setup --project chromium',
+      'pnpm exec playwright test e2e/s10h e2e/s10c --project setup --project chromium',
     ]);
     // Files before `--project`: the flag takes several values, so a path after it reads as a project.
     const e2e: readonly string[] = steps.at(-1)?.command ?? [];
+    expect(e2e.indexOf('--project')).toBeGreaterThan(e2e.indexOf('e2e/s10c'));
+    // Offline: the e2e server plays a scripted model; the first live turn is the owner's click.
+    expect(steps.every((s) => s.liveOnly !== true)).toBe(true);
+  });
+
+  it('defines S10h acceptance: static checks, unit, integration, the s10h and s10c e2e suites', () => {
+    const steps = PHASE_STEPS['S10h'] ?? [];
+    expect(steps.map((s) => s.command.join(' '))).toEqual([
+      'pnpm typecheck',
+      'pnpm lint',
+      'pnpm format:check',
+      'pnpm check:browsers',
+      'pnpm exec vitest run --project unit apps/web packages/generation packages/domain scripts/verify tests/guards',
+      'pnpm db:up',
+      'pnpm db:migrate',
+      'pnpm exec vitest run --project integration apps/web db',
+      'pnpm db:e2e',
+      'pnpm exec playwright test e2e/s10h e2e/s10c --project setup --project chromium',
+    ]);
+    const e2e: readonly string[] = steps.at(-1)?.command ?? [];
+    expect(e2e).toContain('e2e/s10h');
     expect(e2e.indexOf('--project')).toBeGreaterThan(e2e.indexOf('e2e/s10c'));
     // Offline: the e2e server plays a scripted model; the first live turn is the owner's click.
     expect(steps.every((s) => s.liveOnly !== true)).toBe(true);

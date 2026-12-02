@@ -270,9 +270,19 @@ function currencyOf(promotion: ParsedPromotion): string | undefined {
 const show = (promotion: ParsedPromotion, field: string, value: unknown): string =>
   valueText(field, value, currencyOf(promotion));
 
-function valueAt(promotion: ParsedPromotion, at: At, field: string): unknown {
+function valueAt(promotion: ParsedPromotion, at: At, field: string, level?: number): unknown {
   if (at === 'promotion') return (promotion as unknown as Record<string, unknown>)[field];
-  return (promotion.components[at] as unknown as Record<string, unknown> | undefined)?.[field];
+  const component = promotion.components[at] as unknown as Record<string, unknown> | undefined;
+  if (level === undefined) return component?.[field];
+  const levels = component?.['levels'] as readonly Record<string, unknown>[] | undefined;
+  return levels?.[level]?.[field];
+}
+
+/** "Level 2 (Second deposit): " for an edit of a level value, or nothing. */
+function levelHead(promotion: ParsedPromotion, at: At, level: number | undefined): string {
+  if (level === undefined || at === 'promotion') return '';
+  const condition = valueAt(promotion, at, 'condition', level);
+  return `Level ${String(level + 1)}${typeof condition === 'string' ? ` (${condition})` : ''}: `;
 }
 
 /** Which component a clause edits, or a reply asking which one. */
@@ -858,14 +868,17 @@ export function recordEdits(
 ): Reason[] {
   let out = [...reasons];
   for (const op of patch.ops) {
-    const previous = out.find((r) => r.at === op.at && r.field === op.field);
+    const previous = out.find(
+      (r) => r.at === op.at && r.field === op.field && r.level === op.level,
+    );
     out = out.filter((r) => r !== previous);
-    const was = valueAt(before, op.at, op.field);
-    const label = fieldLabel(op.field);
+    const was = valueAt(before, op.at, op.field, op.level);
+    const label = `${levelHead(before, op.at, op.level)}${fieldLabel(op.field)}`;
     const shown = (v: unknown) => valueText(op.field, v, before.currency);
     out.push({
       kind: 'edited',
       at: op.at,
+      ...(op.level === undefined ? {} : { level: op.level }),
       field: op.field,
       ...(op.op === 'set' ? { value: op.value } : {}),
       ...(previous === undefined ? {} : { previous }),
@@ -900,6 +913,30 @@ export function whyRefused(promotion: ParsedPromotion | undefined, patch: Patch)
     ) {
       lines.add(`This promotion has no part ${String(at + 1)}.`);
     }
+    const level = (op as { level?: unknown } | null)?.level;
+    if (promotion !== undefined && typeof at === 'number' && typeof level === 'number') {
+      const levels = (promotion.components[at] as unknown as Record<string, unknown> | undefined)?.[
+        'levels'
+      ];
+      const count = Array.isArray(levels) ? levels.length : 0;
+      if (count === 0) lines.add(`Part ${String(at + 1)} has no levels.`);
+      else if (level >= count)
+        lines.add(`Part ${String(at + 1)} has no level ${String(level + 1)}.`);
+    }
+    const field = (op as { field?: unknown } | null)?.field;
+    if (promotion !== undefined && typeof at === 'number' && level === undefined) {
+      const levels = (promotion.components[at] as unknown as Record<string, unknown> | undefined)?.[
+        'levels'
+      ];
+      const label = knownLabel(field);
+      if (
+        Array.isArray(levels) &&
+        label !== undefined &&
+        levels.some((l) => (l as Record<string, unknown>)[field as string] !== undefined)
+      ) {
+        lines.add(`${label} is set for each level: change it on each level.`);
+      }
+    }
   }
   const parsed = patchSchema.safeParse(patch);
   for (const issue of parsed.success ? [] : parsed.error.issues) {
@@ -912,6 +949,10 @@ export function whyRefused(promotion: ParsedPromotion | undefined, patch: Patch)
         label === undefined
           ? 'That value cannot be changed in chat.'
           : `${label} cannot be changed in chat.`,
+      );
+    } else if (key === 'value' && field === 'eligible_games') {
+      lines.add(
+        `${label ?? 'Eligible games'}: give a list of 1 to 20 game names, one item per game, each at most 60 characters.`,
       );
     } else if (key === 'value') {
       lines.add(

@@ -30,3 +30,7 @@ apps/web/next-env.d.ts
 
 # Operator uploads (onboarding documents)
 data/uploads/
+
+# Promo advisor (.claude/skills/promo-advisor): data snapshots (pnpm advisor:snapshot) and reviews
+.claude/advisor/
+reports/advisor/

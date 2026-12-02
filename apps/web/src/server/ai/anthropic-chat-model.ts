@@ -17,7 +17,7 @@ import type {
   StopReason,
   UsageIteration,
 } from '@betpromo/generation';
-import { E2E_CHAT_SCRIPT, StoppedCallError, scriptedChatModel } from '@betpromo/generation';
+import { StoppedCallError, e2eChatModel } from '@betpromo/generation';
 
 type Params = Parameters<Anthropic['beta']['messages']['stream']>[0];
 type MessageParam = Anthropic.Beta.Messages.BetaMessageParam;
@@ -25,9 +25,6 @@ type ContentBlockParam = Anthropic.Beta.Messages.BetaContentBlockParam;
 
 /** The most output one model call may produce (spec §7). */
 export const CHAT_MAX_TOKENS = 16000;
-
-/** How many scripted turns one e2e fake model can answer. */
-const E2E_TURNS = 10;
 
 const EPHEMERAL = { type: 'ephemeral' } as const;
 
@@ -236,7 +233,7 @@ export function chatModelFromEnv(
   env: Record<string, string | undefined> = process.env,
 ): ChatModel | undefined {
   if (env['BETPROMO_E2E_FAKE_CHAT'] === '1') {
-    return scriptedChatModel(Array.from({ length: E2E_TURNS }, () => E2E_CHAT_SCRIPT).flat());
+    return e2eChatModel();
   }
   const apiKey = env['ANTHROPIC_API_KEY'];
   if (apiKey === undefined || apiKey === '') return undefined;

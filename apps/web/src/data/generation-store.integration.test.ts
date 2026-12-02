@@ -729,9 +729,11 @@ describe('the AI chat store (S10g): one short transaction per saved change', () 
     const ruleset = await currentRuleset(client);
     const setup = await loadChatSetup(client, id, { ruleset, now: LATER });
     expect(setup?.version).toBe(await version(id));
-    expect(setup?.facts.promotion).toEqual((await loadGeneratedPromotion(client, id))?.promotion);
+    expect(setup?.facts.draft?.promotion).toEqual(
+      (await loadGeneratedPromotion(client, id))?.promotion,
+    );
     expect(setup?.facts.offers.map((o) => o.competitor)).toEqual(['rival.example']);
-    expect(setup?.facts.report).toBeDefined();
+    expect(setup?.facts.draft?.report).toBeDefined();
     expect(setup?.workspace).toMatchObject({ licences: [], verticals: ['casino'] });
     // Only rules in play: the own rules; regulatory rules of licences not held are left out.
     expect(setup?.workspace.rules.map((r) => r.id)).toContain('OWN-035');
@@ -924,7 +926,8 @@ describe('loadPromotionLibrary: the chat looks up the other promotions (S10g spe
     expect(site).not.toHaveProperty('where');
     expect(library.find((e) => e.ref === `generated:${other}`)).toMatchObject({
       source: 'generated',
-      link: `/generate/${other}`,
+      // Its line page on the draft tab (S10h: /generate/<id> is gone).
+      link: expect.stringMatching(/^\/compare\/[a-z_]+\/[a-z_]+\/[a-z_]+\?tab=draft$/) as unknown,
     });
     // No website reading stored a page for it, and a document is a file: no link, none made up.
     expect(site).not.toHaveProperty('link');

@@ -29,6 +29,8 @@ export const TOOL_NAMES = {
   draft: 'draft_text',
   list: 'list_promotions',
   get: 'get_promotion',
+  create: 'create_draft',
+  ask: 'ask_approval',
 } as const;
 
 const LIBRARY_FILTERS = ['all', 'own', 'generated'] as const satisfies readonly LibraryFilter[];
@@ -42,7 +44,7 @@ const PATCHABLE_FIELDS: readonly string[] = [
 const patchProperty = {
   type: 'object',
   description:
-    'The change to make: a list of operations. Use at "promotion" for a promotion-level field, or the number of the component (0 is the first).',
+    'The change to make: a list of operations. Use at "promotion" for a promotion-level field, or the number of the component (0 is the first). When the component states a value per level (its "levels" list), give level: the number of the level (0 is the first), one operation per level.',
   additionalProperties: false,
   required: ['ops'],
   properties: {
@@ -58,10 +60,22 @@ const patchProperty = {
           at: {
             anyOf: [{ type: 'string', enum: ['promotion'] }, { type: 'integer' }],
           },
+          level: {
+            type: 'integer',
+            description: 'Only for a value inside one level of the component (0 is the first).',
+          },
           field: { type: 'string', enum: PATCHABLE_FIELDS },
           value: {
-            anyOf: [{ type: 'number' }, { type: 'string' }, { type: 'boolean' }, { type: 'null' }],
-            description: 'The new value. Ignored for remove.',
+            anyOf: [
+              { type: 'number' },
+              { type: 'string' },
+              { type: 'boolean' },
+              { type: 'null' },
+              // Eligible games: a list of game names (owner decision 2026-12-02).
+              { type: 'array', items: { type: 'string' } },
+            ],
+            description:
+              'The new value. Ignored for remove. For eligible_games, a list of game names, one item per game.',
           },
         },
       },
@@ -111,6 +125,42 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
     },
   },
   {
+    name: TOOL_NAMES.ask,
+    description:
+      'Ask the operator to approve a change before you make it. The operator sees a confirmation card with your exact text and two buttons, Apply and Cancel. Use it every time you need a yes: never ask the operator to type yes. After it, end your reply and wait.',
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['question'],
+      properties: {
+        question: {
+          type: 'string',
+          description:
+            'The exact change, in plain words with every value, for example "Set eligible games to: Slots, Pragmatic Play slots."',
+        },
+      },
+    },
+  },
+  {
+    name: TOOL_NAMES.create,
+    description:
+      "Create the draft of this line from a base promotion with the discussed changes. Use it only after you discussed what to change, listed the changes and the operator said yes, and only while the line has no draft. Number components as the base promotion numbers them (0 is its first); the draft keeps only the base's components on this line, so a change to another component is refused. The draft is checked against the operator's rules.",
+    input_schema: {
+      type: 'object',
+      additionalProperties: false,
+      required: ['base', 'patch', 'summary'],
+      properties: {
+        base: {
+          type: 'string',
+          description:
+            'The ref of the base: an own promotion (own:...), a competitor promotion (competitor:...), or "generator" for the generated draft of a gap line.',
+        },
+        patch: patchProperty,
+        summary: { type: 'string', description: 'One short plain sentence saying what changes.' },
+      },
+    },
+  },
+  {
     name: TOOL_NAMES.list,
     description:
       "List the operator's other promotions: those read from the operator's own website or documents (own), and the other generated promotions (generated). Gives a short summary of each with a ref, without the source text. Use it only when the operator asks about their other promotions.",
@@ -138,12 +188,20 @@ export type ToolInput =
   | { readonly tool: 'check_change'; readonly patch: Patch }
   | { readonly tool: 'draft_text'; readonly kind: DraftKind; readonly text: string }
   | { readonly tool: 'list_promotions'; readonly source: LibraryFilter }
-  | { readonly tool: 'get_promotion'; readonly ref: string };
+  | { readonly tool: 'get_promotion'; readonly ref: string }
+  | { readonly tool: 'ask_approval'; readonly question: string }
+  | {
+      readonly tool: 'create_draft';
+      readonly base: string;
+      readonly patch: Patch;
+      readonly summary: string;
+    };
 
 const at = z.union([z.literal('promotion'), z.int().min(0)]);
 const toolOp = z.strictObject({
   op: z.enum(['set', 'remove']),
   at,
+  level: z.int().min(0).optional(),
   field: z.string(),
   value: z.unknown().optional(),
 });
@@ -156,15 +214,25 @@ const draftInput = z.strictObject({
 });
 const listInput = z.strictObject({ source: z.enum(LIBRARY_FILTERS) });
 const getInput = z.strictObject({ ref: z.string().trim().min(1) });
+const askInput = z.strictObject({ question: z.string().trim().min(1).max(1000) });
+const createInput = z.strictObject({
+  base: z
+    .string()
+    .trim()
+    .regex(/^(own:.+|competitor:.+|generator)$/),
+  patch: toolPatch,
+  summary: z.string().trim().min(1),
+});
 
 /** The tool's ops as a `Patch`: a remove carries no value. */
 function toPatch(ops: z.infer<typeof toolPatch>['ops']): Patch {
   return {
-    ops: ops.map((o): PatchOp =>
-      o.op === 'set'
-        ? { op: 'set', at: o.at, field: o.field, value: o.value ?? null }
-        : { op: 'remove', at: o.at, field: o.field },
-    ),
+    ops: ops.map((o): PatchOp => {
+      const level = o.level === undefined ? {} : { level: o.level };
+      return o.op === 'set'
+        ? { op: 'set', at: o.at, ...level, field: o.field, value: o.value ?? null }
+        : { op: 'remove', at: o.at, ...level, field: o.field };
+    }),
   };
 }
 
@@ -208,6 +276,11 @@ export function parseToolInput(name: string, input: unknown): Parsed {
     if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
     return { ok: true, value: { tool: 'draft_text', ...parsed.data } };
   }
+  if (name === TOOL_NAMES.ask) {
+    const parsed = askInput.safeParse(input);
+    if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
+    return { ok: true, value: { tool: 'ask_approval', question: parsed.data.question } };
+  }
   if (name === TOOL_NAMES.list) {
     const parsed = listInput.safeParse(input);
     if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
@@ -217,6 +290,29 @@ export function parseToolInput(name: string, input: unknown): Parsed {
     const parsed = getInput.safeParse(input);
     if (!parsed.success) return { ok: false, message: badInput(parsed.error) };
     return { ok: true, value: { tool: 'get_promotion', ref: parsed.data.ref } };
+  }
+  if (name === TOOL_NAMES.create) {
+    const parsed = createInput.safeParse(input);
+    if (!parsed.success) {
+      const empty = parsed.error.issues.some((i) => i.path.join('.') === 'patch.ops');
+      return {
+        ok: false,
+        message: empty
+          ? 'No change was given, so no draft was made. A draft is created only with the changes you discussed with the operator.'
+          : badInput(parsed.error),
+      };
+    }
+    const result = parsePatch(parsed.data.patch.ops);
+    if ('message' in result) return { ok: false, message: result.message };
+    return {
+      ok: true,
+      value: {
+        tool: 'create_draft',
+        base: parsed.data.base,
+        patch: result.patch,
+        summary: parsed.data.summary,
+      },
+    };
   }
   return { ok: false, message: `There is no tool called ${name}.` };
 }

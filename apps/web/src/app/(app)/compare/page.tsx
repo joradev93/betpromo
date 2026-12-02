@@ -32,7 +32,6 @@ export default async function ComparePage({
         parties: Party[];
         waiting: readonly Product[];
         drafts: LineDrafts;
-        jurisdictions: readonly string[];
       }
     | undefined;
   try {
@@ -42,7 +41,7 @@ export default async function ComparePage({
       // One pg client runs one query at a time: concurrent queries on it are deprecated in pg.
       const { result, promotions, competitors } = await loadCompareView(client, workspace, now);
       const notice = await loadRescanNotice(client);
-      // Drafts' results go stale when the rules change: checked again first, as on /generate. A
+      // Drafts' results go stale when the rules change: checked again first. A
       // failed re-check never fails the comparison; stale results then show as not checked yet.
       const drafts = await loadScreenLineDrafts(client, workspace, now);
       data = {
@@ -52,7 +51,6 @@ export default async function ComparePage({
         // Products added in settings that competitors have not been read for (spec stage 02).
         waiting: notice?.products ?? [],
         drafts,
-        jurisdictions: workspace.jurisdictions,
       };
     }
   } finally {
@@ -85,7 +83,6 @@ export default async function ComparePage({
                 youAdded={data.result.status === 'compared'}
                 promotions={data.promotions}
                 drafts={data.drafts[t.vertical] ?? {}}
-                jurisdictions={data.jurisdictions}
                 generateDraft={generateLineAction}
                 notice={added === undefined ? undefined : <RescanNote product={added} />}
               />

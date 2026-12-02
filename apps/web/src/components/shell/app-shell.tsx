@@ -3,7 +3,7 @@
 import { usePathname } from 'next/navigation';
 import { type ReactNode, useEffect, useState } from 'react';
 import { CommandPalette } from './command-palette.tsx';
-import { Sidebar } from './sidebar.tsx';
+import { Sidebar, sidebarCookie } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
 
 /**
@@ -17,16 +17,19 @@ export function AppShell({
   avatarInitials,
   unread = false,
   banner,
+  initialCollapsed = false,
   children,
 }: {
   readonly projectName: string;
   readonly avatarInitials: string;
   readonly unread?: boolean;
   readonly banner?: ReactNode;
+  /** The sidebar state the cookie remembers (S10h). */
+  readonly initialCollapsed?: boolean;
   readonly children: ReactNode;
 }) {
   const pathname = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [collapsed, setCollapsed] = useState(initialCollapsed);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -53,7 +56,11 @@ export function AppShell({
         <Sidebar
           collapsed={collapsed}
           activeHref={pathname}
-          onToggle={() => setCollapsed((c) => !c)}
+          onToggle={() => {
+            const next = !collapsed;
+            setCollapsed(next);
+            document.cookie = sidebarCookie(next);
+          }}
         />
         {/* relative: absolute children (sr-only labels) belong to the scrolling content; without
             it they are placed against the page and make the page itself scroll (two scrollbars).

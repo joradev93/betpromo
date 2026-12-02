@@ -264,11 +264,11 @@ export interface ChatStreamHandlers {
 }
 
 /**
- * One chat turn at a time on `promotionId`: `send` starts one, `stop` aborts it. `live` is the
- * turn on its way; `error` the plain error of the last turn.
+ * One chat turn at a time on the chat route at `url`: `send` starts one, `stop` aborts it. `live`
+ * is the turn on its way; `error` the plain error of the last turn.
  */
 export function useChatStream(
-  promotionId: string,
+  url: string,
   handlers: ChatStreamHandlers,
 ): {
   live: LiveTurn | undefined;
@@ -298,7 +298,7 @@ export function useChatStream(
       void (async () => {
         const end = await runChatStream(
           (url, init) => fetch(url, init),
-          `/api/generate/${encodeURIComponent(promotionId)}/chat`,
+          url,
           { message },
           (event) => {
             if (event.type === 'change') handlers.onChange(event);
@@ -320,7 +320,7 @@ export function useChatStream(
         setBusy(false);
       })();
     },
-    [promotionId, handlers],
+    [url, handlers],
   );
 
   const stop = useCallback(() => running.current?.abort(), []);

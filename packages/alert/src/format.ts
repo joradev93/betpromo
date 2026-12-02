@@ -176,6 +176,10 @@ export function valueText(field: string, value: unknown, currency?: string): str
     case 'odds':
       return typeof value === 'number' ? oddsText(value) : String(value);
     case 'count':
+      // A number of days says so: "7 days", never a bare "7" (third user test, 2026-12-02).
+      if (field.endsWith('_days') && typeof value === 'number') {
+        return `${String(value)} ${value === 1 ? 'day' : 'days'}`;
+      }
       return String(value);
     case 'boolean':
       return value === true ? 'Yes' : value === false ? 'No' : String(value);

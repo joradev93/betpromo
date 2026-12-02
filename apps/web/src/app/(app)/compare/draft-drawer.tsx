@@ -16,7 +16,7 @@ import { ComplianceResults } from '../generate/[id]/compliance-panel.tsx';
 import { PromotionFields } from '../generate/[id]/promotion-card.tsx';
 import { ComplianceCell } from '../generate/compliance-cell.tsx';
 import { complianceState } from '../generate/compliance-state.ts';
-import { COMPLIANCE_SUB, COMPLIANCE_TITLE, ORIGIN_LINE } from '../generate/copy.ts';
+import { COMPLIANCE_SUB, COMPLIANCE_TITLE, originLine } from '../generate/copy.ts';
 import { OPEN_IN_GENERATOR, draftOf } from './copy.ts';
 
 const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
@@ -51,13 +51,14 @@ export function DraftDrawerView({
               ))}
               <span>{draftOf(line)}</span>
             </span>
-            <span className="text-small text-tertiary">
-              {ORIGIN_LINE[origin.kind](origin.covered_by)}
-            </span>
+            <span className="text-small text-tertiary">{originLine(origin)}</span>
           </div>
         </SheetDescription>
         <Button asChild size="sm" variant="secondary" className="w-fit">
-          <Link href={`/generate/${draft.id}`} data-open-generator="">
+          <Link
+            href={`/compare/${draft.origin.vertical}/${draft.origin.row}/${draft.origin.form}?tab=draft`}
+            data-open-generator=""
+          >
             {OPEN_IN_GENERATOR}
           </Link>
         </Button>

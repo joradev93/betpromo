@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { Button } from './button.tsx';
@@ -60,7 +61,7 @@ describe('Button', () => {
   it('asChild renders the child element with the button styling and does not throw', () => {
     const html = renderToStaticMarkup(
       <Button asChild variant="secondary">
-        <a href="/compare">Compare</a>
+        <Link href="/compare">Compare</Link>
       </Button>,
     );
     expect(html).toMatch(/^<a[^>]*href="\/compare"/);

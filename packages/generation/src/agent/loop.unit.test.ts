@@ -43,11 +43,21 @@ const compliance: ComplianceContext = { ruleset, jurisdictions: [], observedOn: 
 const [bonus] = generate(input()) as [GeneratedPromotion];
 
 const facts: ChatTurnFacts = {
-  promotion: bonus.promotion,
-  reasons: bonus.reasons,
-  origin: bonus.origin,
-  report: undefined,
+  line: {
+    vertical: bonus.origin.vertical,
+    row: bonus.origin.row,
+    form: bonus.origin.form,
+    label: 'line',
+    gap: true,
+  },
+  own: [],
   offers: [],
+  draft: {
+    promotion: bonus.promotion,
+    reasons: bonus.reasons,
+    origin: bonus.origin,
+    report: undefined,
+  },
 };
 
 const turn = (over: Partial<AgentTurnInput> = {}): AgentTurnInput => ({
@@ -113,13 +123,13 @@ function recorder(
   const commit = vi.fn(
     options.commit ??
       (async (patch: Patch, expected: number): Promise<CommitResult> => {
-        const trial = await tryPatch(facts.promotion, facts.reasons, patch, compliance);
+        const trial = await tryPatch(bonus.promotion, bonus.reasons, patch, compliance);
         if (!trial.ok) return { ok: false, reason: 'invalid', message: trial.message };
         return {
           ok: true,
           version: expected + 1,
           promotion: trial.promotion,
-          reasons: recordEdits(facts.reasons, patch, facts.promotion),
+          reasons: recordEdits(bonus.reasons, patch, bonus.promotion),
           report: trial.report,
         };
       }),
@@ -250,6 +260,47 @@ describe('streamChatTurn', () => {
       'think',
       'write',
     ]);
+  });
+
+  it("sets eligible games only in the operator's own words (owner decision 2026-12-02)", async () => {
+    const games = (names: string[]): Patch => ({
+      ops: [{ op: 'set', at: 0, field: 'eligible_games', value: names }],
+    });
+    const model = scriptedChatModel([
+      [toolEnd([propose('t1', games(['Live casino'])), propose('t2', games(['Slots']))])],
+      textReply('Done.'),
+    ]);
+    const rec = recorder();
+    const result = await streamChatTurn(
+      turn({ message: 'yes', history: [{ role: 'user', text: 'Make it slots only.' }] }),
+      model,
+      rec.hooks,
+    );
+    expect(rec.commit).toHaveBeenCalledTimes(1);
+    expect(rec.commit).toHaveBeenCalledWith(games(['Slots']), 3);
+    const [refusal] = toolResults(model.calls[1]?.messages ?? []) as {
+      content: string;
+      is_error?: boolean;
+    }[];
+    expect(refusal?.is_error).toBe(true);
+    expect(refusal?.content).toContain('"Live casino"');
+    expect(result.patch).toEqual(games(['Slots']));
+  });
+
+  it('ask_approval shows Apply and Cancel buttons (an approval notice) and changes nothing', async () => {
+    const model = scriptedChatModel([
+      [toolEnd([{ id: 't1', name: 'ask_approval', input: { question: 'Set wagering to 40x?' } }])],
+      textReply('Shall I apply it?'),
+    ]);
+    const rec = recorder();
+    const result = await streamChatTurn(turn(), model, rec.hooks);
+    expect(rec.commit).not.toHaveBeenCalled();
+    expect(result.notices).toEqual([{ kind: 'approval', detail: 'Set wagering to 40x?' }]);
+    expect(ofType(rec.events, 'notice')).toEqual([
+      { type: 'notice', kind: 'approval', detail: 'Set wagering to 40x?' },
+    ]);
+    const [res] = toolResults(model.calls[1]?.messages ?? []) as { content: string }[];
+    expect(res?.content).toContain('buttons');
   });
 
   it('check_change never calls commit', async () => {
@@ -517,8 +568,8 @@ describe('streamChatTurn', () => {
         return Promise.resolve({
           ok: true,
           version: expected + 1,
-          promotion: facts.promotion,
-          reasons: facts.reasons,
+          promotion: bonus.promotion,
+          reasons: bonus.reasons,
           report: undefined,
         });
       },
@@ -543,8 +594,8 @@ describe('streamChatTurn', () => {
         return Promise.resolve({
           ok: true,
           version: expected + 1,
-          promotion: facts.promotion,
-          reasons: facts.reasons,
+          promotion: bonus.promotion,
+          reasons: bonus.reasons,
           report: undefined,
         });
       },
@@ -813,5 +864,137 @@ describe("streamChatTurn: looking up the operator's other promotions (spec §3a)
     expect(failed?.content).not.toContain('db down');
     expect(result.status).toBe('complete');
     expect(result.steps.at(-1)).toEqual({ code: 'write' });
+  });
+});
+
+describe('streamChatTurn on a line with no draft (S10h)', () => {
+  const noDraft: ChatTurnFacts = {
+    line: {
+      vertical: 'casino',
+      row: 'deposit_offer',
+      form: 'bonus',
+      label: 'Deposit offer · bonus',
+      gap: true,
+    },
+    own: [],
+    offers: [],
+  };
+  const lineTurn = (over: Partial<AgentTurnInput> = {}): AgentTurnInput => {
+    const full: Record<string, unknown> = { ...turn({ facts: noDraft, ...over }) };
+    delete full['version'];
+    return full as unknown as AgentTurnInput;
+  };
+  const create = (id: string, patch: Patch, base = 'generator'): Use => ({
+    id,
+    name: 'create_draft',
+    input: { base, patch, summary: 'A draft with 20x wagering' },
+  });
+
+  it('refuses propose_change and check_change: the line has no draft yet', async () => {
+    const model = scriptedChatModel([
+      [
+        toolEnd([
+          propose('t1', wager(40)),
+          { id: 't2', name: 'check_change', input: { patch: wager(40) } },
+        ]),
+      ],
+      textReply('No draft.'),
+    ]);
+    const rec = recorder();
+    await streamChatTurn(lineTurn(), model, rec.hooks);
+    expect(rec.commit).not.toHaveBeenCalled();
+    const second = model.calls[1];
+    if (second === undefined) throw new Error('expected a second call');
+    const results = toolResults(second.messages) as { content: string; is_error?: boolean }[];
+    expect(results.map((r) => r.is_error)).toEqual([true, true]);
+    expect(results[0]?.content).toBe('This line has no draft yet.');
+  });
+
+  it('refuses create_draft with no change: nothing discussed, nothing created', async () => {
+    const model = scriptedChatModel([
+      [toolEnd([create('t1', { ops: [] })])],
+      textReply('What should change?'),
+    ]);
+    const rec = recorder();
+    const createHook = vi.fn();
+    await streamChatTurn(lineTurn(), model, { ...rec.hooks, create: createHook });
+    expect(createHook).not.toHaveBeenCalled();
+    const second = model.calls[1];
+    if (second === undefined) throw new Error('expected a second call');
+    const [res] = toolResults(second.messages) as { is_error?: boolean }[];
+    expect(res?.is_error).toBe(true);
+  });
+
+  it('a create_draft the store accepts emits change, and later changes edit that draft', async () => {
+    const model = scriptedChatModel([
+      [toolEnd([create('t1', wager(20))])],
+      [toolEnd([propose('t2', wager(25))])],
+      textReply('Created, then changed.'),
+    ]);
+    const rec = recorder();
+    const createHook = vi.fn(async (): Promise<CommitResult> => ({
+      ok: true,
+      version: 0,
+      promotion: bonus.promotion,
+      reasons: bonus.reasons,
+      report: undefined,
+    }));
+    const result = await streamChatTurn(lineTurn(), model, { ...rec.hooks, create: createHook });
+    expect(createHook).toHaveBeenCalledWith({ base: 'generator', patch: wager(20) });
+    expect(ofType(rec.events, 'change')).toHaveLength(2);
+    expect(rec.commit).toHaveBeenCalledWith(wager(25), 0);
+    expect(result.created).toBe(true);
+  });
+
+  it('refuses a second create_draft once the line has a draft', async () => {
+    const model = scriptedChatModel([
+      [toolEnd([create('t1', wager(20))])],
+      textReply('Already one.'),
+    ]);
+    const rec = recorder();
+    const createHook = vi.fn();
+    await streamChatTurn(turn(), model, { ...rec.hooks, create: createHook });
+    expect(createHook).not.toHaveBeenCalled();
+  });
+});
+
+describe('create_draft tells the model what was stored (final review)', () => {
+  it('reports the stored values, not the asked ones, and the compliance re-check', async () => {
+    const noDraft: ChatTurnFacts = { ...facts, draft: undefined } as unknown as ChatTurnFacts;
+    const asked: Patch = wager(20);
+    // The operator's limits held it at 35x: the stored draft says 35x.
+    const stored = await tryPatch(bonus.promotion, bonus.reasons, wager(35), compliance);
+    if (!stored.ok) throw new Error(stored.message);
+    const model = scriptedChatModel([
+      [
+        toolEnd([
+          {
+            id: 't1',
+            name: 'create_draft',
+            input: { base: 'generator', patch: asked, summary: '20x' },
+          },
+        ]),
+      ],
+      textReply('Created.'),
+    ]);
+    const rec = recorder();
+    const full: Record<string, unknown> = { ...turn({ facts: noDraft }) };
+    delete full['version'];
+    await streamChatTurn(full as unknown as AgentTurnInput, model, {
+      ...rec.hooks,
+      create: () =>
+        Promise.resolve({
+          ok: true,
+          version: 0,
+          promotion: stored.promotion,
+          reasons: bonus.reasons,
+          report: stored.report,
+        }),
+    });
+    const second = model.calls[1];
+    if (second === undefined) throw new Error('expected a second call');
+    const [res] = toolResults(second.messages) as { content: string }[];
+    expect(res?.content).toContain('Wagering requirement 35x');
+    expect(res?.content).toContain('Compliance re-checked');
   });
 });

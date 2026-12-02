@@ -26,7 +26,7 @@ export type ComparePromotions = Readonly<Record<string, Readonly<Record<string, 
 
 export interface CompareView {
   readonly result: CompareResult;
-  /** Only the promotions some line names (`Line.promotionIds`). */
+  /** Only the promotions some line names (`Line.promotionIds`) or that no line could take (`unplacedIds`). */
   readonly promotions: ComparePromotions;
   /** The competitors compared, as `loadCompetitors` gives them. */
   readonly competitors: readonly CompetitorSummary[];
@@ -95,6 +95,12 @@ export async function loadCompareView(
 
   const named = new Map<string, Set<string>>();
   for (const table of result.tables) {
+    // Promotions no line names, so /compare can say which ones they are.
+    for (const [party, ids] of Object.entries(table.unplacedIds)) {
+      const set = named.get(party) ?? new Set<string>();
+      for (const id of ids) set.add(id);
+      named.set(party, set);
+    }
     for (const line of table.lines) {
       for (const [party, ids] of Object.entries(line.promotionIds)) {
         const set = named.get(party) ?? new Set<string>();

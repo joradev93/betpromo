@@ -30,8 +30,8 @@ export interface Highlight {
   readonly fields: readonly string[];
 }
 
-export const fieldKey = (at: number | 'promotion', field: string): string =>
-  `${String(at)}:${field}`;
+export const fieldKey = (at: number | 'promotion', field: string, level?: number): string =>
+  level === undefined ? `${String(at)}:${field}` : `${String(at)}:levels.${String(level)}.${field}`;
 
 /** A saved change as the stream reports it. */
 export type TurnChange = Pick<
@@ -54,7 +54,7 @@ export function applyTurn(
   change: TurnChange,
   start: TurnStart = { report: screen.report, fields: [] },
 ): { readonly screen: Screen; readonly highlight: Highlight } {
-  const fields = change.patch.ops.map((op) => fieldKey(op.at, op.field));
+  const fields = change.patch.ops.map((op) => fieldKey(op.at, op.field, op.level));
   return {
     screen: {
       promotion: change.promotion,
@@ -89,12 +89,29 @@ export function settleTurn(
   endedAt: number,
 ): Screen {
   const base = stored ?? current;
+  const messages = settleMessages(current.messages, stored?.messages, turn, keep, endedAt);
+  return messages === base.messages ? base : { ...base, messages };
+}
+
+/**
+ * The chat once a turn has ended (the messages part of `settleTurn`, also used by the line page,
+ * S10h): the stored chat read again, plus whatever of the operator's message and the reply it does
+ * not hold yet, from the live turn with status `keep`.
+ */
+export function settleMessages(
+  current: readonly ChatMessage[],
+  stored: readonly ChatMessage[] | undefined,
+  turn: LiveTurn,
+  keep: ChatMessageStatus | undefined,
+  endedAt: number,
+): readonly ChatMessage[] {
+  const base = stored ?? current;
   if (keep === undefined) return base;
   // Only stored messages count: a message an earlier turn showed from its live turn may never
   // have been stored, and it drops out with this read.
-  const before = current.messages.filter(isStored).length;
-  const missing = before + 2 - base.messages.filter(isStored).length;
+  const before = current.filter(isStored).length;
+  const missing = before + 2 - base.filter(isStored).length;
   if (missing <= 0) return base;
   const [user, reply] = liveMessages(turn, keep, endedAt);
-  return { ...base, messages: [...base.messages, ...(missing === 1 ? [reply] : [user, reply])] };
+  return [...base, ...(missing === 1 ? [reply] : [user, reply])];
 }

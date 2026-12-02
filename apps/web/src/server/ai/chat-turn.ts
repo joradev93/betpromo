@@ -191,7 +191,7 @@ export async function runChatTurn(
             jurisdictions: setup.workspace.licences,
             observedOn: dayOf(start),
           },
-          knownRuleIds: visibleRuleIds(setup.workspace, setup.facts.report),
+          knownRuleIds: visibleRuleIds(setup.workspace, setup.facts.draft?.report),
           library: {
             load: () => loadPromotionLibrary(client, promotionId, setup.workspace.verticals),
           },

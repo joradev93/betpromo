@@ -99,28 +99,26 @@ lock as `s10b-data-screens.spec.ts`, so the two files never reseed under each ot
 empties `own_rules` too, because an own rule changes the ruleset version every seeded compliance
 result carries.
 
-## Generate, chat and export (S10c)
+## The line page: draft, chat and export (S10h)
 
-`s10c/generate.spec.ts` (project `chromium`) tests `/generate` and `/generate/[id]` with the export
-dialog, in four states: first-run (the S10b `empty` seed: no competitor promotion read, so a
-starter lineup with no values), empty (the `default` seed before any batch), default and loading.
-It covers the tests S10c owes: a chat edit updates the promotion and the compliance panel, 40x
-wagering against a 35x own rule turns that rule red, and the disabled export options render at 40%
-with a soon badge and record each click in `demand_signals`. The own rule is written with the
-product's own storage and re-check (`s10c/generate-seed.ts`), as a save on `/settings` does. It
-takes the same advisory lock as the S10b and settings suites; the seed empties the generation
-tables and `demand_signals`. No model is called: generation is deterministic, and the chat meets
-the scripted model below. Its chat tests that need another edit than 40x, or a drafted text, reach
-the rule-based chat through the chat's day limit (`spendOnChatToday`), as the product does.
+`/generate` and `/generate/[id]` are gone (owner decision, 2026-12-02). `s10h/line-page.spec.ts`
+covers /compare's order and tints, the line chat on a line with no draft, a draft the chat creates
+after a discussed change, and the stance and generation limits on Settings. `s10h/draft-tab.spec.ts`
+carries the S10c draft tests onto the line page's draft tab: values with their sources, a chat edit
+and a 40x wagering against a 35x own rule, export with the disabled options at 40%, a word your rule
+forbids, the terms-link rule, and the loading skeleton. `s10h/line-chat.spec.ts` is the S10g AI chat
+suite on the line page. Every chat turn is the scripted model; no test calls the Claude API.
 
 ## AI chat (S10g)
 
-`s10g/ai-chat.spec.ts` (project `chromium`) tests the AI chat on `/generate/[id]`: the steps and
+`s10h/line-chat.spec.ts` (moved from `s10g/ai-chat.spec.ts` with the line page; project `chromium`)
+tests the AI chat on a draft's line page: the steps and
 the reply of a turn on its way, the change on the card and in the compliance panel, the stored
 answer after a reload ("Worked for N s", steps closed), Stop while a turn runs, and the limit
 notices. The main server (port 3100) answers the chat with a scripted model
-(`BETPROMO_E2E_FAKE_CHAT=1` in `playwright.config.ts`; `E2E_CHAT_SCRIPT` in
-`packages/generation/src/agent/fake-model.ts`): every turn thinks, sets the first component's
-wagering requirement to 40x and answers "Done.". Every e2e web server runs with
+(`BETPROMO_E2E_FAKE_CHAT=1` in `playwright.config.ts`; `e2eChatModel` in
+`packages/generation/src/agent/fake-model.ts`): a turn thinks, sets the first component's
+wagering requirement to 40x and answers "Done."; a message asking to create the draft creates it
+from the operator's promotion on the line with wagering at 20x. Every e2e web server runs with
 `ANTHROPIC_API_KEY` empty, so no test reaches the Claude API. The seed empties `ai_calls` with the
 generation tables; the suite takes the same advisory lock.

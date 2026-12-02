@@ -5,7 +5,6 @@ import {
   ScanSearch,
   Settings,
   ShieldCheck,
-  Sparkles,
   Users,
 } from 'lucide-react';
 
@@ -31,7 +30,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { label: 'Scan', href: '/scan', icon: ScanSearch },
   { label: 'Compare', href: '/compare', icon: Columns3 },
   { label: 'Compliance', href: '/compliance', icon: ShieldCheck },
-  { label: 'Generate', href: '/generate', icon: Sparkles },
   { label: 'Settings', href: '/settings', icon: Settings },
 ];
 

@@ -70,8 +70,10 @@ export default async function CompliancePage({
               <div className="grid gap-1">
                 <p className="text-sm font-medium text-primary">No rule is checked yet.</p>
                 <p className="text-small text-tertiary">
-                  The rules for your licences are still waiting for review. Add your own rules and
-                  your promotions are checked against them at once.
+                  {data.jurisdictions.length > 0
+                    ? 'The rules for your licences are still waiting for review.'
+                    : 'No licence is set for your project, and you have no rules of your own.'}{' '}
+                  Add your own rules and your promotions are checked against them at once.
                 </p>
               </div>
               <Button asChild size="sm" variant="secondary">

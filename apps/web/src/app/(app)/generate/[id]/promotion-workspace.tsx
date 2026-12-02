@@ -82,7 +82,7 @@ export function PromotionWorkspace({
     [id, router],
   );
 
-  const chat = useChatStream(id, handlers);
+  const chat = useChatStream(`/api/generate/${encodeURIComponent(id)}/chat`, handlers);
 
   const send = (message: string) => {
     if (chat.busy) return;

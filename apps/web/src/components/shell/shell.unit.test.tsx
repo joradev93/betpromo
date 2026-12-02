@@ -2,7 +2,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DESKTOP_ONLY_MESSAGE, DesktopOnly } from './desktop-only.tsx';
 import { NAV_ITEMS } from './nav.ts';
-import { Sidebar } from './sidebar.tsx';
+import { SIDEBAR_COOKIE, Sidebar, sidebarCookie } from './sidebar.tsx';
 import { TopBar } from './top-bar.tsx';
 
 const noop = (): void => undefined;
@@ -17,7 +17,6 @@ describe('navigation', () => {
       'Scan',
       'Compare',
       'Compliance',
-      'Generate',
       'Settings',
     ]);
   });
@@ -143,5 +142,51 @@ describe('TopBar account menu', () => {
   it('keeps the menu closed until the avatar is pressed', () => {
     const avatar = /<button[^>]*aria-label="Account"[^>]*>/.exec(html)?.[0] ?? '';
     expect(avatar).toContain('aria-expanded="false"');
+  });
+});
+
+describe('the sidebar toggle (S10h)', () => {
+  const expanded = renderToStaticMarkup(
+    <Sidebar collapsed={false} activeHref="/compare" onToggle={noop} />,
+  );
+  const collapsed = renderToStaticMarkup(
+    <Sidebar collapsed activeHref="/compare" onToggle={noop} />,
+  );
+
+  it('is the first thing in the sidebar, before every section', () => {
+    const inner = expanded.replace(/^<nav[^>]*>/, '');
+    expect(inner.startsWith('<button')).toBe(true);
+    expect(inner.indexOf('aria-label="Collapse sidebar"')).toBeLessThan(inner.indexOf('Dashboard'));
+  });
+
+  it('says Collapse in words when open, and keeps its name when collapsed', () => {
+    expect(
+      text(
+        expanded.match(/<button[^>]*aria-label="Collapse sidebar"[^>]*>.*?<\/button>/)?.[0] ?? '',
+      ),
+    ).toContain('Collapse');
+    expect(collapsed).toContain('aria-label="Expand sidebar"');
+  });
+
+  it('collapsed, names every item in a label shown on hover (second user test, 2026-12-02)', () => {
+    const tips = [...collapsed.matchAll(/<span[^>]*data-nav-tip=""[^>]*>(.*?)<\/span>/g)].map((m) =>
+      text(m[1] ?? '').trim(),
+    );
+    for (const item of NAV_ITEMS) {
+      expect(tips.some((t) => t.startsWith(item.label))).toBe(true);
+    }
+    expect(collapsed).toMatch(/data-nav-tip=""[^>]*group-hover:opacity-100/);
+    // The expand button too (third user test, 2026-12-02).
+    expect(tips).toContain('Expand sidebar');
+    expect(expanded).not.toContain('data-nav-tip');
+  });
+
+  it('is remembered in a cookie for a year', () => {
+    expect(sidebarCookie(true)).toBe(
+      `${SIDEBAR_COOKIE}=collapsed; Path=/; Max-Age=31536000; SameSite=Lax`,
+    );
+    expect(sidebarCookie(false)).toBe(
+      `${SIDEBAR_COOKIE}=expanded; Path=/; Max-Age=31536000; SameSite=Lax`,
+    );
   });
 });

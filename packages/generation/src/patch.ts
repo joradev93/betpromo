@@ -1,7 +1,7 @@
 /**
  * The one write path of chat (decision 32): a typed, structured patch. `applyPatch` is the only
  * function that changes a generated promotion. A patch sets or removes named value fields on the
- * promotion or on one component; it cannot reach the name, the terms text, the logic answers or
+ * promotion, on one component, or in one level of a component; it cannot reach the name, the terms text, the logic answers or
  * any free-text field, so no chat reply can ever become promotion content. The result is
  * re-rendered (its terms text follows its fields) and validated against the domain schema.
  */
@@ -25,9 +25,22 @@ const PATCHABLE_KINDS: ReadonlySet<FieldKind> = new Set<FieldKind>([
   'cashback_basis',
 ]);
 
-export const PATCHABLE_COMPONENT_FIELDS: readonly string[] = Object.entries(FIELD_KIND)
-  .filter(([, kind]) => PATCHABLE_KINDS.has(kind))
-  .map(([field]) => field);
+/**
+ * The one text value a patch may write: eligible games, a short list of names (owner decision
+ * 2026-12-02, after the third user test). The agent loop also checks that each name is the
+ * operator's own words (`agent/own-words.ts`). Every other text field stays out of reach.
+ */
+export const GAMES_FIELD = 'eligible_games';
+export const MAX_GAMES = 20;
+export const MAX_GAME_NAME = 60;
+const gamesSchema = z.array(z.string().trim().min(1).max(MAX_GAME_NAME)).min(1).max(MAX_GAMES);
+
+export const PATCHABLE_COMPONENT_FIELDS: readonly string[] = [
+  ...Object.entries(FIELD_KIND)
+    .filter(([, kind]) => PATCHABLE_KINDS.has(kind))
+    .map(([field]) => field),
+  GAMES_FIELD,
+];
 
 /** The kind of each promotion-level field a patch may write. */
 export const PROMOTION_FIELD_KIND = {
@@ -48,13 +61,23 @@ const kindAt = (at: At, field: string): FieldKind | undefined =>
       : undefined;
 
 const at = z.union([z.literal('promotion'), z.int().min(0)]);
+/** The level of a component whose values are stated as levels (0 is the first). */
+const level = z.int().min(0).exactOptional();
 
 const opSchema = z
   .discriminatedUnion('op', [
-    z.strictObject({ op: z.literal('set'), at, field: z.string(), value: z.unknown() }),
-    z.strictObject({ op: z.literal('remove'), at, field: z.string() }),
+    z.strictObject({ op: z.literal('set'), at, level, field: z.string(), value: z.unknown() }),
+    z.strictObject({ op: z.literal('remove'), at, level, field: z.string() }),
   ])
   .superRefine((op, ctx) => {
+    if (op.level !== undefined && op.at === 'promotion') {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['level'],
+        message: 'a level belongs to a component, not to the promotion',
+      });
+      return;
+    }
     const kind = kindAt(op.at, op.field);
     if (kind === undefined) {
       ctx.addIssue({
@@ -65,7 +88,9 @@ const opSchema = z
       return;
     }
     if (op.op === 'set') {
-      const parsed = fieldSchema(kind).safeParse(op.value);
+      const parsed = (op.field === GAMES_FIELD ? gamesSchema : fieldSchema(kind)).safeParse(
+        op.value,
+      );
       if (!parsed.success) {
         ctx.addIssue({
           code: 'custom',
@@ -79,16 +104,26 @@ const opSchema = z
 export const patchSchema = z.strictObject({ ops: z.array(opSchema).min(1) });
 
 export type PatchOp =
-  | { readonly op: 'set'; readonly at: At; readonly field: string; readonly value: unknown }
-  | { readonly op: 'remove'; readonly at: At; readonly field: string };
+  | {
+      readonly op: 'set';
+      readonly at: At;
+      readonly level?: number;
+      readonly field: string;
+      readonly value: unknown;
+    }
+  | { readonly op: 'remove'; readonly at: At; readonly level?: number; readonly field: string };
 
 export interface Patch {
   readonly ops: readonly PatchOp[];
 }
 
-/** Every field a patch touches, as "promotion.min_deposit" or "0.spins_count". */
+/** Every field a patch touches, as "promotion.min_deposit", "0.spins_count" or "0.levels.1.match_percent". */
 export function touched(patch: Patch): string[] {
-  return patch.ops.map((op) => `${String(op.at)}.${op.field}`);
+  return patch.ops.map((op) =>
+    op.level === undefined
+      ? `${String(op.at)}.${op.field}`
+      : `${String(op.at)}.levels.${String(op.level)}.${op.field}`,
+  );
 }
 
 function applyOp(target: Record<string, unknown>, op: PatchOp): Record<string, unknown> {
@@ -120,7 +155,23 @@ export function applyPatch(
     if (component === undefined) {
       throw new Error(`the promotion has no component ${String(op.at + 1)}`);
     }
-    components[op.at] = applyOp(component, op);
+    if (op.level === undefined) {
+      components[op.at] = applyOp(component, op);
+      continue;
+    }
+    const levels = component['levels'];
+    const target = Array.isArray(levels)
+      ? (levels[op.level] as Record<string, unknown> | undefined)
+      : undefined;
+    if (target === undefined) {
+      throw new Error(`component ${String(op.at + 1)} has no level ${String(op.level + 1)}`);
+    }
+    components[op.at] = {
+      ...component,
+      levels: (levels as Record<string, unknown>[]).map((l, i) =>
+        i === op.level ? applyOp(target, op) : l,
+      ),
+    };
   }
   return finalize(
     {

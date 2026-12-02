@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import { NoWorkspace } from '@/components/data/no-workspace.tsx';
 import { loadCapture } from '@/data/capture.ts';
 import { loadGenerationLimitsView } from '@/data/generation-limits.ts';
+import { loadSavedStance } from '@/data/generation-store.ts';
 import { loadOwnRuleViews } from '@/data/own-rules.ts';
 import { loadCompetitorRemovals } from '@/data/settings.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
@@ -21,11 +22,14 @@ import {
   PRODUCTS_TITLE,
   SETTINGS_SUB,
   SETTINGS_TITLE,
+  STANCE_SUB,
+  STANCE_TITLE,
 } from './copy.ts';
 import { LIMITS_SUB, LIMITS_TITLE } from './limits-copy.ts';
 import { formOfLimits } from './limits-form.ts';
 import { OwnRules } from './own-rules.tsx';
 import { ProductsForm } from './products-form.tsx';
+import { StanceForm } from './stance-form.tsx';
 
 export const metadata: Metadata = { title: 'Settings — BetPromoAI' };
 export const dynamic = 'force-dynamic';
@@ -79,6 +83,7 @@ export default async function SettingsPage({
         competitors,
         ...(await loadOwnRuleViews(client)),
         limits: await loadGenerationLimitsView(client),
+        stance: await loadSavedStance(client),
       };
     }
   } finally {
@@ -158,6 +163,19 @@ export default async function SettingsPage({
               saved={formOfLimits(data.limits.limits, data.limits.currency)}
               wageringRules={data.limits.wageringRules}
             />
+          </section>
+          <section
+            id="stance"
+            aria-labelledby="settings-stance"
+            className="grid gap-4 rounded-md bg-surface p-5 shadow-card"
+          >
+            <div className="grid gap-1">
+              <h2 id="settings-stance" className="text-base font-bold">
+                {STANCE_TITLE}
+              </h2>
+              <p className="text-small text-tertiary">{STANCE_SUB}</p>
+            </div>
+            <StanceForm saved={data.stance} />
           </section>
         </>
       )}

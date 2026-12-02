@@ -19,6 +19,20 @@ export function Sidebar({
   readonly activeHref: string;
   readonly onToggle: () => void;
 }) {
+  /**
+   * Collapsed, the icons have no words: each one shows its name beside it on hover or keyboard
+   * focus (second user test, 2026-12-02: a native title tooltip comes too late to be found).
+   */
+  const tip = (text: string) =>
+    collapsed ? (
+      <span
+        data-nav-tip=""
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 left-full z-20 ml-2 -translate-y-1/2 whitespace-nowrap rounded-sm bg-surface px-2 py-1 text-small font-medium text-primary opacity-0 shadow-card transition-opacity duration-150 ease-out group-hover:opacity-100 group-focus-visible:opacity-100"
+      >
+        {text}
+      </span>
+    ) : null;
   const item = (nav: NavItem) => {
     const active = activeHref === nav.href || activeHref.startsWith(`${nav.href}/`);
     const Icon = nav.icon;
@@ -41,9 +55,9 @@ export function Sidebar({
           key={nav.href}
           aria-label={nav.label}
           aria-disabled="true"
-          title={collapsed ? `${nav.label} — not available yet` : undefined}
-          className="mx-3 flex h-12 items-center rounded-md px-3 text-sm font-semibold text-tertiary"
+          className="group relative mx-3 flex h-12 items-center rounded-md px-3 text-sm font-semibold text-tertiary"
         >
+          {tip(`${nav.label} — not available yet`)}
           {collapsed ? (
             <span inert className="cursor-not-allowed opacity-40">
               {label}
@@ -59,10 +73,9 @@ export function Sidebar({
         key={nav.href}
         href={nav.href}
         aria-label={nav.label}
-        title={collapsed ? nav.label : undefined}
         aria-current={active ? 'page' : undefined}
         className={cn(
-          'mx-3 flex h-12 items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors duration-150 ease-out',
+          'group relative mx-3 flex h-12 items-center gap-3 rounded-md px-3 text-sm font-semibold transition-colors duration-150 ease-out',
           active
             ? 'bg-surface text-primary shadow-card'
             : 'text-tertiary hover:bg-surface hover:text-primary',
@@ -78,6 +91,7 @@ export function Sidebar({
           <Icon className="size-3.5" />
         </span>
         {collapsed ? null : <span>{nav.label}</span>}
+        {tip(nav.label)}
       </Link>
     );
   };
@@ -91,23 +105,38 @@ export function Sidebar({
         collapsed ? 'w-20' : 'w-[260px]',
       )}
     >
-      {NAV_ITEMS.slice(0, NAV_DIVIDER_BEFORE).map(item)}
-      <div className="mx-6 my-3 border-t border-default" />
-      {NAV_ITEMS.slice(NAV_DIVIDER_BEFORE).map(item)}
+      {/* The toggle comes first (S10h): easy to find, and the same place in both states. */}
       <button
         type="button"
         onClick={onToggle}
         aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
         aria-expanded={!collapsed}
         aria-controls="main-nav"
-        className="mx-3 mt-auto flex h-10 items-center rounded-md px-3 text-tertiary transition-colors duration-150 ease-out hover:bg-surface hover:text-primary"
+        className="group relative mx-3 mb-2 flex h-10 items-center gap-2 rounded-md px-3 text-sm text-secondary transition-colors duration-150 ease-out hover:bg-surface hover:text-primary"
       >
         {collapsed ? (
-          <PanelLeftOpen className="size-3.5" aria-hidden="true" />
+          <>
+            <PanelLeftOpen className="size-4" aria-hidden="true" />
+            {tip('Expand sidebar')}
+          </>
         ) : (
-          <PanelLeftClose className="size-3.5" aria-hidden="true" />
+          <>
+            <PanelLeftClose className="size-4" aria-hidden="true" />
+            <span>Collapse</span>
+          </>
         )}
       </button>
+      {NAV_ITEMS.slice(0, NAV_DIVIDER_BEFORE).map(item)}
+      <div className="mx-6 my-3 border-t border-default" />
+      {NAV_ITEMS.slice(NAV_DIVIDER_BEFORE).map(item)}
     </nav>
   );
+}
+
+/** The cookie that remembers the sidebar's state between page loads (S10h). */
+export const SIDEBAR_COOKIE = 'betpromo_sidebar';
+
+/** The `document.cookie` assignment for a state: a year, the whole site. */
+export function sidebarCookie(collapsed: boolean): string {
+  return `${SIDEBAR_COOKIE}=${collapsed ? 'collapsed' : 'expanded'}; Path=/; Max-Age=31536000; SameSite=Lax`;
 }

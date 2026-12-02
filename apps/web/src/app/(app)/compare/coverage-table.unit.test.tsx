@@ -4,7 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
-import { CoverageTable, NAMES_SHOWN, generateSafely } from './coverage-table.tsx';
+import { CoverageTable, NAMES_SHOWN, generateSafely, orderLines } from './coverage-table.tsx';
 
 const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 const parties = [
@@ -127,7 +127,7 @@ describe('CoverageTable', () => {
   });
 
   it('says how many promotions could not be placed', () => {
-    expect(plain).toContain('2 promotions of You could not be placed in a line');
+    expect(plain).toContain('2 of your promotions could not be placed in a line');
   });
 
   it('omits the unplaced sentence when nothing is unplaced', () => {
@@ -169,8 +169,8 @@ describe('CoverageTable', () => {
         <CoverageTable table={{ ...table, unplaced: { you: 1 } }} competitors={parties} />,
       ),
     );
-    expect(one).toContain('1 promotion of You could not be placed in a line');
-    expect(plain).toContain('2 promotions of You could not be placed in a line');
+    expect(one).toContain('1 of your promotions could not be placed in a line');
+    expect(plain).toContain('2 of your promotions could not be placed in a line');
   });
 
   it('shows "not placed" for You, never a cross, where your promotions could not be placed', () => {
@@ -202,22 +202,20 @@ describe('CoverageTable marks that open promotions', () => {
       .slice(1)
       [line]?.match(new RegExp(`data-party="${party}"[^>]*>.*?</td>`))?.[0] ?? '';
 
-  it('makes a covered cell a button named by its party, its line and what it opens', () => {
+  it('makes a covered cell a link named by its party, its line and what it opens', () => {
     expect(cell(0, 'a')).toMatch(
-      /<button[^>]*aria-label="alpha.example offers Deposit match, cash — show 2 promotions"[^>]*data-cell="covered"/,
+      /<a[^>]*aria-label="alpha.example offers Deposit match, cash — show 2 promotions"[^>]*data-cell="covered"/,
     );
-    expect(cell(1, 'you')).toMatch(
-      /<button[^>]*aria-label="You offer Free spins — show promotion"/,
-    );
+    expect(cell(1, 'you')).toMatch(/<a[^>]*aria-label="You offer Free spins — show promotion"/);
     // Still a green check.
     expect(cell(0, 'a')).toContain('text-success');
     expect(cell(0, 'a')).toContain('lucide-check');
   });
 
-  it('names the promotions under a check, each a button that opens that one', () => {
-    expect(cell(0, 'a')).toMatch(/<button[^>]*data-promotion-name="a-1"[^>]*>Match<\/button>/);
-    expect(cell(0, 'a')).toMatch(/<button[^>]*data-promotion-name="a-2"[^>]*>Reload<\/button>/);
-    expect(cell(1, 'you')).toMatch(/data-promotion-name="own-1"[^>]*>Spins<\/button>/);
+  it('names the promotions under a check, each a link to the line page', () => {
+    expect(cell(0, 'a')).toMatch(/<a[^>]*data-promotion-name="a-1"[^>]*>Match<\/a>/);
+    expect(cell(0, 'a')).toMatch(/<a[^>]*data-promotion-name="a-2"[^>]*>Reload<\/a>/);
+    expect(cell(1, 'you')).toMatch(/data-promotion-name="own-1"[^>]*>Spins<\/a>/);
     // Under the check, not instead of it.
     expect(cell(0, 'a').indexOf('data-cell="covered"')).toBeLessThan(
       cell(0, 'a').indexOf('data-promotion-name'),
@@ -243,20 +241,20 @@ describe('CoverageTable marks that open promotions', () => {
     const first = (h.match(/<tr[^>]*>.*?<\/tr>/g) ?? [])[1] ?? '';
     const alpha = first.match(/data-party="a"[^>]*>.*?<\/td>/)?.[0] ?? '';
     expect(alpha.match(/data-promotion-name="/g)).toHaveLength(NAMES_SHOWN);
-    expect(alpha).toMatch(/<button[^>]*data-promotion-more=""[^>]*>\+2 more<\/button>/);
+    expect(alpha).toMatch(/<a[^>]*data-promotion-more=""[^>]*>\+2 more<\/a>/);
   });
 
   it('keeps a covered cell plain when no promotion behind it is known', () => {
-    expect(cell(2, 'you')).not.toContain('<button');
+    expect(cell(2, 'you')).not.toMatch(/<(button|a)[ >]/);
     expect(cell(2, 'you')).toContain('aria-label="offers"');
   });
 
   it('never makes a cross, an absent, unknown or unscanned cell clickable', () => {
-    expect(cell(0, 'you')).not.toContain('<button');
+    expect(cell(0, 'you')).not.toMatch(/<(button|a)[ >]/);
     expect(cell(0, 'you')).toContain('does not offer');
-    for (const line of [0, 1, 2]) expect(cell(line, 'b')).not.toContain('<button');
-    expect(cell(1, 'a')).not.toContain('<button');
-    expect(cell(2, 'a')).not.toContain('<button');
+    for (const line of [0, 1, 2]) expect(cell(line, 'b')).not.toMatch(/<(button|a)[ >]/);
+    expect(cell(1, 'a')).not.toMatch(/<(button|a)[ >]/);
+    expect(cell(2, 'a')).not.toMatch(/<(button|a)[ >]/);
   });
 
   it('opens nothing for You when no promotions were added', () => {
@@ -269,7 +267,7 @@ describe('CoverageTable marks that open promotions', () => {
       />,
     );
     const youCells = h.match(/data-party="you"[^>]*>.*?<\/td>/g) ?? [];
-    for (const c of youCells) expect(c).not.toContain('<button');
+    for (const c of youCells) expect(c).not.toMatch(/<(button|a)[ >]/);
   });
 
   it('keeps the drawer closed: no detail in the page until a mark is clicked', () => {
@@ -292,7 +290,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
       table={table}
       competitors={parties}
       drafts={{ 'r2:spins': draft }}
-      jurisdictions={[]}
+
       generateDraft={generateDraft}
     />,
   );
@@ -314,10 +312,11 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
     ]);
   });
 
-  it("opens a line's newest draft from a button named by the draft and its line", () => {
+  it("opens a line's newest draft from a link named by the draft and its line", () => {
     expect(draftCell(html, 1)).toMatch(
-      /<button[^>]*aria-label="Free spins drop — your draft for Free spins"[^>]*>.*Free spins drop/,
+      /<a[^>]*aria-label="Free spins drop — your draft for Free spins"[^>]*>.*Free spins drop/,
     );
+    expect(draftCell(html, 1)).toContain('href="/compare/casino/R2/free_spins?tab=draft"');
   });
 
   it('shows an em-dash, never a zero or a blank, where a line has no draft', () => {
@@ -345,7 +344,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
         table={table}
         competitors={parties}
         drafts={{ 'r1:cash': { ...draft, id: '9' } }}
-        jurisdictions={[]}
+
         generateDraft={generateDraft}
       />,
     );
@@ -356,7 +355,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
 
   it('offers no Generate when there is nowhere to send it', () => {
     const h = renderToStaticMarkup(
-      <CoverageTable table={table} competitors={parties} drafts={{}} jurisdictions={[]} />,
+      <CoverageTable table={table} competitors={parties} drafts={{}} />,
     );
     expect(h).toContain('Your draft');
     expect(h).not.toContain('Generate a draft');
@@ -375,7 +374,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
         table={multi}
         competitors={parties}
         drafts={{}}
-        jurisdictions={[]}
+
         generateDraft={generateDraft}
       />,
     );
@@ -401,5 +400,94 @@ describe('generateSafely', () => {
       ok: false,
       message: 'The draft could not be made. Reload the page and try again.',
     });
+  });
+});
+
+describe('the table leads to the line page (S10h)', () => {
+  const html = renderToStaticMarkup(
+    <CoverageTable table={named} competitors={parties} promotions={promotions} />,
+  );
+  const rows = (html.match(/<tr[^>]*>.*?<\/tr>/g) ?? []).slice(1);
+
+  it('lists gap lines first, keeping the order inside each group', () => {
+    const lines = [
+      { key: 'a', gap: false },
+      { key: 'b', gap: true },
+      { key: 'c', gap: false },
+      { key: 'd', gap: true },
+    ].map((l) => ({ ...table.lines[0], key: l.key })) as unknown as Table['lines'];
+    expect(orderLines(lines, ['b', 'd']).map((l) => l.key)).toEqual(['b', 'd', 'a', 'c']);
+  });
+
+  it('tints a gap row light red and a line only you cover light green', () => {
+    expect(rows[0]).toMatch(/<tr[^>]*bg-danger-subtle/);
+    expect(rows[1]).toMatch(/<tr[^>]*bg-success-subtle/);
+    expect(rows[2]).toMatch(/<tr[^>]*bg-success-subtle/);
+  });
+
+  it('leaves a line you and a competitor both cover without a tint (owner, 2026-12-02)', () => {
+    const shared = {
+      ...named,
+      lines: [
+        { ...named.lines[0], key: 's', cells: { you: 'covered', a: 'covered', b: 'absent' } },
+      ],
+      gaps: [],
+    } as unknown as Table;
+    const h = renderToStaticMarkup(<CoverageTable table={shared} competitors={parties} />);
+    const row = (h.match(/<tr[^>]*data-line="s"[^>]*>/) ?? [''])[0];
+    expect(row).not.toContain('bg-success-subtle');
+    expect(row).not.toContain('bg-danger-subtle');
+  });
+
+  it('names the promotions that could not be placed in a line (second user test)', () => {
+    const h = text(
+      renderToStaticMarkup(
+        <CoverageTable
+          table={{ ...named, unplaced: { you: 1 }, unplacedIds: { you: ['own-1'] } } as Table}
+          competitors={parties}
+          promotions={promotions}
+        />,
+      ),
+    );
+    expect(h).toContain('1 of your promotions could not be placed in a line: Spins');
+  });
+
+  it('opens an unplaced promotion from its name (third user test)', () => {
+    const html = renderToStaticMarkup(
+      <CoverageTable
+        table={
+          {
+            ...named,
+            unplaced: { you: 1, a: 2 },
+            unplacedIds: { you: ['own-1'], a: ['a-1'] },
+          } as Table
+        }
+        competitors={parties}
+        promotions={promotions}
+      />,
+    );
+    expect(html).toMatch(/<button[^>]*data-unplaced="own-1"[^>]*>Spins<\/button>/);
+    expect(text(html)).toContain(
+      '2 promotions of alpha.example could not be placed in a line: Match',
+    );
+  });
+
+  it("links the line's name to its page", () => {
+    expect(rows[0]).toContain('href="/compare/casino/R1/cash"');
+  });
+
+  it("links a check and each promotion name to the party's tab of the line page", () => {
+    const tag = (row: string | undefined, attr: string): string =>
+      row?.match(new RegExp(`<a[^>]*${attr}[^>]*>`))?.[0] ?? '';
+    expect(tag(rows[0], 'data-cell="covered"')).toContain('href="/compare/casino/R1/cash?tab=a"');
+    expect(tag(rows[0], 'data-promotion-name="a-1"')).toContain(
+      'href="/compare/casino/R1/cash?tab=a"',
+    );
+    expect(rows[1]).toMatch(/href="\/compare\/casino\/R2\/free_spins\?tab=you"/);
+  });
+
+  it('opens no drawer: the drawers are gone', () => {
+    expect(html).not.toContain('role="dialog"');
+    expect(html).not.toContain('data-slot="sheet');
   });
 });

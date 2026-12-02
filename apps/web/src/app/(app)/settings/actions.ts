@@ -11,6 +11,7 @@ import {
   saveOwnRule,
   saveProducts,
 } from '@/data/settings.ts';
+import { saveStance } from '@/data/generation-store.ts';
 import { dbPool } from '@/lib/db.ts';
 // Relative path on purpose: the worker's package entry pulls in Playwright and the parser.
 import { saveTarget } from '../../../../../worker/src/targets.ts';
@@ -29,6 +30,7 @@ import {
   RULE_NOT_RECHECKED,
   RULE_SAVE_FAILED,
   SIGNED_OUT,
+  STANCE_FAILED,
 } from './copy.ts';
 
 export type ActionResult = { ok: true } | { ok: false; message: string };
@@ -86,6 +88,25 @@ export async function saveProductsAction(products: unknown): Promise<ActionResul
   } catch (error) {
     console.error('saveProductsAction failed', error);
     return { ok: false, message: PRODUCTS_FAILED };
+  } finally {
+    client.release();
+  }
+}
+
+/** Saves the counter-offer stance (S10h; it moved here from the generate form). */
+export async function saveStanceAction(stance: unknown): Promise<ActionResult> {
+  if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
+  if (stance !== 'conservative' && stance !== 'aggressive') {
+    return { ok: false, message: STANCE_FAILED };
+  }
+  const client = await dbPool().connect();
+  try {
+    await saveStance(client, stance);
+    revalidatePath('/settings');
+    return { ok: true };
+  } catch (error) {
+    console.error('saveStanceAction failed', error);
+    return { ok: false, message: STANCE_FAILED };
   } finally {
     client.release();
   }

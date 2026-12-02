@@ -1,6 +1,6 @@
 /**
  * "Your draft" on /compare (backlog items 8 and 9): the newest generated promotion of each
- * comparison line, from any source (a /generate batch or "Generate" on a /compare row). A draft is
+ * comparison line, from any source ("Generate" on a /compare row or the line chat; earlier /generate batches too). A draft is
  * linked to its line by the origin stored with it (`generated_promotions.origin`: vertical, row,
  * form), so no other table is needed. The newest is the last created (ties: the later insert); a
  * chat edit does not make a draft newer.
@@ -13,18 +13,29 @@
  */
 import type { ComplianceReport, Ruleset } from '@betpromo/compliance';
 import type { ParsedPromotion, Vertical } from '@betpromo/domain';
-import type { Origin, Reason } from '@betpromo/generation';
+import type { BaseRef, Origin, Patch, Reason, TargetLine } from '@betpromo/generation';
+import { draftFromBase, parseTargetLine } from '@betpromo/generation';
 import type { ClientBase } from 'pg';
 import { shownCompliance } from './generated-compliance.ts';
 import type { CurrentRules, GeneratedPromotionView, GenerationDeps } from './generation-store.ts';
-import { createLineBatch, recheckStaleForScreens, storedVersion } from './generation-store.ts';
+import {
+  createLineBatch,
+  generatorDraft,
+  recheckStaleForScreens,
+  storeChatDraft,
+  storedVersion,
+} from './generation-store.ts';
+import { loadGenerationLimits } from './generation-limits.ts';
+import { loadCompareView } from './compare-view.ts';
+import type { LineKey } from './line-view.ts';
 import { parseStoredPromotion } from './own.ts';
 import { currentRuleset } from './ruleset.ts';
 import type { Workspace } from './workspace.ts';
+import { loadWorkspace } from './workspace.ts';
 
 /** One draft as the /compare drawer shows it. */
 export interface LineDraft {
-  /** The `generated_promotions` id: `/generate/<id>` opens it with its chat. */
+  /** The `generated_promotions` id. */
   readonly id: string;
   readonly origin: Origin;
   readonly promotion: ParsedPromotion;
@@ -114,7 +125,7 @@ export interface ScreenDraftDeps {
 }
 
 /**
- * The line drafts as /compare reads them: stale results are checked again first, as on /generate
+ * The line drafts as /compare reads them: stale results are checked again first
  * (mechanical rules, no model call), so a draft's compliance is current. The re-check writes; if it
  * fails, the comparison still loads: the failure is logged and the drafts are read against the
  * workspace ruleset, so a stale result shows as not checked yet, never as the current one.
@@ -138,6 +149,35 @@ export async function loadScreenLineDrafts(
   return loadLineDrafts(client, workspace, { ruleset });
 }
 
+/** "Generate" was asked for a line that already has a draft (S10h: one draft per line). */
+export class AlreadyDraftedError extends Error {
+  constructor(line: string) {
+    super(`the line ${line} already has a draft`);
+    this.name = 'AlreadyDraftedError';
+  }
+}
+
+/**
+ * Holds the line until the caller's transaction ends, so two requests that make the line's draft
+ * at once (Generate, the chat) run one after the other.
+ */
+async function lockLine(client: ClientBase, key: TargetLine): Promise<void> {
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext($1))`, [
+    `line-draft:${key.vertical}:${key.row}:${key.form}`,
+  ]);
+}
+
+/** Whether any draft of the line is stored. */
+async function hasDraft(client: ClientBase, key: TargetLine): Promise<boolean> {
+  const { rows } = await client.query(
+    `SELECT 1 FROM generated_promotions
+      WHERE origin ->> 'vertical' = $1 AND origin ->> 'row' = $2 AND origin ->> 'form' = $3
+      LIMIT 1`,
+    [key.vertical, key.row, key.form],
+  );
+  return rows.length > 0;
+}
+
 /** "Generate" was asked for a line that is not a gap (the operator covers it, or no one does). */
 export class NotAGapError extends Error {
   constructor(line: string) {
@@ -157,7 +197,13 @@ export async function createGapDraft(
   rawLine: unknown,
   deps: GenerationDeps,
 ): Promise<GeneratedPromotionView> {
-  const batch = await createLineBatch(client, rawLine, deps);
+  // One draft per line (S10h): a stale page or a second tab never adds another.
+  const line = parseTargetLine(rawLine);
+  await lockLine(client, line);
+  if (await hasDraft(client, line)) {
+    throw new AlreadyDraftedError(`${line.vertical} · ${line.row} · ${line.form}`);
+  }
+  const batch = await createLineBatch(client, line, deps);
   const view = batch.promotions[0];
   if (view === undefined) throw new Error(`batch ${batch.id} holds no promotion`);
   if (view.origin.kind !== 'gap') {
@@ -165,4 +211,89 @@ export async function createGapDraft(
     throw new NotAGapError(`${vertical} · ${row} · ${form}`);
   }
   return view;
+}
+
+const ALREADY_A_DRAFT =
+  'This line already has a draft. Change it in the chat; a line never gets a second draft.';
+const NOT_ON_LINE = 'That promotion is not on this line, so it cannot be the base of its draft.';
+const OWN_FIRST =
+  'A promotion of yours is on this line: the draft must start from one of yours, not from a competitor.';
+const NOT_A_GAP_LINE =
+  'The generated draft exists only for a gap line. Start from your promotion on this line instead.';
+
+/**
+ * The line's draft made in the AI chat (S10h spec §2 goals 7–8, §7.2–§7.3): from a base on the
+ * line with the discussed change (`draftFromBase`), stored like every draft. Refused, storing
+ * nothing, when the line already has a draft, the base is not on the line, a competitor base is
+ * named while an own promotion is on the line, or the generator on a line that is not a gap.
+ * Runs inside the caller's transaction (`withLatestRuleset` in the app); a lock per line makes two
+ * turns that race store one draft only.
+ */
+export async function createChatDraft(
+  client: ClientBase,
+  key: LineKey,
+  input: { readonly base: string; readonly patch: Patch },
+  deps: GenerationDeps,
+): Promise<
+  | { readonly ok: true; readonly view: GeneratedPromotionView }
+  | { readonly ok: false; readonly message: string }
+> {
+  await lockLine(client, key);
+  if (await hasDraft(client, key)) return { ok: false, message: ALREADY_A_DRAFT };
+
+  const workspace = await loadWorkspace(client);
+  if (workspace === undefined) throw new Error('no workspace: set up the operator first');
+  const view = await loadCompareView(client, workspace, deps.now);
+  const table = view.result.tables.find((t) => t.vertical === key.vertical);
+  const line = table?.lines.find((l) => l.key === `${key.row}:${key.form}`);
+  const gap = table?.gaps.includes(`${key.row}:${key.form}`) ?? false;
+  const ownIds = line?.promotionIds['you'] ?? [];
+  const coveredBy = view.competitors.filter((c) => line?.cells[c.id] === 'covered').length;
+
+  let base: ParsedPromotion;
+  let ref: BaseRef;
+  let baseReasons: readonly Reason[] | undefined;
+  if (input.base === 'generator') {
+    if (!gap) return { ok: false, message: NOT_A_GAP_LINE };
+    const generated = await generatorDraft(client, key, deps);
+    base = generated.promotion;
+    baseReasons = generated.reasons;
+    ref = { party: 'generator', label: 'generator' };
+  } else if (input.base.startsWith('own:')) {
+    const id = input.base.slice('own:'.length);
+    const own = ownIds.includes(id) ? view.promotions['you']?.[id] : undefined;
+    if (own === undefined) return { ok: false, message: NOT_ON_LINE };
+    base = own.promotion;
+    ref = { party: 'own', promotion_id: id, promotion_name: own.name, label: 'you' };
+  } else {
+    if (ownIds.length > 0) return { ok: false, message: OWN_FIRST };
+    const id = input.base.slice('competitor:'.length);
+    const party = view.competitors.find((c) => line?.promotionIds[c.id]?.includes(id));
+    const found = party === undefined ? undefined : view.promotions[party.id]?.[id];
+    if (party === undefined || found === undefined) return { ok: false, message: NOT_ON_LINE };
+    base = found.promotion;
+    ref = {
+      party: 'competitor',
+      promotion_id: id,
+      promotion_name: found.name,
+      label: party.domain,
+    };
+  }
+
+  const made = draftFromBase({
+    base,
+    ref,
+    line: key,
+    patch: input.patch,
+    coveredBy,
+    ...(baseReasons === undefined ? {} : { baseReasons }),
+    limits: await loadGenerationLimits(client),
+    rules: {
+      ruleset: deps.ruleset,
+      jurisdictions: workspace.jurisdictions,
+      observedOn: deps.today,
+    },
+  });
+  if ('refused' in made) return { ok: false, message: made.refused };
+  return { ok: true, view: await storeChatDraft(client, key, made, deps) };
 }

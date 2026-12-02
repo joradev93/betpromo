@@ -279,6 +279,14 @@ refining a promotion *is* a conversation. Scoping resolves it without picking a 
 edit re-runs the checks instantly and mechanically. Only works because compliance is separate
 from generation, and because decision 32 keeps edits structured.
 
+**Eligible games from the chat (owner decision, 2026-12-02, after the third user test).** One
+narrow exception to decision 32: a chat change may set a component's `eligible_games`, the only
+text value it can write. It is a list of 1 to 20 names, each at most 60 characters, and each name
+must be words the operator wrote in that chat (`packages/generation/src/agent/own-words.ts`), so
+the model can neither invent a game nor copy text from a competitor page. The assistant shows the
+exact list and sets it only after the operator says yes; the value is shown as "You set this in
+the chat". The name, terms text and every other text field stay out of reach.
+
 ---
 
 ## Monitoring architecture (decision 34)

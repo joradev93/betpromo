@@ -89,35 +89,74 @@ const describe = (field: string, value: unknown, currency: string | undefined): 
 const currencyOf = (draft: Draft): string | undefined =>
   typeof draft['currency'] === 'string' ? draft['currency'] : undefined;
 
-function valueAt(draft: Draft, at: At, field: string): unknown {
+type Levels = readonly Readonly<Record<string, unknown>>[];
+
+const levelsOf = (draft: Draft, at: At): Levels =>
+  at === 'promotion' ? [] : ((draft.components[at]?.['levels'] as Levels | undefined) ?? []);
+
+/** The level indexes of a component, or none: each is a place a level value can sit. */
+const levelIndexes = (draft: Draft, at: At): number[] => levelsOf(draft, at).map((_, i) => i);
+
+function valueAt(draft: Draft, at: At, field: string, level?: number): unknown {
   if (at === 'promotion') return draft[field];
   const component = draft.components[at];
   if (component === undefined) return undefined;
+  if (level !== undefined) return levelsOf(draft, at)[level]?.[field];
   if (field.startsWith('logic.')) {
     return (component.logic as Readonly<Record<string, unknown>>)[field.slice('logic.'.length)];
   }
   return component[field];
 }
 
-function withValue(draft: Draft, at: At, field: string, value: unknown): Draft {
+/** A value of one part: the level's own when it states it, else the component's. */
+const partValue = (draft: Draft, at: At, field: string, level?: number): unknown =>
+  (level === undefined ? undefined : valueAt(draft, at, field, level)) ?? valueAt(draft, at, field);
+
+function withValue(draft: Draft, at: At, field: string, value: unknown, level?: number): Draft {
   if (at === 'promotion') return { ...draft, [field]: value };
   return {
     ...draft,
-    components: draft.components.map((c, i) =>
-      i === at ? ({ ...c, [field]: value } as DraftComponent) : c,
-    ),
+    components: draft.components.map((c, i) => {
+      if (i !== at) return c;
+      if (level === undefined) return { ...c, [field]: value } as DraftComponent;
+      const levels = levelsOf(draft, at).map((l, j) =>
+        j === level ? { ...l, [field]: value } : l,
+      );
+      return { ...c, levels } as DraftComponent;
+    }),
   };
 }
 
-/** The reasons with the one for (at, field) replaced in place, or the new one added. */
+/** The same place: component (or promotion), level and field. */
+const samePlace = (r: Reason, at: At, field: string, level: number | undefined): boolean =>
+  r.at === at && r.field === field && r.level === level;
+
+/** The reasons with the one for (at, level, field) replaced in place, or the new one added. */
 function replaceReason(reasons: readonly Reason[], next: Reason): Reason[] {
-  const i = reasons.findIndex((r) => r.at === next.at && r.field === next.field);
+  const i = reasons.findIndex((r) => samePlace(r, next.at, next.field, next.level));
   if (i === -1) return [...reasons, next];
   return reasons.map((r, j) => (j === i ? next : r));
 }
 
-const reasonAt = (reasons: readonly Reason[], at: At, field: string): Reason | undefined =>
-  reasons.find((r) => r.at === at && r.field === field);
+const reasonAt = (
+  reasons: readonly Reason[],
+  at: At,
+  field: string,
+  level?: number,
+): Reason | undefined => reasons.find((r) => samePlace(r, at, field, level));
+
+/** "Level 2 (Second deposit): " before a level value's reason, or nothing. */
+function levelHead(draft: Draft, at: At, level: number | undefined): string {
+  if (level === undefined) return '';
+  const condition = levelsOf(draft, at)[level]?.['condition'];
+  return `Level ${String(level + 1)}${typeof condition === 'string' ? ` (${condition})` : ''}: `;
+}
+
+/** The places of a component a value can sit: the component itself, then each of its levels. */
+const placesOf = (draft: Draft, at: At): (number | undefined)[] => [
+  undefined,
+  ...levelIndexes(draft, at),
+];
 
 /** What the value was before, in words: what a reason further down the chain set it to. */
 function beforeClause(previous: Reason | undefined, field: string, currency?: string): string {
@@ -187,42 +226,47 @@ export function applyLimits(
     const limit = limitFor(key, limits);
     if (limit === undefined) continue;
     for (const [at] of draft.components.entries()) {
-      for (const field of LIMITED_FIELDS[key]) {
-        const before = valueAt(out, at, field);
-        if (typeof before !== 'number') continue;
-        const previous = reasonAt(rs, at, field);
-        const label = LIMIT_LABEL[key];
-        if (limit.currency !== undefined && limit.currency !== currency) {
-          if (before <= limit.bound) continue;
+      for (const level of placesOf(draft, at))
+        for (const field of LIMITED_FIELDS[key]) {
+          const before = valueAt(out, at, field, level);
+          if (typeof before !== 'number') continue;
+          const previous = reasonAt(rs, at, field, level);
+          const label = LIMIT_LABEL[key];
+          const head = levelHead(out, at, level);
+          const where = level === undefined ? {} : { level };
+          if (limit.currency !== undefined && limit.currency !== currency) {
+            if (before <= limit.bound) continue;
+            rs = replaceReason(rs, {
+              kind: 'limit',
+              at,
+              ...where,
+              field,
+              limit: key,
+              applied: false,
+              before,
+              value: before,
+              ...(previous === undefined ? {} : { previous }),
+              text: `${head}${describe(field, before, currency)}: your generation limit (${label}, ${valueText(field, limit.bound, limit.currency)}) is in ${limit.currency} and this draft is ${currency === undefined ? 'in no currency' : `in ${currency}`}, so it was not applied.`,
+            });
+            continue;
+          }
+          const outside = limit.raise ? before < limit.bound : before > limit.bound;
+          if (!outside) continue;
+          const after = limit.bound;
+          out = withValue(out, at, field, after, level);
           rs = replaceReason(rs, {
             kind: 'limit',
             at,
+            ...where,
             field,
             limit: key,
-            applied: false,
+            applied: true,
             before,
-            value: before,
+            value: after,
             ...(previous === undefined ? {} : { previous }),
-            text: `${describe(field, before, currency)}: your generation limit (${label}, ${valueText(field, limit.bound, limit.currency)}) is in ${limit.currency} and this draft is ${currency === undefined ? 'in no currency' : `in ${currency}`}, so it was not applied.`,
+            text: `${head}${describe(field, after, currency)}: ${limit.raise ? 'raised' : 'lowered'} to ${valueText(field, after, currency)} by your generation limit (${label}); from competitors it would be ${valueText(field, before, currency)}.`,
           });
-          continue;
         }
-        const outside = limit.raise ? before < limit.bound : before > limit.bound;
-        if (!outside) continue;
-        const after = limit.bound;
-        out = withValue(out, at, field, after);
-        rs = replaceReason(rs, {
-          kind: 'limit',
-          at,
-          field,
-          limit: key,
-          applied: true,
-          before,
-          value: after,
-          ...(previous === undefined ? {} : { previous }),
-          text: `${describe(field, after, currency)}: ${limit.raise ? 'raised' : 'lowered'} to ${valueText(field, after, currency)} by your generation limit (${label}); from competitors it would be ${valueText(field, before, currency)}.`,
-        });
-      }
     }
   }
   return { draft: out, reasons: rs };
@@ -268,26 +312,30 @@ function lowerWagering(state: State, rule: Extract<Rule, { template: 'MAX_WAGERI
   const { max, basis } = rule.value;
   let { draft, reasons } = state;
   const currency = currencyOf(draft);
-  for (const at of inScope(rule, draft)) {
-    const before = valueAt(draft, at, 'wagering_requirement');
-    if (typeof before !== 'number' || before <= max) continue;
-    const onBasis = basis === undefined || valueAt(draft, at, 'wagering_applies_to') === basis;
-    if (!onBasis) continue;
-    const previous = reasonAt(reasons, at, 'wagering_requirement');
-    draft = withValue(draft, at, 'wagering_requirement', max);
-    reasons = replaceReason(reasons, {
-      kind: 'rule',
-      at,
-      field: 'wagering_requirement',
-      rule_id: rule.id,
-      template: 'MAX_WAGERING',
-      applied: true,
-      before,
-      value: max,
-      ...(previous === undefined ? {} : { previous }),
-      text: `${describe('wagering_requirement', max, currency)}: limited to ${valueText('wagering_requirement', max)} by ${ruleName(rule)}${beforeClause(previous, 'wagering_requirement', currency)}.`,
-    });
-  }
+  for (const at of inScope(rule, draft))
+    for (const level of placesOf(draft, at)) {
+      const before = valueAt(draft, at, 'wagering_requirement', level);
+      if (typeof before !== 'number' || before <= max) continue;
+      const onBasis =
+        basis === undefined || partValue(draft, at, 'wagering_applies_to', level) === basis;
+      if (!onBasis) continue;
+      const previous = reasonAt(reasons, at, 'wagering_requirement', level);
+      const head = levelHead(draft, at, level);
+      draft = withValue(draft, at, 'wagering_requirement', max, level);
+      reasons = replaceReason(reasons, {
+        kind: 'rule',
+        at,
+        ...(level === undefined ? {} : { level }),
+        field: 'wagering_requirement',
+        rule_id: rule.id,
+        template: 'MAX_WAGERING',
+        applied: true,
+        before,
+        value: max,
+        ...(previous === undefined ? {} : { previous }),
+        text: `${head}${describe('wagering_requirement', max, currency)}: limited to ${valueText('wagering_requirement', max)} by ${ruleName(rule)}${beforeClause(previous, 'wagering_requirement', currency)}.`,
+      });
+    }
   return { ...state, draft, reasons };
 }
 
@@ -300,29 +348,31 @@ function wageringOnOtherBasis(state: State, rule: Extract<Rule, { template: 'MAX
   if (basis === undefined) return state;
   let { reasons } = state;
   const { draft } = state;
-  for (const at of inScope(rule, draft)) {
-    const before = valueAt(draft, at, 'wagering_requirement');
-    if (typeof before !== 'number' || before <= max) continue;
-    const appliesTo = valueAt(draft, at, 'wagering_applies_to');
-    if (appliesTo === basis) continue;
-    const previous = reasonAt(reasons, at, 'wagering_requirement');
-    const stated =
-      appliesTo === undefined
-        ? 'states no basis'
-        : `is on the ${valueText('wagering_applies_to', appliesTo).toLowerCase()}`;
-    reasons = replaceReason(reasons, {
-      kind: 'rule',
-      at,
-      field: 'wagering_requirement',
-      rule_id: rule.id,
-      template: 'MAX_WAGERING',
-      applied: false,
-      before,
-      value: before,
-      ...(previous === undefined ? {} : { previous }),
-      text: `${describe('wagering_requirement', before, currencyOf(draft))}: ${ruleName(rule)} limits wagering to ${valueText('wagering_requirement', max)} on the ${valueText('wagering_applies_to', basis).toLowerCase()}; this wagering ${stated}, which cannot be converted, so it was left as it is.`,
-    });
-  }
+  for (const at of inScope(rule, draft))
+    for (const level of placesOf(draft, at)) {
+      const before = valueAt(draft, at, 'wagering_requirement', level);
+      if (typeof before !== 'number' || before <= max) continue;
+      const appliesTo = partValue(draft, at, 'wagering_applies_to', level);
+      if (appliesTo === basis) continue;
+      const previous = reasonAt(reasons, at, 'wagering_requirement', level);
+      const stated =
+        appliesTo === undefined
+          ? 'states no basis'
+          : `is on the ${valueText('wagering_applies_to', appliesTo).toLowerCase()}`;
+      reasons = replaceReason(reasons, {
+        kind: 'rule',
+        at,
+        ...(level === undefined ? {} : { level }),
+        field: 'wagering_requirement',
+        rule_id: rule.id,
+        template: 'MAX_WAGERING',
+        applied: false,
+        before,
+        value: before,
+        ...(previous === undefined ? {} : { previous }),
+        text: `${levelHead(draft, at, level)}${describe('wagering_requirement', before, currencyOf(draft))}: ${ruleName(rule)} limits wagering to ${valueText('wagering_requirement', max)} on the ${valueText('wagering_applies_to', basis).toLowerCase()}; this wagering ${stated}, which cannot be converted, so it was left as it is.`,
+      });
+    }
   return { ...state, reasons };
 }
 

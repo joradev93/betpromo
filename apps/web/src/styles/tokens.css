@@ -36,6 +36,9 @@
   --warning: #9C4221;
   --danger: #C53030;
   --info: #2B6CB0;
+  /* /compare row fills (S10h): a gap line light red, every other line light green. Status only. */
+  --danger-subtle: #FFF5F5;
+  --success-subtle: #F0FFF4;
 
   /* Vertical colours (verticals only — never status). cross/multi and virtuals are neutral. */
   --vertical-sports: #22543D;

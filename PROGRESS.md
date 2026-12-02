@@ -928,3 +928,15 @@ Minor items deferred (from review, not fixed):
 - Task 8 (turn, store): one database client is held for the whole turn; the spend check is not atomic across two tabs (accepted, as in the scan guard); the rule-based reply's notice is attached to the last loaded message, not to the inserted row id (a tiny race); a second error event when storing fails after a loop error; a failed settle after a loop failure leaves its row reserved.
 - Task 9 (AI Elements): a caller in the repo could override the safe link component or URL transform; protocol-relative links are rewritten; a long doc comment line in `MessageResponse`.
 - Task 10 (screen): Stop does nothing while the screen reloads after a turn; after a very early Stop the unsent message shows as sent until the next reload; a live reply bubble can stay after a stop followed by a failure before anything was stored (it clears on the next read).
+
+## S10h — Line page — 2026-12-02
+Acceptance: `pnpm verify:s10h` PASS on 2026-12-02 (typecheck, lint, format, unit 2726 in its scope, integration 242, e2e 43 in `e2e/s10h` and `e2e/s10c`). Row left `todo` until the owner's review. Nothing committed (owner rule).
+Owner decisions (2026-12-02, `docs/superpowers/specs/2026-12-02-line-page-design.md`; supersedes decision 31 for the screens, decision 32 holds):
+- One page per comparison line, `/compare/[vertical]/[row]/[form]`: tabs for your promotions, each competitor and the line's draft; the chat fixed on the right; each promotion shows why it is on the line (its logic answers with the evidence quotes). The /compare drawers are gone.
+- The chat is about the line, stored per line (`line_chat_messages`, migration `0015_line_page.sql`), and works with no draft. It edits the line's draft, and creates it (`create_draft`) only after a discussed change and the operator's yes; base: an own promotion on the line, else a competitor's the operator picks, the generator only on a gap line. One draft per line for the chat and for Generate (per-line advisory lock).
+- /compare: gap lines first in light red (`--danger-subtle`), the rest light green (`--success-subtle`). `/generate`, `/generate/[id]` and `/api/generate/[id]/chat` removed; the stance moved to Settings (`workspace.generation_stance`). The sidebar toggle sits at the top and is remembered in a cookie.
+Review: one fresh whole-branch review: 0 critical, 7 important (all fixed test first: Generate could add a second draft; `create_draft` component numbers; its result now reports stored values and compliance; no "0" for a competitor not scanned or absent; Generate failure shown on the line page; an e2e seeding the wrong table; a generator base keeps its reasons), 7 minor deferred (ledger).
+Open items:
+- Code left unused by the removed screens (generate form, batch table, draft drawer, the old chat turn and route helpers) stays for the owner's clean-up pass.
+- The first live line chat turn is the owner's click with `ANTHROPIC_API_KEY` set; no test calls the API.
+- The full `pnpm verify` (every done phase) was not run this time.

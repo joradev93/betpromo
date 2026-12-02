@@ -21,3 +21,5 @@ export const NOT_A_GAP =
   'This line is not a gap any more, so no draft was made. Reload the page to see the latest comparison.';
 /** Shown under the table when Generate failed: the line and why, in plain words. */
 export const generateFailed = (line: string, message: string): string => `${line}: ${message}`;
+
+export const ALREADY_DRAFTED = 'This line already has a draft. Open it to change it.';

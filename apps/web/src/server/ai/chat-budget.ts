@@ -100,13 +100,28 @@ export function spendLevel(spend: ChatSpend, limits: ChatLimits): SpendLevel {
 /** Holds a call's worst case before it starts. Returns the `ai_calls` id. */
 export async function reserveCall(
   client: ClientBase,
-  input: { promotionId: string; model: ModelId; worstUsd: number; now: Date },
+  input: {
+    /** The generated promotion of a chat on one promotion. */
+    promotionId?: string;
+    /** `vertical:row:form` of a line chat (S10h). */
+    lineKey?: string;
+    model: ModelId;
+    worstUsd: number;
+    now: Date;
+  },
 ): Promise<string> {
   const { rows } = await client.query<{ id: string }>(
-    `INSERT INTO ai_calls (feature, promotion_id, at, model, state, cost_usd, worst_case)
-     VALUES ($1, $2, $3, $4, 'reserved', $5, true)
+    `INSERT INTO ai_calls (feature, promotion_id, line_key, at, model, state, cost_usd, worst_case)
+     VALUES ($1, $2, $3, $4, $5, 'reserved', $6, true)
      RETURNING id`,
-    [FEATURE, input.promotionId, input.now, input.model, input.worstUsd],
+    [
+      FEATURE,
+      input.promotionId ?? null,
+      input.lineKey ?? null,
+      input.now,
+      input.model,
+      input.worstUsd,
+    ],
   );
   const id = rows[0]?.id;
   if (id === undefined) throw new Error('ai_calls: the reservation was not stored');

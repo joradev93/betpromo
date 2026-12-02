@@ -57,7 +57,7 @@ export const VERTICAL_LABEL: Readonly<Record<Vertical, string>> = {
   poker: 'poker',
   bingo: 'bingo',
   virtuals: 'virtuals',
-  multi: 'multi',
+  multi: 'multi-product',
 };
 
 /** Every vertical in display order; complete because VERTICAL_LABEL must name each one. */

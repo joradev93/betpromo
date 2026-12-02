@@ -58,3 +58,47 @@ describe('the chat panel height', () => {
     expect(section).not.toContain('max-h-');
   });
 });
+
+describe('the chat input before the page is ready', () => {
+  it('cannot be typed into until the page has loaded, so no first message is lost', () => {
+    // Second user test, 2026-12-02: text typed before the page was interactive was lost (a
+    // controlled field is reset when the page becomes interactive, and Enter sent the bare form).
+    const html = renderToStaticMarkup(
+      <ChatPanel messages={[hi]} onSend={() => {}} onStop={() => {}} />,
+    );
+    const input = /<textarea[^>]*data-testid="chat-input"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(input).toContain('disabled=""');
+  });
+});
+
+describe('the confirmation card (owner request 2026-12-02)', () => {
+  const asks: ChatMessage = {
+    id: '2',
+    role: 'assistant',
+    text: 'Shall I apply it?',
+    steps: [{ code: 'read' }],
+    notices: [{ kind: 'approval', detail: 'Set eligible games to: Slots, Pragmatic Play slots.' }],
+    status: 'complete',
+    createdAt: '2026-12-02T09:00:05.000Z',
+  };
+
+  it('shows the exact change with Apply and Cancel under the newest reply', () => {
+    const html = renderToStaticMarkup(
+      <ChatPanel messages={[hi, asks]} onSend={() => {}} onStop={() => {}} />,
+    );
+    const card = /<div[^>]*data-testid="approval"[\s\S]*?<\/div><\/div>/.exec(html)?.[0] ?? '';
+    expect(card).toContain('Set eligible games to: Slots, Pragmatic Play slots.');
+    expect(card).toMatch(/<button[^>]*data-approval="apply"[^>]*>Apply<\/button>/);
+    expect(card).toMatch(/<button[^>]*data-approval="cancel"[^>]*>Cancel<\/button>/);
+    expect(html).not.toContain('data-kind="approval"');
+  });
+
+  it('keeps the text but no buttons once the operator has answered', () => {
+    const answered: ChatMessage = { ...hi, id: '3', text: 'Apply.' };
+    const html = renderToStaticMarkup(
+      <ChatPanel messages={[hi, asks, answered]} onSend={() => {}} onStop={() => {}} />,
+    );
+    expect(html).toContain('Set eligible games to: Slots, Pragmatic Play slots.');
+    expect(html).not.toContain('data-approval=');
+  });
+});

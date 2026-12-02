@@ -72,6 +72,13 @@ describe('valueText', () => {
     expect(valueText('reward_range', { min: 5 }, 'AMD')).toBe('from 5 AMD');
   });
 
+  it('writes a number of days with its unit (third user test, 2026-12-02)', () => {
+    expect(valueText('expiry_days', 7)).toBe('7 days');
+    expect(valueText('refund_expiry_days', 1)).toBe('1 day');
+    expect(valueText('duration_days', 30)).toBe('30 days');
+    expect(valueText('spins_count', 7)).toBe('7');
+  });
+
   it('turns structured values into readable text, never [object Object] (Review Focus 4)', () => {
     // Human words, not machine keys (owner, 2026-11-16).
     expect(

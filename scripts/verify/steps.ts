@@ -643,13 +643,65 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
     { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
     {
       // The web server plays a scripted model (BETPROMO_E2E_FAKE_CHAT): no test calls the Claude API.
-      label: 'e2e: the AI chat on a scripted model, then the S10c generate screens again',
+      label:
+        'e2e: the AI chat (now on the line page) on a scripted model, then the S10c suites again',
       command: [
         'pnpm',
         'exec',
         'playwright',
         'test',
-        'e2e/s10g',
+        // S10h moved the AI chat suite to the line page (owner decision, 2026-12-02).
+        'e2e/s10h',
+        'e2e/s10c',
+        '--project',
+        'setup',
+        '--project',
+        'chromium',
+      ],
+    },
+  ],
+  // S10h: the line page (owner decisions, 2026-12-02; supersedes decision 31 for the screens). The
+  // line chat runs on the scripted model in every test (no paid call); /generate is gone, so the
+  // S10c suites that remain run again on the same server.
+  S10h: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label:
+        'unit tests (line view, line reason, drafts from a base, line agent and create_draft, line page, compare order, sidebar, guards)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'apps/web',
+        'packages/generation',
+        'packages/domain',
+        'scripts/verify',
+        'tests/guards',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    {
+      label:
+        'integration tests (line view, line chat store and turn, chat drafts, stance, migrations)',
+      command: ['pnpm', 'exec', 'vitest', 'run', '--project', 'integration', 'apps/web', 'db'],
+    },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      // The web server plays a scripted model (BETPROMO_E2E_FAKE_CHAT): no test calls the Claude API.
+      label: 'e2e: the line page and its chat on a scripted model, then the S10c suites again',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10h',
         'e2e/s10c',
         '--project',
         'setup',

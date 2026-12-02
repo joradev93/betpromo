@@ -1,7 +1,7 @@
 import { CHAT_MODEL } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { E2E_CHAT_SCRIPT, scriptedChatModel } from './fake-model.ts';
-import type { ModelCall, ModelEvent } from './model.ts';
+import { E2E_CHAT_SCRIPT, e2eChatModel, scriptedChatModel } from './fake-model.ts';
+import type { ChatModel, ModelCall, ModelEvent } from './model.ts';
 import { parseToolInput } from './tools.ts';
 
 const END: ModelEvent = {
@@ -67,5 +67,46 @@ describe('E2E_CHAT_SCRIPT', () => {
     expect(second?.at(-1)).toMatchObject({ type: 'end', stop: 'end_turn' });
     const model = scriptedChatModel(E2E_CHAT_SCRIPT);
     expect(await collect(model.stream(call))).toEqual(first);
+  });
+});
+
+describe('e2eChatModel (S10h)', () => {
+  const call = (operator: string, context = ''): ModelCall => ({
+    system: [],
+    tools: [],
+    messages: [
+      { role: 'user', content: `${context}\n<operator_message>\n${operator}\n</operator_message>` },
+    ],
+  });
+
+  async function first(model: ChatModel, c: ModelCall): Promise<ModelEvent[]> {
+    const out: ModelEvent[] = [];
+    for await (const e of model.stream(c)) out.push(e);
+    return out;
+  }
+
+  it('plays the change script for an ordinary message', async () => {
+    const events = await first(e2eChatModel(), call('make wagering 40x'));
+    const end = events.at(-1);
+    expect(end?.type === 'end' ? end.toolUses[0]?.name : undefined).toBe('propose_change');
+  });
+
+  it('creates the draft from your promotion on the line when asked to create it', async () => {
+    const context =
+      '<own_promotions>\n[{"ref":"own:o-7","name":"Ours"}]\n</own_promotions>\n<competitor_offers>\n[{"ref":"competitor:p-1"}]\n</competitor_offers>';
+    const events = await first(e2eChatModel(), call('Yes, create the draft', context));
+    const end = events.at(-1);
+    const use = end?.type === 'end' ? end.toolUses[0] : undefined;
+    expect(use?.name).toBe('create_draft');
+    expect((use?.input as { base: string }).base).toBe('own:o-7');
+  });
+
+  it("uses a competitor's promotion when none of yours is on the line", async () => {
+    const context =
+      '<own_promotions>\n[]\n</own_promotions>\n<competitor_offers>\n[{"ref":"competitor:p-1"}]\n</competitor_offers>';
+    const events = await first(e2eChatModel(), call('create the draft now', context));
+    const end = events.at(-1);
+    const use = end?.type === 'end' ? end.toolUses[0] : undefined;
+    expect((use?.input as { base: string }).base).toBe('competitor:p-1');
   });
 });

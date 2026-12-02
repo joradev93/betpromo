@@ -1,9 +1,9 @@
 import { Skeleton } from '@/components/ui/skeleton.tsx';
 
 /** Page load shows skeletons in the shape of the two columns, never a spinner. */
-export default function GeneratedPromotionLoading() {
+export default function LineLoading() {
   return (
-    <div className="grid gap-6" data-testid="generated-loading">
+    <div className="grid gap-6" data-testid="line-loading">
       <div className="grid gap-2">
         <Skeleton className="h-4 w-40" />
         <Skeleton className="h-7 w-80" />

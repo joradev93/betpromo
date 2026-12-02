@@ -43,7 +43,12 @@ export type NoticeKind =
   | 'changed_meanwhile'
   | 'cut_short'
   /** The model declined to answer. Stored on the reply only; the stream sends `error refused`. */
-  | 'refused';
+  | 'refused'
+  /**
+   * The assistant asks the operator to approve a change; `detail` is the exact change in words.
+   * The screen shows it as a confirmation card with Apply and Cancel buttons (owner, 2026-12-02).
+   */
+  | 'approval';
 
 /** Everything the chat route streams to the browser. */
 export type ChatStreamEvent =

@@ -19,6 +19,8 @@ export {
 } from './repair.ts';
 export type { Fill, Filler } from './repair.ts';
 
+export { draftFromBase } from './base-draft.ts';
+export type { BaseDraftInput } from './base-draft.ts';
 export { MAX_FREE_SPINS, generationLimitsSchema, limitConflicts, parseLimits } from './limits.ts';
 export type { LimitConflict } from './limits.ts';
 
@@ -73,6 +75,7 @@ export type {
   GenerationLimits,
   GenerationSettings,
   LimitKey,
+  BaseRef,
   Origin,
   Reason,
   RepairedTemplate,
@@ -102,7 +105,7 @@ export type {
   UsageIteration,
 } from './agent/model.ts';
 export { StoppedCallError } from './agent/model.ts';
-export { E2E_CHAT_SCRIPT, scriptedChatModel } from './agent/fake-model.ts';
+export { E2E_CHAT_SCRIPT, e2eChatModel, scriptedChatModel } from './agent/fake-model.ts';
 export { CHAT_TOOLS, tryPatch } from './agent/tools.ts';
 export { buildSystem, sameLineOffers, visibleRuleIds } from './agent/context.ts';
 export type {

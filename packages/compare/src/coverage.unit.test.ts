@@ -174,6 +174,23 @@ describe('compare', () => {
     expect(table.unplaced).toEqual({ a: 1 });
   });
 
+  it('names the unplaced promotions by id, each once, when ids are given', () => {
+    const odd = promo('Odd', [
+      { vertical: 'casino', answers: {} },
+      { vertical: 'casino', answers: {} },
+    ]);
+    const own = promo('Mine', [{ vertical: 'casino', answers: deposit('cash') }]);
+    const table =
+      compare({
+        verticals: ['casino'],
+        own: [odd, own],
+        ownIds: ['own-odd', 'own-mine'],
+        competitors: [rival('a', [odd])],
+      }).tables.at(0) ?? fail();
+    expect(table.unplaced).toEqual({ you: 2, a: 2 });
+    expect(table.unplacedIds).toEqual({ you: ['own-odd'] });
+  });
+
   it('claims no gap where your only promotions in a vertical could not be placed', () => {
     const odd = promo('Odd', [{ vertical: 'casino', answers: {} }]);
     const theirs = promo('Theirs', [{ vertical: 'casino', answers: deposit('free_spins') }]);

@@ -132,3 +132,8 @@ export const RESCAN_ALL = 'Re-scan all';
 /** The same warning inline on /compare, above the table of a vertical of an added product. */
 export const rescanTableLine = (product: Product): string =>
   `Your competitors haven't been read for ${PRODUCT_LABEL[product].toLowerCase()} promotions yet — this comparison is incomplete until they are.`;
+
+export const STANCE_TITLE = 'Counter-offer stance';
+export const STANCE_SUB =
+  'How far a generated draft leans against what your competitors offer on its line.';
+export const STANCE_FAILED = 'The stance could not be saved. Try again.';

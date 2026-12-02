@@ -2,7 +2,7 @@
 import { valueText } from '@betpromo/alert/format';
 import type { Reason, SourceValue } from '@betpromo/generation';
 import { LIMIT_LABEL as GENERATION_LIMIT_LABEL } from '@betpromo/generation';
-import { LIMIT_LABEL } from './copy.ts';
+import { LIMIT_LABEL, originLine } from './copy.ts';
 import { describe, expect, it } from 'vitest';
 import { reasonCaption, ruleNotes } from './values.ts';
 
@@ -49,7 +49,47 @@ describe('reasonCaption', () => {
       median([source('leovegas.com', 'a', 0.15), source('leovegas.com', 'c', 0.15)]),
       'EUR',
     );
-    expect(caption).toBe(`Middle value, from leovegas.com ${money(0.15)}`);
+    expect(caption).toBe(`Same as leovegas.com ${money(0.15)}`);
+  });
+
+  it('says "Same as" when every value considered is one value (third user test)', () => {
+    // "Middle value" read as an average of several competitors when there was only one.
+    expect(reasonCaption(median([source('toto.example', 't', 0.15)]), 'EUR')).toBe(
+      `Same as toto.example ${money(0.15)}`,
+    );
+  });
+});
+
+describe('reasonCaption: an aggressive value says how much better it really is', () => {
+  const beatBest = (field: string, value: number, best: number): Reason => ({
+    kind: 'value',
+    at: 0,
+    field,
+    value,
+    stance: 'aggressive',
+    rule: 'beat_best',
+    sources: [source('totogaming.am', 'a', best)],
+    decisive: [source('totogaming.am', 'a', best)],
+    alternative: { stance: 'conservative', value: best },
+    text: '',
+  });
+
+  it('states 10% when the value is 10% better', () => {
+    expect(reasonCaption(beatBest('spins_count', 77, 70), 'AMD')).toBe(
+      `10% better than the best, from totogaming.am ${valueText('spins_count', 70, 'AMD')}`,
+    );
+  });
+
+  it('states the real difference when the one-unit minimum makes it more than 10% (owner test)', () => {
+    expect(reasonCaption(beatBest('wagering_requirement', 2, 3), 'AMD')).toBe(
+      `33% better than the best, from totogaming.am ${valueText('wagering_requirement', 3, 'AMD')}`,
+    );
+  });
+
+  it('says "better than the best" without a percent when the best value is 0', () => {
+    expect(reasonCaption(beatBest('reward_amount', 1, 0), 'AMD')).toBe(
+      `Better than the best, from totogaming.am ${valueText('reward_amount', 0, 'AMD')}`,
+    );
   });
 });
 
@@ -179,5 +219,42 @@ describe('ruleNotes', () => {
         },
       ]),
     ).toEqual([]);
+  });
+});
+
+describe('a draft made in the chat names its base (S10h)', () => {
+  const base = (party: 'own' | 'competitor'): Reason => ({
+    kind: 'base',
+    at: 0,
+    field: 'spin_value',
+    value: 90,
+    source:
+      party === 'own'
+        ? { party, promotion_id: 'o1', promotion_name: 'Our welcome', label: 'you' }
+        : { party, promotion_id: 'p1', promotion_name: 'Welcome', label: 'rival.example' },
+    text: '',
+  });
+
+  it('a value copied from your promotion', () => {
+    expect(reasonCaption(base('own'), 'AMD')).toBe('From your promotion Our welcome');
+  });
+
+  it("a value copied from a competitor's promotion", () => {
+    expect(reasonCaption(base('competitor'), 'AMD')).toBe('From rival.example · Welcome');
+  });
+
+  it('the line under the title says the chat made it, and from what', () => {
+    const line = { vertical: 'casino', row: 'signup_reward', form: 'free_spins' } as const;
+    expect(
+      originLine({
+        kind: 'chat',
+        ...line,
+        covered_by: 1,
+        base: { party: 'own', promotion_id: 'o1', promotion_name: 'Our welcome', label: 'you' },
+      }),
+    ).toBe('Made in the chat from your promotion Our welcome.');
+    expect(originLine({ kind: 'gap', ...line, covered_by: 2 })).toBe(
+      'Fills a gap: 2 competitors offer it and you do not.',
+    );
   });
 });

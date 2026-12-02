@@ -3,7 +3,8 @@
 import { fieldLabel } from '@betpromo/alert/format';
 import type { DraftKind, NoticeKind, StepCode } from '@betpromo/generation';
 import { Info, TriangleAlert } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, useSyncExternalStore } from 'react';
+import { plainReasoning } from './plain-reasoning.ts';
 import type { StickToBottomContext } from 'use-stick-to-bottom';
 import {
   ChainOfThought,
@@ -55,6 +56,11 @@ import {
   WORKED_FOR,
   WORKING,
   YOU,
+  APPROVAL_TITLE,
+  APPROVE,
+  APPROVE_MESSAGE,
+  DECLINE,
+  DECLINE_MESSAGE,
 } from '../copy.ts';
 import type { LiveTurn } from './use-chat-stream.ts';
 
@@ -80,6 +86,52 @@ const WARNING_NOTICES: ReadonlySet<NoticeKind> = new Set([
   'cut_short',
   'refused',
 ]);
+
+/**
+ * The assistant asks to approve a change: its exact text in a card, and, while it is the newest
+ * reply and no turn runs, Apply and Cancel (owner request, 2026-12-02: buttons, not "type yes").
+ * A button sends a fixed message, never the assistant's text.
+ */
+function ApprovalCard({
+  text,
+  onAnswer,
+}: {
+  readonly text: string;
+  readonly onAnswer?: (message: string) => void;
+}) {
+  return (
+    <div
+      data-testid="approval"
+      className="grid gap-2 rounded-md border border-accent bg-surface p-3 text-sm"
+    >
+      <span className="text-xs font-semibold text-tertiary">{APPROVAL_TITLE}</span>
+      <p className="whitespace-pre-wrap text-primary">{text}</p>
+      <div className="flex gap-2">
+        {onAnswer === undefined ? null : (
+          <>
+            <Button
+              type="button"
+              size="sm"
+              data-approval="apply"
+              onClick={() => onAnswer(APPROVE_MESSAGE)}
+            >
+              {APPROVE}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              data-approval="cancel"
+              onClick={() => onAnswer(DECLINE_MESSAGE)}
+            >
+              {DECLINE}
+            </Button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
 
 /**
  * A step in plain words. The detail the server sends is the fields a change touches
@@ -172,7 +224,7 @@ function Reasoning({ text }: { readonly text: string }) {
       onOpenChange={setOpen}
       label={open ? HIDE_REASONING : SHOW_REASONING}
     >
-      {text}
+      {plainReasoning(text)}
     </ChainOfThoughtReasoning>
   );
 }
@@ -240,9 +292,12 @@ function UserMessage({ text, live = false }: { readonly text: string; readonly l
 function StoredReply({
   message,
   asked,
+  onAnswer,
 }: {
   readonly message: ChatMessage;
   readonly asked?: string;
+  /** Given only for the newest reply while no turn runs: its confirmation card gets buttons. */
+  readonly onAnswer?: (message: string) => void;
 }) {
   const steps = message.steps ?? [];
   const ai = steps.length > 0;
@@ -282,9 +337,17 @@ function StoredReply({
         {(message.drafts ?? []).map((d, i) => (
           <DraftBlock key={i} draft={d} />
         ))}
-        {notices.map((n, i) => (
-          <NoticeLine key={i} notice={n} />
-        ))}
+        {notices.map((n, i) =>
+          n.kind === 'approval' ? (
+            <ApprovalCard
+              key={i}
+              text={n.detail ?? ''}
+              {...(onAnswer === undefined ? {} : { onAnswer })}
+            />
+          ) : (
+            <NoticeLine key={i} notice={n} />
+          ),
+        )}
       </Message>
     </li>
   );
@@ -318,9 +381,13 @@ function LiveReply({ live }: { readonly live: LiveTurn }) {
         {live.drafts.map((d, i) => (
           <DraftBlock key={i} draft={d} />
         ))}
-        {notices.map((n, i) => (
-          <NoticeLine key={i} notice={n} />
-        ))}
+        {notices.map((n, i) =>
+          n.kind === 'approval' ? (
+            <ApprovalCard key={i} text={n.detail ?? ''} />
+          ) : (
+            <NoticeLine key={i} notice={n} />
+          ),
+        )}
       </Message>
     </li>
   );
@@ -332,6 +399,9 @@ function LiveReply({ live }: { readonly live: LiveTurn }) {
  * becomes Stop while a turn runs. A change goes into the promotion only as a saved structured
  * patch, never through the reply, reasoning or drafts.
  */
+/** Nothing to subscribe to: `useSyncExternalStore` only tells the server markup from the live page. */
+const noSubscription = (): (() => void) => () => {};
+
 export function ChatPanel({
   messages,
   live,
@@ -339,6 +409,7 @@ export function ChatPanel({
   error,
   onSend,
   onStop,
+  copy = { title: CHAT_TITLE, sub: CHAT_SUB, examples: CHAT_EXAMPLES },
 }: {
   readonly messages: readonly ChatMessage[];
   /** The turn on its way, shown as it streams in. */
@@ -348,8 +419,22 @@ export function ChatPanel({
   readonly error?: string;
   readonly onSend: (message: string) => void;
   readonly onStop: () => void;
+  /** The panel's words; the generated promotion's by default. */
+  readonly copy?: {
+    readonly title: string;
+    readonly sub: string;
+    readonly examples: readonly string[];
+  };
 }) {
   const [draft, setDraft] = useState('');
+  // The field opens once the page is interactive: text typed before that was lost (second user
+  // test, 2026-12-02), because the field is reset then and Enter sent the bare form.
+  // False in the server markup and while the page hydrates, true once it is interactive.
+  const ready = useSyncExternalStore(
+    noSubscription,
+    () => true,
+    () => false,
+  );
   const conversation = useRef<StickToBottomContext>(null);
 
   const send = (text: string) => {
@@ -376,9 +461,9 @@ export function ChatPanel({
     >
       <div className="grid gap-1 border-b border-subtle p-5">
         <h2 id="chat-title" className="text-base font-bold">
-          {CHAT_TITLE}
+          {copy.title}
         </h2>
-        <p className="text-small text-tertiary">{CHAT_SUB}</p>
+        <p className="text-small text-tertiary">{copy.sub}</p>
       </div>
       {/* The message list is the live region; the scroll button stays outside it. */}
       <Conversation role={undefined} contextRef={conversation}>
@@ -387,7 +472,7 @@ export function ChatPanel({
             <div data-testid="chat-empty" className="grid gap-3">
               <p className="text-small text-tertiary">{CHAT_EMPTY}</p>
               <div className="flex flex-wrap gap-2">
-                {CHAT_EXAMPLES.map((example) => (
+                {copy.examples.map((example) => (
                   <Button
                     key={example}
                     type="button"
@@ -405,15 +490,17 @@ export function ChatPanel({
               data-testid="messages"
               aria-live="polite"
               aria-relevant="additions"
-              className="grid gap-4"
+              className="grid grid-cols-[minmax(0,1fr)] gap-4"
             >
               {messages.map((m, i) => {
                 if (m.role === 'user') return <UserMessage key={m.id} text={m.text} />;
                 const before = messages[i - 1];
+                const newest = i === messages.length - 1 && live === undefined && !busy;
                 return (
                   <StoredReply
                     key={m.id}
                     message={m}
+                    {...(newest ? { onAnswer: send } : {})}
                     {...(before?.role === 'user' ? { asked: before.createdAt } : {})}
                   />
                 );
@@ -447,6 +534,7 @@ export function ChatPanel({
               id="chat-input"
               data-testid="chat-input"
               value={draft}
+              disabled={!ready}
               maxLength={MAX_MESSAGE_LENGTH}
               autoComplete="off"
               placeholder={CHAT_PLACEHOLDER}

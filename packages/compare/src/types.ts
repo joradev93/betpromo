@@ -71,6 +71,11 @@ export interface CoverageTable {
     readonly presence: Exclude<Presence, 'present'>;
   }[];
   readonly unplaced: Readonly<Record<string, number>>;
+  /**
+   * Party → the ids of its promotions with a component that has no line, each once; only parties
+   * whose ids the input gave. Lets a screen name them (second user test, 2026-12-02).
+   */
+  readonly unplacedIds: Readonly<Record<string, readonly string[]>>;
   readonly youState: YouState;
 }
 

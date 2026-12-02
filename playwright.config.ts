@@ -29,7 +29,7 @@ import {
  * local site, so no test reads a real site or calls the Claude API.
  *
  * S10g: the main server's chat answers with a scripted model (`BETPROMO_E2E_FAKE_CHAT`), so the AI
- * chat suite (e2e/s10g) and the S10c generate suite run offline.
+ * chat suite (e2e/s10h, moved there from e2e/s10g with the line page) and the S10c suites run offline.
  */
 
 /**

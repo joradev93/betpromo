@@ -192,11 +192,11 @@ describe('MessageResponse', () => {
     expect(html).not.toMatch(/\b(?:bg|text)-gray-/);
   });
 
-  it('opens every link in a new tab, and keeps a path on this site (a generated promotion)', () => {
+  it("opens every link in a new tab, and keeps a path on this site (a line's draft)", () => {
     const reply = [
       '[Spring offer](https://www.vbet.am/hy/promotions/all/1120842)',
       '',
-      '[Reward for signing up](/generate/4)',
+      '[Reward for signing up](/compare/casino/signup_reward/free_spins?tab=draft)',
       '',
       '[elsewhere](//evil.example/x)',
       '',
@@ -204,7 +204,7 @@ describe('MessageResponse', () => {
     ].join('\n');
     const html = renderToStaticMarkup(<MessageResponse>{reply}</MessageResponse>);
     expect(html).toMatch(/href="https:\/\/www\.vbet\.am\/hy\/promotions\/all\/1120842"/);
-    expect(html).toMatch(/href="\/generate\/4"/);
+    expect(html).toMatch(/href="\/compare\/casino\/signup_reward\/free_spins\?tab=draft"/);
     // A protocol-relative or backslash address never leaves this site: it ends up a path here.
     const hrefs = [...html.matchAll(/href="([^"]*)"/g)].map((m) => m[1] ?? '');
     for (const href of hrefs) expect(href).toMatch(/^(?:https:\/\/www\.vbet\.am\/|\/(?![/\\]))/);

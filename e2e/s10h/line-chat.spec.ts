@@ -11,8 +11,9 @@ import {
 } from '../s10c/generate-seed.ts';
 
 /**
- * S10g — the real AI chat on one generated promotion (docs/phases/S10g-ai-chat.md; design
- * docs/superpowers/specs/2026-12-01-ai-chat-design.md §6–§9). The e2e web server plays the
+ * S10g, moved to S10h — the AI chat, now about a comparison line, on the line page of a draft
+ * (docs/phases/S10h-line-page.md; S10g design docs/superpowers/specs/2026-12-01-ai-chat-design.md
+ * §6–§9). The e2e web server plays the
  * scripted model `E2E_CHAT_SCRIPT` (`BETPROMO_E2E_FAKE_CHAT`, playwright.config.ts), so no test
  * calls the Claude API: every turn thinks, proposes the first component's wagering requirement at
  * 40x through `propose_change`, then answers "Done.".
@@ -41,8 +42,19 @@ const rule = (page: Page, id: string): Locator =>
 const wagering = (page: Page): Locator =>
   page.getByTestId('promotion-card').locator('[data-field="wagering_requirement"]');
 
+/** The line page of a stored draft, on its draft tab (S10h: /generate/<id> is gone). */
+async function draftPage(id: string): Promise<string> {
+  const [row] = await query<{ v: string; r: string; f: string }>(
+    `SELECT origin ->> 'vertical' AS v, origin ->> 'row' AS r, origin ->> 'form' AS f
+       FROM generated_promotions WHERE id = $1`,
+    [id],
+  );
+  if (row === undefined) throw new Error(`no draft ${id}`);
+  return `/compare/${row.v}/${row.r}/${row.f}?tab=draft`;
+}
+
 async function openPromotion(page: Page, id: string): Promise<void> {
-  await page.goto(`/generate/${id}`);
+  await page.goto(await draftPage(id));
   await expect(page.getByTestId('chat')).toBeVisible();
   await page.waitForLoadState('networkidle');
 }
@@ -215,7 +227,7 @@ test('Stop while a turn runs: Send turns into Stop, and after it the input is us
     // The page gave up on the request: nothing is left to answer.
     await route.fulfill({ response }).catch(() => undefined);
   };
-  await page.route('**/api/generate/*/chat', hold);
+  await page.route('**/api/lines/*/*/*/chat', hold);
 
   await typeAndSend(page, PROMPT);
   const stop = page.getByTestId('chat-stop');
@@ -235,7 +247,7 @@ test('Stop while a turn runs: Send turns into Stop, and after it the input is us
   await expect(stored(page, 'user')).toHaveCount(turns + 1);
   await expect(page.locator('[data-testid="messages"] li[data-live]')).toHaveCount(0);
   release();
-  await page.unroute('**/api/generate/*/chat', hold);
+  await page.unroute('**/api/lines/*/*/*/chat', hold);
 
   // The input takes the next message, and it is answered.
   await send(page, 'and once more');
@@ -286,11 +298,15 @@ test('a message sent while scrolled up brings the newest messages back into view
 }) => {
   await clearChatSpend();
   // A long chat, so the message list scrolls inside the panel.
+  // S10h: the chat is the line's, so the earlier turns go on the draft's line.
   for (let i = 0; i < 20; i += 1) {
     await query(
-      `INSERT INTO generation_chat_messages (promotion_id, role, text, created_at)
-       VALUES ($1, 'user', $2, now() - interval '1 hour'),
-              ($1, 'assistant', $3, now() - interval '1 hour')`,
+      `INSERT INTO line_chat_messages (vertical, row, form, role, text, created_at)
+       SELECT origin ->> 'vertical', origin ->> 'row', origin ->> 'form', m.role, m.text,
+              now() - interval '1 hour'
+         FROM generated_promotions,
+              (VALUES ('user', $2::text), ('assistant', $3::text)) AS m (role, text)
+        WHERE id = $1`,
       [promotionId, `Earlier question ${String(i)}`, `Earlier answer ${String(i)}.\n\nMore text.`],
     );
   }

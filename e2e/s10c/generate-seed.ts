@@ -82,13 +82,13 @@ export async function demandSignals(): Promise<Record<string, number>> {
 }
 
 /** One batch made by the product's own generator, as the Generate button makes it. */
-export async function generateBatch(): Promise<{ readonly promotionId: string }> {
+export async function generateBatch(count = 3): Promise<{ readonly promotionId: string }> {
   return withClient(async (client) => {
     const now = new Date();
     const batch = await withLatestRuleset(client, (ruleset) =>
       createBatch(
         client,
-        { count: 3, verticals: ['casino'], stance: 'conservative' },
+        { count, verticals: ['casino'], stance: 'conservative' },
         { ruleset, today: now.toISOString().slice(0, 10), now },
       ),
     );
@@ -143,4 +143,22 @@ export async function spendOnChatToday(usd: number): Promise<void> {
 /** Removes every recorded chat model call, so the chat is within its limits again. */
 export async function clearChatSpend(): Promise<void> {
   await query('DELETE FROM ai_calls');
+}
+
+/**
+ * The line page of the newest stored draft named `name`, on its draft tab (S10h: the line page
+ * replaced /generate/<id>), and that draft's id.
+ */
+export async function draftPage(
+  name: string,
+): Promise<{ readonly path: string; readonly id: string }> {
+  const [row] = await query<{ id: string; v: string; r: string; f: string }>(
+    `SELECT id::text AS id, origin ->> 'vertical' AS v, origin ->> 'row' AS r,
+            origin ->> 'form' AS f
+       FROM generated_promotions WHERE promotion ->> 'name' = $1
+      ORDER BY created_at DESC, id DESC LIMIT 1`,
+    [name],
+  );
+  if (row === undefined) throw new Error(`no draft named ${name}`);
+  return { path: `/compare/${row.v}/${row.r}/${row.f}?tab=draft`, id: row.id };
 }

@@ -6,7 +6,7 @@
 import { fieldLabel, valueText } from '@betpromo/alert/format';
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import type { At, Reason, SourceValue } from '@betpromo/generation';
-import { LIMIT_LABEL } from './copy.ts';
+import { LIMIT_LABEL, NOT_SET } from './copy.ts';
 
 /** The fields read first in an offer, then its main terms. */
 const KEY_ORDER = [
@@ -56,10 +56,48 @@ const PROMOTION_FIELDS = [
 
 export interface FieldLine {
   readonly at: At;
+  /** The level the value sits in, for a component that states its values as levels. */
+  readonly level?: number;
   /** The stored field name: used only as a test hook, never shown. */
   readonly field: string;
   readonly label: string;
   readonly value: string;
+  /** A key term the draft does not set: shown as "Not set", with no reason. */
+  readonly missing?: true;
+}
+
+/**
+ * Key terms an operator expects in an offer. A draft that does not set one shows it as "Not set"
+ * (second user test, 2026-12-02: no expiry, games or maximum stake, and nothing said so).
+ */
+const KEY_PROMOTION_TERMS = ['starts_on', 'ends_on'] as const;
+const KEY_COMPONENT_TERMS = ['expiry_days', 'eligible_games', 'max_stake'] as const;
+
+const notSet = (at: At, field: string): FieldLine => ({
+  at,
+  field,
+  label: fieldLabel(field),
+  value: NOT_SET,
+  missing: true,
+});
+
+/** The promotion-level key terms the promotion does not set. */
+export function missingPromotionLines(promotion: ParsedPromotion): FieldLine[] {
+  const fields = promotion as unknown as Readonly<Record<string, unknown>>;
+  return KEY_PROMOTION_TERMS.flatMap((f) =>
+    fields[f] === undefined ? [notSet('promotion', f)] : [],
+  );
+}
+
+/** The key terms a component sets neither itself nor in every one of its levels. */
+export function missingComponentLines(component: Component, at: number): FieldLine[] {
+  const own = component as unknown as Readonly<Record<string, unknown>>;
+  const levels = (component.levels ?? []) as readonly Readonly<Record<string, unknown>>[];
+  return KEY_COMPONENT_TERMS.flatMap((f) => {
+    const stated =
+      own[f] !== undefined || (levels.length > 0 && levels.every((l) => l[f] !== undefined));
+    return stated ? [] : [notSet(at, f)];
+  });
 }
 
 export function promotionLines(promotion: ParsedPromotion): FieldLine[] {
@@ -78,12 +116,23 @@ export function promotionLines(promotion: ParsedPromotion): FieldLine[] {
   });
 }
 
-/** A component's logic answers, then every value it states. */
+/** One level of a component: its condition and the values it states. */
+export interface LevelLines {
+  readonly level: number;
+  readonly condition: string;
+  readonly values: FieldLine[];
+}
+
+/** A component's logic answers, every value it states, then each of its levels. */
 export function componentLines(
   component: Component,
   at: number,
   currency: string | undefined,
-): { readonly logic: FieldLine[]; readonly values: FieldLine[] } {
+): {
+  readonly logic: FieldLine[];
+  readonly values: FieldLine[];
+  readonly levels: LevelLines[];
+} {
   const logic = Object.entries(component.logic).flatMap(([question, answer]) =>
     answer === undefined
       ? []
@@ -97,15 +146,38 @@ export function componentLines(
         ],
   );
   const values = Object.entries(component).flatMap(([field, value]) =>
-    field === 'vertical' || field === 'logic' || value === undefined
+    field === 'vertical' || field === 'logic' || field === 'levels' || value === undefined
       ? []
       : [{ at, field, label: fieldLabel(field), value: valueText(field, value, currency) }],
   );
-  return { logic, values };
+  const levels = (component.levels ?? []).map((stated, level) => ({
+    level,
+    condition: stated.condition,
+    values: Object.entries(stated).flatMap(([field, value]) =>
+      field === 'condition' || value === undefined
+        ? []
+        : [
+            {
+              at,
+              level,
+              field,
+              label: fieldLabel(field),
+              value: valueText(field, value, currency),
+            },
+          ],
+    ),
+  }));
+  return { logic, values, levels };
 }
 
-export function reasonFor(reasons: readonly Reason[], at: At, field: string): Reason | undefined {
-  return reasons.find((r) => r.at === at && r.field === field);
+/** The reason of a value: on the component or promotion, or in one level of a component. */
+export function reasonFor(
+  reasons: readonly Reason[],
+  at: At,
+  field: string,
+  level?: number,
+): Reason | undefined {
+  return reasons.find((r) => r.at === at && r.field === field && r.level === level);
 }
 
 /**
@@ -144,11 +216,20 @@ export function reasonCaption(reason: Reason, currency: string | undefined): str
   switch (reason.kind) {
     case 'value': {
       const from = sourcesText(reason.sources, reason.field, currency);
-      if (reason.rule === 'median') return `Middle value, from ${from}`;
+      if (reason.rule === 'median') {
+        // One value only (one competitor, or all state the same): "middle" would suggest an
+        // average of several (third user test, 2026-12-02).
+        const one = new Set(reason.sources.map((s) => s.value)).size === 1;
+        return one ? `Same as ${from}` : `Middle value, from ${from}`;
+      }
       const best = reason.decisive[0]?.value;
-      return best === reason.value
-        ? `Matches the best value, from ${sourcesText(reason.decisive, reason.field, currency)}`
-        : `10% better than the best, from ${sourcesText(reason.decisive, reason.field, currency)}`;
+      const fromBest = sourcesText(reason.decisive, reason.field, currency);
+      if (best === reason.value) return `Matches the best value, from ${fromBest}`;
+      // The stance is 10% better but at least one unit, so a small value moves by more than 10%
+      // (3x to 2x is 33%): say the real difference, never a fixed 10%.
+      if (typeof best !== 'number' || best === 0) return `Better than the best, from ${fromBest}`;
+      const percent = Math.round((Math.abs(reason.value - best) / best) * 100);
+      return `${String(percent)}% better than the best, from ${fromBest}`;
     }
     case 'most_common':
       return `Most common, from ${competitors(reason.sources)}`;
@@ -166,6 +247,12 @@ export function reasonCaption(reason: Reason, currency: string | undefined): str
       if (reason.template === 'PROHIBITED_PHRASE')
         return `Words removed for rule ${reason.rule_id}`;
       return `Added for rule ${reason.rule_id}, from competitors`;
+    case 'base':
+      return reason.source.party === 'own'
+        ? `From your promotion ${reason.source.promotion_name ?? ''}`
+        : reason.source.party === 'competitor'
+          ? `From ${reason.source.label} · ${reason.source.promotion_name ?? ''}`
+          : 'From the generated draft of this line';
     case 'edited':
       return 'You set this in the chat';
   }

@@ -6,8 +6,11 @@
  * The only write to a promotion is a validated `Patch` passed to `hooks.commit` (decision 32). The
  * reply text, the reasoning summary and drafts are never promotion content.
  */
+import { notOperatorWords } from './own-words.ts';
 import type { ComplianceReport } from '@betpromo/compliance';
 import type { ParsedPromotion } from '@betpromo/domain';
+import { fieldLabel, valueText } from '@betpromo/alert/format';
+import { complianceLine } from '../chat.ts';
 import type { Patch, PatchOp } from '../patch.ts';
 import { touched } from '../patch.ts';
 import type { ComplianceContext, Reason } from '../types.ts';
@@ -69,13 +72,18 @@ export interface AgentHooks {
         },
   ): Promise<void>;
   commit(patch: Patch, expectedVersion: number): Promise<CommitResult>;
+  /**
+   * Creates the line's draft from a base with the discussed change (S10h `create_draft`). Only
+   * called while the line has no draft. Absent: the tool is refused.
+   */
+  create?(input: { readonly base: string; readonly patch: Patch }): Promise<CommitResult>;
 }
 
 export interface AgentTurnInput {
   readonly message: string;
   readonly facts: ChatTurnFacts;
-  /** The promotion version the turn starts from. */
-  readonly version: number;
+  /** The draft version the turn starts from; absent while the line has no draft. */
+  readonly version?: number;
   readonly system: readonly SystemBlock[];
   readonly history: readonly HistoryMessage[];
   readonly compliance: ComplianceContext;
@@ -98,6 +106,8 @@ export interface AgentTurnResult {
   readonly notices: readonly { kind: NoticeKind; detail?: string }[];
   /** The ops of every committed change, in order. Absent when nothing was saved. */
   readonly patch?: Patch;
+  /** True when this turn created the line's draft. */
+  readonly created?: boolean;
   readonly status: 'complete' | 'stopped' | 'failed';
   /** The model of the last finished reply. */
   readonly model?: string;
@@ -125,9 +135,41 @@ const refused = (id: string, content: string): ToolResult => ({
   is_error: true,
 });
 
+/** Why a game list was refused: the names the operator never wrote. */
+const notOperatorWordsText = (games: readonly string[]): string =>
+  `Not changed: the operator did not write ${games.map((g) => `"${g}"`).join(', ')}. Eligible games must be the operator's own words: ask which games, show the exact list, and set it only after the operator says yes.`;
+
+const APPROVAL_SHOWN =
+  'Shown to the operator as a confirmation card with your text and the buttons Apply and Cancel. Nothing was changed. End your reply now in one short line and wait for the answer.';
+
 const DRAFT_SHOWN = 'Shown to the operator as a draft. Nothing was changed.';
+const NO_DRAFT = 'This line has no draft yet.';
+const ALREADY_A_DRAFT =
+  'This line already has a draft. Change it with propose_change; a line never gets a second draft.';
 const LIBRARY_FAILED =
   "The operator's other promotions could not be read just now. Say so; do not guess them.";
+
+/**
+ * What `create_draft` stored, for the model to report (final review): the values as stored, which
+ * the operator's limits and rules may have changed from the ones asked for, and the compliance
+ * re-check.
+ */
+function createdText(promotion: ParsedPromotion, report: ComplianceReport | undefined): string {
+  const values = promotion.components.flatMap((component, i) =>
+    Object.entries(component).flatMap(([field, value]) =>
+      field === 'vertical' || field === 'logic' || value === undefined
+        ? []
+        : [
+            `component ${String(i)}: ${fieldLabel(field)} ${valueText(field, value, promotion.currency)}`,
+          ],
+    ),
+  );
+  return [
+    'Created the draft of this line. Stored values (your limits and rules may have changed some):',
+    values.length === 0 ? 'none stated' : values.join('; '),
+    report === undefined ? 'Compliance re-checked: not checked yet.' : complianceLine(report),
+  ].join('\n');
+}
 
 /** A blank line between the parts of a reply that come from different model calls. */
 const SEPARATOR = '\n\n';
@@ -226,11 +268,13 @@ export async function streamChatTurn(
       : ok(id, text);
   }
 
-  let working = {
-    promotion: input.facts.promotion,
-    reasons: input.facts.reasons,
-    version: input.version,
-  };
+  const draft = input.facts.draft;
+  let working:
+    { promotion: ParsedPromotion; reasons: readonly Reason[]; version: number } | undefined =
+    draft === undefined
+      ? undefined
+      : { promotion: draft.promotion, reasons: draft.reasons, version: input.version ?? 0 };
+  let created = false;
 
   /**
    * Streams one reply: forwards deltas, opens and closes `think` and `write`, returns the end.
@@ -274,6 +318,12 @@ export async function streamChatTurn(
     throw new Error('The model reply ended without an end event.');
   }
 
+  /** The operator's own words in this chat: earlier messages and this one. */
+  const operatorMessages = [
+    ...input.history.flatMap((m) => (m.role === 'user' ? [m.text] : [])),
+    input.message,
+  ];
+
   /** Runs one tool use and returns what the model reads back. */
   async function runTool(use: ToolUse): Promise<ToolResult> {
     const parsed = parseToolInput(use.name, use.input);
@@ -290,7 +340,46 @@ export async function streamChatTurn(
     }
     if (tool.tool === 'list_promotions' || tool.tool === 'get_promotion')
       return lookUp(use.id, tool);
+    if (tool.tool === 'ask_approval') {
+      notice('approval', tool.question);
+      return ok(use.id, APPROVAL_SHOWN);
+    }
+    // Game names are the one text a change may write: only the operator's own words.
+    const foreign = notOperatorWords(tool.patch, operatorMessages);
+    if (foreign.length > 0) {
+      if (tool.tool !== 'check_change') flashStep('refused');
+      return refused(use.id, notOperatorWordsText(foreign));
+    }
+    if (tool.tool === 'create_draft') {
+      if (working !== undefined || hooks.create === undefined) {
+        flashStep('refused');
+        return refused(use.id, ALREADY_A_DRAFT);
+      }
+      const step = startStep('try_change', touched(tool.patch).join(', '));
+      const made = await hooks.create({ base: tool.base, patch: tool.patch });
+      endStep(step);
+      if (!made.ok) {
+        flashStep('refused');
+        return refused(use.id, made.message);
+      }
+      hooks.emit({
+        type: 'change',
+        patch: tool.patch,
+        promotion: made.promotion,
+        reasons: made.reasons,
+        report: made.report,
+      });
+      flashStep('saved');
+      ops.push(...tool.patch.ops);
+      created = true;
+      working = { promotion: made.promotion, reasons: made.reasons, version: made.version };
+      return ok(use.id, createdText(made.promotion, made.report));
+    }
     const before = working;
+    if (before === undefined) {
+      if (tool.tool === 'propose_change') flashStep('refused');
+      return refused(use.id, NO_DRAFT);
+    }
     const trialStep = startStep(
       tool.tool === 'propose_change' ? 'try_change' : 'check',
       touched(tool.patch).join(', '),
@@ -425,6 +514,7 @@ export async function streamChatTurn(
     drafts,
     notices,
     ...(ops.length === 0 ? {} : { patch: { ops } }),
+    ...(created ? { created: true } : {}),
     status,
     ...(lastModel === undefined ? {} : { model: lastModel }),
   };

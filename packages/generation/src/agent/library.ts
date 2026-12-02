@@ -22,7 +22,7 @@ export interface LibraryPromotion {
   readonly where?: string;
   /**
    * Where the operator can open it: the page a scan read an own website promotion from, or the
-   * screen of a generated one (`/generate/<id>`). Absent when none is known (a document).
+   * line page of a generated one (`/compare/<vertical>/<row>/<form>?tab=draft`). Absent when none is known (a document).
    */
   readonly link?: string;
   readonly promotion: ParsedPromotion;

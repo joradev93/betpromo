@@ -43,6 +43,8 @@ const SEEDED_TABLES = [
   // S10c generate screens: batches, their promotions, results and chat, and export demand signals.
   // S10g: the chat's model calls reference the promotions, so they are emptied with them.
   'ai_calls',
+  // S10h: the line chat; its messages reference the drafts, so they are emptied before them.
+  'line_chat_messages',
   'generation_chat_messages',
   'generated_compliance_results',
   'generated_promotions',

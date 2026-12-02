@@ -5,9 +5,9 @@ import { addOwnRule, generateBatch, query } from './generate-seed.ts';
 
 /**
  * Backlog items 8 and 9 (docs/superpowers/specs/2026-12-01-backlog-12-design.md, part D): a gap row
- * on /compare offers Generate, which makes one draft for that line and opens it in a drawer (its
- * values with their reasons, its compliance, a link to the generator), and a "Your draft" column
- * shows each line's newest draft from any source, or an em-dash.
+ * on /compare offers Generate, which makes one draft for that line and opens it on its line page
+ * (S10h: values with their reasons, its compliance), and a "Your draft" column shows each line's
+ * newest draft from any source, as a link to the line's draft tab, or an em-dash.
  *
  * The state is the S10b `default` seed in the shared e2e database, so this file takes the same
  * advisory lock as the S10b, settings, generate and compare suites. The seed empties the
@@ -62,28 +62,28 @@ async function draftCount(): Promise<number> {
 }
 
 /**
- * Presses Generate on a row once and waits for the draft drawer with the new draft. A click is
- * sent again only when the first one never started anything (sent before React hydrated): the
- * button never became busy, no draft was stored and no drawer opened. A slow action is waited
- * for, never clicked twice.
+ * Presses Generate on a row once and waits for the new draft on its line page (S10h: it opens there,
+ * on the draft tab). A click is sent again only when the first one never started anything (sent
+ * before React hydrated): the button never became busy and no draft was stored. A slow action is
+ * waited for, never clicked twice.
  */
-async function generateOn(page: Page, row: Locator, line: string): Promise<Locator> {
+async function generateOn(page: Page, row: Locator, line: string): Promise<void> {
   const before = await draftCount();
   const button = row.getByRole('button', { name: `Generate a draft for ${line}`, exact: true });
-  const drawer = page.getByTestId('draft-drawer');
-  // Generate is gone once the line has a draft, so its state is read without waiting for it.
   const busy = async (): Promise<boolean> =>
     (await button.getAttribute('aria-busy', { timeout: 500 }).catch(() => null)) === 'true';
   const started = async (): Promise<boolean> =>
-    (await drawer.isVisible()) || (await draftCount()) > before || (await busy());
+    (await draftCount()) > before || (await busy()) || /\?tab=draft$/.test(page.url());
   await expect(async () => {
     if (await started()) return;
     await button.click();
     await expect.poll(started, { timeout: 3_000 }).toBe(true);
   }).toPass({ timeout: 20_000 });
-  await expect(drawer).toBeVisible({ timeout: 30_000 });
+  await expect(page).toHaveURL(/\/compare\/casino\/[a-z_]+\/[a-z_]+\?tab=draft$/, {
+    timeout: 30_000,
+  });
+  await expect(page.getByTestId('promotion-card')).toBeVisible({ timeout: 30_000 });
   expect(await draftCount()).toBe(before + 1);
-  return drawer;
 }
 
 /** The newest stored draft, with the line its origin names. */
@@ -144,7 +144,7 @@ test('Generate is offered on gap rows only', async ({ page }) => {
   }
 });
 
-test('Generate makes a draft for the line and opens it: values, reasons, compliance, generator link', async ({
+test('Generate makes a draft for the line and opens it on its line page: values, reasons, compliance', async ({
   page,
 }) => {
   // The terms-link rule: a draft has no page yet, so it is not assessed, never passed.
@@ -158,58 +158,53 @@ test('Generate makes a draft for the line and opens it: values, reasons, complia
   const row = valuedRow(page);
   const line = await lineOf(row);
   expect(line).toBe(VALUED_LINE);
-  const drawer = await generateOn(page, row, line);
+  await generateOn(page, row, line);
 
   const draft = await newestDraft();
-  // Linked to its line by the stored origin: the casino table's line.
+  // Linked to its line by the stored origin: the casino table's line, and its page.
   expect(draft.origin['vertical']).toBe('casino');
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText(draft.name);
-  await expect(drawer).toContainText(`Your draft for ${line}`);
-
-  const values = drawer.locator(
-    '[data-testid="draft-values"] [data-field]:not([data-field^="logic."])',
+  await expect(page).toHaveURL(
+    new RegExp(
+      `/compare/casino/${String(draft.origin['row'])}/${String(draft.origin['form'])}\\?tab=draft$`,
+    ),
   );
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(line);
+
+  const card = page.getByTestId('promotion-card');
+  // Stated values each say where they came from; a key term the draft does not set says "Not set"
+  // and has no source (third user test, 2026-12-02).
+  const values = card.locator('[data-field]:not([data-field^="logic."]):not([data-missing])');
   expect(await values.count()).toBeGreaterThan(0);
   for (const value of await values.all()) {
     await expect(value.locator('[data-reason]')).not.toBeEmpty();
   }
+  for (const missing of await card.locator('[data-missing]').all()) {
+    await expect(missing.locator('[data-value]')).toHaveText('Not set');
+    await expect(missing.locator('[data-reason]')).toHaveCount(0);
+  }
 
-  const compliance = drawer.getByTestId('draft-compliance');
+  const compliance = page.getByTestId('compliance-panel');
   await expect(compliance).toBeVisible();
-  const terms = compliance.locator(`[data-rule-id="${termsRule}"]`);
+  const terms = compliance.locator(`[data-rule-id="${termsRule}"]`).first();
   await expect(terms).toHaveAttribute('data-outcome', 'not_assessed');
   await expect(terms.locator('[data-honesty="not-assessed"]')).toContainText(
     'appears after publishing',
   );
   expect(await terms.locator('[data-status="success"]').count()).toBe(0);
-  expect(await drawer.innerText()).not.toMatch(FIELD_KEY);
+  expect(await card.innerText()).not.toMatch(FIELD_KEY);
 
-  const link = drawer.getByRole('link', { name: 'Open in generator' });
-  await expect(link).toHaveAttribute('href', `/generate/${draft.id}`);
-
-  // Closed, the line shows its draft and no longer offers Generate (nothing is drafted twice), and
-  // focus goes to the new draft's button.
-  await page.keyboard.press('Escape');
-  await expect(drawer).toHaveCount(0);
-  const draftButton = draftCell(row).getByRole('button', {
+  // Back on /compare the line shows its draft, a link to the draft tab, and no longer offers
+  // Generate: nothing is drafted twice.
+  await openCompare(page);
+  const again = valuedRow(page);
+  const draftLink = draftCell(again).getByRole('link', {
     name: `${draft.name} — your draft for ${line}`,
   });
-  await expect(draftButton).toBeVisible();
-  await expect(draftButton).toBeFocused();
-  await expect(row.getByRole('button', { name: /^Generate a draft for / })).toHaveCount(0);
-
-  // The draft opens from its cell as well; from there, the generator.
-  await until(
-    async () => {
-      await draftCell(row).locator(`[data-draft="${draft.id}"]`).click();
-      await page
-        .getByTestId('draft-drawer')
-        .getByRole('link', { name: 'Open in generator' })
-        .click();
-    },
-    () => expect(page).toHaveURL(new RegExp(`/generate/${draft.id}$`)),
+  await expect(draftLink).toHaveAttribute(
+    'href',
+    `/compare/casino/${String(draft.origin['row'])}/${String(draft.origin['form'])}?tab=draft`,
   );
-  await expect(page.getByRole('heading', { level: 1, name: draft.name })).toBeVisible();
+  await expect(again.getByRole('button', { name: /^Generate a draft for / })).toHaveCount(0);
 });
 
 test('the draft stays after a reload, and its line offers no Generate: nothing is drafted twice', async ({
@@ -236,22 +231,14 @@ test('the draft stays after a reload, and its line offers no Generate: nothing i
   expect(await draftCount()).toBe(before);
 });
 
-test('a draft from /generate shows on its line too: the newest from any source', async ({
+test('a draft stored by a batch shows on its line too: the newest from any source', async ({
   page,
 }) => {
   const { promotionId } = await generateBatch();
   await openCompare(page);
   const cell = casinoTable(page).locator(`[data-draft="${promotionId}"]`);
   await expect(cell).toHaveCount(1);
-  const drawer = page.getByTestId('draft-drawer');
-  await until(
-    () => cell.click(),
-    () => expect(drawer).toBeVisible(),
-  );
-  await expect(drawer.getByRole('link', { name: 'Open in generator' })).toHaveAttribute(
-    'href',
-    `/generate/${promotionId}`,
-  );
+  await expect(cell).toHaveAttribute('href', /\/compare\/casino\/[a-z_]+\/[a-z_]+\?tab=draft$/);
 });
 
 test("a rule change shows in the draft's compliance: stale results are checked again on load", async ({
@@ -269,12 +256,11 @@ test("a rule change shows in the draft's compliance: stale results are checked a
     { recheck: false },
   );
   await openCompare(page);
-  const drawer = page.getByTestId('draft-drawer');
   await until(
     () => casinoTable(page).locator(`[data-draft="${draft.id}"]`).click(),
-    () => expect(drawer).toBeVisible(),
+    () => expect(page.getByTestId('promotion-card')).toBeVisible(),
   );
-  const compliance = drawer.getByTestId('draft-compliance');
+  const compliance = page.getByTestId('compliance-panel');
   // Checked against the new rule, never shown as "not checked yet" or as the old result.
   await expect(compliance).not.toHaveAttribute('data-state', 'not_checked');
   await expect(compliance.locator(`[data-rule-id="${id}"]`).first()).toBeVisible();

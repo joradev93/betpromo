@@ -483,6 +483,98 @@ function fillerOf(line: LineValues): Filler {
   };
 }
 
+/** One level value as the competitor states it: a number, a word or a yes/no. */
+const isPlain = (v: unknown): v is string | number | boolean =>
+  typeof v === 'string' || typeof v === 'number' || typeof v === 'boolean';
+
+/** The level fields the draft copies: plain values every level states (never a structured one). */
+function levelFieldsOf(levels: readonly Readonly<Record<string, unknown>>[]): string[] {
+  const first = levels[0] ?? {};
+  return Object.keys(first).filter(
+    (f) => f !== 'condition' && levels.every((level) => isPlain(level[f])),
+  );
+}
+
+/**
+ * The competitor component whose levels the draft copies (owner decision 2026-12-02, "copy all
+ * levels"): one that states its values as levels, in the draft's currency when a level holds
+ * money. With several, the one with the most levels; ties go to the first.
+ */
+function levelledSource(line: LineValues): Match | undefined {
+  const usable = line.matches.filter((m) => {
+    const levels = m.component.levels as readonly Readonly<Record<string, unknown>>[] | undefined;
+    if (levels === undefined || levels.length === 0) return false;
+    const fields = levelFieldsOf(levels);
+    if (fields.length === 0) return false;
+    return !fields.some(isMoneyField) || inCurrency(line, m);
+  });
+  return [...usable].sort(
+    (a, b) => (b.component.levels?.length ?? 0) - (a.component.levels?.length ?? 0),
+  )[0];
+}
+
+/** "Level 2 (Second deposit)". */
+const levelName = (i: number, condition: unknown): string =>
+  `Level ${String(i + 1)}${typeof condition === 'string' ? ` (${condition})` : ''}`;
+
+/**
+ * The draft's levels from one competitor component: each level's condition and plain values,
+ * every directed value pitched by the stance against that competitor's value of the same level.
+ */
+function copyLevels(
+  line: LineValues,
+  m: Match,
+): {
+  readonly levels: Record<string, unknown>[];
+  readonly fields: string[];
+  readonly reasons: Reason[];
+} {
+  const stated = m.component.levels as readonly Readonly<Record<string, unknown>>[];
+  const fields = levelFieldsOf(stated);
+  const reasons: Reason[] = [];
+  const from = `as ${m.competitor.label} · ${m.promotion.name} states it for this level`;
+  const levels = stated.map((level, i) => {
+    const name = levelName(i, level['condition']);
+    const out: Record<string, unknown> = { condition: level['condition'] };
+    reasons.push({
+      kind: 'most_common',
+      at: 0,
+      level: i,
+      field: 'condition',
+      value: String(level['condition']),
+      sources: [source(m, String(level['condition']))],
+      text: `${name}: the condition ${from}.`,
+    });
+    for (const field of fields) {
+      const value = level[field] as string | number | boolean;
+      if ((DIRECTED_FIELDS as readonly string[]).includes(field) && typeof value === 'number') {
+        const reason = valueReason(
+          0,
+          field as DirectedField,
+          [source(m, value)],
+          line.stance,
+          line.currency,
+        );
+        out[field] = (reason as { value: number }).value;
+        reasons.push({ ...reason, level: i, text: `${name}: ${reason.text}` });
+        continue;
+      }
+      out[field] = value;
+      reasons.push({
+        kind: 'most_common',
+        at: 0,
+        level: i,
+        field,
+        value: String(value),
+        sources: [source(m, typeof value === 'number' ? value : String(value))],
+        text: `${name}: ${describe(field, value, line.currency)}, ${from}.`,
+      });
+    }
+    return out;
+  });
+  return { levels, fields, reasons };
+}
+
 /** One component and its promotion-level fields from the competitor components of one line. */
 function build(
   line: { vertical: Vertical; row: RuleRowId; form: Form },
@@ -522,14 +614,42 @@ function build(
   const fields: Record<string, unknown> = {};
   const top: Record<string, unknown> = {};
 
+  // A competitor offer stated as levels is copied level by level; a field the levels hold is
+  // never also set on the component or the promotion (domain schema, S03 contract).
+  const levelled = levelledSource(values);
+  const copied = levelled === undefined ? undefined : copyLevels(values, levelled);
+  const inLevels = new Set(copied?.fields ?? []);
+  if (copied !== undefined) {
+    fields['levels'] = copied.levels;
+    reasons.push(...copied.reasons);
+    const levelBasis = levelled?.component.wagering_applies_to;
+    if (inLevels.has('wagering_requirement') && levelBasis !== undefined && levelBasis !== 'none') {
+      fields['wagering_applies_to'] = levelBasis;
+      reasons.push({
+        kind: 'most_common',
+        at: 0,
+        field: 'wagering_applies_to',
+        value: levelBasis,
+        sources: [source(levelled as Match, levelBasis)],
+        text: `${describe('wagering_applies_to', levelBasis, currency)}: the basis ${levelled?.competitor.label ?? ''} states for the wagering of its levels.`,
+      });
+    }
+  }
+
   for (const field of DIRECTED_FIELDS) {
     if (field === 'min_deposit') continue; // a promotion-level term, below
+    if (inLevels.has(field)) continue;
     const reason = directedReason(values, 0, field);
     if (reason === undefined) continue;
     fields[field] = (reason as { value: number }).value;
     reasons.push(reason);
   }
-  if (fields['wagering_requirement'] !== undefined && basis !== undefined && basis !== 'unstated') {
+  if (
+    fields['wagering_requirement'] !== undefined &&
+    fields['wagering_applies_to'] === undefined &&
+    basis !== undefined &&
+    basis !== 'unstated'
+  ) {
     fields['wagering_applies_to'] = basis;
     const sources = matches
       .filter((m) => typeof m.component.wagering_requirement === 'number' && basisOf(m) === basis)
@@ -544,13 +664,18 @@ function build(
     });
   }
 
-  const deposit = directedReason(values, 'promotion', 'min_deposit');
+  const deposit = inLevels.has('min_deposit')
+    ? undefined
+    : directedReason(values, 'promotion', 'min_deposit');
   if (deposit !== undefined) {
     top['min_deposit'] = (deposit as { value: number }).value;
     reasons.push(deposit);
   }
 
-  const usesMoney = Object.keys(fields).some(isMoneyField) || top['min_deposit'] !== undefined;
+  const usesMoney =
+    Object.keys(fields).some(isMoneyField) ||
+    [...inLevels].some(isMoneyField) ||
+    top['min_deposit'] !== undefined;
   if (usesMoney && currency !== undefined) {
     top['currency'] = currency;
     reasons.push({
@@ -574,7 +699,8 @@ function build(
   };
 }
 
-function nameOf(vertical: Vertical, row: RuleRowId, form: Form): string {
+/** The name of a draft of a line, as every generated draft is named. */
+export function nameOf(vertical: Vertical, row: RuleRowId, form: Form): string {
   return `${ROW_NAMES[row]} · ${FORM_LABEL[form]} (${VERTICAL_LABEL[vertical]})`;
 }
 

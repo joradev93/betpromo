@@ -94,13 +94,13 @@ describe('DraftDrawerView', () => {
     expect(plain).toContain('Fills a gap: 2 competitors offer it and you do not.');
   });
 
-  it('links the draft in the generator, for chat and export', () => {
-    expect(html).toMatch(/<a[^>]*href="\/generate\/42"[^>]*>Open in generator<\/a>/);
+  it("links the draft's line page, for chat and export (S10h: /generate is gone)", () => {
+    expect(html).toMatch(/<a[^>]*href="\/compare\/[^"]*\?tab=draft"[^>]*>Open in generator<\/a>/);
   });
 
   it('shows each stated value with where it came from, and the drafted terms', () => {
     expect(html).toMatch(
-      /data-field="match_percent"[^]*?data-reason=""[^>]*>Middle value, from spinfield.example/,
+      /data-field="match_percent"[^]*?data-reason=""[^>]*>Same as spinfield.example/,
     );
     expect(plain).toContain('Wagering 30x applies to the bonus.');
     // No field key reaches the operator.

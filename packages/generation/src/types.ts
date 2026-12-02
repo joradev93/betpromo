@@ -110,7 +110,12 @@ export interface SourceValue {
  */
 export type ValueRule = 'median' | 'beat_best';
 
-export type Reason =
+/**
+ * Why a draft value is what it is. `level`: the index of the level the value sits in, when the
+ * component states its values as levels (a value of level 1 is `at: 0, level: 1`); absent for a
+ * value set on the component or the promotion itself.
+ */
+export type Reason = { readonly level?: number } & (
   | {
       /** A numeric value pitched against competitor values of the same comparison line. */
       readonly kind: 'value';
@@ -196,6 +201,15 @@ export type Reason =
       readonly text: string;
     }
   | {
+      /** Copied from the promotion a chat draft started from (S10h). */
+      readonly kind: 'base';
+      readonly at: At;
+      readonly field: string;
+      readonly value: unknown;
+      readonly source: BaseRef;
+      readonly text: string;
+    }
+  | {
       /** The operator changed this field in chat; `previous` is the reason it replaced, if any. */
       readonly kind: 'edited';
       readonly at: At;
@@ -204,19 +218,35 @@ export type Reason =
       readonly value?: unknown;
       readonly previous?: Reason;
       readonly text: string;
-    };
+    }
+);
+
+/**
+ * The promotion a draft made in the chat started from (S10h): one of the operator's own, a
+ * competitor's, or the generator's draft of a gap line. `label` is `'you'`, the competitor's domain,
+ * or `'generator'`.
+ */
+export interface BaseRef {
+  readonly party: 'own' | 'competitor' | 'generator';
+  readonly promotion_id?: string;
+  readonly promotion_name?: string;
+  readonly label: string;
+}
 
 /**
  * Why this promotion was proposed. `gap`: a line competitors cover and the operator does not;
- * `common`: no gap, so a line most competitors cover; `starter`: no competitor promotion at all.
+ * `common`: no gap, so a line most competitors cover; `starter`: no competitor promotion at all;
+ * `chat`: the AI chat created it from `base` after a discussed change (S10h).
  */
 export interface Origin {
-  readonly kind: 'gap' | 'common' | 'starter';
+  readonly kind: 'gap' | 'common' | 'starter' | 'chat';
   readonly vertical: Vertical;
   readonly row: RuleRowId;
   readonly form: Form;
   /** How many competitors cover the line (0 for a starter). */
   readonly covered_by: number;
+  /** The promotion a chat draft started from; only with `kind: 'chat'`. */
+  readonly base?: BaseRef;
 }
 
 export interface GeneratedPromotion {

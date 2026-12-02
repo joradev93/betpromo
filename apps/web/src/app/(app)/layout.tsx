@@ -5,6 +5,7 @@ import { PATHNAME_HEADER, accessFor } from '@/auth/access.ts';
 import { SESSION_COOKIE } from '@/auth/session.ts';
 import { AppShell } from '@/components/shell/app-shell.tsx';
 import { DesktopOnly } from '@/components/shell/desktop-only.tsx';
+import { SIDEBAR_COOKIE } from '@/components/shell/sidebar.tsx';
 import { dbPool } from '@/lib/db.ts';
 import { initialsOf } from '@/lib/initials.ts';
 
@@ -49,6 +50,7 @@ export default async function AppLayout({
         // No alerts exist until S12 builds them: nothing can be unread.
         unread={false}
         banner={banner}
+        initialCollapsed={(await cookies()).get(SIDEBAR_COOKIE)?.value === 'collapsed'}
       >
         {children}
       </AppShell>

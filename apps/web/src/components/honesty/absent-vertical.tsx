@@ -9,7 +9,12 @@ import { VERTICAL_LABEL } from '@/design/semantics.ts';
 export function AbsentVertical({ vertical }: { readonly vertical: Exclude<Vertical, 'multi'> }) {
   return (
     <span data-honesty="absent-vertical" className="text-xs text-tertiary">
-      {`no ${VERTICAL_LABEL[vertical]}`}
+      {absentVerticalText(vertical)}
     </span>
   );
+}
+
+/** The same words as plain text, where a label cannot hold an element (a tab name, S10h). */
+export function absentVerticalText(vertical: Exclude<Vertical, 'multi'>): string {
+  return `no ${VERTICAL_LABEL[vertical]}`;
 }

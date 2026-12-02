@@ -16,7 +16,7 @@ import {
   COMPLIANCE_TITLE,
   DOES_NOT_APPLY,
   LICENCE_REASON,
-  NOTHING_CHECKED_TEXT,
+  nothingCheckedText,
   NOTHING_CHECKED_TITLE,
   NOT_APPLICABLE_REASON,
   NOT_CHECKED_SUBJECT,
@@ -116,7 +116,9 @@ export function ComplianceResults({
         >
           <div className="grid gap-1">
             <p className="text-sm font-medium text-primary">{NOTHING_CHECKED_TITLE}</p>
-            <p className="text-small text-tertiary">{NOTHING_CHECKED_TEXT}</p>
+            <p className="text-small text-tertiary">
+              {nothingCheckedText(jurisdictions.length > 0)}
+            </p>
           </div>
           <Button asChild size="sm" variant="secondary">
             <Link href="/settings#own-rules">{ADD_RULES}</Link>

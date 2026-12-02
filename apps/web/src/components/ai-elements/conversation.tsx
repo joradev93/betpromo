@@ -28,7 +28,13 @@ export type ConversationContentProps = ComponentProps<typeof StickToBottom.Conte
 
 /** The message list inside the conversation, padded like the chat panel's other sections. */
 export function ConversationContent({ className, ...props }: ConversationContentProps) {
-  return <StickToBottom.Content className={cn('flex flex-col gap-4 p-5', className)} {...props} />;
+  // The right padding keeps a margin for the scroll button, so it never covers a message.
+  return (
+    <StickToBottom.Content
+      className={cn('flex flex-col gap-4 py-5 pr-14 pl-5', className)}
+      {...props}
+    />
+  );
 }
 
 export type ConversationScrollButtonProps = Omit<
@@ -56,7 +62,9 @@ export function ConversationScrollButton({
       variant="secondary"
       size="sm"
       aria-label={label}
-      className={cn('absolute bottom-4 left-1/2 -translate-x-1/2 shadow-card', className)}
+      // In the right margin the messages keep free (`ConversationContent`), never over their text
+      // (third user test, 2026-12-02).
+      className={cn('absolute right-2 bottom-4 shadow-card', className)}
       onClick={() => {
         void scrollToBottom();
       }}

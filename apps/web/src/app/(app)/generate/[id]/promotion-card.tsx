@@ -8,7 +8,9 @@ import {
   DRAFTED_TERMS_NOTE,
   FIELDS_TITLE,
   HOW_IT_WORKS,
-  ORIGIN_LINE,
+  LEVEL,
+  NO_USABLE_VALUES_NOTE,
+  originLine,
   PART,
   PROMOTION_TERMS,
   RULE_NOTES_SUB,
@@ -17,7 +19,15 @@ import {
   VALUES,
 } from '../copy.ts';
 import type { FieldLine } from '../values.ts';
-import { componentLines, promotionLines, reasonCaption, reasonFor, ruleNotes } from '../values.ts';
+import {
+  componentLines,
+  missingComponentLines,
+  missingPromotionLines,
+  promotionLines,
+  reasonCaption,
+  reasonFor,
+  ruleNotes,
+} from '../values.ts';
 import { fieldKey } from './turn.ts';
 
 const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
@@ -36,13 +46,16 @@ function Lines({
   return (
     <dl className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)] gap-x-4 text-sm">
       {lines.map((line) => {
-        const reason = reasonFor(reasons, line.at, line.field);
-        const isChanged = changed.has(fieldKey(line.at, line.field));
+        const reason =
+          line.missing === true ? undefined : reasonFor(reasons, line.at, line.field, line.level);
+        const isChanged = changed.has(fieldKey(line.at, line.field, line.level));
         return (
           <div
             key={line.field}
             data-field={line.field}
             data-at={String(line.at)}
+            {...(line.level === undefined ? {} : { 'data-level': String(line.level) })}
+            {...(line.missing === true ? { 'data-missing': 'true' } : {})}
             {...(isChanged ? { 'data-changed': 'true' } : {})}
             className={cn(
               'col-span-2 grid grid-cols-subgrid border-l-2 py-1.5 pl-2',
@@ -51,7 +64,10 @@ function Lines({
           >
             <dt className="text-tertiary">{line.label}</dt>
             <dd className="grid gap-0.5">
-              <span data-value="" className="font-medium text-primary">
+              <span
+                data-value=""
+                className={line.missing === true ? 'text-tertiary' : 'font-medium text-primary'}
+              >
                 {line.value}
               </span>
               {reason === undefined ? null : (
@@ -87,22 +103,32 @@ export function PromotionFields({
     component: c,
     ...componentLines(c, i, promotion.currency),
   }));
-  const noValues = top.length === 0 && parts.every((p) => p.values.length === 0);
+  const noValues =
+    top.length === 0 && parts.every((p) => p.values.length === 0 && p.levels.length === 0);
+  // The starter text says no competitor promotion is on a comparable line: only true for a
+  // starter offer (its logic reasons say so), never for a line competitors cover.
+  const starter = reasons.some((r) => r.kind === 'logic' && r.rule === 'starter');
   const notes = ruleNotes(reasons);
+  const topShown = [...top, ...missingPromotionLines(promotion)];
   return (
     <>
       {noValues ? (
         <p data-testid="no-values" className="rounded-sm bg-canvas p-3 text-small text-secondary">
-          {STARTER_NOTE}
+          {starter ? STARTER_NOTE : NO_USABLE_VALUES_NOTE}
         </p>
       ) : null}
-      {top.length === 0 ? null : (
+      {topShown.length === 0 ? null : (
         <div className="grid gap-2">
           <h3 className={sectionLabel}>{PROMOTION_TERMS}</h3>
-          <Lines lines={top} reasons={reasons} currency={promotion.currency} changed={changed} />
+          <Lines
+            lines={topShown}
+            reasons={reasons}
+            currency={promotion.currency}
+            changed={changed}
+          />
         </div>
       )}
-      {parts.map(({ component, logic, values }, i) => (
+      {parts.map(({ component, logic, values, levels }, i) => (
         <div
           key={`${component.vertical}-${String(i)}`}
           data-component={i}
@@ -116,17 +142,28 @@ export function PromotionFields({
             </p>
             <VerticalBadge vertical={component.vertical} />
           </div>
-          {values.length === 0 ? null : (
+          {values.length + missingComponentLines(component, i).length === 0 ? null : (
             <div className="grid gap-1">
               <h3 className={sectionLabel}>{VALUES}</h3>
               <Lines
-                lines={values}
+                lines={[...values, ...missingComponentLines(component, i)]}
                 reasons={reasons}
                 currency={promotion.currency}
                 changed={changed}
               />
             </div>
           )}
+          {levels.map((level) => (
+            <div key={level.level} data-level={level.level} className="grid gap-1">
+              <h3 className={sectionLabel}>{LEVEL(level.level, level.condition)}</h3>
+              <Lines
+                lines={level.values}
+                reasons={reasons}
+                currency={promotion.currency}
+                changed={changed}
+              />
+            </div>
+          ))}
           <div className="grid gap-1">
             <h3 className={sectionLabel}>{HOW_IT_WORKS}</h3>
             <Lines
@@ -191,7 +228,7 @@ export function PromotionCard({
         <h2 id="promotion-title" className="text-base font-bold">
           {FIELDS_TITLE}
         </h2>
-        <p className="text-small text-tertiary">{ORIGIN_LINE[origin.kind](origin.covered_by)}</p>
+        <p className="text-small text-tertiary">{originLine(origin)}</p>
       </div>
       <PromotionFields promotion={promotion} reasons={reasons} changed={changed} />
     </section>

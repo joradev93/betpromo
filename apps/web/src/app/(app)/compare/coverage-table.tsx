@@ -10,6 +10,7 @@ import type { ReactNode } from 'react';
 import { useState, useTransition } from 'react';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
+import Link from 'next/link';
 import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
 import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { Button } from '@/components/ui/button.tsx';
@@ -17,6 +18,8 @@ import { GapBadge } from '@/components/ui/gap-badge.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
+import { lineHref } from '@/data/line-view.ts';
+import { cn } from '@/lib/cn.ts';
 import type { GenerateLineResult } from './actions.ts';
 import {
   DRAFT_COLUMN,
@@ -27,7 +30,6 @@ import {
   generateFailed,
   generateLabel,
 } from './copy.ts';
-import { DraftDrawer } from './draft-drawer.tsx';
 
 export interface Party {
   readonly id: string;
@@ -38,41 +40,39 @@ export interface Party {
 export const NAMES_SHOWN = 3;
 
 /**
- * The names of the promotions behind a check, under it (owner request, 2026-12-01): each opens that
- * promotion in the drawer. Past `NAMES_SHOWN`, "+N more" opens the whole list.
+ * The names of the promotions behind a check, under it (owner request, 2026-12-01): each opens the
+ * party's tab of the line page (S10h). Past `NAMES_SHOWN`, "+N more" opens the same tab.
  */
 function PromotionNames({
   behind,
-  onOpen,
+  href,
 }: {
   readonly behind: readonly DrawerPromotion[];
-  readonly onOpen: (trigger: HTMLElement, items: readonly DrawerPromotion[]) => void;
+  readonly href: string;
 }) {
   const shown = behind.slice(0, NAMES_SHOWN);
   const more = behind.length - shown.length;
   return (
     <span className="grid justify-items-start gap-0.5">
       {shown.map((item) => (
-        <button
+        <Link
           key={item.id}
-          type="button"
+          href={href}
           data-promotion-name={item.id}
           title={item.name}
-          onClick={(e) => onOpen(e.currentTarget, [item])}
-          className="max-w-44 cursor-pointer truncate text-left text-xs text-accent-text hover:underline"
+          className="max-w-44 truncate text-left text-xs text-accent-text hover:underline"
         >
           {item.name}
-        </button>
+        </Link>
       ))}
       {more > 0 ? (
-        <button
-          type="button"
+        <Link
+          href={href}
           data-promotion-more=""
-          onClick={(e) => onOpen(e.currentTarget, behind)}
-          className="cursor-pointer text-left text-xs text-tertiary hover:text-accent-text hover:underline"
+          className="text-left text-xs text-tertiary hover:text-accent-text hover:underline"
         >
           {`+${String(more)} more`}
-        </button>
+        </Link>
       ) : null}
     </span>
   );
@@ -83,7 +83,7 @@ function CellView({
   vertical,
   behind,
   openLabel,
-  onOpen,
+  href,
 }: {
   readonly cell: Cell | undefined;
   readonly vertical: Vertical;
@@ -91,27 +91,26 @@ function CellView({
   readonly behind: readonly DrawerPromotion[];
   /** Who offers what, for the check's name: "spinfield.example offers Deposit offer · bonus". */
   readonly openLabel: string;
-  /** Opens the drawer on `items`: all of `behind` from the check, one from its name. */
-  readonly onOpen: (trigger: HTMLElement, items: readonly DrawerPromotion[]) => void;
+  /** The party's tab of the line page; absent where there is no line page (multi-product). */
+  readonly href: string | undefined;
 }) {
   switch (cell) {
     // A green check and a red cross (owner request, 2026-12-01; they replace the filled and
     // empty circles). The label carries the meaning; colour only repeats it.
     case 'covered':
-      return behind.length > 0 ? (
+      return behind.length > 0 && href !== undefined ? (
         <span className="grid justify-items-start gap-1">
-          <button
-            type="button"
+          <Link
+            href={href}
             aria-label={`${openLabel} — show ${
               behind.length === 1 ? 'promotion' : `${String(behind.length)} promotions`
             }`}
             data-cell="covered"
-            onClick={(e) => onOpen(e.currentTarget, behind)}
-            className="-m-1 inline-flex cursor-pointer rounded-sm p-1 text-success transition-colors duration-150 ease-out hover:bg-elevated"
+            className="-m-1 inline-flex rounded-sm p-1 text-success transition-colors duration-150 ease-out hover:bg-elevated"
           >
             <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
-          </button>
-          <PromotionNames behind={behind} onOpen={onOpen} />
+          </Link>
+          <PromotionNames behind={behind} href={href} />
         </span>
       ) : (
         <span
@@ -187,17 +186,17 @@ function newer(a: LineDraft | undefined, b: LineDraft | undefined): LineDraft | 
   return BigInt(a.id) >= BigInt(b.id) ? a : b;
 }
 
-/** A line's draft cell: its newest draft (a button that opens it) or an em-dash, never a zero. */
+/** A line's draft cell: its newest draft (a link to the line's draft tab) or an em-dash, never a zero. */
 function DraftView({
   draft,
   line,
   lineKey,
-  onOpen,
+  href,
 }: {
   readonly draft: LineDraft | undefined;
   readonly line: string;
   readonly lineKey: string;
-  readonly onOpen: (trigger: HTMLElement) => void;
+  readonly href: string;
 }) {
   if (draft === undefined) {
     return (
@@ -207,27 +206,50 @@ function DraftView({
     );
   }
   return (
-    <button
-      type="button"
+    <Link
+      href={href}
       data-draft={draft.id}
       data-draft-line={lineKey}
       aria-label={draftLabel(draft.promotion.name, line)}
       title={draft.promotion.name}
-      onClick={(e) => onOpen(e.currentTarget)}
-      className="max-w-48 cursor-pointer truncate text-left font-medium text-accent-text hover:underline"
+      className="max-w-48 truncate text-left font-medium text-accent-text hover:underline"
     >
       {draft.promotion.name}
-    </button>
+    </Link>
   );
 }
 
+/** Gap lines first, then the rest; the comparison's order inside each group (S10h). */
 /**
- * One vertical's coverage grid: lines down, You, each competitor, then your draft across. A check
- * with known promotions behind it opens them in the shared promotion drawer, and their names under
- * it open each one; a line's newest draft
- * opens in the draft drawer. A gap row with no draft yet offers Generate: one draft for that line,
- * which opens at once. Once a line has a draft, Generate is gone, so nothing is drafted twice
- * (owner request, 2026-12-01).
+ * A row's tint (owner, 2026-12-02): a gap light red; a line only you cover light green; a line you
+ * share with a competitor none, so the two colours say only "missing" and "yours alone".
+ */
+export function tintOf(line: Line, gap: boolean): string | undefined {
+  if (gap) return 'bg-danger-subtle';
+  const shared = Object.entries(line.cells).some(
+    ([id, cell]) => id !== 'you' && cell === 'covered',
+  );
+  return line.cells['you'] === 'covered' && !shared ? 'bg-success-subtle' : undefined;
+}
+
+/** "2 of your promotions could not be placed in a line", "1 promotion of rival.com ...". */
+function unplacedText(id: string, label: string, count: number): string {
+  return id === 'you'
+    ? `${String(count)} of your promotions could not be placed in a line`
+    : `${String(count)} ${count === 1 ? 'promotion' : 'promotions'} of ${label} could not be placed in a line`;
+}
+
+export function orderLines(lines: readonly Line[], gaps: readonly string[]): Line[] {
+  const gap = new Set(gaps);
+  return [...lines.filter((l) => gap.has(l.key)), ...lines.filter((l) => !gap.has(l.key))];
+}
+
+/**
+ * One vertical's coverage grid: lines down (gap lines first, tinted light red; lines only you
+ * cover light green; shared lines untinted), You, each competitor, then your draft across (S10h). The line's name, a check, the names
+ * under it and the line's draft all open the line page, on the matching tab. A gap row with no
+ * draft yet offers Generate: one draft for that line, which then opens on its line page. Once a
+ * line has a draft, Generate is gone, so nothing is drafted twice (owner request, 2026-12-01).
  */
 export function CoverageTable({
   table,
@@ -236,8 +258,10 @@ export function CoverageTable({
   notice,
   promotions = {},
   drafts,
-  jurisdictions = [],
   generateDraft,
+  onDrafted = (href: string) => {
+    window.location.assign(href);
+  },
 }: {
   readonly table: Table;
   /**
@@ -255,42 +279,27 @@ export function CoverageTable({
    * "Your draft" column; a multi-product table never does (nothing is drafted for it).
    */
   readonly drafts?: Readonly<Record<string, LineDraft>>;
-  /** The licences the operator holds, for a draft's compliance. */
-  readonly jurisdictions?: readonly string[];
   /** Given, each gap row offers Generate. */
   readonly generateDraft?: GenerateDraft;
+  /** Where a new draft opens: its line page, by default by a full page load. */
+  readonly onDrafted?: (href: string) => void;
 }) {
-  // The last opened cell stays set while the drawer slides out, so it closes with its content.
-  const [opened, setOpened] = useState<{
-    readonly title: string;
-    readonly items: readonly DrawerPromotion[];
-    /** The check that opened it: focus returns there when the drawer closes. */
-    readonly trigger?: HTMLElement;
-  }>({ title: '', items: [] });
-  const [isOpen, setIsOpen] = useState(false);
   // Drafts made here since the page loaded: shown at once, before the page data refreshes.
   const [made, setMade] = useState<Readonly<Record<string, LineDraft>>>({});
   const [pending, setPending] = useState<string | undefined>(undefined);
   const [failed, setFailed] = useState<string | undefined>(undefined);
   const [, startTransition] = useTransition();
-  const [draftOpened, setDraftOpened] = useState<{
-    readonly draft: LineDraft | undefined;
-    readonly line: string;
-    /** Where focus goes on close: the draft's button, or a lookup of it after Generate. */
-    readonly trigger?: HTMLElement | (() => HTMLElement | null);
-  }>({ draft: undefined, line: '' });
-  const [draftIsOpen, setDraftIsOpen] = useState(false);
+  // An unplaced promotion opened from its name, and the name that opened it.
+  const [shown, setShown] = useState<DrawerPromotion | undefined>(undefined);
+  const [trigger, setTrigger] = useState<HTMLElement | null>(null);
   const drafting = drafts !== undefined && table.vertical !== 'multi';
   const draftOf = (line: Line): LineDraft | undefined => newer(drafts?.[line.key], made[line.key]);
-  const openDraft = (
-    draft: LineDraft,
-    line: Line,
-    trigger: HTMLElement | (() => HTMLElement | null),
-  ) => {
-    setDraftOpened({ draft, line: line.label, trigger });
-    setDraftIsOpen(true);
-  };
-  const generate = (line: Line, button: HTMLElement) => {
+  /** The line page of a line (S10h); none for a multi-product table. */
+  const hrefOf = (line: Line, tab?: string): string | undefined =>
+    table.vertical === 'multi'
+      ? undefined
+      : lineHref({ vertical: table.vertical, row: line.row, form: line.form }, tab);
+  const generate = (line: Line) => {
     if (generateDraft === undefined || table.vertical === 'multi') return;
     const target: TargetLine = { vertical: table.vertical, row: line.row, form: line.form };
     setPending(line.key);
@@ -300,15 +309,8 @@ export function CoverageTable({
         const result = await generateSafely(generateDraft, target);
         if (result.ok) {
           setMade((was) => ({ ...was, [line.key]: result.draft }));
-          // Generate is gone now that the line has a draft: focus returns to the draft's button.
-          const row = button.closest('tr');
-          openDraft(
-            result.draft,
-            line,
-            () =>
-              row?.querySelector<HTMLElement>(`[data-draft-line="${CSS.escape(line.key)}"]`) ??
-              null,
-          );
+          // The new draft opens on its line page, on the draft tab (S10h).
+          onDrafted(lineHref(target, 'draft'));
         } else {
           setFailed(generateFailed(line.label, result.message));
         }
@@ -322,7 +324,12 @@ export function CoverageTable({
   const gaps = new Set(table.gaps);
   const unplaced = columns.flatMap((c) => {
     const count = table.unplaced[c.id];
-    return count !== undefined && count > 0 ? [{ label: c.label, id: c.id, count }] : [];
+    // The names of those promotions, where the page has them (second user test, 2026-12-02).
+    const names = (table.unplacedIds?.[c.id] ?? []).flatMap((id) => {
+      const promotion = promotions[c.id]?.[id];
+      return promotion === undefined ? [] : [{ id, promotion }];
+    });
+    return count !== undefined && count > 0 ? [{ label: c.label, id: c.id, count, names }] : [];
   });
   return (
     <section className="grid gap-3 rounded-md bg-surface shadow-card p-5">
@@ -351,10 +358,20 @@ export function CoverageTable({
           </tr>
         </thead>
         <tbody>
-          {table.lines.map((line) => (
-            <tr key={line.key} className="border-t border-subtle">
-              <th scope="row" className="py-2 pr-4 font-normal">
-                {line.label}
+          {orderLines(table.lines, table.gaps).map((line) => (
+            <tr
+              key={line.key}
+              data-line={line.key}
+              className={cn('border-t border-subtle', tintOf(line, gaps.has(line.key)))}
+            >
+              <th scope="row" className="py-2 pr-4 pl-2 font-normal">
+                {hrefOf(line) === undefined ? (
+                  line.label
+                ) : (
+                  <Link href={hrefOf(line) ?? ''} className="text-primary hover:underline">
+                    {line.label}
+                  </Link>
+                )}
                 {gaps.has(line.key) ? <GapBadge className="ml-2" /> : null}
               </th>
               <td data-column="vertical" className="px-3 py-2">
@@ -374,14 +391,7 @@ export function CoverageTable({
                           ? `You offer ${line.label}`
                           : `${c.label} offers ${line.label}`
                       }
-                      onOpen={(trigger, items) => {
-                        setOpened({
-                          title: `${line.label} · ${c.id === 'you' ? 'your promotions' : c.label}`,
-                          items,
-                          trigger,
-                        });
-                        setIsOpen(true);
-                      }}
+                      href={hrefOf(line, c.id)}
                     />
                   )}
                 </td>
@@ -393,10 +403,7 @@ export function CoverageTable({
                       draft={draftOf(line)}
                       line={line.label}
                       lineKey={line.key}
-                      onOpen={(trigger) => {
-                        const draft = draftOf(line);
-                        if (draft !== undefined) openDraft(draft, line, trigger);
-                      }}
+                      href={hrefOf(line, 'draft') ?? ''}
                     />
                     {generateDraft !== undefined &&
                     gaps.has(line.key) &&
@@ -408,7 +415,7 @@ export function CoverageTable({
                         aria-label={generateLabel(line.label)}
                         submitting={pending === line.key}
                         disabled={pending !== undefined}
-                        onClick={(e) => generate(line, e.currentTarget)}
+                        onClick={() => generate(line)}
                       >
                         {GENERATE}
                       </Button>
@@ -424,31 +431,41 @@ export function CoverageTable({
       {youAdded ? <p className="text-small text-secondary">{summaryLine(table)}</p> : null}
       {unplaced.map((c) => (
         <p key={c.id} className="text-small text-tertiary">
-          {`${c.count} ${c.count === 1 ? 'promotion' : 'promotions'} of ${c.label} could not be placed in a line`}
+          {unplacedText(c.id, c.label, c.count)}
+          {c.names.length === 0 ? null : ': '}
+          {c.names.map((n, i) => (
+            <span key={n.id}>
+              {i === 0 ? null : ', '}
+              {/* Opens the promotion, so the operator can see why it has no line (user test 3). */}
+              <button
+                type="button"
+                data-unplaced={n.id}
+                onClick={(e) => {
+                  setTrigger(e.currentTarget);
+                  setShown(n.promotion);
+                }}
+                className="text-accent-text hover:underline"
+              >
+                {n.promotion.name}
+              </button>
+            </span>
+          ))}
         </p>
       ))}
+      <PromotionDrawer
+        open={shown !== undefined}
+        onOpenChange={(open) => {
+          if (!open) setShown(undefined);
+        }}
+        returnFocus={trigger}
+        promotions={shown === undefined ? [] : [shown]}
+        title={shown?.name ?? ''}
+      />
       {failed === undefined ? null : (
         <p role="alert" className="text-small text-danger">
           {failed}
         </p>
       )}
-      <PromotionDrawer
-        open={isOpen}
-        onOpenChange={setIsOpen}
-        promotions={opened.items}
-        title={opened.title}
-        returnFocus={opened.trigger}
-      />
-      {drafting ? (
-        <DraftDrawer
-          open={draftIsOpen}
-          onOpenChange={setDraftIsOpen}
-          draft={draftOpened.draft}
-          line={draftOpened.line}
-          jurisdictions={jurisdictions}
-          returnFocus={draftOpened.trigger}
-        />
-      ) : null}
     </section>
   );
 }

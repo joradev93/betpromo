@@ -83,3 +83,72 @@ export const E2E_CHAT_SCRIPT: readonly ScriptedReply[] = [
     },
   ],
 ];
+
+/** How many scripted turns one e2e model can answer. */
+const E2E_TURNS = 10;
+
+/** The change the e2e create script makes to the base: the discussed change of the e2e test. */
+const E2E_CREATE_PATCH = {
+  ops: [{ op: 'set', at: 0, field: 'wagering_requirement', value: 20 }],
+};
+
+/** A tool call then "Done.", as the e2e scripts reply. */
+function toolTurn(name: string, input: unknown): readonly ScriptedReply[] {
+  const use = { id: 'e2e_tool_1', name, input };
+  const tail = E2E_CHAT_SCRIPT[1];
+  return [
+    [
+      {
+        type: 'end',
+        stop: 'tool_use',
+        content: [{ type: 'tool_use', ...use }],
+        toolUses: [use],
+        usage: { input_tokens: 0, output_tokens: 0 },
+        model: CHAT_MODEL,
+      },
+    ],
+    ...(tail === undefined ? [] : [tail]),
+  ];
+}
+
+/** The text of the turn's operator message and the facts before it, from the last user message. */
+function turnText(call: ModelCall): string {
+  const last = call.messages.at(-1);
+  return typeof last?.content === 'string' ? last.content : '';
+}
+
+/**
+ * The e2e servers' model (S10h; `BETPROMO_E2E_FAKE_CHAT=1`): a message that asks to create the
+ * draft plays `create_draft` from the operator's first promotion on the line, else the first
+ * competitor's (its ref read from the turn's facts), with wagering set to 20x; any other message
+ * plays `E2E_CHAT_SCRIPT`. A new model per turn, as the route makes one; never a network call.
+ */
+export function e2eChatModel(): ChatModel & { readonly calls: readonly ModelCall[] } {
+  let inner: (ChatModel & { readonly calls: readonly ModelCall[] }) | undefined;
+  const calls: ModelCall[] = [];
+  return {
+    calls,
+    stream(call: ModelCall): AsyncIterable<ModelEvent> {
+      calls.push(call);
+      if (inner === undefined) {
+        const text = turnText(call);
+        const operator =
+          /<operator_message>\n([\s\S]*)\n<\/operator_message>/.exec(text)?.[1] ?? '';
+        const own = /"ref":"(own:[^"]+)"/.exec(text)?.[1];
+        const rival = /"ref":"(competitor:[^"]+)"/.exec(text)?.[1];
+        const base = own ?? rival;
+        const script =
+          /create the draft/i.test(operator) && base !== undefined
+            ? toolTurn('create_draft', {
+                base,
+                patch: E2E_CREATE_PATCH,
+                summary: 'Wagering 20x.',
+              })
+            : E2E_CHAT_SCRIPT;
+        // Several turns' worth, as one model may answer more than one turn in a test.
+        inner = scriptedChatModel(Array.from({ length: E2E_TURNS }, () => script).flat());
+      }
+      return inner.stream(call);
+    },
+  };
+}

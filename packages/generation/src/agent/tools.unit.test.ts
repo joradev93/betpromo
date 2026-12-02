@@ -34,11 +34,13 @@ const compliance: ComplianceContext = { ruleset, jurisdictions: [], observedOn: 
 const [bonus, spins] = generate(input()) as [GeneratedPromotion, GeneratedPromotion];
 
 describe('CHAT_TOOLS', () => {
-  it('lists the five tools with additionalProperties false', () => {
+  it('lists the seven tools with additionalProperties false', () => {
     expect(CHAT_TOOLS.map((t) => t.name)).toEqual([
       TOOL_NAMES.propose,
       TOOL_NAMES.check,
       TOOL_NAMES.draft,
+      TOOL_NAMES.ask,
+      TOOL_NAMES.create,
       TOOL_NAMES.list,
       TOOL_NAMES.get,
     ]);
@@ -228,5 +230,37 @@ describe('tryPatch and outcomeText', () => {
     for (const r of trial.report.results.filter((x) => x.outcome === 'not_assessed')) {
       expect(text).toContain(r.rule_id);
     }
+  });
+});
+
+describe('the change tools accept a list of game names (owner decision 2026-12-02)', () => {
+  it('lets the model send eligible games as a list, and passes it on', () => {
+    const propose = CHAT_TOOLS.find((t) => t.name === 'propose_change');
+    const value = JSON.stringify(propose?.input_schema);
+    expect(value).toContain('{"type":"array","items":{"type":"string"}}');
+    expect(
+      parseToolInput('propose_change', {
+        patch: {
+          ops: [
+            { op: 'set', at: 0, field: 'eligible_games', value: ['Slots', 'Pragmatic Play slots'] },
+          ],
+        },
+        summary: 'Games',
+      }),
+    ).toMatchObject({
+      ok: true,
+      value: { patch: { ops: [{ value: ['Slots', 'Pragmatic Play slots'] }] } },
+    });
+  });
+});
+
+describe('ask_approval (owner request 2026-12-02: buttons, not "type yes")', () => {
+  it('is a tool that takes the change to approve in words', () => {
+    expect(CHAT_TOOLS.map((t) => t.name)).toContain('ask_approval');
+    expect(parseToolInput('ask_approval', { question: 'Set eligible games to: Slots?' })).toEqual({
+      ok: true,
+      value: { tool: 'ask_approval', question: 'Set eligible games to: Slots?' },
+    });
+    expect(parseToolInput('ask_approval', { question: ' ' }).ok).toBe(false);
   });
 });

@@ -27,6 +27,40 @@ function statedFields(
   return out;
 }
 
+/**
+ * Terms of the whole offer, in this order: dates, who can take it, where. Only what the
+ * promotion states (CLAUDE.md rule 2); the terms link shows apart, under the source text.
+ */
+const OFFER_FIELDS = [
+  'starts_on',
+  'ends_on',
+  'new_customers_only',
+  'min_deposit',
+  'country_restrictions',
+] as const;
+
+function offerFields(promotion: ParsedPromotion): readonly (readonly [string, string])[] {
+  return OFFER_FIELDS.flatMap((field) => {
+    const value = promotion[field];
+    return value === undefined
+      ? []
+      : [[fieldLabel(field), valueText(field, value, promotion.currency)] as const];
+  });
+}
+
+function FieldList({ fields }: { readonly fields: readonly (readonly [string, string])[] }) {
+  return (
+    <dl className="grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+      {fields.map(([label, value]) => (
+        <div key={label} className="contents">
+          <dt className="text-tertiary">{label}</dt>
+          <dd className="text-primary">{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 /** The site a URL is on, as people name it: the host without a leading "www.". */
 export function siteOf(url: string): string {
   const host = new URL(url).hostname;
@@ -55,12 +89,22 @@ export function SourceLink({ url }: { readonly url: string }) {
 }
 
 /**
- * The fields each component states, then the verbatim source text (folded when long) and the
- * terms link. The source page link ("Open on <site>") sits in the drawer header.
+ * The terms of the whole offer it states, the fields each component states, then the verbatim
+ * source text (folded when long) and the terms link. The source page link ("Open on <site>") sits
+ * in the drawer header.
  */
 export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromotion }) {
+  const offer = offerFields(promotion);
   return (
     <div className="grid gap-8">
+      {offer.length === 0 ? null : (
+        <section className="grid gap-3">
+          <h3 className={sectionLabel}>Whole offer</h3>
+          <div className="rounded-sm border border-subtle p-4">
+            <FieldList fields={offer} />
+          </div>
+        </section>
+      )}
       <section className="grid gap-3">
         <h3 className={sectionLabel}>
           {promotion.components.length === 1
@@ -78,14 +122,7 @@ export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromo
               </p>
               <VerticalBadge vertical={component.vertical} />
             </div>
-            <dl className="grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-              {statedFields(component, promotion.currency).map(([label, value]) => (
-                <div key={label} className="contents">
-                  <dt className="text-tertiary">{label}</dt>
-                  <dd className="text-primary">{value}</dd>
-                </div>
-              ))}
-            </dl>
+            <FieldList fields={statedFields(component, promotion.currency)} />
           </div>
         ))}
       </section>

@@ -2,7 +2,7 @@ import { cn } from '@/lib/cn.ts';
 
 /**
  * The "gap" mark: a line competitors cover and the operator does not. One look everywhere it
- * shows (/compare, /generate): a light red fill, a red border and red text, so it stands out
+ * shows (/compare and its line pages): a light red fill, a red border and red text, so it stands out
  * (owner request, 2026-12-01). The word carries the meaning; colour only repeats it.
  */
 export function GapBadge({

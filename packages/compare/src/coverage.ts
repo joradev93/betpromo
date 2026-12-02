@@ -54,6 +54,8 @@ interface Coverage {
   /** Line key → ids of the promotions on it, each once; empty when no ids were given. */
   readonly ids: Map<string, string[]>;
   unplaced: number;
+  /** Ids of the promotions with a component that has no line, each once (when ids were given). */
+  readonly unplacedIds: string[];
 }
 
 /** Ids, when given, name the promotions one to one. */
@@ -74,7 +76,7 @@ function coverageOf(
   vertical: Vertical,
   ids?: readonly string[],
 ): Coverage {
-  const coverage: Coverage = { keys: new Set(), ids: new Map(), unplaced: 0 };
+  const coverage: Coverage = { keys: new Set(), ids: new Map(), unplaced: 0, unplacedIds: [] };
   for (const [i, promotion] of promotions.entries()) {
     const id = ids?.[i];
     for (const component of promotion.components) {
@@ -82,6 +84,7 @@ function coverageOf(
       const row = rowOf(component.logic);
       if (!RULE_ROW_IDS.has(row)) {
         coverage.unplaced += 1;
+        if (id !== undefined && !coverage.unplacedIds.includes(id)) coverage.unplacedIds.push(id);
         continue;
       }
       const form: Form = component.logic.reward_form?.value ?? 'not_stated';
@@ -115,7 +118,9 @@ function byRowThenForm(a: string, b: string): number {
 function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): CoverageTable {
   const own = coverageOf(input.own, vertical, input.ownIds);
   const unplaced: Record<string, number> = {};
+  const unplacedIds: Record<string, readonly string[]> = {};
   if (own.unplaced > 0) unplaced[YOU] = own.unplaced;
+  if (own.unplacedIds.length > 0) unplacedIds[YOU] = own.unplacedIds;
   const youState: YouState =
     own.keys.size > 0 ? 'placed' : own.unplaced > 0 ? 'unplaced_only' : 'none';
   const youMiss: Cell = youState === 'unplaced_only' ? 'not_placed' : 'not_covered';
@@ -129,6 +134,7 @@ function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): Cov
     if (presence !== 'present') return [];
     const coverage = coverageOf(party.promotions, vertical, party.promotionIds);
     if (coverage.unplaced > 0) unplaced[party.id] = coverage.unplaced;
+    if (coverage.unplacedIds.length > 0) unplacedIds[party.id] = coverage.unplacedIds;
     return [{ id: party.id, keys: coverage.keys, ids: coverage.ids }];
   });
 
@@ -173,7 +179,7 @@ function tableFor(input: CompareInput, vertical: Vertical, hasOwn: boolean): Cov
     presence === 'present' ? [] : [{ id: party.id, label: party.label, presence }],
   );
 
-  return { vertical, lines, gaps, excluded, unplaced, youState };
+  return { vertical, lines, gaps, excluded, unplaced, unplacedIds, youState };
 }
 
 /** Own promotions with a component in an active vertical that computes to no line. */

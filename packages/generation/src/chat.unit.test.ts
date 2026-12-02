@@ -204,10 +204,16 @@ describe('the only write path is a structured patch', () => {
   /** Every field kind that holds free text. */
   const FREE_TEXT: readonly FieldKind[] = ['text', 'text_list', 'url', 'contribution_map'];
 
-  it('no free-text field is patchable, on a component or on the promotion', () => {
+  it('no free-text field is patchable but eligible games, on a component or on the promotion', () => {
+    // Owner decision 2026-12-02 (third user test): eligible games is the one text value a chat
+    // change may write, as a short list in the operator's own words (agent/own-words.ts).
     const textFields = Object.entries(FIELD_KIND)
       .filter(([, kind]) => FREE_TEXT.includes(kind))
-      .map(([field]) => field);
+      .map(([field]) => field)
+      .filter((field) => field !== 'eligible_games');
+    expect(PATCHABLE_COMPONENT_FIELDS.filter((f) => !textFields.includes(f))).toContain(
+      'eligible_games',
+    );
     expect(textFields.length).toBeGreaterThan(0);
     for (const field of textFields) {
       expect(PATCHABLE_COMPONENT_FIELDS).not.toContain(field);

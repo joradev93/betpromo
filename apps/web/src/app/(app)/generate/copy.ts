@@ -3,7 +3,14 @@
  * keys, no technical terms. The chat says "AI answers" only where the operator must know whether
  * the assistant or the rule-based answers replied (spec S10g §7); it never names a vendor or model.
  */
-import type { DraftKind, LimitKey, NoticeKind, Stance, StepCode } from '@betpromo/generation';
+import type {
+  DraftKind,
+  LimitKey,
+  NoticeKind,
+  Origin,
+  Stance,
+  StepCode,
+} from '@betpromo/generation';
 
 export const GENERATE_TITLE = 'Generate promotions';
 export const GENERATE_SUB =
@@ -20,7 +27,8 @@ export const STANCE_TEXT: Readonly<Record<Stance, string>> = {
 };
 export const STANCE_HINT: Readonly<Record<Stance, string>> = {
   conservative: 'Each value is the middle of what your competitors offer.',
-  aggressive: 'Each value is 10% better for the player than your best competitor.',
+  aggressive:
+    'Each value is at least 10% better for the player than your best competitor (at least one whole unit, so small values move by more).',
 };
 export const PRODUCTS_REQUIRED = 'Choose at least one product.';
 export const GENERATE_FAILED = 'The promotions could not be generated. Try again.';
@@ -48,6 +56,7 @@ export const ORIGIN_TEXT = {
   gap: 'gap',
   common: 'common offer',
   starter: 'starter',
+  chat: 'made in chat',
 } as const;
 
 export const coveredText = (n: number): string =>
@@ -89,6 +98,18 @@ export const HOW_IT_WORKS = 'How it works';
 export const VALUES = 'Values';
 export const STARTER_NOTE =
   'No values are set: no competitor promotion is on a comparable line, so nothing was filled in. Set them in the chat, for example “max bonus 200”.';
+/**
+ * A draft of a line competitors cover that still has no value: the generator could take none of
+ * their values (another currency, or values it cannot copy). Never the starter text: on such a
+ * line a competitor promotion is there (second user test, 2026-12-02).
+ */
+export const NO_USABLE_VALUES_NOTE =
+  'No values are set: none of the values the competitor promotions on this line state could be used for this draft. Set them in the chat, for example “max bonus 200”.';
+/** The heading of one level of a part: "Level 2 · Second deposit". */
+export const LEVEL = (i: number, condition: string): string =>
+  `Level ${String(i + 1)} · ${condition}`;
+/** A key term a draft does not set (second user test, 2026-12-02). */
+export const NOT_SET = 'Not set';
 export const DRAFTED_TERMS = 'Drafted terms';
 /**
  * The generation limits in plain words: the same words as `LIMIT_LABEL` in packages/generation
@@ -114,12 +135,28 @@ export const ORIGIN_LINE = {
   starter: () => 'A starter offer for your products: no competitor promotion to learn from.',
 } as const;
 
+/** Where a promotion came from, under its title: `ORIGIN_LINE`, or the chat and its base (S10h). */
+export function originLine(origin: Origin): string {
+  if (origin.kind !== 'chat') return ORIGIN_LINE[origin.kind](origin.covered_by);
+  const base = origin.base;
+  if (base === undefined || base.party === 'generator') return 'Made in the chat.';
+  return base.party === 'own'
+    ? `Made in the chat from your promotion ${base.promotion_name ?? ''}.`
+    : `Made in the chat from ${base.label} · ${base.promotion_name ?? ''}.`;
+}
+
 export const COMPLIANCE_TITLE = 'Compliance';
 export const COMPLIANCE_SUB =
   'Checked against your rules and the active rules of your licences, again after every change.';
 export const NOTHING_CHECKED_TITLE = 'Nothing is checked yet.';
-export const NOTHING_CHECKED_TEXT =
-  'No rule is active: the rules for your licences are still waiting for review, and you have no rules of your own. Add your own rules and this promotion is checked against them at once.';
+/**
+ * Why nothing is checked. Without a licence there are no licence rules to wait for, so the text
+ * must not say they are waiting for review (owner test, 2026-12-02).
+ */
+export const nothingCheckedText = (hasLicences: boolean): string =>
+  hasLicences
+    ? 'No rule is active: the rules for your licences are still waiting for review, and you have no rules of your own. Add your own rules and this promotion is checked against them at once.'
+    : 'No rule is active: no licence is set for your project, and you have no rules of your own. Add your own rules and this promotion is checked against them at once.';
 export const ADD_RULES = 'Add your own rules';
 export const NO_BREACH = 'No breach';
 export const DOES_NOT_APPLY = 'Does not apply';
@@ -200,7 +237,16 @@ export const NOTICE_TEXT: Readonly<Record<NoticeKind, (detail?: string) => strin
   changed_meanwhile: () => 'Someone changed this promotion meanwhile, so one change was not saved.',
   cut_short: () => 'The answer was cut short. Ask again for the rest.',
   refused: () => REPLY_REFUSED,
+  approval: (text) => text ?? '',
 };
+
+/** The confirmation card: the exact change, and the two answers it sends (owner, 2026-12-02). */
+export const APPROVAL_TITLE = 'Confirm this change';
+export const APPROVE = 'Apply';
+export const DECLINE = 'Cancel';
+/** What a button sends as the operator's message. Never the assistant's text (own-words check). */
+export const APPROVE_MESSAGE = 'Apply.';
+export const DECLINE_MESSAGE = 'Cancel. Do not change anything.';
 
 // Export (screen 17, decision 33)
 export const EXPORT_TITLE = 'Export';

@@ -3,9 +3,10 @@ import { type Locator, type Page, expect, test } from '@playwright/test';
 import { SEED, acquireSeedLock, releaseSeedLock, seedState } from '../s10b/seed.ts';
 
 /**
- * Backlog items 10 and 11 (docs/superpowers/specs/2026-12-01-backlog-12-design.md, part C): a
- * check mark on /compare opens the promotions behind it in the shared side drawer, and every
- * promotion drawer links the page the scan read it from ("Open on <site>"), never a guessed URL.
+ * Backlog items 10 and 11 (docs/superpowers/specs/2026-12-01-backlog-12-design.md, part C), with
+ * S10h: a check mark on /compare opens its line page on that party's tab (the drawer is gone
+ * there), and every promotion links the page the scan read it from ("Open on <site>"), never a
+ * guessed URL. The competitor page keeps its drawer.
  *
  * The state is the S10b `default` seed in the shared e2e database, so this file takes the same
  * advisory lock as the S10b, settings and generate suites. In it, spinfield.example states one
@@ -37,25 +38,36 @@ function line(page: Page, label: string): Locator {
     .filter({ has: page.getByRole('rowheader', { name: new RegExp(`^${label}`) }) });
 }
 
-/** A check's button: its name says who offers which line, and what it opens. */
+/** A check's link: its name says who offers which line, and what it opens. */
 const check = (page: Page, name: string): Locator =>
-  casinoTable(page).getByRole('button', { name, exact: true });
+  casinoTable(page).getByRole('link', { name, exact: true });
 
-/** Opens a check and waits for the drawer. */
-async function openCheck(page: Page, button: Locator): Promise<Locator> {
+/** Follows a link on /compare (retrying until hydrated) and waits for the line page. */
+async function follow(page: Page, link: Locator): Promise<void> {
+  await until(
+    () => link.click(),
+    () => expect(page.getByRole('tablist', { name: 'Promotions on this line' })).toBeVisible(),
+  );
+}
+
+/** The open tab panel of the line page. */
+const panel = (page: Page): Locator => page.locator('[role="tabpanel"]:not([hidden])');
+
+async function expectSourceLink(scope: Locator, site: string, href: string): Promise<void> {
+  const link = scope.getByRole('link', { name: `Open on ${site}` });
+  await expect(link).toHaveAttribute('href', href);
+  await expect(link).toHaveAttribute('target', '_blank');
+  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
+}
+
+/** Opens a check on the competitor page and waits for the drawer (that page keeps its drawer). */
+async function openRow(page: Page, button: Locator): Promise<Locator> {
   const drawer = page.getByRole('dialog');
   await until(
     () => button.click(),
     () => expect(drawer).toBeVisible(),
   );
   return drawer;
-}
-
-async function expectSourceLink(drawer: Locator, site: string, href: string): Promise<void> {
-  const link = drawer.getByRole('link', { name: `Open on ${site}` });
-  await expect(link).toHaveAttribute('href', href);
-  await expect(link).toHaveAttribute('target', '_blank');
-  await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
 }
 
 test.beforeAll(async () => {
@@ -69,102 +81,84 @@ test.afterAll(async () => {
   await releaseSeedLock();
 });
 
-test('a check with one promotion opens its detail and its own page', async ({ page }) => {
+test("a check opens its line page on that competitor's tab, with the detail and its own page", async ({
+  page,
+}) => {
   await page.goto('/compare');
-  const button = check(page, `${SPIN.domain} offers Deposit offer · bonus — show promotion`);
-  // The check sits in that competitor's cell of that line.
+  const link = check(page, `${SPIN.domain} offers Deposit offer · bonus — show promotion`);
   await expect(
     line(page, 'Deposit offer · bonus')
       .locator(`td[data-party="${SPIN.id}"]`)
-      .locator('button[data-cell="covered"]'),
+      .locator('a[data-cell="covered"]'),
   ).toHaveAccessibleName(`${SPIN.domain} offers Deposit offer · bonus — show promotion`);
-  const drawer = await openCheck(page, button);
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText(
+  await follow(page, link);
+  await expect(page).toHaveURL(/\/compare\/casino\/deposit_offer\/bonus\?tab=c-spin$/);
+  await expect(page.getByRole('tab', { name: /spinfield\.example/ })).toHaveAttribute(
+    'aria-selected',
+    'true',
+  );
+  const card = panel(page).locator('[data-line-promotion]');
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText(
     'Welcome Bonus up to 600% and 500 FS',
   );
-  await expect(drawer.getByText('Source text')).toBeVisible();
-  await expectSourceLink(drawer, SPIN.domain, 'https://spinfield.example/promo/welcome');
-  await page.keyboard.press('Escape');
-  await expect(drawer).toHaveCount(0);
-  // Focus goes back to the check that opened the drawer.
-  await expect(button).toBeFocused();
+  await expect(card.getByText('Why it is on this line')).toBeVisible();
+  await expect(card.getByText('Source text')).toBeVisible();
+  await expectSourceLink(card, SPIN.domain, 'https://spinfield.example/promo/welcome');
 });
 
-test('a check with several promotions lists them by name; a name opens its detail', async ({
+test('a check with several promotions shows them all on the tab, each in full', async ({
   page,
 }) => {
   await page.goto('/compare');
-  const drawer = await openCheck(
+  await follow(
     page,
     check(page, `${SPIN.domain} offers Ranked competition · cash — show 2 promotions`),
   );
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('2 promotions');
-  await expect(drawer).toContainText('Ranked competition · cash · spinfield.example');
-  const choices = drawer.locator('[data-promotion-choice]');
-  await expect(choices).toHaveCount(2);
-  // The list holds names only: no detail and no link before a name is chosen.
-  await expect(drawer.getByText('Source text')).toHaveCount(0);
-
-  await drawer.getByRole('button', { name: /BIG LEAGUE/ }).click();
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('BIG LEAGUE');
-  await expectSourceLink(drawer, SPIN.domain, 'https://spinfield.example/promo/big-league');
-
-  await drawer.getByRole('button', { name: 'All 2 promotions' }).click();
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('2 promotions');
-  await expect(choices).toHaveCount(2);
+  const cards = panel(page).locator('[data-line-promotion]');
+  await expect(cards).toHaveCount(2);
+  const big = cards.filter({ has: page.getByRole('heading', { name: 'BIG LEAGUE' }) });
+  await expectSourceLink(big, SPIN.domain, 'https://spinfield.example/promo/big-league');
 });
 
-test('the names under a check open that one promotion straight away', async ({ page }) => {
+test('the names under a check open the same tab', async ({ page }) => {
   await page.goto('/compare');
   const cell = line(page, 'Ranked competition · cash').locator(`td[data-party="${SPIN.id}"]`);
-  const names = cell.locator('[data-promotion-name]');
-  await expect(names).toHaveCount(2);
-  await expect(cell.getByRole('button', { name: 'BIG LEAGUE', exact: true })).toBeVisible();
-  const drawer = await openCheck(
-    page,
-    cell.getByRole('button', { name: 'BIG LEAGUE', exact: true }),
-  );
-  // No list first: the detail of that promotion, with no way back to a list.
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('BIG LEAGUE');
-  await expect(drawer.locator('[data-promotion-back]')).toHaveCount(0);
-  await expectSourceLink(drawer, SPIN.domain, 'https://spinfield.example/promo/big-league');
-  await page.keyboard.press('Escape');
-  await expect(drawer).toHaveCount(0);
-  await expect(cell.getByRole('button', { name: 'BIG LEAGUE', exact: true })).toBeFocused();
+  await expect(cell.locator('[data-promotion-name]')).toHaveCount(2);
+  await follow(page, cell.getByRole('link', { name: 'BIG LEAGUE', exact: true }));
+  await expect(page).toHaveURL(/\?tab=c-spin$/);
+  await expect(panel(page).getByRole('heading', { name: 'BIG LEAGUE' })).toBeVisible();
 });
 
-test('your check opens your own promotion, with no link when no web address is stored', async ({
-  page,
-}) => {
+test('your check opens your tab, with no link when no web address is stored', async ({ page }) => {
   await page.goto('/compare');
-  const drawer = await openCheck(
-    page,
-    check(page, 'You offer Deposit offer · bonus — show promotion'),
-  );
-  await expect(drawer.getByRole('heading', { level: 2 })).toHaveText(
+  await follow(page, check(page, 'You offer Deposit offer · bonus — show promotion'));
+  await expect(page).toHaveURL(/\?tab=you$/);
+  const card = panel(page).locator('[data-line-promotion]');
+  await expect(card.getByRole('heading', { level: 2 })).toHaveText(
     'GRAB A BONUS AND START SPINNING',
   );
-  await expect(drawer.getByText('Source text')).toBeVisible();
+  await expect(card.getByText('Source text')).toBeVisible();
   // Never a guessed URL (anti-goal "An invented link").
-  await expect(drawer.getByRole('link', { name: /^Open on/ })).toHaveCount(0);
-  // Your own promotions carry no scan status.
-  await expect(drawer.getByText('Active', { exact: true })).toHaveCount(0);
+  await expect(card.getByRole('link', { name: /^Open on/ })).toHaveCount(0);
+  // The chat stays beside every tab.
+  await page.getByRole('tab', { name: /spinfield\.example/ }).click();
+  await expect(page.getByTestId('chat')).toBeVisible();
 });
 
-test('only checks open: crosses, "no casino" and other text stay plain', async ({ page }) => {
+test('only checks lead to the line page: crosses, "no casino" and other text stay plain', async ({
+  page,
+}) => {
   await page.goto('/compare');
   const table = casinoTable(page);
   await expect(table.locator('tbody tr').first()).toBeVisible();
   const covered = await table.locator('[data-cell="covered"]').count();
   expect(covered).toBeGreaterThan(0);
-  // Every check is a button; the only other buttons in a party's cell are the names of the
+  // Every check is a link; the only other links in a party's cell are the names of the
   // promotions under a check, and "+N more" (the draft column has its own).
-  await expect(table.locator('tbody td[data-party] button[data-cell="covered"]')).toHaveCount(
-    covered,
-  );
+  await expect(table.locator('tbody td[data-party] a[data-cell="covered"]')).toHaveCount(covered);
   await expect(
     table.locator(
-      'tbody td[data-party] button:not([data-cell="covered"]):not([data-promotion-name]):not([data-promotion-more])',
+      'tbody td[data-party] a:not([data-cell="covered"]):not([data-promotion-name]):not([data-promotion-more])',
     ),
   ).toHaveCount(0);
   // Each check has at least one name under it.
@@ -172,19 +166,13 @@ test('only checks open: crosses, "no casino" and other text stay plain', async (
     await expect(cell.locator('[data-promotion-name]').first()).toBeVisible();
   }
   await expect(table.locator('[data-cell="not_covered"]').first()).toBeVisible();
-  await expect(
-    table.locator(`td[data-party="${SEED.competitors.noCasino.id}"] button`),
-  ).toHaveCount(0);
+  await expect(table.locator(`td[data-party="${SEED.competitors.noCasino.id}"] a`)).toHaveCount(0);
 });
 
 test('the competitor page drawer links the page the promotion was read from', async ({ page }) => {
   await page.goto(`/competitors/${SEED.competitors.leo.domain}`);
-  const drawer = page.getByRole('dialog');
   const row = page.locator('[data-record]').filter({ hasText: 'DROPS & WINS' });
-  await until(
-    () => row.getByRole('button', { name: 'DROPS & WINS' }).click(),
-    () => expect(drawer).toBeVisible(),
-  );
+  const drawer = await openRow(page, row.getByRole('button', { name: 'DROPS & WINS' }));
   await expect(drawer.getByRole('heading', { level: 2 })).toHaveText('DROPS & WINS');
   await expect(drawer.getByText('Active', { exact: true })).toBeVisible();
   await expectSourceLink(
@@ -202,12 +190,8 @@ test('a promotion that was renamed and moved links its current page, not its old
 }) => {
   // The seed's leovegas.com rush offer moved to a new page under a new name in the second scan.
   await page.goto(`/competitors/${SEED.competitors.leo.domain}`);
-  const drawer = page.getByRole('dialog');
   const row = page.locator('[data-record]').filter({ hasText: 'WEEKLY SLOT CHALLENGE' });
-  await until(
-    () => row.getByRole('button', { name: 'WEEKLY SLOT CHALLENGE' }).click(),
-    () => expect(drawer).toBeVisible(),
-  );
+  const drawer = await openRow(page, row.getByRole('button', { name: 'WEEKLY SLOT CHALLENGE' }));
   await expectSourceLink(
     drawer,
     SEED.competitors.leo.domain,

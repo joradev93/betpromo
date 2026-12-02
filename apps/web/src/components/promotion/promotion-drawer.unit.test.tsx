@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { Sheet } from '@/components/ui/sheet.tsx';
 import type { DrawerPromotion } from '@/data/promotion-source.ts';
 import { PromotionDetail, SourceLink, siteOf } from './promotion-detail.tsx';
+import { GamesWarning, LineReason } from './line-reason.tsx';
 import { PromotionDrawerView } from './promotion-drawer.tsx';
 import { FOLD_CHARS, FOLD_LINES, isLongText } from './source-text.tsx';
 
@@ -76,6 +77,31 @@ describe('PromotionDetail', () => {
     expect(text(html)).not.toContain('Maximum bonus');
     expect(text(html)).not.toContain('Minimum deposit');
     expect(text(html)).not.toMatch(/ 0\b/);
+  });
+
+  it('shows the terms of the whole offer it states: dates, restrictions, eligibility (owner test)', () => {
+    const stated: ParsedPromotion = {
+      ...parsed,
+      currency: 'AMD',
+      min_deposit: 1000,
+      new_customers_only: true,
+      country_restrictions: ['Armenian phone numbers only'],
+      starts_on: '2026-11-13',
+      ends_on: '2026-12-31',
+    };
+    const shown = text(renderToStaticMarkup(<PromotionDetail promotion={stated} />));
+    expect(shown).toContain('Whole offer');
+    expect(shown).toContain('Start date');
+    expect(shown).toContain('End date');
+    expect(shown).toContain('Country restrictions');
+    expect(shown).toContain('Armenian phone numbers only');
+    expect(shown).toContain('New customers only');
+    expect(shown).toContain('Minimum deposit');
+  });
+
+  it('has no whole-offer section when the offer states none of its terms', () => {
+    const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
+    expect(text(html)).not.toContain('Whole offer');
   });
 
   it('has no source link: the drawer header carries it', () => {
@@ -167,5 +193,80 @@ describe('PromotionDrawerView', () => {
   it('labels a promotion not seen in the last scan', () => {
     const html = view({ promotions: [{ ...welcome, status: 'pending_removal' }] });
     expect(text(html)).toContain('Not seen in the last scan');
+  });
+});
+
+describe('LineReason', () => {
+  const two: ParsedPromotion = {
+    name: 'Welcome',
+    raw_text: 'Welcome\nRegister now and receive 70 free spins. Deposit to get a match.',
+    verticals: ['casino'],
+    components: [
+      {
+        vertical: 'casino',
+        logic: {
+          attaches_to: { value: 'registration', evidence: 'Register now' },
+          effect: { value: 'reward', evidence: 'receive 70 free spins' },
+          reward_form: { value: 'free_spins', evidence: 'free spins' },
+        },
+      },
+      {
+        vertical: 'casino',
+        logic: {
+          attaches_to: { value: 'deposit', evidence: 'Deposit' },
+          effect: { value: 'deposit_match', evidence: 'get a match' },
+        },
+      },
+    ],
+  };
+
+  it('gives each answer of a component on the line with its evidence quote', () => {
+    const shown = text(renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />));
+    expect(shown).toContain('Why it is on this line');
+    expect(shown).toContain('Qualifying activity registration «Register now»');
+    expect(shown).toContain('Benefit reward «receive 70 free spins»');
+    expect(shown).toContain('Reward form free spins «free spins»');
+  });
+
+  it('shows no row for an unstated answer', () => {
+    const html = renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />);
+    expect(text(html)).not.toContain('Earning condition');
+    expect(html).not.toContain('undefined');
+  });
+
+  it('names the games a component on the line is for, or says none are stated', () => {
+    // Owner decision, 2026-12-02: a line groups offers by how they work, not by game.
+    const withGames: ParsedPromotion = {
+      ...two,
+      components: [{ ...two.components[0], eligible_games: ['Backgammon cash tables'] } as never],
+    };
+    expect(text(renderToStaticMarkup(<LineReason promotion={withGames} onLine={[0]} />))).toContain(
+      'Games Backgammon cash tables',
+    );
+    expect(text(renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />))).toContain(
+      'Games not stated',
+    );
+  });
+
+  it('warns at the top of the line when the parties name different games', () => {
+    const shown = text(
+      renderToStaticMarkup(
+        <GamesWarning
+          warning={[
+            { label: 'You', games: ['Backgammon cash tables'] },
+            { label: 'toto.example', games: ['Olympian Legends', 'Hungry Wolf'] },
+          ]}
+        />,
+      ),
+    );
+    expect(shown).toContain('The promotions on this line are for different games');
+    expect(shown).toContain('You: Backgammon cash tables');
+    expect(shown).toContain('toto.example: Olympian Legends, Hungry Wolf');
+  });
+
+  it('folds a component on another line, named by its own line', () => {
+    const html = renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />);
+    expect(html).toContain('<details');
+    expect(text(html)).toContain('On another line: Deposit offer · not stated');
   });
 });

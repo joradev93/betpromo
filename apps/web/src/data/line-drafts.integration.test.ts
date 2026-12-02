@@ -286,6 +286,9 @@ describe('createGapDraft: Generate on /compare drafts only for a gap', () => {
     (await client.query<{ n: number }>(`SELECT count(*)::int AS n FROM ${table}`)).rows[0]?.n ?? 0;
 
   beforeAll(async () => {
+    // One draft per line (S10h): Generate refuses a line that already has one, so the drafts the
+    // tests above stored are removed first.
+    await client.query('DELETE FROM generation_batches');
     // The operator now runs a live casino deposit bonus: that line is no gap; casino's still is.
     const own = parsePromotion({
       name: 'Our live tables',

@@ -54,7 +54,8 @@ export function MessageContent({ className, ...props }: MessageContentProps) {
  * package is not a Tailwind source), so every element it renders is styled here from the tokens.
  */
 const MARKDOWN = cn(
-  'grid gap-2 [&>*]:my-0',
+  // One column no wider than the message: a wide child scrolls, it never widens the chat.
+  'grid grid-cols-[minmax(0,1fr)] gap-2 [&>*]:my-0',
   // Streamdown renders bold as <span data-streamdown="strong">, not <strong>.
   '[&_[data-streamdown=strong]]:font-semibold [&_[data-streamdown=strong]]:text-primary',
   '[&_a]:text-accent-text [&_a]:underline [&_a]:underline-offset-2',
@@ -71,7 +72,13 @@ const MARKDOWN = cn(
   '[&_*]:border-subtle',
   '[&_code]:font-mono [&_code]:text-small',
   '[&_pre]:overflow-x-auto [&_pre]:rounded-sm [&_pre]:bg-elevated [&_pre]:p-3',
-  '[&_table]:w-full [&_table]:text-small',
+  // A wide table scrolls sideways inside its own box (second user test, 2026-12-02: a table
+  // pushed the whole chat sideways and cut off every later message).
+  '[&_[data-streamdown=table-wrapper]]:min-w-0 [&_[data-streamdown=table-wrapper]]:max-w-full',
+  // Only sideways: the box around a table scrolls left and right, never up and down, so every
+  // row shows at full height (third user test, 2026-12-02: rows hid behind a small scroll box).
+  '[&_div:has(>table)]:max-h-none [&_div:has(>table)]:max-w-full [&_div:has(>table)]:overflow-x-auto [&_div:has(>table)]:overflow-y-hidden',
+  '[&_table]:w-max [&_table]:min-w-full [&_table]:text-small',
   '[&_th]:py-1 [&_th]:pr-3 [&_th]:text-left [&_th]:font-medium [&_th]:text-tertiary',
   '[&_td]:border-t [&_td]:py-1 [&_td]:pr-3 [&_td]:align-top',
 );
@@ -119,7 +126,7 @@ const SAFE_PROTOCOLS: ReadonlySet<string> = new Set(['http:', 'https:', 'mailto:
 
 /**
  * Keeps a link or image address only when it is http, https or mail, a fragment on this page
- * (`#top`), or a path on this site (`/generate/4`, a generated promotion the chat names); any
+ * (`#top`), or a path on this site (`/compare/casino/deposit_offer/bonus?tab=draft`, a line's draft the chat names); any
  * other address is dropped and its link shows as plain text. `//host` and `/\host` leave the site,
  * so they are not paths here.
  */
