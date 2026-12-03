@@ -19,7 +19,7 @@ It runs only on the owner's go. Until then the phase is `pending`. Accuracy work
 - Two-pass consensus, scored offline on the recorded agent-proxy runs F1 and F2: field 91.3%,
   row 98.2%, evidence 100%, raw_text 100%, invented 0, list 142/142. One pair of runs only.
 - Not done: a fresh two-pass run, and the live acceptance run.
-- Open ground-truth question E58 (`olybet.eu-2026-11-27-3`, c1 `eligible_games`).
+- Ground-truth question E58 (`olybet.eu-2026-11-27-3`, c1 `eligible_games`) closed 2026-12-03: an independent judge proposed both "OlyBet casino slot games" and "online slots"; the owner kept `expected.json` as is.
 
 ## Acceptance
 ```

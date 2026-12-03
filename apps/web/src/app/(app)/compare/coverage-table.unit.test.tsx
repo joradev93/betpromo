@@ -419,6 +419,45 @@ describe('the table leads to the line page (S10h)', () => {
     expect(orderLines(lines, ['b', 'd']).map((l) => l.key)).toEqual(['b', 'd', 'a', 'c']);
   });
 
+  it('orders lines gap, then only you, then matched, keeping the order inside each group', () => {
+    // Owner request, 2026-12-03.
+    const line = (key: string, you: string, a: string) =>
+      ({
+        ...table.lines[0],
+        key,
+        cells: { you, a, b: 'absent' },
+      }) as unknown as Table['lines'][number];
+    const lines = [
+      line('m1', 'covered', 'covered'),
+      line('o1', 'covered', 'not_covered'),
+      line('g1', 'not_covered', 'covered'),
+      line('m2', 'covered', 'covered'),
+      line('o2', 'covered', 'not_covered'),
+    ];
+    expect(orderLines(lines, ['g1']).map((l) => l.key)).toEqual(['g1', 'o1', 'o2', 'm1', 'm2']);
+  });
+
+  it('marks each row with its badge: gap, only you or matched (owner, 2026-12-03)', () => {
+    const shared = {
+      ...named,
+      lines: [
+        { ...named.lines[0], key: 's', cells: { you: 'covered', a: 'covered', b: 'absent' } },
+        { ...named.lines[1], key: 'o', cells: { you: 'covered', a: 'not_covered', b: 'absent' } },
+        { ...named.lines[0], key: 'g', cells: { you: 'not_covered', a: 'covered', b: 'absent' } },
+      ],
+      gaps: ['g'],
+    } as unknown as Table;
+    const h = renderToStaticMarkup(<CoverageTable table={shared} competitors={parties} />);
+    const badgeOf = (key: string) =>
+      (h.match(new RegExp(`<tr[^>]*data-line="${key}"[^>]*>.*?</th>`)) ?? [''])[0].match(
+        /data-line-badge="(\w+)"[^>]*>([^<]+)</,
+      );
+    expect(badgeOf('g')?.slice(1)).toEqual(['gap', 'gap']);
+    expect(badgeOf('o')?.slice(1)).toEqual(['only_you', 'only you']);
+    expect(badgeOf('s')?.slice(1)).toEqual(['matched', 'matched']);
+    expect([...h.matchAll(/data-line="(\w+)"/g)].map((m) => m[1])).toEqual(['g', 'o', 's']);
+  });
+
   it('tints a gap row light red and a line only you cover light green', () => {
     expect(rows[0]).toMatch(/<tr[^>]*bg-danger-subtle/);
     expect(rows[1]).toMatch(/<tr[^>]*bg-success-subtle/);
