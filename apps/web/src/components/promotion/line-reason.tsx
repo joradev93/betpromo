@@ -4,16 +4,14 @@ import { LOGIC_QUESTION_NAMES, ROW_NAMES, rowOf } from '@betpromo/domain';
 import { fieldLabel, valueText } from '@betpromo/alert/format';
 import { gamesOnLine } from '@/data/line-view.ts';
 import { sectionLabel } from './promotion-detail.tsx';
+import { GAMES, ROWS_CLASS, WHY_ON_LINE } from './promotion-layout.tsx';
 
 /** The games a component names, as it states them; "not stated" when it names none. */
 function Games({ promotion, at }: { readonly promotion: ParsedPromotion; readonly at: number }) {
   const games = gamesOnLine(promotion, [at]);
   return (
-    <dl
-      data-games=""
-      className="mt-2 grid grid-cols-[minmax(0,180px)_minmax(0,1fr)] gap-x-4 border-t border-subtle pt-2 text-sm"
-    >
-      <dt className="text-tertiary">Games</dt>
+    <dl data-games="" className={`${ROWS_CLASS} mt-2 border-t border-subtle pt-2`}>
+      <dt className="text-tertiary">{GAMES}</dt>
       <dd className={games.length === 0 ? 'text-tertiary' : 'text-primary'}>
         {games.length === 0 ? 'not stated' : games.join(', ')}
       </dd>
@@ -50,7 +48,7 @@ export function GamesWarning({
 /** Each stated logic answer of a component with the exact phrase that states it. */
 function Answers({ component }: { readonly component: Component }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,180px)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
+    <dl className={ROWS_CLASS}>
       {LOGIC_QUESTION_NAMES.flatMap((q) => {
         const answer = component.logic[q];
         if (answer === undefined) return [];
@@ -82,7 +80,7 @@ export function LineReason({
 }) {
   return (
     <section className="grid gap-3" data-line-reason="">
-      <h3 className={sectionLabel}>Why it is on this line</h3>
+      <h3 className={sectionLabel}>{WHY_ON_LINE}</h3>
       {promotion.components.map((component, i) =>
         onLine.includes(i) ? (
           <div

@@ -141,6 +141,15 @@ export default async function LinePage({
       initialDraft={data.draft}
       initialMessages={data.messages}
       jurisdictions={data.jurisdictions}
+      compareColumns={[view.you, ...view.competitors].flatMap((p) =>
+        p.promotions.map((lp) => ({
+          id: lp.id,
+          kind: p.id === 'you' ? ('you' as const) : ('competitor' as const),
+          party: p.id === 'you' ? TAB_YOU : p.label,
+          promotion: lp.promotion,
+          onLine: lp.onLine,
+        })),
+      )}
     />
   );
 }

@@ -15,6 +15,8 @@ import { useChatStream } from '../../../../generate/[id]/use-chat-stream.ts';
 import type { LineDraftScreen } from './actions.ts';
 import { loadLineScreenAction } from './actions.ts';
 import { CHAT_HINT, CHAT_TITLE, TAB_DRAFT } from './copy.ts';
+import { CompareDrawer } from './compare-drawer.tsx';
+import type { CompareColumn } from './compare-table.ts';
 import { DraftTab, NoDraft } from './draft-tab.tsx';
 import { DRAFT_TAB } from './line-tabs.ts';
 
@@ -55,6 +57,7 @@ export function LineWorkspace({
   initialDraft,
   initialMessages,
   jurisdictions,
+  compareColumns = [],
 }: {
   readonly lineKey: LineKey;
   /**
@@ -68,6 +71,8 @@ export function LineWorkspace({
   readonly initialDraft: LineDraftScreen | undefined;
   readonly initialMessages: readonly ChatMessage[];
   readonly jurisdictions: readonly string[];
+  /** Your promotions and the competitors' on the line, for "Compare all"; the draft is added here. */
+  readonly compareColumns?: readonly CompareColumn[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -158,6 +163,21 @@ export function LineWorkspace({
     });
   };
 
+  const columns: readonly CompareColumn[] = [
+    ...(state.draft === undefined
+      ? []
+      : [
+          {
+            id: 'draft',
+            kind: 'draft' as const,
+            party: TAB_DRAFT,
+            promotion: state.draft.promotion,
+            onLine: state.draft.promotion.components.map((_, i) => i),
+          },
+        ]),
+    ...compareColumns,
+  ];
+
   const tabs = [
     ...parties.map((p) => ({ id: p.id, label: `${p.label} (${p.count})` })),
     { id: DRAFT_TAB, label: TAB_DRAFT },
@@ -170,27 +190,35 @@ export function LineWorkspace({
     <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,640px)] items-start gap-6">
       <div className="grid min-w-0 gap-4">
         {header}
-        <div role="tablist" aria-label="Promotions on this line" className="flex flex-wrap gap-2">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              role="tab"
-              id={`tab-${t.id}`}
-              aria-selected={tab === t.id}
-              aria-controls={`panel-${t.id}`}
-              data-tab={t.id}
-              onClick={() => open(t.id)}
-              className={cn(
-                'h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out',
-                tab === t.id
-                  ? 'bg-surface text-primary shadow-card'
-                  : 'text-secondary hover:bg-surface hover:text-primary',
-              )}
-            >
-              {t.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center gap-2">
+          <div role="tablist" aria-label="Promotions on this line" className="flex flex-wrap gap-2">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                type="button"
+                role="tab"
+                id={`tab-${t.id}`}
+                aria-selected={tab === t.id}
+                aria-controls={`panel-${t.id}`}
+                data-tab={t.id}
+                onClick={() => open(t.id)}
+                className={cn(
+                  'h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out',
+                  tab === t.id
+                    ? 'bg-surface text-primary shadow-card'
+                    : 'text-secondary hover:bg-surface hover:text-primary',
+                )}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+          {/* Every promotion on the line side by side, the draft as it is now (owner, 2026-12-03). */}
+          {columns.length < 2 ? null : (
+            <div className="ml-auto">
+              <CompareDrawer columns={columns} />
+            </div>
+          )}
         </div>
         {parties.map((p) => (
           <div

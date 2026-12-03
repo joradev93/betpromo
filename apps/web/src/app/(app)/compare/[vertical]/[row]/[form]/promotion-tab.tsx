@@ -2,27 +2,18 @@ import type { Vertical } from '@betpromo/domain';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
 import { LineReason } from '@/components/promotion/line-reason.tsx';
 import { PromotionDetail, SourceLink } from '@/components/promotion/promotion-detail.tsx';
-import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
+import { CARD_CLASS, PromotionHeader } from '@/components/promotion/promotion-layout.tsx';
 import type { LineParty, LinePromotion } from '@/data/line-view.ts';
 import { NO_COMPETITOR_PROMOTION, NO_OWN } from './copy.ts';
 
 function PromotionCard({ item }: { readonly item: LinePromotion }) {
   return (
-    <article
-      data-line-promotion={item.id}
-      className="grid gap-6 rounded-md bg-surface p-5 shadow-card"
-    >
-      <header className="flex items-start justify-between gap-6">
-        <div className="grid gap-1.5">
-          <h2 className="text-base font-bold">{item.name}</h2>
-          <span className="flex flex-wrap gap-2">
-            {item.promotion.verticals.map((v) => (
-              <VerticalBadge key={v} vertical={v} />
-            ))}
-          </span>
-        </div>
-        {item.sourceUrl === undefined ? null : <SourceLink url={item.sourceUrl} />}
-      </header>
+    <article data-line-promotion={item.id} className={CARD_CLASS}>
+      <PromotionHeader
+        name={item.name}
+        verticals={item.promotion.verticals}
+        action={item.sourceUrl === undefined ? null : <SourceLink url={item.sourceUrl} />}
+      />
       <LineReason promotion={item.promotion} onLine={item.onLine} />
       <PromotionDetail promotion={item.promotion} />
     </article>

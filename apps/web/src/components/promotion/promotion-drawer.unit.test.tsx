@@ -99,9 +99,18 @@ describe('PromotionDetail', () => {
     expect(shown).toContain('Minimum deposit');
   });
 
-  it('has no whole-offer section when the offer states none of its terms', () => {
+  it('keeps the whole-offer dates in place, saying they are not stated (owner, 2026-12-03)', () => {
+    // Every promotion view lists the same terms in the same places, so tabs compare at a glance.
     const html = renderToStaticMarkup(<PromotionDetail promotion={parsed} />);
-    expect(text(html)).not.toContain('Whole offer');
+    expect(text(html)).toContain('Whole offer');
+    expect(text(html)).toContain('Start date not stated');
+    expect(text(html)).toContain('End date not stated');
+    expect(html).toMatch(/data-missing="true"/);
+  });
+
+  it('lists component values in the shared order, with key terms not stated in place', () => {
+    const shown = text(renderToStaticMarkup(<PromotionDetail promotion={parsed} />));
+    expect(shown).toMatch(/Wagering requirement 35x.*Days to use it not stated/);
   });
 
   it('has no source link: the drawer header carries it', () => {

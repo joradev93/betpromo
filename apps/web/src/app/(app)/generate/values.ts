@@ -6,6 +6,12 @@
 import { fieldLabel, valueText } from '@betpromo/alert/format';
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import type { At, Reason, SourceValue } from '@betpromo/generation';
+import type { OrderedField } from '@/components/promotion/field-order.ts';
+import {
+  componentFieldsOf,
+  levelFieldsOf,
+  offerFieldsOf,
+} from '@/components/promotion/field-order.ts';
 import { LIMIT_LABEL, NOT_SET } from './copy.ts';
 
 /** The fields read first in an offer, then its main terms. */
@@ -43,17 +49,6 @@ export function keyValues(promotion: ParsedPromotion, max = 4): string[] {
   return out.slice(0, max);
 }
 
-/** Promotion-level fields shown on the page, in order. Name and the terms text show apart. */
-const PROMOTION_FIELDS = [
-  'min_deposit',
-  'currency',
-  'new_customers_only',
-  'country_restrictions',
-  'starts_on',
-  'ends_on',
-  'terms_url',
-] as const;
-
 export interface FieldLine {
   readonly at: At;
   /** The level the value sits in, for a component that states its values as levels. */
@@ -67,53 +62,22 @@ export interface FieldLine {
 }
 
 /**
- * Key terms an operator expects in an offer. A draft that does not set one shows it as "Not set"
- * (second user test, 2026-12-02: no expiry, games or maximum stake, and nothing said so).
+ * A field in its place (`field-order.ts`): its value in words, or "Not set" for a key term the
+ * draft does not set (second user test, 2026-12-02).
  */
-const KEY_PROMOTION_TERMS = ['starts_on', 'ends_on'] as const;
-const KEY_COMPONENT_TERMS = ['expiry_days', 'eligible_games', 'max_stake'] as const;
-
-const notSet = (at: At, field: string): FieldLine => ({
-  at,
-  field,
-  label: fieldLabel(field),
-  value: NOT_SET,
-  missing: true,
-});
-
-/** The promotion-level key terms the promotion does not set. */
-export function missingPromotionLines(promotion: ParsedPromotion): FieldLine[] {
-  const fields = promotion as unknown as Readonly<Record<string, unknown>>;
-  return KEY_PROMOTION_TERMS.flatMap((f) =>
-    fields[f] === undefined ? [notSet('promotion', f)] : [],
-  );
+function lineOf(f: OrderedField, at: At, currency: string | undefined, level?: number): FieldLine {
+  const where = { at, ...(level === undefined ? {} : { level }), field: f.field };
+  return 'value' in f
+    ? { ...where, label: fieldLabel(f.field), value: valueText(f.field, f.value, currency) }
+    : { ...where, label: fieldLabel(f.field), value: NOT_SET, missing: true };
 }
 
-/** The key terms a component sets neither itself nor in every one of its levels. */
-export function missingComponentLines(component: Component, at: number): FieldLine[] {
-  const own = component as unknown as Readonly<Record<string, unknown>>;
-  const levels = (component.levels ?? []) as readonly Readonly<Record<string, unknown>>[];
-  return KEY_COMPONENT_TERMS.flatMap((f) => {
-    const stated =
-      own[f] !== undefined || (levels.length > 0 && levels.every((l) => l[f] !== undefined));
-    return stated ? [] : [notSet(at, f)];
-  });
-}
-
+/**
+ * The terms of the whole offer, in the order every promotion view on the line page shares
+ * (owner request, 2026-12-03). The name, the terms text and the terms link show apart.
+ */
 export function promotionLines(promotion: ParsedPromotion): FieldLine[] {
-  const fields = promotion as unknown as Readonly<Record<string, unknown>>;
-  return PROMOTION_FIELDS.flatMap((field) => {
-    const value = fields[field];
-    if (value === undefined) return [];
-    return [
-      {
-        at: 'promotion' as const,
-        field,
-        label: fieldLabel(field),
-        value: valueText(field, value, promotion.currency),
-      },
-    ];
-  });
+  return offerFieldsOf(promotion).map((f) => lineOf(f, 'promotion', promotion.currency));
 }
 
 /** One level of a component: its condition and the values it states. */
@@ -123,7 +87,10 @@ export interface LevelLines {
   readonly values: FieldLine[];
 }
 
-/** A component's logic answers, every value it states, then each of its levels. */
+/**
+ * A component's logic answers, its values in the shared order (missing key terms in place), then
+ * each of its levels.
+ */
 export function componentLines(
   component: Component,
   at: number,
@@ -145,26 +112,12 @@ export function componentLines(
           },
         ],
   );
-  const values = Object.entries(component).flatMap(([field, value]) =>
-    field === 'vertical' || field === 'logic' || field === 'levels' || value === undefined
-      ? []
-      : [{ at, field, label: fieldLabel(field), value: valueText(field, value, currency) }],
-  );
+  const values = componentFieldsOf(component).map((f) => lineOf(f, at, currency));
   const levels = (component.levels ?? []).map((stated, level) => ({
     level,
     condition: stated.condition,
-    values: Object.entries(stated).flatMap(([field, value]) =>
-      field === 'condition' || value === undefined
-        ? []
-        : [
-            {
-              at,
-              level,
-              field,
-              label: fieldLabel(field),
-              value: valueText(field, value, currency),
-            },
-          ],
+    values: levelFieldsOf(stated as unknown as Readonly<Record<string, unknown>>).map((f) =>
+      lineOf(f, at, currency, level),
     ),
   }));
   return { logic, values, levels };

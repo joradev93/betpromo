@@ -60,17 +60,19 @@ export function DraftTab({
 }) {
   return (
     <div className="grid gap-6">
-      <div className="flex justify-end">
-        <ExportDialog
-          promotion={draft.promotion}
-          fileName={`generated-promotion-${draft.id === '' ? 'new' : draft.id}.json`}
-        />
-      </div>
+      {/* Export sits in the card's header, where a promotion shows "Open on <site>", so the draft
+          card starts where every other tab's card does (owner request, 2026-12-03). */}
       <PromotionCard
         promotion={draft.promotion}
         reasons={draft.reasons}
         origin={draft.origin}
         changed={new Set(highlight?.fields ?? [])}
+        action={
+          <ExportDialog
+            promotion={draft.promotion}
+            fileName={`generated-promotion-${draft.id === '' ? 'new' : draft.id}.json`}
+          />
+        }
       />
       <CompliancePanel
         report={draft.report}

@@ -5,56 +5,59 @@ import { fieldLabel, valueText } from '@betpromo/alert/format';
 import { ExternalLinkIcon } from 'lucide-react';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { webUrl } from '@/data/promotion-source.ts';
+import type { OrderedField } from './field-order.ts';
+import { componentFieldsOf, levelFieldsOf, offerFieldsOf } from './field-order.ts';
+import {
+  BOX_CLASS,
+  ROWS_CLASS,
+  WHOLE_OFFER,
+  componentsTitle,
+  levelTitle,
+} from './promotion-layout.tsx';
 import { SourceText } from './source-text.tsx';
 
 export const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
 const linkClass =
   'inline-flex w-fit items-center gap-1.5 text-sm font-medium text-accent-text hover:underline';
 
-/** Label and value for each field the component states, logic answers first. Nothing else. */
-function statedFields(
-  component: Component,
-  currency: string | undefined,
-): readonly (readonly [string, string])[] {
-  const out: (readonly [string, string])[] = [];
-  for (const [question, answer] of Object.entries(component.logic)) {
-    out.push([fieldLabel(`logic.${question}`), valueText(`logic.${question}`, answer.value)]);
-  }
-  for (const [field, value] of Object.entries(component)) {
-    if (field === 'vertical' || field === 'logic' || value === undefined) continue;
-    out.push([fieldLabel(field), valueText(field, value, currency)]);
-  }
-  return out;
+/** A row of terms; no value is a key term the promotion does not state. */
+interface Row {
+  readonly field: string;
+  readonly label: string;
+  readonly value?: string;
 }
 
-/**
- * Terms of the whole offer, in this order: dates, who can take it, where. Only what the
- * promotion states (CLAUDE.md rule 2); the terms link shows apart, under the source text.
- */
-const OFFER_FIELDS = [
-  'starts_on',
-  'ends_on',
-  'new_customers_only',
-  'min_deposit',
-  'country_restrictions',
-] as const;
+/** Plain words where a key term is missing: the page does not say it (CLAUDE.md rule 2). */
+export const NOT_STATED = 'not stated';
 
-function offerFields(promotion: ParsedPromotion): readonly (readonly [string, string])[] {
-  return OFFER_FIELDS.flatMap((field) => {
-    const value = promotion[field];
-    return value === undefined
-      ? []
-      : [[fieldLabel(field), valueText(field, value, promotion.currency)] as const];
-  });
+const rowOfField = (f: OrderedField, currency: string | undefined): Row =>
+  'value' in f
+    ? { field: f.field, label: fieldLabel(f.field), value: valueText(f.field, f.value, currency) }
+    : { field: f.field, label: fieldLabel(f.field) };
+
+/** The logic answers of a component, then its values in the shared order (`field-order.ts`). */
+function componentRows(component: Component, currency: string | undefined): Row[] {
+  const logic = Object.entries(component.logic).map(([question, answer]) => ({
+    field: `logic.${question}`,
+    label: fieldLabel(`logic.${question}`),
+    value: valueText(`logic.${question}`, answer.value),
+  }));
+  return [...logic, ...componentFieldsOf(component).map((f) => rowOfField(f, currency))];
 }
 
-function FieldList({ fields }: { readonly fields: readonly (readonly [string, string])[] }) {
+function FieldList({ rows }: { readonly rows: readonly Row[] }) {
   return (
-    <dl className="grid grid-cols-[minmax(0,220px)_minmax(0,1fr)] gap-x-4 gap-y-2 text-sm">
-      {fields.map(([label, value]) => (
-        <div key={label} className="contents">
-          <dt className="text-tertiary">{label}</dt>
-          <dd className="text-primary">{value}</dd>
+    <dl className={ROWS_CLASS}>
+      {rows.map((row) => (
+        <div
+          key={row.field}
+          className="contents"
+          {...(row.value === undefined ? { 'data-missing': 'true' } : {})}
+        >
+          <dt className="text-tertiary">{row.label}</dt>
+          <dd className={row.value === undefined ? 'text-tertiary' : 'text-primary'}>
+            {row.value ?? NOT_STATED}
+          </dd>
         </div>
       ))}
     </dl>
@@ -89,40 +92,42 @@ export function SourceLink({ url }: { readonly url: string }) {
 }
 
 /**
- * The terms of the whole offer it states, the fields each component states, then the verbatim
- * source text (folded when long) and the terms link. The source page link ("Open on <site>") sits
- * in the drawer header.
+ * The terms of the whole offer, the fields of each component, each in the order every promotion view
+ * shares (`field-order.ts`, owner request 2026-12-03), then the verbatim source text (folded when
+ * long) and the terms link. A key term the promotion does not state says so. The source page link
+ * ("Open on <site>") sits in the header.
  */
 export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromotion }) {
-  const offer = offerFields(promotion);
+  const offer = offerFieldsOf(promotion).map((f) => rowOfField(f, promotion.currency));
   return (
     <div className="grid gap-8">
-      {offer.length === 0 ? null : (
-        <section className="grid gap-3">
-          <h3 className={sectionLabel}>Whole offer</h3>
-          <div className="rounded-sm border border-subtle p-4">
-            <FieldList fields={offer} />
-          </div>
-        </section>
-      )}
       <section className="grid gap-3">
-        <h3 className={sectionLabel}>
-          {promotion.components.length === 1
-            ? 'Component'
-            : `Components (${String(promotion.components.length)})`}
-        </h3>
+        <h3 className={sectionLabel}>{WHOLE_OFFER}</h3>
+        <div className="rounded-sm border border-subtle p-4">
+          <FieldList rows={offer} />
+        </div>
+      </section>
+      <section className="grid gap-3">
+        <h3 className={sectionLabel}>{componentsTitle(promotion.components.length)}</h3>
         {promotion.components.map((component, i) => (
-          <div
-            key={`${component.vertical}-${String(i)}`}
-            className="grid gap-3 rounded-sm border border-subtle p-4"
-          >
+          <div key={`${component.vertical}-${String(i)}`} className={BOX_CLASS}>
             <div className="flex items-center justify-between gap-3">
               <p className="text-sm font-semibold text-primary">
                 {`${String(i + 1)}. ${ROW_NAMES[rowOf(component.logic)]}`}
               </p>
               <VerticalBadge vertical={component.vertical} />
             </div>
-            <FieldList fields={statedFields(component, promotion.currency)} />
+            <FieldList rows={componentRows(component, promotion.currency)} />
+            {(component.levels ?? []).map((level, l) => (
+              <div key={level.condition} data-level={l} className="grid gap-1">
+                <h4 className={sectionLabel}>{levelTitle(l, level.condition)}</h4>
+                <FieldList
+                  rows={levelFieldsOf(level as unknown as Readonly<Record<string, unknown>>).map(
+                    (f) => rowOfField(f, promotion.currency),
+                  )}
+                />
+              </div>
+            ))}
           </div>
         ))}
       </section>

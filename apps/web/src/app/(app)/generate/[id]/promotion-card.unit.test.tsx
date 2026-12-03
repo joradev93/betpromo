@@ -13,7 +13,9 @@ import {
   promo,
 } from '../../../../../../../packages/generation/src/test-support.ts';
 import { NO_USABLE_VALUES_NOTE, STARTER_NOTE } from '../copy.ts';
-import { PromotionFields } from './promotion-card.tsx';
+import type { ParsedPromotion } from '@betpromo/domain';
+import { PromotionDetail } from '@/components/promotion/promotion-detail.tsx';
+import { PromotionCard, PromotionFields } from './promotion-card.tsx';
 
 const LEVELS = [
   { condition: 'First deposit', min_deposit: 1000, match_percent: 100 },
@@ -105,5 +107,46 @@ describe('PromotionFields: key terms the draft does not set', () => {
     expect(missing).not.toContain('min_deposit');
     expect(missing).not.toContain('match_percent');
     expect(html).toContain('Not set');
+  });
+});
+
+describe('the draft card shares the layout of every promotion view (owner, 2026-12-03)', () => {
+  const g = draftFrom('AMD');
+  const html = renderToStaticMarkup(
+    <PromotionCard
+      promotion={g.promotion}
+      reasons={g.reasons}
+      origin={g.origin}
+      action={<button type="button">Export</button>}
+    />,
+  );
+  const plain = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+  it('puts the action in the header, before any section', () => {
+    expect(plain.indexOf('Export')).toBeGreaterThan(-1);
+    expect(plain.indexOf('Export')).toBeLessThan(plain.indexOf('Why it is on this line'));
+    expect(html).toMatch(/<h2 id="promotion-title"[^>]*>Deposit offer · bonus \(Casino\)<\/h2>/);
+  });
+
+  it('lists its sections in the order a promotion does, the draft-only notes last', () => {
+    const order = ['Why it is on this line', 'Whole offer', 'Component', 'Drafted terms'].map((t) =>
+      plain.indexOf(t),
+    );
+    expect(order.every((i) => i > -1)).toBe(true);
+    expect([...order].sort((a, b) => a - b)).toEqual(order);
+  });
+
+  it('lists the values of a level in the same order as the competitor promotion it came from', () => {
+    const source = competitor('AMD').promotions[0]?.promotion as ParsedPromotion;
+    const party = renderToStaticMarkup(<PromotionDetail promotion={source} />);
+    // The labels between the "Level 1 ·" and "Level 2 ·" headings.
+    const labelsIn = (h: string) =>
+      [
+        ...h
+          .slice(h.indexOf('Level 1 ·'), h.indexOf('Level 2 ·'))
+          .matchAll(/<dt[^>]*>([^<]+)<\/dt>/g),
+      ].map((m) => m[1]);
+    expect(labelsIn(html)).toEqual(labelsIn(party));
+    expect(labelsIn(html)).toEqual(['Deposit match', 'Minimum deposit']);
   });
 });
