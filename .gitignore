@@ -31,6 +31,9 @@ apps/web/next-env.d.ts
 # Operator uploads (onboarding documents)
 data/uploads/
 
+# Worker diagnosis logs: model calls of scan pages that were not read (apps/worker/src/manual/parse-debug.ts)
+logs/
+
 # Promo advisor (.claude/skills/promo-advisor): data snapshots (pnpm advisor:snapshot) and reviews
 .claude/advisor/
 reports/advisor/

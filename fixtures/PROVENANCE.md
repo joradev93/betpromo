@@ -601,3 +601,24 @@ other-currency match tables stay one component with `levels` (rules 1.3, 3.1).
 | # | Fixture | Path | Old → new | Page sentence or decision |
 |---|---|---|---|---|
 | E70 | olybet …-3 | c0 (referrer reward) | one component, `reward_form` mixed → two components: casino bonus (`bonus_value` 50, 30x on the bonus, `max_stake` 4, `expiry_days` 14, `eligible_games` ["online slots"], `referrer_reward`, `referee_reward`) and free spins (`spins_count` 25, `spin_value` 0.2, `expiry_days` 14, `eligible_games` ["Book of Ra", "Lord of The Ocean"]); both keep `min_deposit` 20 and `max_referrals` 5. The friend's match and spins move to c2 and c3 | "you will receive €50 casino bonus money, 30x wagering req, up to €4 bet + 25 free spinsin Book of Ra or Lord of The Ocean(€0.20 per spin)": two rewards with their own terms (rules 1.1, 2.2); the mixed bundle (rule 3.1) is for one option of a choice |
+
+### Corrections 2026-12-03, round 5 (E71)
+
+A new owner rule in `docs/logic-taxonomy.md` (footnote ³): items collected at random during play
+that unlock a chest, box or wheel the player opens, picks or spins are `random_pick`. The ground
+truth was split on it (olybet …-5 `random_pick`, 1win …-5 `random_in_play`); the owner chose
+`random_pick` after the two passes of manual scan 7 split on the same Pragmatic Play offer on
+vbet.am. olybet …-12 is unchanged: it names wheel pieces but states no wheel the player spins.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E71 | 1win …-5 | c0, c1 `earned_when` | `random_in_play` → `random_pick` (evidence unchanged) | "Collect Christmas symbols, unlock random prize chests": the chest decides the prize (owner rule, footnote ³) |
+
+### Corrections 2026-12-03, round 6 (E72)
+
+Owner-approved new field `deposit_wagering_requirement` (`docs/taxonomy-changes.md`, 2026-12-03),
+after usability test 8 found the deposit step of this offer lost in a product scan.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E72 | totogaming …-13-4 | c0 `deposit_wagering_requirement` | absent → 5 | "Դեպոզիտի խաղարկում՝ x5" (each deposit) and "Դեպոզիտից հետո Խաղացողը պետք է … կատարի խաղադրույքներ, որոնց ընդհանուր գումարը հավասար է տվյալ դեպոզիտի գումարի հնգապատիկին (×5)": the deposit is wagered 5 times before the bonus is given; the bonus's own x5 stays `wagering_requirement` with `wagering_applies_to` bonus |

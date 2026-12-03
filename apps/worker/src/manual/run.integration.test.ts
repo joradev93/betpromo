@@ -788,6 +788,56 @@ describe('runManualScan', () => {
     expect(JSON.stringify(failedStep?.data)).not.toContain('/promo/spins');
   });
 
+  it('a page read again: only that page is fetched and parsed, the rest stays, nothing is removed', async () => {
+    const s = await site('rival.test', [CASH, SPINS, RELOAD]);
+    await competitor('c-rival', 'rival.test');
+    s.failItem('spins');
+    const model = scriptedModel();
+    const full = await run(model, items('competitor:c-rival'));
+    const failed = of(full.steps, 'competitor:c-rival').find((st) => st.state === 'failed');
+    const index = failed?.data['index'];
+    if (typeof index !== 'number') throw new Error('no failed page');
+    const url = await db.client.query<{ page_url: string }>(
+      'SELECT page_url FROM manual_scan_failures WHERE run_id = $1',
+      [full.id],
+    );
+    expect(url.rows[0]?.page_url).toMatch(/\/promo\/spins$/);
+    await db.client.query("UPDATE manual_scans SET status = 'done' WHERE id = $1", [full.id]);
+
+    s.failItem('spins', false);
+    const calls = model.requests.length;
+    const again = await run(model, [
+      { key: 'competitor:c-rival', learn: false, retry: { of: full.id, index } },
+    ]);
+    // One page parsed (two passes at most), the others neither fetched nor parsed again.
+    const itemSteps = of(again.steps, 'competitor:c-rival').filter(
+      (st) => st.kind === 'item_started',
+    );
+    expect(itemSteps).toHaveLength(1);
+    expect(itemSteps[0]).toMatchObject({ state: 'done', data: { index, end: 'item_parsed' } });
+    expect(model.requests.length - calls).toBeLessThanOrEqual(2);
+    expect(model.requests.slice(calls).every((r) => r.user.includes('Friday Spins'))).toBe(true);
+    // Incomplete by design: the two promotions on pages not read now stay active.
+    expect(await competitorPromotions('c-rival')).toEqual([
+      { name: 'Casino Cashback', status: 'active', parsed: true },
+      { name: 'Friday Spins', status: 'active', parsed: true },
+      { name: 'Monday Reload', status: 'active', parsed: true },
+    ]);
+  });
+
+  it('a page to read again whose address was not kept is skipped with its reason', async () => {
+    await site('rival.test', [CASH]);
+    await competitor('c-rival', 'rival.test');
+    const full = await run(scriptedModel(), items('competitor:c-rival'));
+    await db.client.query("UPDATE manual_scans SET status = 'done' WHERE id = $1", [full.id]);
+    const again = await run(scriptedModel(), [
+      { key: 'competitor:c-rival', learn: false, retry: { of: full.id, index: 5 } },
+    ]);
+    expect(of(again.steps, 'competitor:c-rival').map((st) => [st.kind, st.data['reason']])).toEqual(
+      [['skipped', 'retry_unknown']],
+    );
+  });
+
   it('a card whose page gave no promotion at all is kept: no evidence it is another product', async () => {
     const EMPTY = promo('empty', 'Empty Offer', 'casino');
     await site('rival.test', [CASH, EMPTY]);

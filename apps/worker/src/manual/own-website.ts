@@ -88,6 +88,7 @@ async function readLocked(
     ...(deps.onProgress === undefined ? {} : { onProgress: deps.onProgress }),
     ...(deps.halt === undefined ? {} : { halt: deps.halt }),
     ...(deps.takeReport === undefined ? {} : { takeReport: deps.takeReport }),
+    ...(deps.only === undefined ? {} : { only: deps.only }),
   });
   const result = applyScan(state, out.scan, deps.newId);
   await inTransaction(client, async () => {

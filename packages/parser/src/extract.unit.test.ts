@@ -317,3 +317,92 @@ describe('extractPromotions with two passes', () => {
     expect(report.consensusDropped).toBeUndefined();
   });
 });
+
+describe('numbered deposits with their own terms (totogaming.am deposit bonus, Misho test 8)', () => {
+  // The page's own words (fixtures/totogaming.am-2026-11-13-4): each deposit states its minimum,
+  // both wagerings and the maximum WIN from the bonus, not a maximum bonus.
+  const DEPOSITS = [
+    '# ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ',
+    'ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ',
+    'ԲՈՆՈՒՍ՝ 100%',
+    'Դեպոզիտի նվազագույն գումար՝ 1,000 ՀՀ դրամ',
+    'Դեպոզիտի խաղարկում՝ x5',
+    'Բոնուսի խաղարկում՝ ×5',
+    'Բոնուսից ստացվող առավելագույն շահում՝ 3000 ՀՀ դրամ',
+    'ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ',
+    'ԲՈՆՈՒՍ՝ 120%',
+    'Դեպոզիտի նվազագույն գումար՝ 5,000 ՀՀ դրամ',
+    'Բոնուսից ստացվող առավելագույն շահում՝ 30,000 ՀՀ դրամ',
+    'Ստացիր քո դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը',
+  ];
+  const levelsReading = {
+    name: 'ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ',
+    raw_text: DEPOSITS.slice(0, 1)
+      .map((l) => l.slice(2))
+      .concat(DEPOSITS.slice(1))
+      .join('\n'),
+    components: [
+      {
+        vertical: 'casino',
+        logic: {
+          attaches_to: { value: 'deposit', evidence: 'ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ' },
+          effect: { value: 'deposit_match', evidence: 'ԲՈՆՈՒՍ՝ 100%' },
+          reward_form: { value: 'bonus', evidence: 'բոնուսը' },
+        },
+        deposit_wagering_requirement: 5,
+        wagering_requirement: 5,
+        wagering_applies_to: 'bonus',
+        levels: [
+          { condition: 'ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ', match_percent: 100, min_deposit: 1000, max_win: 3000 },
+          { condition: 'ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ', match_percent: 120, min_deposit: 5000, max_win: 30000 },
+        ],
+      },
+    ],
+  };
+  const depositPage = { ...page, text: DEPOSITS.join('\n') };
+
+  it('keeps each deposit as a level with its own minimum deposit and maximum win', async () => {
+    const client = fake([ok([levelsReading]), ok([levelsReading])]);
+    const { promotions } = await extractPromotions(depositPage, {
+      client,
+      verticals,
+      passes: 2,
+    });
+    const c = promotions[0]?.components[0];
+    expect(c?.levels).toEqual([
+      { condition: 'ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ', match_percent: 100, min_deposit: 1000, max_win: 3000 },
+      { condition: 'ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ', match_percent: 120, min_deposit: 5000, max_win: 30000 },
+    ]);
+    expect(c).not.toHaveProperty('deposits_covered');
+    expect(c).not.toHaveProperty('max_bonus');
+    expect(c).not.toHaveProperty('min_deposit');
+    // Two wagering steps: the deposit x5 before the bonus is given, then the bonus x5.
+    expect(c?.deposit_wagering_requirement).toBe(5);
+    expect(c?.wagering_requirement).toBe(5);
+    expect(c?.wagering_applies_to).toBe('bonus');
+  });
+
+  it('tells the model where these terms go', () => {
+    const text = client0Instructions();
+    expect(text).toContain('Բոնուսից ստացվող');
+    expect(text).toContain('is max_win, never max_bonus');
+    expect(text).toContain('deposits_covered is only for deposits that state a match percent');
+    expect(text).toContain('is deposit_wagering_requirement, not the');
+    expect(text).toContain('same for every level (the same wagering stated for each deposit)');
+  });
+});
+
+/** The system prompt the parser sends (rules included). */
+function client0Instructions(): string {
+  const requests: ModelRequest[] = [];
+  const client: ModelClient = {
+    complete(req) {
+      requests.push(req);
+      return Promise.resolve(ok([]));
+    },
+  };
+  void extractPromotions(page, { client, verticals });
+  const system = requests[0]?.system;
+  if (system === undefined) throw new Error('no request made');
+  return system;
+}

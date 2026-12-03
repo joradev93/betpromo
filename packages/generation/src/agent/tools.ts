@@ -54,9 +54,14 @@ const patchProperty = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['op', 'at', 'field', 'value'],
+        required: ['op', 'at'],
         properties: {
-          op: { type: 'string', enum: ['set', 'remove'] },
+          op: {
+            type: 'string',
+            enum: ['set', 'remove', 'set_levels', 'add_level', 'remove_level'],
+            description:
+              'set / remove: one value (give field, and value for set). set_levels: turn a part into levels (give levels, 2 or more; the values they set leave the part). add_level: add a level after the last one of a part that has levels (give condition and values, the same value fields as the other levels). remove_level: remove one level (give level); with one level left, its values go back on the part.',
+          },
           at: {
             anyOf: [{ type: 'string', enum: ['promotion'] }, { type: 'integer' }],
           },
@@ -64,7 +69,30 @@ const patchProperty = {
             type: 'integer',
             description: 'Only for a value inside one level of the component (0 is the first).',
           },
-          field: { type: 'string', enum: PATCHABLE_FIELDS },
+          field: { type: 'string', enum: PATCHABLE_FIELDS, description: 'For set and remove.' },
+          condition: {
+            type: 'string',
+            description:
+              'For add_level: the level\'s name, "Deposit N" or "Level N", or words the operator wrote.',
+          },
+          values: {
+            type: 'object',
+            description:
+              "For add_level: the level's values, field to value (the fields a part may have).",
+          },
+          levels: {
+            type: 'array',
+            description: 'For set_levels: every level in order, each with condition and values.',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['condition', 'values'],
+              properties: {
+                condition: { type: 'string' },
+                values: { type: 'object' },
+              },
+            },
+          },
           value: {
             anyOf: [
               { type: 'number' },
@@ -198,12 +226,19 @@ export type ToolInput =
     };
 
 const at = z.union([z.literal('promotion'), z.int().min(0)]);
+const toolLevel = z.strictObject({
+  condition: z.string(),
+  values: z.record(z.string(), z.unknown()),
+});
 const toolOp = z.strictObject({
-  op: z.enum(['set', 'remove']),
+  op: z.enum(['set', 'remove', 'set_levels', 'add_level', 'remove_level']),
   at,
   level: z.int().min(0).optional(),
-  field: z.string(),
+  field: z.string().optional(),
   value: z.unknown().optional(),
+  condition: z.string().optional(),
+  values: z.record(z.string(), z.unknown()).optional(),
+  levels: z.array(toolLevel).optional(),
 });
 const toolPatch = z.strictObject({ ops: z.array(toolOp).min(1) });
 const proposeInput = z.strictObject({ patch: toolPatch, summary: z.string().trim().min(1) });
@@ -224,14 +259,32 @@ const createInput = z.strictObject({
   summary: z.string().trim().min(1),
 });
 
-/** The tool's ops as a `Patch`: a remove carries no value. */
+/**
+ * The tool's ops as a `Patch`: a remove carries no value; a level op keeps only its own keys. A
+ * malformed op is passed on as it is, so the patch schema refuses it with plain words.
+ */
 function toPatch(ops: z.infer<typeof toolPatch>['ops']): Patch {
   return {
     ops: ops.map((o): PatchOp => {
       const level = o.level === undefined ? {} : { level: o.level };
+      if (o.op === 'set_levels') {
+        return { op: 'set_levels', at: o.at, levels: o.levels ?? [] } as unknown as PatchOp;
+      }
+      if (o.op === 'add_level') {
+        return {
+          op: 'add_level',
+          at: o.at,
+          condition: o.condition ?? '',
+          values: o.values ?? {},
+        } as unknown as PatchOp;
+      }
+      if (o.op === 'remove_level') {
+        return { op: 'remove_level', at: o.at, level: o.level } as unknown as PatchOp;
+      }
+      const field = o.field ?? '';
       return o.op === 'set'
-        ? { op: 'set', at: o.at, ...level, field: o.field, value: o.value ?? null }
-        : { op: 'remove', at: o.at, ...level, field: o.field };
+        ? { op: 'set', at: o.at, ...level, field, value: o.value ?? null }
+        : { op: 'remove', at: o.at, ...level, field };
     }),
   };
 }

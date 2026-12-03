@@ -165,6 +165,19 @@ value, or not_stated when the promotion's text does not say.
   result: earned_when is that bet result (bet_loses or bet_wins), not random_pick. One given for
   reaching a level is earned by that level: earned_when level. One earned by a total of stakes
   stays random_pick. The random size of the reward goes in reward_range.
+- A loyalty level that is only a condition to take part does not make the answer level: when the
+  player must have a level and also reach a total of stakes to get a spin, the spin is earned by
+  the stakes, so earned_when random_pick. level is only for a reward that reaching the level
+  itself gives.
+- A spin, pick or box given for a bet whatever its result ("won or lost") is random_pick, not
+  any_result: the spin decides what the player gets. any_result is for a stated reward given for
+  the bet itself.
+- Items collected at random during play (symbols, cards, wheel pieces) that unlock a chest, box
+  or wheel the player opens, picks or spins: earned_when random_pick, because the pick decides the
+  prize ("collect 3 festive symbols and unlock a mystery chest"; "select a chest to reveal your
+  prize"). Symbols or items found inside a box the player opens are part of that pick too. Only
+  when the text states no such chest, box or wheel (the prize comes with the drop or the last
+  item) is it random_in_play.
 - Cashback or a refund worked out on net losses over a period is not earned by the result of one
   bet: earned_when is never bet_loses for it. Answer earned_when only when the text states another
   listed value (a loyalty level, for example); otherwise not_stated.
@@ -185,6 +198,22 @@ value, or not_stated when the promotion's text does not say.
   it is part of. A minimum stated for another party's reward (the deposit a friend must make for the
   referrer to get a bonus) is not the min_deposit of the friend's own offer, and not of the
   promotion; it is the min_deposit of the referrer's reward component.
+- Deposits with their own terms: when the numbered deposits of one offer each state more than a
+  match percent and a maximum bonus (their own minimum deposit, maximum win or wagering), the
+  deposits are levels, one per deposit, condition the deposit as the page names it ("ԱՌԱՋԻՆ
+  ԴԵՊՈԶԻՏ", "Second deposit"), each with its stated match_percent, min_deposit, max_bonus or
+  max_win. deposits_covered is only for deposits that state a match percent and a maximum bonus and
+  nothing else. A minimum the page gives per deposit is never written once on the component.
+- max_bonus is the largest bonus the player is given ("100% up to 50,000 AMD"). A cap on what the
+  player can win or keep from the bonus ("maximum win from the bonus", "Բոնուսից ստացվող
+  առավելագույն շահում", "max cashout") is max_win, never max_bonus. When the page states only the
+  cap on winnings, max_bonus is left out.
+- A wagering of the deposit that must be completed before the bonus is given ("wager your deposit
+  5 times, then get the bonus", "Դեպոզիտի խաղարկում՝ x5") is deposit_wagering_requirement, not the
+  bonus's wagering. The bonus's own wagering after it ("wager the bonus 5 times") is
+  wagering_requirement with wagering_applies_to bonus. One wagering of deposit and bonus together
+  ("wager deposit + bonus 30 times") is wagering_requirement with wagering_applies_to
+  deposit_and_bonus, and no deposit_wagering_requirement.
 - reward_form is answered whenever the text names what the reward is paid in: one named form is
   that form; a reward that can come in several named forms (free spins, bonus money, points or a
   prize, by chance or by level) is mixed. A reward the winner may take either as the prize or as
@@ -200,7 +229,9 @@ value, or not_stated when the promotion's text does not say.
 - levels: several levels of one reward inside one component, in page order. Each level has a
   condition (exact page text that identifies the level: the level's name when the page names it,
   such as "Bronze", otherwise its qualifying wording, such as "Deposit £50") and the same fields as
-  every other level. A field set in a level is not also set on the component. At least two levels.
+  every other level. A field set in a level is not also set on the component. A value that is the
+  same for every level (the same wagering stated for each deposit) is written once on the
+  component, not in each level. At least two levels.
   When the page gives a total over several steps and also the amount of each step ("200 free spins
   on your first 3 deposits", then 50, 70 and 80 spins per deposit), the steps are the levels, and
   the total of the levels is not written on the component: it stays in raw_text.

@@ -34,6 +34,7 @@ import { databaseUrl } from '../../../db/config.ts';
 import { currentRuleset } from '../../web/src/data/ruleset.ts';
 import { uploadsDir } from '../../web/src/uploads/store.ts';
 import { playwrightLauncher } from './browser-fetcher.ts';
+import { SCAN_DEBUG_DIR } from './manual/parse-debug.ts';
 import type { RunDeps } from './manual/run.ts';
 import { runManualScan } from './manual/run.ts';
 import {
@@ -262,6 +263,7 @@ async function main(): Promise<void> {
         parserVersion: parserVersion(),
         rulesetFor: currentRuleset,
         uploadsDir: uploadsDir(),
+        parseDebugDir: SCAN_DEBUG_DIR,
       },
       worker: WORKER_NAME,
       pid: process.pid,

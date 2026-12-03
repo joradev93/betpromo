@@ -47,11 +47,11 @@ Ratified: ☑ 2026-11-14 (owner)
 | `bet_loses` | when the bet loses |
 | `match_event` | when a stated event happens in the match (a lead, a substitute scoring, a 0-0) |
 | `rank` | by place in a ranking |
-| `random_in_play` | at random while playing |
+| `random_in_play` | at random while playing ³ |
 | `random_pick` | at random when the player spins, opens or picks |
 | `draw` | in a draw at a set time |
 | `tasks` | by completing tasks |
-| `level` | by reaching a loyalty level or points — not steps of a total stake or deposit ² |
+| `level` | by reaching a loyalty level or points — not steps of a total stake or deposit ² ⁴ |
 
 Ratified: ☑ 2026-11-14 (owner)
 
@@ -59,6 +59,25 @@ Ratified: ☑ 2026-11-14 (owner)
 fixed reward each ("each step of total stakes gives 10€") are `any_result`, with the steps as
 `levels`. A spin, pick or kick earned by a stake total stays `random_pick`. Only a loyalty level
 or points is `level`.
+
+³ Added 2026-12-03 by the project owner (replaces a first wording of the same day): items
+collected at random during play (symbols, cards, wheel pieces) that unlock a chest, box or wheel
+the player opens, picks or spins are `random_pick`: the pick decides the prize ("collect 3 festive
+symbols and unlock a mystery chest"). Symbols or items found inside a box the player opens are part
+of that pick too. Only when the text states no chest, box or wheel to open or spin (the prize comes
+with the drop or the last item) is it `random_in_play`. Matches olybet.eu-2026-11-27-5; applied to
+1win.io-2026-11-27-5 as correction E71. olybet.eu-2026-11-27-12 stays `random_in_play`: its text
+names wheel pieces but never states a wheel the player spins. Seen live on
+vbet.am/hy/promotions/all/1118601 (manual scan 7), where the two passes split between the two values.
+
+⁴ Added 2026-12-03 by the project owner, after manual scan 8 (two passes split on
+vbet.am/hy/promotions/all/1122597 and …/1068199):
+- A loyalty level that is only a condition to take part is not `level`. "Have level 65+ and stake
+  20,000,000 ֏ in slots, get 1 wheel spin" is earned by the stakes: `random_pick`. `level` is only
+  for a reward that reaching the level itself gives.
+- A spin, pick or box given for a bet whatever its result ("won or lost") is `random_pick`, not
+  `any_result`: the spin decides what the player gets. `any_result` is for a stated reward given
+  for the bet itself. Matches the ground truth of vbet.am-2026-11-14-4.
 
 ### 1.3 `effect` — what the player gets
 

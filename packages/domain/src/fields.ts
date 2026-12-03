@@ -17,6 +17,8 @@ export const FIELD_KIND = {
   // Common component fields
   wagering_requirement: 'multiplier',
   wagering_applies_to: 'wagering_applies_to',
+  /** The deposit's own wagering, completed before the bonus is given (owner, 2026-12-03). */
+  deposit_wagering_requirement: 'multiplier',
   game_contribution: 'contribution_map',
   is_wager_free: 'boolean',
   max_win: 'money',

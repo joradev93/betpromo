@@ -919,3 +919,148 @@ describe('S10f copy (spec §6, §8)', () => {
     expect(line).not.toMatch(/undefined|NaN|\b[a-z]+_[a-z_]+\b/);
   });
 });
+
+describe('runBlocks: reading a page again (owner request 2026-12-03)', () => {
+  const failedPage = (index: number, name: string, id?: number): StepRow =>
+    step(
+      'own-website',
+      'read',
+      'item_started',
+      'failed',
+      { index, total: 30, name, end: 'item_failed', failure: 'not_sure' },
+      id,
+    );
+  const fullRun = run({
+    id: 8,
+    status: 'done',
+    items: [
+      { key: 'own-website', learn: false },
+      { key: 'compliance', learn: false },
+      { key: 'comparison', learn: false },
+    ],
+  });
+  const notRead = {
+    run: 8,
+    pages: [
+      { itemKey: 'own-website', index: 1, total: 30, name: 'Ultra', failure: 'not_sure' },
+      { itemKey: 'own-website', index: 10, total: 30, name: 'Wheel', failure: 'not_sure' },
+    ],
+  } as const;
+
+  it('a full run: each page still not read has a button; a page read has none', () => {
+    const blocks = runBlocks(
+      feed({
+        run: fullRun,
+        notRead,
+        steps: [
+          failedPage(1, 'Ultra'),
+          step('own-website', 'read', 'item_started', 'done', {
+            index: 2,
+            total: 30,
+            name: 'Box',
+            end: 'item_parsed',
+            kept: 1,
+          }),
+          failedPage(10, 'Wheel'),
+        ],
+      }),
+      sources,
+      competitors,
+    );
+    const lines = blockOf(blocks, 'own-website').steps;
+    // (The fourth line says the source did not finish: no summary step in this feed.)
+    expect(lines.slice(0, 3).map((l) => l.readAgain?.index)).toEqual([1, undefined, 10]);
+    expect(lines[0]?.readAgain).toEqual({
+      run: 8,
+      itemKey: 'own-website',
+      index: 1,
+      name: 'Ultra',
+      disabled: false,
+    });
+  });
+
+  it('a button is disabled while a run is active', () => {
+    const blocks = runBlocks(
+      feed({ run: { ...fullRun, status: 'running' }, notRead, steps: [failedPage(1, 'Ultra')] }),
+      sources,
+      competitors,
+    );
+    expect(blockOf(blocks, 'own-website').steps[0]?.readAgain?.disabled).toBe(true);
+  });
+
+  it('a read-again run shows the page read now and the full run pages still not read', () => {
+    const again = run({
+      id: 9,
+      status: 'done',
+      items: [
+        { key: 'own-website', learn: false, retry: { of: 8, index: 10 } },
+        { key: 'compliance', learn: false },
+        { key: 'comparison', learn: false },
+      ],
+    });
+    const blocks = runBlocks(
+      feed({
+        run: again,
+        // Page 10 was read by this run, so only page 1 is still not read.
+        notRead: { run: 8, pages: [notRead.pages[0]] },
+        steps: [
+          // The read-again run numbers the page in its own plan; the line keeps the full run's.
+          step('own-website', 'read', 'item_started', 'done', {
+            index: 11,
+            total: 31,
+            name: 'Wheel',
+            end: 'item_parsed',
+            kept: 1,
+          }),
+          step('own-website', 'read', 'scan_applied', 'done', {
+            complete: false,
+            read: 1,
+            unchanged: 0,
+            kept: 1,
+            outOfScopeKnown: true,
+            outOfScope: 0,
+          }),
+        ],
+      }),
+      sources,
+      competitors,
+    );
+    const lines = blockOf(blocks, 'own-website').steps;
+    expect(lines[0]).toEqual({
+      state: 'failed',
+      text: copy.itemFailed(1, 30, 'Ultra', 'not_sure'),
+      readAgain: { run: 8, itemKey: 'own-website', index: 1, name: 'Ultra', disabled: false },
+    });
+    expect(lines[1]).toEqual({ state: 'done', text: copy.itemRead(10, 31, 'Wheel') });
+    // One page read on purpose is not "Partly read".
+    expect(lines[2]?.state).toBe('done');
+  });
+
+  it('a page read again that fails again keeps its button and the full run numbering', () => {
+    const again = run({
+      id: 9,
+      status: 'done',
+      items: [{ key: 'own-website', learn: false, retry: { of: 8, index: 10 } }],
+    });
+    const blocks = runBlocks(
+      feed({
+        run: again,
+        notRead: { run: 8, pages: [notRead.pages[1]] },
+        steps: [
+          step('own-website', 'read', 'item_started', 'failed', {
+            index: 0,
+            end: 'item_failed',
+            failure: 'not_listed',
+          }),
+        ],
+      }),
+      sources,
+      competitors,
+    );
+    expect(blockOf(blocks, 'own-website').steps[0]).toEqual({
+      state: 'failed',
+      text: copy.itemFailed(10, 30, 'Wheel', 'not_listed'),
+      readAgain: { run: 8, itemKey: 'own-website', index: 10, name: 'Wheel', disabled: false },
+    });
+  });
+});

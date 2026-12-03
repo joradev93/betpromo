@@ -18,7 +18,7 @@
               "evidence": "Collect Christmas symbols"
             },
             "earned_when": {
-              "value": "random_in_play",
+              "value": "random_pick",
               "evidence": "random prize chests"
             }
           },
@@ -36,7 +36,7 @@
               "evidence": "Collect Christmas symbols"
             },
             "earned_when": {
-              "value": "random_in_play",
+              "value": "random_pick",
               "evidence": "random prize chests"
             }
           },

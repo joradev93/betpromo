@@ -8,7 +8,7 @@
  * `copy.ts`; a step's codes are mapped there, and an unknown code gets a generic line.
  */
 import type { CaptureCompetitor, CaptureSource } from '@/data/capture.ts';
-import type { RunFeed } from '@/data/manual-scan.ts';
+import type { NotReadPage, RunFeed } from '@/data/manual-scan.ts';
 import type { ScanLimits } from '../../../../../worker/src/manual/limits.ts';
 import type { ItemKey, RunRow, StepRow } from '../../../../../worker/src/manual/store.ts';
 import {
@@ -58,7 +58,7 @@ import {
   storedFailure,
   unchangedPart,
 } from './copy.ts';
-import type { CaptureStep } from './steps.ts';
+import type { CaptureStep, ReadAgainTarget } from './steps.ts';
 import { reconSteps } from './steps.ts';
 
 export interface RunBlock {
@@ -142,8 +142,12 @@ function itemStep(step: StepRow, active: boolean): CaptureStep {
   return { state: 'done', text: itemRead(i, n, name) };
 }
 
-/** The per-site summary after reading, computed from the stored numbers only (spec §6.4). */
-function appliedStep(step: StepRow): CaptureStep {
+/**
+ * The per-site summary after reading, computed from the stored numbers only (spec §6.4). A run
+ * that reads one page again is incomplete by design (the other pages are not read): its summary
+ * is not "Partly read".
+ */
+function appliedStep(step: StepRow, readsOnePage: boolean): CaptureStep {
   const read = count(step.data['read']);
   const unchanged = count(step.data['unchanged']);
   const kept = count(step.data['kept']);
@@ -165,13 +169,18 @@ function appliedStep(step: StepRow): CaptureStep {
     step.data['outOfScopeKnown'] === true ? count(step.data['outOfScope']) : undefined;
   if (outOfScope !== undefined && outOfScope > 0) parts.push(outOfScopePart(outOfScope));
   const summary = parts.join(' · ');
-  return step.data['complete'] === true
+  return step.data['complete'] === true || readsOnePage
     ? { state: 'done', text: summary }
     : { state: 'partial', text: partlyRead(summary) };
 }
 
 /** A read or check step in words. */
-function stepLine(step: StepRow, limits: ScanLimits, active: boolean): CaptureStep {
+function stepLine(
+  step: StepRow,
+  limits: ScanLimits,
+  active: boolean,
+  readsOnePage = false,
+): CaptureStep {
   const reason = String(step.data['reason']);
   switch (step.kind) {
     case 'item_started':
@@ -187,7 +196,7 @@ function stepLine(step: StepRow, limits: ScanLimits, active: boolean): CaptureSt
     case 'halted':
       return { state: 'skipped', text: endReason(reason, limits) };
     case 'scan_applied':
-      return appliedStep(step);
+      return appliedStep(step, readsOnePage);
     case 'document_read': {
       const n = count(step.data['promotions']);
       return step.state === 'done' && n !== undefined
@@ -337,7 +346,8 @@ export function runBlocks(
   if (run === undefined) return noRunBlocks(sources, competitors);
   const active = isActive(run);
   const learning = run.status === 'learning';
-  return run.items.map((item) => {
+  const notRead = notReadOf(feed, active);
+  const blocks = run.items.map((item): RunBlock => {
     const { section, label, detail, learned } = labelOf(item.key, sources, competitors);
     const own = feed.steps.filter((s) => s.itemKey === item.key);
     const lines: CaptureStep[] = item.learn
@@ -348,13 +358,36 @@ export function runBlocks(
       : learned === true
         ? [{ state: 'done', text: ALREADY_LEARNED }]
         : [];
+    // A run that reads one page again also shows the full run's other pages still not read, each
+    // with its button: they are the oldest lines.
+    const retry = item.retry;
+    if (retry !== undefined) {
+      for (const page of notRead.pages.get(item.key) ?? []) {
+        if (page.index !== retry.index) lines.push(notReadLine(page, notRead.target));
+      }
+    }
     // Finished promotion pages: the run log folds them (newest first, run-view.tsx).
     const foldable = new Set<number>();
-    for (const s of own) {
-      if (s.phase === 'learn') continue;
-      const line = stepLine(s, run.limits, active);
+    for (const raw of own) {
+      if (raw.phase === 'learn') continue;
+      // The page read again keeps the number, count and name the full run gave it.
+      const s =
+        retry === undefined
+          ? raw
+          : asFullRunPage(raw, retry.index, notRead.page(item.key, retry.index));
+      const line = stepLine(s, run.limits, active, retry !== undefined);
       if (s.kind === 'item_started' && line.state === 'done') foldable.add(lines.length);
-      lines.push(line);
+      const index = count(s.data['index']);
+      const page =
+        s.kind === 'item_started' && line.state === 'failed' && index !== undefined
+          ? notRead.page(item.key, index)
+          : undefined;
+      // A button only on a page of this run's full run that is still not read.
+      lines.push(
+        page !== undefined && (retry !== undefined || notRead.run === run.id)
+          ? { ...line, readAgain: notRead.target(page) }
+          : line,
+      );
     }
     const reached = own.some((s) => s.phase !== 'learn');
     const finished = own.some((s) => FINAL_KINDS.has(s.kind));
@@ -383,6 +416,89 @@ export function runBlocks(
       ...(foldable.size === 0 ? {} : { foldable }),
     };
   });
+  // A run that reads one page again: the full run's pages still not read on other sources keep
+  // their lines and buttons too, in a block of their own.
+  if (run.items.some((i) => i.retry !== undefined)) {
+    for (const [key, pages] of notRead.pages) {
+      if (run.items.some((i) => i.key === key)) continue;
+      const { section, label, detail } = labelOf(key, sources, competitors);
+      blocks.push({
+        key,
+        section,
+        label,
+        ...(detail === undefined ? {} : { detail }),
+        steps: pages.map((p) => notReadLine(p, notRead.target)),
+      });
+    }
+  }
+  const order: Readonly<Record<RunBlock['section'], number>> = {
+    own: 0,
+    competitors: 1,
+    checks: 2,
+  };
+  return blocks
+    .map((b, at) => ({ b, at }))
+    .sort((x, y) => order[x.b.section] - order[y.b.section] || x.at - y.at)
+    .map(({ b }) => b);
+}
+
+interface NotReadView {
+  /** The full run the latest run belongs to. */
+  readonly run: number | undefined;
+  /** Pages still not read, by source, in reading order. */
+  readonly pages: ReadonlyMap<ItemKey, readonly NotReadPage[]>;
+  readonly page: (key: ItemKey, index: number) => NotReadPage | undefined;
+  readonly target: (page: NotReadPage) => ReadAgainTarget;
+}
+
+function notReadOf(feed: RunFeed, active: boolean): NotReadView {
+  const pages = new Map<ItemKey, NotReadPage[]>();
+  for (const p of feed.notRead?.pages ?? []) {
+    pages.set(p.itemKey, [...(pages.get(p.itemKey) ?? []), p]);
+  }
+  for (const list of pages.values()) list.sort((a, b) => a.index - b.index);
+  const run = feed.notRead?.run;
+  return {
+    run,
+    pages,
+    page: (key, index) => pages.get(key)?.find((p) => p.index === index),
+    target: (page) => {
+      // Pages come only from feed.notRead, which always names its run.
+      if (run === undefined) throw new Error('a page not read without its run');
+      return {
+        run,
+        itemKey: page.itemKey,
+        index: page.index,
+        ...(page.name === undefined ? {} : { name: page.name }),
+        disabled: active,
+      };
+    },
+  };
+}
+
+/** A page still not read, as its line was: failed, with its button. */
+function notReadLine(page: NotReadPage, target: (p: NotReadPage) => ReadAgainTarget): CaptureStep {
+  return {
+    state: 'failed',
+    text: itemFailed(page.index, page.total, page.name, page.failure),
+    readAgain: target(page),
+  };
+}
+
+/** A read-again run's page step with the number, count and name the full run gave the page. */
+function asFullRunPage(step: StepRow, index: number, page: NotReadPage | undefined): StepRow {
+  if (step.kind !== 'item_started') return step;
+  const name = page?.name ?? text(step.data['name']);
+  const total = page?.total ?? count(step.data['total']);
+  return {
+    ...step,
+    data: {
+      ...step.data,
+      index,
+      ...(total === undefined ? {} : { total }),
+      ...(name === undefined ? {} : { name }),
+    },
+  };
 }
 
 /** Where an active run is: the source and the promotion page being read now. */

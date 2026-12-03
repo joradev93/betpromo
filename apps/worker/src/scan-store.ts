@@ -38,6 +38,7 @@ export interface StoreDeps {
   readonly onProgress?: ScanDeps['onProgress'];
   readonly halt?: ScanDeps['halt'];
   readonly takeReport?: ScanDeps['takeReport'];
+  readonly only?: ScanDeps['only'];
 }
 
 export interface StoreOptions {
@@ -95,6 +96,7 @@ async function scanAndStoreLocked(
       ...(deps.onProgress === undefined ? {} : { onProgress: deps.onProgress }),
       ...(deps.halt === undefined ? {} : { halt: deps.halt }),
       ...(deps.takeReport === undefined ? {} : { takeReport: deps.takeReport }),
+      ...(deps.only === undefined ? {} : { only: deps.only }),
     });
   } finally {
     await fetchers.close();

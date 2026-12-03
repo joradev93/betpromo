@@ -8,6 +8,28 @@ The code is the single source of truth: `packages/domain/src/fields.ts`.
 
 ---
 
+## 2026-12-03 — `deposit_wagering_requirement` added
+
+**Decided by:** project owner, after usability test 8 (`reports/user-test/2026-12-03-misho-8-full.md`).
+
+| Field | Level | Kind | Meaning |
+|---|---|---|---|
+| `deposit_wagering_requirement` | component, common | multiplier | How many times the deposit must be wagered **before** the bonus is given. |
+
+**Why:** totogaming.am's deposit bonus states two wagering steps in order: "Դեպոզիտի խաղարկում՝ x5"
+(the deposit x5, then the bonus is given) and "Բոնուսի խաղարկում՝ ×5" (the bonus x5). The existing
+`wagering_requirement` with `wagering_applies_to` holds one wagering only; `deposit_and_bonus` means
+one wagering of the two together, which is not the same offer (here the bonus does not exist until
+the deposit step is done). Without the field the first step survived only in `raw_text`, and the
+money layer could not price it.
+
+**Usage:** the bonus's own wagering stays `wagering_requirement` + `wagering_applies_to: bonus`. One
+wagering of deposit and bonus together stays `wagering_applies_to: deposit_and_bonus` with no
+`deposit_wagering_requirement`. Parser rule in `packages/parser/src/rules.ts`; ground truth
+correction E72 (`fixtures/PROVENANCE.md`).
+
+---
+
 ## 2026-11-13 — `min_stake` added, `max_stake` made common
 
 **Decided by:** project owner, during S01 ground-truth drafting.

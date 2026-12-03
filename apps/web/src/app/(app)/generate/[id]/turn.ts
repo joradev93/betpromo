@@ -8,7 +8,7 @@
  */
 import type { ComplianceReport } from '@betpromo/compliance';
 import type { ParsedPromotion } from '@betpromo/domain';
-import type { ChatStreamEvent, Reason } from '@betpromo/generation';
+import type { ChatStreamEvent, PatchOp, Reason } from '@betpromo/generation';
 import type { ChatMessage, ChatMessageStatus } from '@/data/generation-store.ts';
 import { changedRules } from '../compliance-state.ts';
 import type { LiveTurn } from './use-chat-stream.ts';
@@ -33,6 +33,25 @@ export interface Highlight {
 export const fieldKey = (at: number | 'promotion', field: string, level?: number): string =>
   level === undefined ? `${String(at)}:${field}` : `${String(at)}:levels.${String(level)}.${field}`;
 
+/**
+ * The values one operation changed, for the highlight. A level change sets off every value of the
+ * new levels (an added level is the last one of the stored promotion); a removed level has none.
+ */
+export function changedKeys(op: PatchOp, promotion: ParsedPromotion): string[] {
+  if (op.op === 'set_levels') {
+    return op.levels.flatMap((l, i) => Object.keys(l.values).map((f) => fieldKey(op.at, f, i)));
+  }
+  if (op.op === 'add_level') {
+    const levels = (
+      promotion.components[op.at] as unknown as Record<string, unknown> | undefined
+    )?.['levels'];
+    if (!Array.isArray(levels)) return [];
+    return Object.keys(op.values).map((f) => fieldKey(op.at, f, levels.length - 1));
+  }
+  if (op.op === 'remove_level') return [];
+  return [fieldKey(op.at, op.field, op.level)];
+}
+
 /** A saved change as the stream reports it. */
 export type TurnChange = Pick<
   Extract<ChatStreamEvent, { type: 'change' }>,
@@ -54,7 +73,7 @@ export function applyTurn(
   change: TurnChange,
   start: TurnStart = { report: screen.report, fields: [] },
 ): { readonly screen: Screen; readonly highlight: Highlight } {
-  const fields = change.patch.ops.map((op) => fieldKey(op.at, op.field, op.level));
+  const fields = change.patch.ops.flatMap((op) => changedKeys(op, change.promotion));
   return {
     screen: {
       promotion: change.promotion,

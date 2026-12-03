@@ -18,6 +18,9 @@ const SKIP_DIRS = new Set([
   // Prose and frozen data, not source code.
   'docs',
   'fixtures',
+  // Git-ignored worker diagnosis logs (apps/worker/src/manual/parse-debug.ts): recorded model
+  // answers, not source.
+  'logs',
 ]);
 
 const SOURCE_EXT = /\.(?:[cm]?[jt]sx?|json|ya?ml|sql)$/;

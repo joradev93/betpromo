@@ -145,3 +145,51 @@ describe('listFailureOf (S10f §6.4: a plain reason class for a list that failed
     expect(listFailureOf(['endpoint: HTTP 503', 'browser: HTTP 451'])).toBe('geo_refused');
   });
 });
+
+describe('scanCompetitor reading one page again (owner request 2026-12-03)', () => {
+  const run = async (only: string) => {
+    const clock = fakeClock(Date.UTC(2026, 11, 3, 2));
+    const fetched: string[] = [];
+    const counting: Fetcher = (req) => {
+      fetched.push(new URL(req.url).pathname);
+      return memory(req);
+    };
+    const fetchers = new TierFetchers(
+      counting,
+      () => Promise.reject(new Error('no browser')),
+      new Pacer(clock),
+    );
+    const events: { kind: string; index?: number; failure?: string }[] = [];
+    const out = await scanCompetitor(TARGET, siteManifest(ORIGIN, PROMOS), emptyState('c1'), [], {
+      fetchers,
+      parser: siteParser(ORIGIN, () => PROMOS),
+      clock,
+      parserVersion: 'test-1',
+      only,
+      onProgress: (e) => {
+        events.push(e);
+      },
+    });
+    return { ...out, fetched, events };
+  };
+
+  it('reads the lists and only that item page, keeps its number, and is incomplete', async () => {
+    const { scan, report, fetched, events } = await run(`${ORIGIN}/promo/cash`);
+    expect(fetched.filter((p) => p.startsWith('/promo/'))).toEqual(['/promo/cash']);
+    expect(report.items_planned).toBe(2);
+    expect(report.items_fetched).toBe(1);
+    const started = events.filter((e) => e.kind === 'item_started');
+    expect(started).toHaveLength(1);
+    // The page keeps its place in the reading order, as the "Not read" line named it.
+    expect(started[0]?.index).toBe(PROMOS.findIndex((p) => p.slug === 'cash') + 1);
+    // Incomplete, so a stored promotion on a page not read now is never removed (decision 39).
+    expect(scan.complete).toBe(false);
+  });
+
+  it('says so when the page is no longer in the lists', async () => {
+    const { events, report } = await run(`${ORIGIN}/promo/gone`);
+    expect(events.filter((e) => e.kind === 'item_started')).toHaveLength(0);
+    expect(events.find((e) => e.kind === 'item_failed')?.failure).toBe('not_listed');
+    expect(report.complete).toBe(false);
+  });
+});

@@ -14,7 +14,7 @@ import { INTERNAL, checkMechanical, checkPromotion } from '@betpromo/compliance'
 import type { FieldKind, ParsedPromotion } from '@betpromo/domain';
 import { FIELD_KIND, ROWS, fieldSchema, rowOf } from '@betpromo/domain';
 import { differenceFromBest } from './generate.ts';
-import type { Patch, PatchOp } from './patch.ts';
+import type { NewLevel, Patch, PatchOp } from './patch.ts';
 import { applyPatch, patchSchema } from './patch.ts';
 import { containsWord, scrub } from './render.ts';
 import { removedWords, ruleName } from './repair.ts';
@@ -869,7 +869,54 @@ export function recordEdits(
 ): Reason[] {
   const where = via === 'calculator' ? 'in the calculator' : 'in chat';
   let out = [...reasons];
+  // How many levels each component has as the ops run (a level op changes it for the next op).
+  const counts = new Map<number, number>();
+  const countOf = (at: number): number => {
+    const known = counts.get(at);
+    if (known !== undefined) return known;
+    const levels = (before.components[at] as unknown as Record<string, unknown> | undefined)?.[
+      'levels'
+    ];
+    return Array.isArray(levels) ? levels.length : 0;
+  };
+  /** The reasons of every value of a new level, as set in chat. */
+  const newLevel = (at: number, index: number, level: NewLevel): Reason[] =>
+    Object.entries(level.values).map(([field, value]) => ({
+      kind: 'edited',
+      at,
+      level: index,
+      field,
+      value,
+      ...(via === undefined ? {} : { via }),
+      text: `Level ${String(index + 1)} (${level.condition}): ${fieldLabel(field)} ${valueText(field, value, before.currency)}: you set it ${where} (new level).`,
+    }));
   for (const op of patch.ops) {
+    if (op.op === 'set_levels') {
+      const named = new Set(op.levels.flatMap((l) => Object.keys(l.values)));
+      out = out.filter((r) => r.at !== op.at || (r.level === undefined && !named.has(r.field)));
+      op.levels.forEach((l, i) => out.push(...newLevel(op.at, i, l)));
+      counts.set(op.at, op.levels.length);
+      continue;
+    }
+    if (op.op === 'add_level') {
+      const index = countOf(op.at);
+      out.push(...newLevel(op.at, index, op));
+      counts.set(op.at, index + 1);
+      continue;
+    }
+    if (op.op === 'remove_level') {
+      const left = countOf(op.at) - 1;
+      out = out.flatMap((r): Reason[] => {
+        if (r.at !== op.at || r.level === undefined) return [r];
+        if (r.level === op.level) return [];
+        const level = r.level > op.level ? r.level - 1 : r.level;
+        if (left >= 2) return [{ ...r, level }];
+        // One level left: its values are the component's again.
+        return [Object.fromEntries(Object.entries(r).filter(([k]) => k !== 'level')) as Reason];
+      });
+      counts.set(op.at, left);
+      continue;
+    }
     const previous = out.find(
       (r) => r.at === op.at && r.field === op.field && r.level === op.level,
     );

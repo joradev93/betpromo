@@ -14,6 +14,7 @@ import { input } from '../../../../../../../packages/generation/src/test-support
 import type { ChatMessage } from '@/data/generation-store.ts';
 import { REPLY_FAILED } from '../copy.ts';
 import type { Screen, TurnChange } from './turn.ts';
+import { changedKeys } from './turn.ts';
 import type { LiveTurn } from './use-chat-stream.ts';
 
 vi.mock('../actions.ts', () => ({ loadScreenAction: vi.fn(), recordDemandAction: vi.fn() }));
@@ -495,5 +496,42 @@ describe('the screen after a turn ends (settleTurn)', () => {
       ['turn B', 'complete'],
       ['Par', 'stopped'],
     ]);
+  });
+});
+
+describe('changedKeys: level changes (owner decision 2026-12-03)', () => {
+  const promotion = {
+    components: [
+      {
+        levels: [
+          { condition: 'Deposit 1', match_percent: 100 },
+          { condition: 'Deposit 2', match_percent: 120 },
+          { condition: 'Deposit 3', match_percent: 150 },
+        ],
+      },
+    ],
+  } as unknown as ParsedPromotion;
+
+  it('sets off every value of new levels, and the added level as the last one', () => {
+    expect(
+      changedKeys(
+        {
+          op: 'set_levels',
+          at: 0,
+          levels: [
+            { condition: 'Deposit 1', values: { match_percent: 100 } },
+            { condition: 'Deposit 2', values: { match_percent: 120 } },
+          ],
+        },
+        promotion,
+      ),
+    ).toEqual(['0:levels.0.match_percent', '0:levels.1.match_percent']);
+    expect(
+      changedKeys(
+        { op: 'add_level', at: 0, condition: 'Deposit 3', values: { match_percent: 150 } },
+        promotion,
+      ),
+    ).toEqual(['0:levels.2.match_percent']);
+    expect(changedKeys({ op: 'remove_level', at: 0, level: 1 }, promotion)).toEqual([]);
   });
 });

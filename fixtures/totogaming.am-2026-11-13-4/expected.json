@@ -26,6 +26,7 @@
               "evidence": "կարող ես ստանալ մինչև 150% բոնուս"
             }
           },
+          "deposit_wagering_requirement": 5,
           "wagering_requirement": 5,
           "wagering_applies_to": "bonus",
           "levels": [

@@ -4,6 +4,7 @@ import { currentUser } from '@/auth/current.ts';
 import type { LearnOutcome, StartRefusal } from '@/data/manual-scan.ts';
 import {
   requestStop,
+  startRetryRun,
   startRun,
   storeLearningOutcome,
   storeLearningProgress,
@@ -72,6 +73,34 @@ export async function startScanAction(): Promise<{ id: number } | { refused: Sta
   const client = await dbPool().connect();
   try {
     return await startRun(client, new Date());
+  } finally {
+    client.release();
+  }
+}
+
+/**
+ * Reads one page of a full run again (a "Not read" line's button, owner request 2026-12-03), or
+ * says why not (§6.5).
+ */
+export async function readAgainAction(
+  runId: number,
+  itemKey: string,
+  index: number,
+): Promise<{ id: number } | { refused: StartRefusal }> {
+  if ((await currentUser()) === undefined) throw new Error(SIGNED_OUT);
+  const run = runIdOf(runId);
+  const key = itemKeyOf(itemKey);
+  if (key !== 'own-website' && !key.startsWith('competitor:')) throw new Error('not a website');
+  if (typeof index !== 'number' || !Number.isSafeInteger(index) || index <= 0) {
+    throw new Error('not a page number');
+  }
+  const client = await dbPool().connect();
+  try {
+    return await startRetryRun(client, new Date(), {
+      run,
+      itemKey: key as 'own-website' | `competitor:${string}`,
+      index,
+    });
   } finally {
     client.release();
   }

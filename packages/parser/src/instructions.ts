@@ -102,7 +102,8 @@ const KIND_HELP: Readonly<Record<FieldKind, string>> = {
   cashback_basis: 'one of net_loss, deposit, stake',
   contribution_map: 'an object {"game group": percent} with the groups the page names',
   money_range: '{min, max}, either or both',
-  deposit_tiers: 'a list of {deposit_number, match_percent, max_bonus} per numbered deposit',
+  deposit_tiers:
+    'a list of {deposit_number, match_percent, max_bonus} per numbered deposit, only when each deposit states nothing else (see the deposits rule)',
   boost_ladder: 'a list of {legs, boost_percent} rungs',
 };
 

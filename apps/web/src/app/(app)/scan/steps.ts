@@ -16,6 +16,19 @@ export type StepState = 'done' | 'in_progress' | 'waiting' | 'skipped' | 'failed
 export interface CaptureStep {
   readonly state: StepState;
   readonly text: string;
+  /**
+   * A promotion page not read: the full run and the page a "Read again" button reads (owner
+   * request 2026-12-03). `disabled` while a run is active: one run at a time.
+   */
+  readonly readAgain?: ReadAgainTarget;
+}
+
+export interface ReadAgainTarget {
+  readonly run: number;
+  readonly itemKey: string;
+  readonly index: number;
+  readonly name?: string;
+  readonly disabled: boolean;
 }
 
 /** A learning run started (or resumed) on this page, with the extension's latest answer. */

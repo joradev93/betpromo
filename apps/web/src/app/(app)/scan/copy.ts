@@ -301,6 +301,8 @@ export function skipText(code: string, limits: ScanLimits): string {
       return `Not read — the limit of ${String(limits.modelCalls)} AI calls was reached`;
     case 'no_credit':
       return 'Not read — the scan stopped because of a problem on our side';
+    case 'retry_unknown':
+      return 'Not read — this page cannot be read again on its own; run a new scan';
     default:
       return SKIPPED;
   }
@@ -370,9 +372,22 @@ export function itemFailed(i: number, n: number, name: string | undefined, code:
           ? '— its text could not be understood'
           : code === 'not_sure'
             ? '— the AI was not sure about this promotion; it is read again next scan'
-            : '— it could not be read';
+            : code === 'not_listed'
+              ? '— it is no longer in the list of promotions'
+              : '— it could not be read';
   return `Not read ${promotionOf(i, n, name)} ${why}`;
 }
+// Reading a page again (a "Not read" line's button, owner request 2026-12-03)
+export const READ_AGAIN = 'Read again';
+export const readAgainLabel = (i: number, name?: string): string =>
+  `Read promotion ${String(i)} again${name === undefined ? '' : `: "${name}"`}`;
+export function readAgainRefused(code: string): string {
+  if (code === 'worker_not_running') return WORKER_NOT_RUNNING;
+  if (code === 'already_running') return ALREADY_RUNNING;
+  if (code === 'month_limit') return 'The spending limit for this month is reached.';
+  return 'It could not start. Please try again.';
+}
+
 /**
  * A site's reading: `read` pages read (parsed or unchanged), of them `parsed` read this time (sent
  * to the model) and `kept` of those with an offer of the operator's products. With no page read

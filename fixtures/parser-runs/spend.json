@@ -98,5 +98,10 @@
     "at": "2026-12-03T12:18:34.549Z",
     "run": "acceptance full medium claude-opus-5-5",
     "usd": 3.4504752999999995
+  },
+  {
+    "at": "2026-12-03T16:32:11.542Z",
+    "run": "sample full medium claude-sonnet-5-5",
+    "usd": 0.15190040000000002
   }
 ]

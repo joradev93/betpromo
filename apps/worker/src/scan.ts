@@ -67,6 +67,12 @@ export interface ScanDeps {
    * without it the count is left out, never guessed (rule 6). `Parser` itself stays unchanged.
    */
   readonly takeReport?: () => ParseReport | undefined;
+  /**
+   * Read only this item page again (a "Not read" line's button, owner request 2026-12-03): the
+   * lists are read as always, every other item page is left as stored, and the scan is incomplete,
+   * so nothing is removed (decision 39).
+   */
+  readonly only?: string;
 }
 
 export type ListFailure = 'blocked' | 'geo_refused' | 'timeout' | 'layout_changed' | 'other';
@@ -85,7 +91,9 @@ export type ScanEvent =
   | {
       kind: 'item_failed';
       index: number;
-      failure: 'unreadable' | 'redirected' | 'parse_failed' | 'not_sure';
+      failure: 'unreadable' | 'redirected' | 'parse_failed' | 'not_sure' | 'not_listed';
+      /** The page that was not read. */
+      url?: string;
       /**
        * Why, in the words of the fetcher or the parser (page URL first). Worker only: stored for
        * diagnosis (manual_scan_failures), never written to a step or shown on a page.
@@ -263,6 +271,8 @@ export async function scanCompetitor(
     for (const item of items) {
       if (await haltNow()) break;
       index += 1;
+      // Reading one page again: every other page keeps what is stored (the scan is incomplete).
+      if (deps.only !== undefined && item.page_url !== deps.only) continue;
       await emit({
         kind: 'item_started',
         index,
@@ -290,6 +300,7 @@ export async function scanCompetitor(
           kind: 'item_failed',
           index,
           failure: redirected ? 'redirected' : 'unreadable',
+          url: item.page_url,
           detail,
         });
         continue;
@@ -319,7 +330,13 @@ export async function scanCompetitor(
         }
         const detail = `${item.page_url}: parser failed: ${message(e)}`;
         errors.push(detail);
-        await emit({ kind: 'item_failed', index, failure: 'parse_failed', detail });
+        await emit({
+          kind: 'item_failed',
+          index,
+          failure: 'parse_failed',
+          url: item.page_url,
+          detail,
+        });
         continue;
       }
       const parseReport = deps.takeReport?.();
@@ -332,7 +349,7 @@ export async function scanCompetitor(
       if (unsure.length > 0) {
         const detail = `${item.page_url}: the two readings disagreed on ${unsure.join(', ')}`;
         errors.push(detail);
-        await emit({ kind: 'item_failed', index, failure: 'not_sure', detail });
+        await emit({ kind: 'item_failed', index, failure: 'not_sure', url: item.page_url, detail });
         continue;
       }
       const onlyOther = promotions.length === 0 && outOfScope !== undefined && outOfScope > 0;
@@ -357,7 +374,8 @@ export async function scanCompetitor(
         error: `${String(errors.length)} of ${String(items.length)} item pages failed: ${errors.join('; ')}`,
       });
       reasons.push(...errors.map((e) => `item failed: ${e}`));
-    } else if (halted === undefined || usedTier !== undefined) {
+    } else if ((halted === undefined && deps.only === undefined) || usedTier !== undefined) {
+      // Reading one page again says nothing about a list none of whose pages was read.
       // A group ended by a halt before any page loaded says nothing about its health.
       record(id, { ok: true, tier: usedTier ?? 'ssr', demoted });
     }
@@ -378,6 +396,19 @@ export async function scanCompetitor(
     };
   }
 
+  if (deps.only !== undefined) {
+    // A page no longer in the lists cannot be read again: said, never silent.
+    if (halted === undefined && !plan.some((i) => i.page_url === deps.only)) {
+      await emit({
+        kind: 'item_failed',
+        index: 0,
+        failure: 'not_listed',
+        url: deps.only,
+        detail: `${deps.only}: not in the lists any more`,
+      });
+    }
+    reasons.push('one page read again: the other pages were not read');
+  }
   const complete = reasons.length === 0;
   return {
     scan: { competitor_id: target.competitor_id, scanned_at: now, complete, pages },

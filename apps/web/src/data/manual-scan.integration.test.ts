@@ -15,6 +15,7 @@ import {
   learnSites,
   runFeed,
   startPreview,
+  startRetryRun,
   startRun,
   storeLearningOutcome,
   storeLearningProgress,
@@ -594,5 +595,94 @@ describe('runFeed', () => {
   it('runFeed without any run', async () => {
     const feed = await runFeed(client, 0, now);
     expect(feed).toEqual({ steps: [], workerRunning: false, monthSpent: 0, recent: [] });
+  });
+});
+
+describe('reading a page again (owner request 2026-12-03)', () => {
+  const page = (index: number, name: string, failure = 'not_sure') => ({
+    itemKey: 'own-website' as const,
+    phase: 'read' as const,
+    kind: 'item_started',
+    data: { index, total: 30, name, end: 'item_failed', failure },
+    state: 'failed' as const,
+  });
+
+  /** A finished full run whose own website left pages 1 and 10 not read. */
+  async function fullRun(): Promise<number> {
+    await website();
+    await manifest('acme.example');
+    await workerSeen(1_000);
+    const id = await started();
+    await appendStep(client, id, page(1, 'Ultra'), now);
+    await appendStep(client, id, page(10, 'Wheel'), now);
+    await client.query("UPDATE manual_scans SET status = 'done', finished_at = $2 WHERE id = $1", [
+      id,
+      now,
+    ]);
+    return id;
+  }
+
+  it('starts a run that reads that page, then checks and compares', async () => {
+    const full = await fullRun();
+    const r = await startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 10 });
+    if ('refused' in r) throw new Error(`refused: ${r.refused}`);
+    const run = await latestRun(client);
+    expect(run?.id).toBe(r.id);
+    expect(run?.status).toBe('queued');
+    expect(run?.items).toEqual([
+      { key: 'own-website', learn: false, retry: { of: full, index: 10 } },
+      { key: 'compliance', learn: false },
+      { key: 'comparison', learn: false },
+    ]);
+  });
+
+  it('refuses a page that was read, and is refused like any start while a run is active', async () => {
+    const full = await fullRun();
+    await expect(
+      startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 2 }),
+    ).rejects.toThrow();
+    await startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 10 });
+    expect(
+      await startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 1 }),
+    ).toEqual({ refused: 'already_running' });
+  });
+
+  it('the feed keeps the full run pages still not read, by the last attempt of each', async () => {
+    const full = await fullRun();
+    const before = await runFeed(client, 0, now);
+    expect(before.notRead).toEqual({
+      run: full,
+      pages: [
+        { itemKey: 'own-website', index: 1, total: 30, name: 'Ultra', failure: 'not_sure' },
+        { itemKey: 'own-website', index: 10, total: 30, name: 'Wheel', failure: 'not_sure' },
+      ],
+    });
+    // Page 10 read again and read: only page 1 is left, and the feed still names the full run.
+    const r = await startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 10 });
+    if ('refused' in r) throw new Error('refused');
+    await appendStep(
+      client,
+      r.id,
+      {
+        ...page(11, 'Wheel'),
+        state: 'done',
+        data: { index: 11, total: 31, end: 'item_parsed', kept: 1 },
+      },
+      now,
+    );
+    await client.query("UPDATE manual_scans SET status = 'done' WHERE id = $1", [r.id]);
+    const after = await runFeed(client, 0, now);
+    expect(after.run?.id).toBe(r.id);
+    expect(after.notRead).toEqual({
+      run: full,
+      pages: [{ itemKey: 'own-website', index: 1, total: 30, name: 'Ultra', failure: 'not_sure' }],
+    });
+    // Page 1 read again and not read again: it stays, with the new failure.
+    const r2 = await startRetryRun(client, now, { run: full, itemKey: 'own-website', index: 1 });
+    if ('refused' in r2) throw new Error('refused');
+    await appendStep(client, r2.id, page(1, 'Ultra', 'parse_failed'), now);
+    expect((await runFeed(client, 0, now)).notRead?.pages).toEqual([
+      { itemKey: 'own-website', index: 1, total: 30, name: 'Ultra', failure: 'parse_failed' },
+    ]);
   });
 });

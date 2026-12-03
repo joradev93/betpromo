@@ -16,6 +16,11 @@ export type ItemKey =
 export interface RunItem {
   readonly key: ItemKey;
   readonly learn: boolean;
+  /**
+   * The item reads one page again (owner request 2026-12-03): the full run whose page it reads
+   * and that page's number in the run's reading order. Absent for an ordinary item.
+   */
+  readonly retry?: { readonly of: number; readonly index: number };
 }
 export type StepPhase = 'learn' | 'read' | 'check';
 export type StepState = 'in_progress' | 'done' | 'skipped' | 'failed';
@@ -69,8 +74,10 @@ async function toRuns(client: ClientBase, rows: RunDbRow[]): Promise<RunRow[]> {
     run_id: string;
     item_key: ItemKey;
     learn: boolean;
+    retry_of: string | null;
+    retry_index: number | null;
   }>(
-    `SELECT run_id, item_key, learn FROM manual_scan_items
+    `SELECT run_id, item_key, learn, retry_of, retry_index FROM manual_scan_items
      WHERE run_id = ANY($1::bigint[]) ORDER BY run_id, position`,
     [rows.map((r) => r.id)],
   );
@@ -91,7 +98,13 @@ async function toRuns(client: ClientBase, rows: RunDbRow[]): Promise<RunRow[]> {
     ...(r.end_reason ? { endReason: r.end_reason } : {}),
     items: itemRows
       .filter((i) => i.run_id === r.id)
-      .map((i) => ({ key: i.item_key, learn: i.learn })),
+      .map((i): RunItem => ({
+        key: i.item_key,
+        learn: i.learn,
+        ...(i.retry_of === null || i.retry_index === null
+          ? {}
+          : { retry: { of: Number(i.retry_of), index: i.retry_index } }),
+      })),
   }));
 }
 
@@ -142,8 +155,9 @@ export async function createRun(
       const id = one(rows).id;
       for (const [position, item] of input.items.entries()) {
         await client.query(
-          `INSERT INTO manual_scan_items (run_id, item_key, position, learn) VALUES ($1, $2, $3, $4)`,
-          [id, item.key, position, item.learn],
+          `INSERT INTO manual_scan_items (run_id, item_key, position, learn, retry_of, retry_index)
+           VALUES ($1, $2, $3, $4, $5, $6)`,
+          [id, item.key, position, item.learn, item.retry?.of ?? null, item.retry?.index ?? null],
         );
       }
       return { id: Number(id) };
@@ -383,14 +397,39 @@ export async function recordFailure(
   client: ClientBase,
   runId: number,
   itemKey: ItemKey,
-  failure: { readonly index: number; readonly code: string; readonly reason: string },
+  failure: {
+    readonly index: number;
+    readonly code: string;
+    readonly reason: string;
+    /** The page that was not read, so a later run can read it again. */
+    readonly url?: string;
+  },
   at: Date,
 ): Promise<void> {
   await client.query(
-    `INSERT INTO manual_scan_failures (run_id, item_key, page_index, failure, reason, at)
-     VALUES ($1, $2, $3, $4, $5, $6)`,
-    [runId, itemKey, failure.index, failure.code, failure.reason, at],
+    `INSERT INTO manual_scan_failures (run_id, item_key, page_index, failure, reason, at, page_url)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+    [runId, itemKey, failure.index, failure.code, failure.reason, at, failure.url ?? null],
   );
+}
+
+/**
+ * The address of the page a run did not read, by its number in that run's reading order: the page
+ * a retry item reads again. The last failure stored for it; undefined when none is stored.
+ */
+export async function failedPageUrl(
+  client: ClientBase,
+  runId: number,
+  itemKey: ItemKey,
+  index: number,
+): Promise<string | undefined> {
+  const { rows } = await client.query<{ page_url: string | null }>(
+    `SELECT page_url FROM manual_scan_failures
+      WHERE run_id = $1 AND item_key = $2 AND page_index = $3
+      ORDER BY id DESC LIMIT 1`,
+    [runId, itemKey, index],
+  );
+  return rows[0]?.page_url ?? undefined;
 }
 
 /**

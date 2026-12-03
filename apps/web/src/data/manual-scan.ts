@@ -73,9 +73,28 @@ export interface StartPreview {
   readonly refusal?: StartRefusal;
 }
 
+/**
+ * A promotion page a full run did not read and no later "read again" run has read since (owner
+ * request 2026-12-03): its line keeps a button that reads it again.
+ */
+export interface NotReadPage {
+  readonly itemKey: ItemKey;
+  /** The page's number and the page count in the full run's reading order. */
+  readonly index: number;
+  readonly total: number;
+  readonly name?: string;
+  /** The last failure code: the full run's, or that of the last run that read it again. */
+  readonly failure: string;
+}
+
 export interface RunFeed {
   /** The latest run, active or ended; absent before the first run. */
   readonly run?: RunRow;
+  /**
+   * The full run the latest run belongs to (itself, or the run a "read again" run reads a page
+   * of) and its pages still not read. Absent before the first run.
+   */
+  readonly notRead?: { readonly run: number; readonly pages: readonly NotReadPage[] };
   /** The run's steps after the requested step id, oldest first. */
   readonly steps: readonly StepRow[];
   readonly workerRunning: boolean;
@@ -152,6 +171,112 @@ async function activeRunExists(client: ClientBase): Promise<boolean> {
     `SELECT 1 FROM manual_scans WHERE status IN ('learning','queued','running') LIMIT 1`,
   );
   return rows.length > 0;
+}
+
+const count = (value: unknown): number | undefined =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : undefined;
+
+/** The full run a run belongs to: the run a "read again" item reads a page of, or the run itself. */
+function fullRunOf(run: RunRow): number {
+  return run.items.find((i) => i.retry !== undefined)?.retry?.of ?? run.id;
+}
+
+/**
+ * The pages of `run`'s full run still not read: each failed promotion page of the full run, unless
+ * the last "read again" run of it read the page. A page whose last attempt failed again keeps that
+ * attempt's failure; one being read now, or one whose attempt ended without reading (a stop), keeps
+ * the failure it had.
+ */
+async function notReadPages(
+  client: ClientBase,
+  run: RunRow,
+): Promise<{ run: number; pages: NotReadPage[] }> {
+  const full = fullRunOf(run);
+  const { rows: failed } = await client.query<{ item_key: ItemKey; data: Record<string, unknown> }>(
+    `SELECT item_key, data FROM manual_scan_steps
+      WHERE run_id = $1 AND kind = 'item_started' AND state = 'failed'
+        AND data ->> 'end' = 'item_failed'
+      ORDER BY id`,
+    [full],
+  );
+  const pages = new Map<string, NotReadPage>();
+  const at = (itemKey: string, index: number): string => `${itemKey}#${String(index)}`;
+  for (const r of failed) {
+    const index = count(r.data['index']);
+    const total = count(r.data['total']);
+    if (index === undefined || index === 0 || total === undefined) continue;
+    const name = r.data['name'];
+    pages.set(at(r.item_key, index), {
+      itemKey: r.item_key,
+      index,
+      total,
+      ...(typeof name === 'string' && name !== '' ? { name } : {}),
+      failure: String(r.data['failure']),
+    });
+  }
+  // The "read again" runs of the full run, oldest first: the last attempt of a page decides.
+  const { rows: attempts } = await client.query<{
+    item_key: ItemKey;
+    retry_index: number;
+    state: string | null;
+    data: Record<string, unknown> | null;
+  }>(
+    `SELECT i.item_key, i.retry_index, s.state, s.data
+       FROM manual_scan_items i
+       LEFT JOIN LATERAL (
+         SELECT state, data FROM manual_scan_steps
+          WHERE run_id = i.run_id AND item_key = i.item_key AND kind = 'item_started'
+          ORDER BY id DESC LIMIT 1
+       ) s ON true
+      WHERE i.retry_of = $1
+      ORDER BY i.run_id`,
+    [full],
+  );
+  for (const a of attempts) {
+    const key = at(a.item_key, a.retry_index);
+    const page = pages.get(key);
+    if (page === undefined) continue;
+    if (a.state === 'done') pages.delete(key);
+    else if (a.state === 'failed' && a.data?.['end'] === 'item_failed') {
+      pages.set(key, { ...page, failure: String(a.data['failure']) });
+    }
+  }
+  return { run: full, pages: [...pages.values()] };
+}
+
+/**
+ * Starts a run that reads one page of a full run again (a "Not read" line's button, owner request
+ * 2026-12-03), or says why not (§6.5). Only a page the full run did not read can be read again.
+ * The run reads that page, then checks and compares as every run does.
+ */
+export async function startRetryRun(
+  client: ClientBase,
+  now: Date,
+  page: { readonly run: number; readonly itemKey: ItemKey; readonly index: number },
+): Promise<{ id: number } | { refused: StartRefusal }> {
+  const runs = await client.query<{ n: number }>(
+    `SELECT count(*)::int AS n FROM manual_scan_steps s
+      WHERE s.run_id = $1 AND s.item_key = $2 AND s.kind = 'item_started' AND s.state = 'failed'
+        AND (s.data ->> 'index')::int = $3
+        AND NOT EXISTS (SELECT 1 FROM manual_scan_items i
+                         WHERE i.run_id = $1 AND i.retry_of IS NOT NULL)`,
+    [page.run, page.itemKey, page.index],
+  );
+  const found = runs.rows[0]?.n;
+  if (found === undefined || found === 0) {
+    throw new Error(
+      `page ${String(page.index)} of ${page.itemKey} was not a failed page of run ${String(page.run)}`,
+    );
+  }
+  const limits = scanLimits();
+  const { refusal } = await refusalNow(client, now, limits);
+  if (refusal !== undefined) return { refused: refusal };
+  const items: RunItem[] = [
+    { key: page.itemKey, learn: false, retry: { of: page.run, index: page.index } },
+    { key: 'compliance', learn: false },
+    { key: 'comparison', learn: false },
+  ];
+  return createRun(client, { items, limits, now });
 }
 
 /** The refusal of a start now, in the order of §6.5: worker, month limit, active run. */
@@ -343,7 +468,7 @@ export async function runFeed(
   const runs = await recentRuns(client, RECENT_RUNS + 1);
   const run = runs[0];
   return {
-    ...(run === undefined ? {} : { run }),
+    ...(run === undefined ? {} : { run, notRead: await notReadPages(client, run) }),
     steps: run === undefined ? [] : await stepsAfter(client, run.id, afterStepId),
     workerRunning: await workerAlive(client, now, WORKER_RUNNING_MS),
     monthSpent: await monthSpent(client, now, tzOffsetMinutes(now)),

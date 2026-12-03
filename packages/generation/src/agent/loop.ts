@@ -137,7 +137,7 @@ const refused = (id: string, content: string): ToolResult => ({
 
 /** Why a game list was refused: the names the operator never wrote. */
 const notOperatorWordsText = (games: readonly string[]): string =>
-  `Not changed: the operator did not write ${games.map((g) => `"${g}"`).join(', ')}. Eligible games must be the operator's own words: ask which games, show the exact list, and set it only after the operator says yes.`;
+  `Not changed: the operator did not write ${games.map((g) => `"${g}"`).join(', ')}. Eligible games and level names must be the operator's own words (a level may also be named "Deposit N" or "Level N"): ask, show the exact words, and set them only after the operator says yes.`;
 
 const APPROVAL_SHOWN =
   'Shown to the operator as a confirmation card with your text and the buttons Apply and Cancel. Nothing was changed. End your reply now in one short line and wait for the answer.';

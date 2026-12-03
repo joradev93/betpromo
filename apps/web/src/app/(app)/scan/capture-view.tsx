@@ -14,6 +14,7 @@ import {
   STEP_STATE_LABEL,
   foldedSummary,
 } from './copy.ts';
+import { ReadAgainButton } from './read-again-button.tsx';
 import type { CaptureStep, StepState } from './steps.ts';
 
 /**
@@ -46,6 +47,11 @@ function StepLine({ step, seq }: { readonly step: CaptureStep; readonly seq?: nu
       <Icon aria-hidden="true" className={`mt-0.5 size-3.5 shrink-0 ${tone}`} />
       <span className="sr-only">{STEP_STATE_LABEL[step.state]}: </span>
       <span className={step.state === 'done' ? 'text-primary' : 'text-secondary'}>{step.text}</span>
+      {step.readAgain === undefined ? null : (
+        <span className="-my-1 ml-auto shrink-0 pl-2">
+          <ReadAgainButton target={step.readAgain} />
+        </span>
+      )}
     </li>
   );
 }

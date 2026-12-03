@@ -32,6 +32,7 @@ export const FIELD_LABEL: Readonly<Record<string, string>> = {
   'logic.reward_form': 'Reward form',
   // Components
   wagering_requirement: 'Wagering requirement',
+  deposit_wagering_requirement: 'Deposit wagering before the bonus',
   wagering_applies_to: 'Wagering applies to',
   game_contribution: 'Game contribution',
   is_wager_free: 'Wager-free',

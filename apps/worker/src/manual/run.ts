@@ -41,6 +41,7 @@ import { TierFetchers } from '../tiers.ts';
 import type { HaltReason } from './budget.ts';
 import { budgetedClient } from './budget.ts';
 import { readOwnDocument } from './own-documents.ts';
+import { debugEntry, parseDebugRecorder, writeParseDebug } from './parse-debug.ts';
 import type { SiteSteps } from './scan-steps.ts';
 import { siteSteps } from './scan-steps.ts';
 import { ownWebsiteTarget, readOwnWebsite } from './own-website.ts';
@@ -51,6 +52,7 @@ import {
   finishRun,
   monthSpent,
   recordCall,
+  failedPageUrl,
   recordFailure,
   setStepState,
 } from './store.ts';
@@ -75,6 +77,11 @@ export interface RunDeps {
   readonly rulesetFor: RulesetLoader;
   /** Where uploaded documents are stored. */
   readonly uploadsDir: string;
+  /**
+   * Where pages that were not read (not_sure, parse_failed) leave their model calls for diagnosis
+   * (parse-debug.ts). Absent: nothing is written.
+   */
+  readonly parseDebugDir?: string;
 }
 
 export interface RunOptions {
@@ -98,6 +105,8 @@ export type SkipReason =
   | 'no_active_rules'
   | 'no_own_promotions'
   | 'no_competitor_promotions'
+  /** A page to read again whose address the run it failed in did not keep. */
+  | 'retry_unknown'
   | HaltReason;
 
 /**
@@ -148,6 +157,8 @@ export function localDate(ms: number, tzOffsetMinutes: number): string {
 interface Item {
   readonly key: ItemKey;
   readonly phase: StepPhase;
+  /** Reads one page again (RunItem.retry). */
+  readonly retry?: { readonly of: number; readonly index: number };
   site?: SiteSteps;
 }
 
@@ -171,6 +182,9 @@ async function execute(
     (await monthSpent(client, new Date(run.createdAt), deps.tzOffsetMinutes)) - run.spentUsd;
   // The source in hand, for the call log: every model call is made while one source is read.
   let current: ItemKey = run.items[0]?.key ?? 'own-website';
+  // The model calls of the page being read, for the parse debug log (parse-debug.ts).
+  const debug = parseDebugRecorder();
+  let debugName: string | undefined;
   const model = budgetedClient(
     deps.model,
     {
@@ -243,7 +257,9 @@ async function execute(
       await skip(item, 'not_learned');
       return undefined;
     }
-    const scan = scanDeps(item, target);
+    const only = await retryPage(item);
+    if (only === null) return undefined;
+    const scan = scanDeps(item, target, only);
     const fetchers = new TierFetchers(
       fetcherFor(target.egress, deps.fetcherOptions),
       deps.launcher,
@@ -317,7 +333,9 @@ async function execute(
       await skip(item, 'not_learned');
       return undefined;
     }
-    const scan = scanDeps(item, target);
+    const only = await retryPage(item);
+    if (only === null) return undefined;
+    const scan = scanDeps(item, target, only);
     try {
       const out = await scanAndStore(
         client,
@@ -339,6 +357,18 @@ async function execute(
     }
   };
 
+  /**
+   * The page a retry item reads again: undefined for an ordinary item, null (the item skipped) when
+   * the run the page failed in kept no address for it.
+   */
+  const retryPage = async (item: Item): Promise<string | undefined | null> => {
+    if (item.retry === undefined) return undefined;
+    const url = await failedPageUrl(client, item.retry.of, item.key, item.retry.index);
+    if (url !== undefined) return url;
+    await skip(item, 'retry_unknown');
+    return null;
+  };
+
   /** Skips a site whose learning in this run failed or was skipped (spec §6.2). */
   const skippedByLearning = async (item: Item): Promise<boolean> => {
     const outcome = learned.get(item.key);
@@ -357,10 +387,11 @@ async function execute(
   const scanDeps = (
     item: Item,
     target: ScanTarget,
+    only: string | undefined,
   ): {
     deps: Pick<
       ScanDeps,
-      'parser' | 'clock' | 'parserVersion' | 'onProgress' | 'halt' | 'takeReport'
+      'parser' | 'clock' | 'parserVersion' | 'onProgress' | 'halt' | 'takeReport' | 'only'
     >;
     applied: (complete: boolean) => Promise<void>;
   } => {
@@ -374,13 +405,49 @@ async function execute(
     item.site = site;
     return {
       deps: {
-        parser: liveParser(target, { client: model, capturedAt: today, onReport: box.onReport }),
+        parser: liveParser(target, {
+          client: debug.wrap(model),
+          capturedAt: today,
+          onReport: box.onReport,
+        }),
         clock: deps.clock,
         parserVersion: deps.parserVersion,
         onProgress: async (e) => {
+          if (e.kind === 'item_started') {
+            debug.reset();
+            debugName = e.name;
+          }
           await site.onProgress(e);
+          if (
+            e.kind === 'item_failed' &&
+            (e.failure === 'not_sure' || e.failure === 'parse_failed') &&
+            deps.parseDebugDir !== undefined
+          ) {
+            const page = {
+              runId: run.id,
+              itemKey: item.key,
+              index: e.index,
+              ...(debugName === undefined ? {} : { name: debugName }),
+              failure: e.failure,
+              detail: e.detail ?? '',
+            };
+            // Diagnosis only: a failed write never fails the page or the run.
+            await writeParseDebug(deps.parseDebugDir, debugEntry(page, debug.calls(), now())).catch(
+              (error: unknown) => {
+                console.error(
+                  `manual scan ${String(run.id)}: cannot write the parse debug log`,
+                  error,
+                );
+              },
+            );
+          }
           if (e.kind === 'item_failed' && e.detail !== undefined && !lost) {
-            const failure = { index: e.index, code: e.failure, reason: e.detail };
+            const failure = {
+              index: e.index,
+              code: e.failure,
+              reason: e.detail,
+              ...(e.url === undefined ? {} : { url: e.url }),
+            };
             await recordFailure(client, run.id, item.key, failure, now()).catch(
               (error: unknown) => {
                 console.error(`manual scan ${String(run.id)}: cannot store a failure`, error);
@@ -391,6 +458,7 @@ async function execute(
         },
         halt,
         takeReport: box.take,
+        ...(only === undefined ? {} : { only }),
       },
       applied: (complete) => site.applied(complete),
     };
@@ -474,7 +542,7 @@ async function execute(
   };
 
   let halted: HaltReason | undefined;
-  for (const { key } of run.items) {
+  for (const { key, retry } of run.items) {
     current = key;
     if (key === 'compliance' || key === 'comparison') {
       const item: Item = { key, phase: 'check' };
@@ -488,7 +556,7 @@ async function execute(
       });
       continue;
     }
-    const item: Item = { key, phase: 'read' };
+    const item: Item = { key, phase: 'read', ...(retry === undefined ? {} : { retry }) };
     if (halted === undefined) {
       await refreshStop();
       halted = halt();
