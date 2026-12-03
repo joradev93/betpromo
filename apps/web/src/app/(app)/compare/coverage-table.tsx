@@ -14,7 +14,8 @@ import Link from 'next/link';
 import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
 import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { Button } from '@/components/ui/button.tsx';
-import { GapBadge } from '@/components/ui/gap-badge.tsx';
+import type { LineStatus } from '@/components/ui/line-badge.tsx';
+import { LineBadge } from '@/components/ui/line-badge.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
@@ -219,17 +220,30 @@ function DraftView({
   );
 }
 
-/** Gap lines first, then the rest; the comparison's order inside each group (S10h). */
 /**
- * A row's tint (owner, 2026-12-02): a gap light red; a line only you cover light green; a line you
- * share with a competitor none, so the two colours say only "missing" and "yours alone".
+ * Where you stand on a line (owner, 2026-12-03): a gap; a line only you cover; a line you and a
+ * competitor both cover (matched). Undefined for a line you have not placed a promotion on and that
+ * is not a gap (your promotions could not be placed, or you added none): nothing is claimed.
  */
-export function tintOf(line: Line, gap: boolean): string | undefined {
-  if (gap) return 'bg-danger-subtle';
+export function lineStatus(line: Line, gap: boolean): LineStatus | undefined {
+  if (gap) return 'gap';
+  if (line.cells['you'] !== 'covered') return undefined;
   const shared = Object.entries(line.cells).some(
     ([id, cell]) => id !== 'you' && cell === 'covered',
   );
-  return line.cells['you'] === 'covered' && !shared ? 'bg-success-subtle' : undefined;
+  return shared ? 'matched' : 'only_you';
+}
+
+/** A row's tint: a gap light red, a line only you cover light green, a matched line none. */
+const TINT: Readonly<Record<LineStatus, string | undefined>> = {
+  gap: 'bg-danger-subtle',
+  only_you: 'bg-success-subtle',
+  matched: undefined,
+};
+
+export function tintOf(line: Line, gap: boolean): string | undefined {
+  const status = lineStatus(line, gap);
+  return status === undefined ? undefined : TINT[status];
 }
 
 /** "2 of your promotions could not be placed in a line", "1 promotion of rival.com ...". */
@@ -239,14 +253,24 @@ function unplacedText(id: string, label: string, count: number): string {
     : `${String(count)} ${count === 1 ? 'promotion' : 'promotions'} of ${label} could not be placed in a line`;
 }
 
+const RANK: Readonly<Record<LineStatus, number>> = { gap: 0, only_you: 1, matched: 2 };
+
+/**
+ * Gap lines first, then lines only you cover, then matched lines, then any other (owner request,
+ * 2026-12-03); the comparison's order inside each group.
+ */
 export function orderLines(lines: readonly Line[], gaps: readonly string[]): Line[] {
   const gap = new Set(gaps);
-  return [...lines.filter((l) => gap.has(l.key)), ...lines.filter((l) => !gap.has(l.key))];
+  const rank = (l: Line) => {
+    const status = lineStatus(l, gap.has(l.key));
+    return status === undefined ? 3 : RANK[status];
+  };
+  return [...lines].sort((a, b) => rank(a) - rank(b));
 }
 
 /**
- * One vertical's coverage grid: lines down (gap lines first, tinted light red; lines only you
- * cover light green; shared lines untinted), You, each competitor, then your draft across (S10h). The line's name, a check, the names
+ * One vertical's coverage grid: lines down (gap lines first, tinted light red; then lines only
+ * you cover, light green; then matched lines, untinted; each with its badge), You, each competitor, then your draft across (S10h). The line's name, a check, the names
  * under it and the line's draft all open the line page, on the matching tab. A gap row with no
  * draft yet offers Generate: one draft for that line, which then opens on its line page. Once a
  * line has a draft, Generate is gone, so nothing is drafted twice (owner request, 2026-12-01).
@@ -372,7 +396,12 @@ export function CoverageTable({
                     {line.label}
                   </Link>
                 )}
-                {gaps.has(line.key) ? <GapBadge className="ml-2" /> : null}
+                {lineStatus(line, gaps.has(line.key)) === undefined ? null : (
+                  <LineBadge
+                    status={lineStatus(line, gaps.has(line.key)) as LineStatus}
+                    className="ml-2"
+                  />
+                )}
               </th>
               <td data-column="vertical" className="px-3 py-2">
                 <VerticalBadge vertical={table.vertical} />

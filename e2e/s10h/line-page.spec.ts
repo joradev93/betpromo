@@ -72,13 +72,13 @@ test.afterAll(async () => {
   await releaseSeedLock();
 });
 
-test('/compare lists gap lines first in light red; a line only you cover is light green, a shared one has no tint', async ({
+test('/compare orders lines gap, only you, matched, each with its badge and tint', async ({
   page,
 }) => {
   await page.goto('/compare');
   const rows = casinoTable(page).locator('tbody tr');
   await expect(rows.first()).toBeVisible({ timeout: 30_000 });
-  // Each row as the screen states it: its tint, its gap badge, and who covers it.
+  // Each row as the screen states it: its tint, its badge, and who covers it.
   const seen = await rows.evaluateAll((trs) =>
     trs.map((tr) => {
       const covered = (party: Element) => party.querySelector('[data-cell="covered"]') !== null;
@@ -91,26 +91,33 @@ test('/compare lists gap lines first in light red; a line only you cover is ligh
           : tr.className.includes('bg-success-subtle')
             ? 'green'
             : 'none',
-        gapBadge: [...tr.querySelectorAll('*')].some((e) => e.textContent?.trim() === 'gap'),
+        badge: tr.querySelector('[data-line-badge]')?.textContent?.trim() ?? null,
         you: you !== undefined && covered(you),
         competitor: parties.some((td) => td.getAttribute('data-party') !== 'you' && covered(td)),
       };
     }),
   );
-  // Gap lines first.
-  const firstOther = seen.findIndex((r) => r.tint !== 'red');
-  expect(seen.slice(0, firstOther).every((r) => r.tint === 'red')).toBe(true);
-  expect(seen.slice(firstOther).some((r) => r.tint === 'red')).toBe(false);
-  expect(seen.some((r) => r.tint === 'red')).toBe(true);
-  // Owner decision, 2026-12-02: red only for a gap, green only for a line you alone cover, no tint
-  // for a line you share with a competitor.
+  // Owner decisions, 2026-12-02 and 2026-12-03: a gap is red with "gap"; a line only you cover is
+  // green with "only you"; a line you and a competitor both cover has no tint and says "matched".
+  const statusOf = (r: (typeof seen)[number]) =>
+    r.badge === 'gap' ? 'gap' : r.you && !r.competitor ? 'only you' : r.you ? 'matched' : null;
   for (const r of seen) {
-    const expected = r.tint === 'red' ? 'red' : r.you && !r.competitor ? 'green' : 'none';
-    expect(r.tint, `row ${String(r.line)}`).toBe(expected);
-    expect(r.gapBadge, `row ${String(r.line)}`).toBe(r.tint === 'red');
+    const status = statusOf(r);
+    expect(r.badge, `row ${String(r.line)}`).toBe(status);
+    const tint = status === 'gap' ? 'red' : status === 'only you' ? 'green' : 'none';
+    expect(r.tint, `row ${String(r.line)}`).toBe(tint);
   }
+  // In that order: gap, then only you, then matched (then any line with no badge).
+  const rank = (b: string | null) =>
+    b === 'gap' ? 0 : b === 'only you' ? 1 : b === 'matched' ? 2 : 3;
+  const ranks = seen.map((r) => rank(r.badge));
+  expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
+  expect(seen.some((r) => r.badge === 'gap')).toBe(true);
   // The seed's shared line: your welcome offer and spinfield.example's both sit on it.
-  expect(seen.find((r) => r.line === 'deposit_offer:bonus')?.tint).toBe('none');
+  expect(seen.find((r) => r.line === 'deposit_offer:bonus')).toMatchObject({
+    badge: 'matched',
+    tint: 'none',
+  });
 });
 
 test('a line with no draft: the chat answers, and asking for a change creates nothing', async ({
