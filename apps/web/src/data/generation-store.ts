@@ -978,6 +978,8 @@ export async function commitChatPatch(
   patch: Patch,
   expectedVersion: number,
   now: Date,
+  /** Apply from the calculator (S10i) takes this path too; its edits say so. */
+  via?: 'calculator',
 ): Promise<CommitResult> {
   return withLatestRuleset(client, async (ruleset) => {
     const { rows } = await client.query<{ promotion: unknown; reasons: Reason[]; version: number }>(
@@ -1001,7 +1003,7 @@ export async function commitChatPatch(
       [
         promotionId,
         JSON.stringify(trial.promotion),
-        JSON.stringify(recordEdits(row.reasons, patch, before)),
+        JSON.stringify(recordEdits(row.reasons, patch, before, via)),
         now,
       ],
     );

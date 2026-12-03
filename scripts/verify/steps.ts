@@ -710,6 +710,46 @@ export const PHASE_STEPS: Readonly<Record<string, readonly Step[]>> = {
       ],
     },
   ],
+  // S10i: the money layer (owner decisions, 2026-12-03). Pure formulas in @betpromo/economics; the
+  // line page shows them on every card and in "Compare all". No model call anywhere.
+  S10i: [
+    { label: 'typecheck', command: ['pnpm', 'typecheck'] },
+    { label: 'lint (incl. betpromo/no-zero-fallback)', command: ['pnpm', 'lint'] },
+    { label: 'format', command: ['pnpm', 'format:check'] },
+    { label: 'playwright browsers present', command: ['pnpm', 'check:browsers'] },
+    {
+      label: 'unit tests (bonus maths, estimates, money section, compare money rows)',
+      command: [
+        'pnpm',
+        'exec',
+        'vitest',
+        'run',
+        '--project',
+        'unit',
+        'packages/economics',
+        'apps/web',
+        'scripts/verify',
+      ],
+    },
+    { label: 'postgres up', command: ['pnpm', 'db:up'] },
+    { label: 'migrate dev database', command: ['pnpm', 'db:migrate'] },
+    { label: 'migrate e2e databases', command: ['pnpm', 'db:e2e'] },
+    {
+      label: 'e2e: money on the line page and in Compare all, then the S10h suite again',
+      command: [
+        'pnpm',
+        'exec',
+        'playwright',
+        'test',
+        'e2e/s10i',
+        'e2e/s10h',
+        '--project',
+        'setup',
+        '--project',
+        'chromium',
+      ],
+    },
+  ],
   // S11: document parsing offline. The fixtures are owner-supplied; the live PDF run is
   // `pnpm documents:live` (information only, on the owner's go), so it is not a step here.
   // Owner decision 2026-11-30: S11 is done before the document fixtures exist; the owner adds

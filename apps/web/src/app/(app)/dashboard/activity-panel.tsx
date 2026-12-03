@@ -1,5 +1,6 @@
 // The pure entry: the package root also loads the email's token file, which Next cannot bundle.
-import { fieldLabel, pillText, valueText } from '@betpromo/alert/format';
+import { pillText } from '@betpromo/alert/format';
+import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
 import type { DiffItem } from '@betpromo/identity';
 import type { ActivityItem } from '@/data/changes.ts';
 import { CHANGES_WINDOW_DAYS } from '@/data/config.ts';

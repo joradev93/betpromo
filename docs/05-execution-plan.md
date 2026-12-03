@@ -46,6 +46,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S10f` | Manual scan | both | S08, S10d, S11, S06 | `pnpm verify:s10f` | `done` |
 | `S10g` | Real AI chat | agent | S10c | `pnpm verify:s10g` | `done` |
 | `S10h` | Line page | agent | S10c, S10g | `pnpm verify:s10h` | `todo` |
+| `S10i` | Money layer | agent | S10h | `pnpm verify:s10i` | `todo` |
 | `S11` | Document parsing | agent | S03 | `pnpm verify:s11` | `done` |
 | `S12` | Alerts in production | agent | S05, S08b, S10b | `pnpm verify:s12` | `todo` |
 | `S13` | Launch gate | both | everything | `pnpm verify` | `todo` |
@@ -79,6 +80,16 @@ on the line (with why each sits there), the line's draft, and an AI chat about t
 can edit the draft or, after a discussed change, create it. `/compare` lists gap lines first, tinted.
 It supersedes decision 31 for the screens; decision 32 holds. See `docs/phases/S10h-line-page.md`
 and `docs/superpowers/specs/2026-12-02-line-page-design.md`.
+
+S10i (money layer, owner decisions 2026-12-03) prices each casino promotion component whose stated
+terms allow it: value per player (the operator's cost), break-even wagering, headline against
+value, as ranges over an RTP assumption. Every promotion card has one money line; the line page's
+calculator prices every promotion on the line under one set of assumptions (RTP range, average
+deposit, players, take-up), compares each value with the draft in neutral arrows, exports CSV, and
+applies tried values to the draft the chat's way (decision 32 amended). Plain code, no AI; a term
+the promotion does not state is never filled in. Stored RTP of named games and a chat money tool
+come later. See `docs/phases/S10i-money-layer.md` and
+`docs/superpowers/specs/2026-12-03-money-layer-design.md`.
 
 S10g (real AI chat, owner decisions C1–C10, 2026-12-01) replaces the rule-based answers of the
 chat on `/generate/[id]` with Claude Sonnet 5.5: the reply streams, the steps of the turn show while

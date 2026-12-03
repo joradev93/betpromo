@@ -84,7 +84,7 @@ describe('the comparison table', () => {
     expect(firstOf('why')).toBeLessThan(firstOf('offer'));
     expect(firstOf('offer')).toBeLessThan(firstOf('component'));
     const rows = compareRows([draft, own, rival]);
-    expect(row(rows, 'Reward form')?.cells).toEqual(['cash', 'cash', 'cash']);
+    expect(row(rows, 'Paid as')?.cells).toEqual(['cash', 'cash', 'cash']);
     expect(row(rows, 'Games')?.cells).toEqual([undefined, 'Nardi', undefined]);
   });
 
@@ -113,5 +113,12 @@ describe('the comparison table', () => {
       label: 'Maximum win',
       cells: ['30,000 AMD', '6,000 AMD'],
     });
+  });
+});
+
+describe('Compare all is about terms', () => {
+  it('has no money rows: they live in the calculator', () => {
+    const rows = compareRows([draft, own, rival]);
+    expect(rows.some((r) => r.section === ('money' as never))).toBe(false);
   });
 });

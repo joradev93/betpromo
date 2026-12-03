@@ -865,7 +865,9 @@ export function recordEdits(
   reasons: readonly Reason[],
   patch: Patch,
   before: ParsedPromotion,
+  via?: 'calculator',
 ): Reason[] {
+  const where = via === 'calculator' ? 'in the calculator' : 'in chat';
   let out = [...reasons];
   for (const op of patch.ops) {
     const previous = out.find(
@@ -882,10 +884,11 @@ export function recordEdits(
       field: op.field,
       ...(op.op === 'set' ? { value: op.value } : {}),
       ...(previous === undefined ? {} : { previous }),
+      ...(via === undefined ? {} : { via }),
       text:
         op.op === 'set'
-          ? `${label} ${shown(op.value)}: you set it in chat${was === undefined ? '' : ` (it was ${shown(was)})`}.${previous === undefined ? '' : ` Before that: ${previous.text}`}`
-          : `${label}: you removed it in chat.${previous === undefined ? '' : ` Before that: ${previous.text}`}`,
+          ? `${label} ${shown(op.value)}: you set it ${where}${was === undefined ? '' : ` (it was ${shown(was)})`}.${previous === undefined ? '' : ` Before that: ${previous.text}`}`
+          : `${label}: you removed it ${where}.${previous === undefined ? '' : ` Before that: ${previous.text}`}`,
     });
   }
   return out;

@@ -66,4 +66,8 @@ describe('CompareTable', () => {
     expect(text.indexOf('Why it is on this line')).toBeLessThan(text.indexOf('Whole offer'));
     expect(text.indexOf('Whole offer')).toBeLessThan(text.indexOf('Values'));
   });
+
+  it('is about terms only: the money is in the calculator', () => {
+    expect(text).not.toContain('Money (estimate)');
+  });
 });

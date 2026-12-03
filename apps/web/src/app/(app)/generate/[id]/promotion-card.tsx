@@ -14,6 +14,9 @@ import {
   componentsTitle,
   levelTitle,
 } from '@/components/promotion/promotion-layout.tsx';
+import { LOGIC_INFO } from '@/components/promotion/logic-info.ts';
+import { MoneySummary } from '@/components/promotion/money-summary.tsx';
+import { InfoTip } from '@/components/ui/info-tip.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { gamesOnLine } from '@/data/line-view.ts';
 import { cn } from '@/lib/cn.ts';
@@ -77,7 +80,12 @@ function Lines({
                 'bg-elevated before:absolute before:inset-y-0 before:-left-2 before:w-0.5 before:bg-accent',
             )}
           >
-            <dt className="text-tertiary">{line.label}</dt>
+            <dt className="flex items-center gap-1 text-tertiary">
+              {line.label}
+              {LOGIC_INFO[line.field] === undefined ? null : (
+                <InfoTip label={line.label} text={LOGIC_INFO[line.field]} />
+              )}
+            </dt>
             <dd className="grid gap-0.5">
               <span
                 data-value=""
@@ -206,6 +214,7 @@ export function PromotionFields({
           </div>
         ))}
       </section>
+      <MoneySummary promotion={promotion} />
       <section className="grid gap-3">
         <h3 className={sectionLabel}>{DRAFTED_TERMS}</h3>
         <p

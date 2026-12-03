@@ -54,7 +54,7 @@ unchanged; they now apply to the operator's promotions only.
 | 29 | Compliance | **Templates over rulebooks.** 9 templates + per-jurisdiction values cover all 22 rules. |
 | 30 | Compliance | **Silence is never approval.** Uncovered jurisdictions and unobservable rules show as *not assessed*. |
 | 31 | Generate | **Dashboard-first, chat scoped to one promotion.** One "Generate promotions" button; chat lives on each generated promotion's page. |
-| 32 | Generate | **Conversational edits write to the structured promotion**, never to prose — which is what lets compliance re-run on every edit. |
+| 32 | Generate | **Conversational edits write to the structured promotion**, never to prose — which is what lets compliance re-run on every edit. Apply from the calculator takes the same path (S10i, owner 2026-12-03). |
 | 33 | Export | **Four options.** Copy and Download live; **Jira and Webhook visible but disabled** with a `soon` badge. |
 | 34 | Monitoring | **The extension teaches a site once.** After the first learn, stored rules replay **server-side, no extension, no user present**. |
 | 35 | — | **Promo calendar assistant cut.** |
@@ -301,6 +301,44 @@ refused" so those run when the user is next active rather than silently going st
 the frequency can be measured rather than assumed.
 
 ---
+
+## Money layer (S10i, owner decisions 2026-12-03)
+
+The product prices each promotion, not only whether it exists. Spec:
+`docs/superpowers/specs/2026-12-03-money-layer-design.md`.
+
+- **Level 1 only.** Figures come from the promotion's stated terms and a published simple model
+  (bonus value = amount × (1 − wagering × house edge / contribution); free spins = spins × spin
+  value × RTP; break-even wagering = contribution / house edge). No simulation, no KPIs that need
+  the operator's own data (ROI, LTV, bonus cost / GGR).
+- **Never inferred.** A term the promotion does not state is never filled in: the component is
+  "not calculable" and the missing terms are named. Money stated only as free text is not read.
+- **No wagering stated** → the face value as an upper bound, "up to X (wagering not stated)" (O0).
+- **RTP ranges**: slots 94–97%, live casino / table games 94–99.5% (O1), chosen by the component's
+  product, never by game names. In the calculator the range is preset and the operator can change
+  it; the same number at both ends is one exact RTP (owner, 2026-12-03).
+- **No expert gate** for this phase (O2); every figure is labelled "estimate" with the model's
+  limits.
+- **Levels are alternatives** and are not added up, except tournament place prizes and deposit
+  levels / tiers. Components in one `choice_group` are never added.
+- "Your cost" is never shown negative or as 0 at high wagering. Where the wagering reaches
+  break-even the simple model gives 0 or less, but players who win early still cost something (user
+  test 6, 2026-12-03): the screen says "not modelled" and gives no total, never "no cost".
+- A max win that cuts the value is said: "up to X (capped by max win)".
+- **Deposit levels add up** "if the player makes every deposit", each level priced at the
+  operator's average deposit when one is entered, else at its full bonus, else at its minimum
+  deposit; the total says which. A level whose minimum deposit is above the average deposit pays
+  nothing at that deposit, and says so (owner, 2026-12-03).
+- **Comparison is neutral** (owner, 2026-12-03): each money value shows an arrow and plain words
+  against the first column ("↑ 300 AMD more than Your draft"), in the one accent colour, never red
+  or green. More is dearer for the operator and better for the player at once.
+- **Apply from the calculator** (owner, 2026-12-03, amending decision 32): the calculator may change
+  the draft, but only the chat's way. Apply shows the changes ("field: was → becomes") and asks to
+  confirm; the change is stored in the line chat as a message and its reply, committed as a typed
+  `Patch` through `commitChatPatch` (terms written again, compliance and generation limits checked
+  again), and no model is called. A draft that changed since the calculator opened is refused.
+- **Export CSV**: the assumptions, the values tried, the table with its arrows in words, and the
+  model's limits.
 
 ## Cut from the product
 

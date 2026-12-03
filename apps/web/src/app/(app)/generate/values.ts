@@ -3,7 +3,7 @@
  * value always says where it came from). Labels come from the one shared label list
  * (`@betpromo/alert/format`), so no field key ever reaches the screen.
  */
-import { fieldLabel, valueText } from '@betpromo/alert/format';
+import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import type { At, Reason, SourceValue } from '@betpromo/generation';
 import type { OrderedField } from '@/components/promotion/field-order.ts';
@@ -207,7 +207,9 @@ export function reasonCaption(reason: Reason, currency: string | undefined): str
           ? `From ${reason.source.label} · ${reason.source.promotion_name ?? ''}`
           : 'From the generated draft of this line';
     case 'edited':
-      return 'You set this in the chat';
+      return reason.via === 'calculator'
+        ? 'You set this in the calculator'
+        : 'You set this in the chat';
   }
 }
 

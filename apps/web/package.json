@@ -14,6 +14,7 @@
     "@anthropic-ai/sdk": "^1.8.0",
     "@betpromo/alert": "workspace:^",
     "@betpromo/compare": "workspace:^",
+    "@betpromo/economics": "workspace:^",
     "@betpromo/compliance": "workspace:^",
     "@betpromo/documents": "workspace:^",
     "@betpromo/domain": "workspace:*",

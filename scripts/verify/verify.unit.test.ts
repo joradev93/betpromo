@@ -46,7 +46,7 @@ describe('parsePhaseTable', () => {
     expect(() => parsePhaseTable(noStatus)).toThrow(/no "Status" column/);
   });
 
-  it('parses the real execution plan with all 24 phases', () => {
+  it('parses the real execution plan with all 25 phases', () => {
     const ids = readPlan().map((p) => p.id);
     expect(ids).toEqual([
       'S00',
@@ -70,6 +70,7 @@ describe('parsePhaseTable', () => {
       'S10f',
       'S10g',
       'S10h',
+      'S10i',
       'S11',
       'S12',
       'S13',

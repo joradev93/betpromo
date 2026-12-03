@@ -234,6 +234,18 @@ describe('a chat change to one level', () => {
     expect(edited.find((r) => r.level === 0 && r.field === 'match_percent')?.kind).toBe('value');
   });
 
+  it("records an edit made in the calculator as the calculator's", () => {
+    const g = generateLine(lineInput());
+    const patch = {
+      ops: [{ op: 'set', at: 0, level: 1, field: 'match_percent', value: 130 }],
+    } as const;
+    const reason = recordEdits(g.reasons, patch, g.promotion, 'calculator').find(
+      (r) => r.level === 1 && r.field === 'match_percent',
+    );
+    expect(reason).toMatchObject({ kind: 'edited', via: 'calculator' });
+    expect(reason?.text).toContain('you set it in the calculator');
+  });
+
   it('refuses a level that does not exist, or a level on a promotion-level field', () => {
     const g = generateLine(lineInput());
     expect(() =>

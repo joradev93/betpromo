@@ -10,7 +10,7 @@
  * not match those shapes, is returned unchanged. Pure and client-safe: every compliance panel
  * (own promotions, generated promotions) shows flags through this one helper.
  */
-import { fieldLabel } from '@betpromo/alert/format';
+import { fieldLabel } from '@/components/promotion/logic-words.ts';
 
 /** The part of a flag this helper reads. */
 export interface FlagText {

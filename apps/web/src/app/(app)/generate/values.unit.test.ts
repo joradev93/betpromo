@@ -30,6 +30,20 @@ const median = (sources: SourceValue[]): Reason => ({
 const money = (n: number) => valueText('spin_value', n, 'EUR');
 
 describe('reasonCaption', () => {
+  it('says where the operator set a value: the chat or the calculator', () => {
+    const edited = {
+      kind: 'edited',
+      at: 0,
+      field: 'wagering_requirement',
+      value: 4,
+      text: 'x',
+    } as const;
+    expect(reasonCaption(edited, 'AMD')).toBe('You set this in the chat');
+    expect(reasonCaption({ ...edited, via: 'calculator' }, 'AMD')).toBe(
+      'You set this in the calculator',
+    );
+  });
+
   it('groups the values of one competitor under its name', () => {
     const caption = reasonCaption(
       median([

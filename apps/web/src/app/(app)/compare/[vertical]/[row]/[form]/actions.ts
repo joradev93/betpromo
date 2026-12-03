@@ -6,12 +6,24 @@ import type { Origin, Reason } from '@betpromo/generation';
 import { currentUser } from '@/auth/current.ts';
 import { shownCompliance } from '@/data/generated-compliance.ts';
 import type { ChatMessage } from '@/data/generation-store.ts';
-import { loadGeneratedPromotion, recheckStaleForScreens } from '@/data/generation-store.ts';
-import { loadLineChat } from '@/data/line-chat-store.ts';
+import {
+  commitChatPatch,
+  loadGeneratedPromotion,
+  recheckStaleForScreens,
+} from '@/data/generation-store.ts';
+import {
+  loadLineChat,
+  storeLineAssistantMessage,
+  storeLineUserMessage,
+} from '@/data/line-chat-store.ts';
 import { loadLineDrafts } from '@/data/line-drafts.ts';
 import { parseLineKey } from '@/data/line-view.ts';
+import { currentRuleset } from '@/data/ruleset.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
+import { SIGNED_OUT } from '@/app/(app)/generate/copy.ts';
+import { parseApplyInput, patchOf, stillAsSeen } from './apply-input.ts';
+import { APPLY_CHANGED, APPLY_DONE, APPLY_FAILED, LINE_NOT_FOUND } from './copy.ts';
 
 /** The line's draft as its tab shows it. */
 export interface LineDraftScreen {
@@ -72,6 +84,75 @@ export async function loadLineScreenAction(params: unknown): Promise<LineScreen 
   } catch (error) {
     console.error('loadLineScreenAction failed', error);
     return undefined;
+  } finally {
+    client.release();
+  }
+}
+
+/** The calculator's Apply: refused, with the reason in plain words. */
+export type ApplyResult = { readonly ok: true } | { readonly ok: false; readonly message: string };
+
+/**
+ * Apply from the calculator (owner decision, 2026-12-03, amending decision 32): the values the
+ * manager tried change the line's draft the chat's way. The manager's message and the reply are
+ * stored in the line chat; `commitChatPatch` saves the change, writes the terms again and checks
+ * compliance and the generation limits again. No model is called. A draft that changed since the
+ * calculator opened is refused, never overwritten.
+ */
+export async function applyCalculatorAction(raw: unknown): Promise<ApplyResult> {
+  if ((await currentUser()) === undefined) return { ok: false, message: SIGNED_OUT };
+  const input = parseApplyInput(raw);
+  if (input === undefined) return { ok: false, message: APPLY_FAILED };
+  const client = await dbPool().connect();
+  try {
+    const workspace = await loadWorkspace(client);
+    if (workspace === undefined) return { ok: false, message: APPLY_FAILED };
+    const key = parseLineKey(input, workspace.verticals);
+    if (key === undefined) return { ok: false, message: LINE_NOT_FOUND };
+    const ruleset = await currentRuleset(client);
+    const drafts = await loadLineDrafts(client, workspace, { ruleset });
+    if (drafts[key.vertical]?.[`${key.row}:${key.form}`]?.id !== input.draftId) {
+      return { ok: false, message: APPLY_CHANGED };
+    }
+    const { rows } = await client.query<{ promotion: unknown; version: number }>(
+      `SELECT promotion, version FROM generated_promotions WHERE id = $1`,
+      [input.draftId],
+    );
+    const row = rows[0];
+    if (row === undefined) return { ok: false, message: APPLY_CHANGED };
+    if (!stillAsSeen(row.promotion as { components: unknown[] }, input.changes)) {
+      return { ok: false, message: APPLY_CHANGED };
+    }
+    const now = new Date();
+    const patch = patchOf(input.changes);
+    await storeLineUserMessage(client, key, input.message, now);
+    const result = await commitChatPatch(
+      client,
+      input.draftId,
+      patch,
+      row.version,
+      now,
+      'calculator',
+    );
+    await storeLineAssistantMessage(
+      client,
+      key,
+      {
+        text: result.ok ? APPLY_DONE : result.message,
+        thinking: '',
+        steps: [],
+        drafts: [],
+        notices: [],
+        status: 'complete',
+        ...(result.ok ? { patch } : {}),
+        draftId: input.draftId,
+      },
+      now,
+    );
+    return result.ok ? { ok: true } : { ok: false, message: result.message };
+  } catch (error) {
+    console.error('applyCalculatorAction failed', error);
+    return { ok: false, message: APPLY_FAILED };
   } finally {
     client.release();
   }

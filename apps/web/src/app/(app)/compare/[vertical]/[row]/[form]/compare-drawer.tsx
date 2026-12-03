@@ -1,8 +1,14 @@
 'use client';
 
+import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
 import { useState } from 'react';
+import { MONEY_TITLE } from '@/components/promotion/money-text.ts';
+import { LOGIC_INFO } from '@/components/promotion/logic-info.ts';
+import type { Trend } from '@/components/promotion/money-text.ts';
 import { WHOLE_OFFER, WHY_ON_LINE } from '@/components/promotion/promotion-layout.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { HistoricValue } from '@/components/honesty/historic-value.tsx';
+import { InfoTip } from '@/components/ui/info-tip.tsx';
 import {
   Sheet,
   SheetBody,
@@ -28,6 +34,7 @@ const SECTION_TITLE: Readonly<Record<Exclude<CompareRow['section'], 'level'>, st
   why: WHY_ON_LINE,
   offer: WHOLE_OFFER,
   component: COMPARE_VALUES,
+  money: MONEY_TITLE,
 };
 
 /**
@@ -38,6 +45,29 @@ const SECTION_TITLE: Readonly<Record<Exclude<CompareRow['section'], 'level'>, st
 const STICKY = 'sticky left-0 z-10 bg-overlay';
 const HEAD = 'sticky top-0 z-20 border-b border-default bg-overlay';
 const CELL = 'border-b border-subtle';
+/** A money cell with nothing to say: the one dash implementation (design brief §7a). */
+const NOTHING_TO_SHOW = 'nothing to show';
+
+const TREND_ICON = { up: ArrowUp, down: ArrowDown, same: Equal } as const;
+
+/**
+ * How a money value compares with the first column's (owner decision, 2026-12-03): an arrow and
+ * plain words in the one neutral accent colour, never red or green. More is dearer for you and
+ * better for the player at once, so the table does not call it good or bad.
+ */
+function TrendNote({ trend }: { readonly trend: Trend | undefined }) {
+  if (trend === undefined) return null;
+  const Icon = TREND_ICON[trend.direction];
+  return (
+    <span
+      data-trend={trend.direction}
+      className="inline-flex items-center gap-1 text-xs font-medium text-accent-text"
+    >
+      <Icon aria-hidden="true" className="size-3.5" />
+      {trend.text}
+    </span>
+  );
+}
 
 /**
  * The table itself: terms down the first column, one column per promotion (the draft first, then
@@ -45,14 +75,29 @@ const CELL = 'border-b border-subtle';
  */
 export function CompareTable({ columns }: { readonly columns: readonly CompareColumn[] }) {
   const ordered = orderColumns(columns);
-  const rows = compareRows(ordered);
+  return <TermTable ordered={ordered} rows={compareRows(ordered)} />;
+}
+
+/**
+ * The table both drawers draw: one row per term, one column per promotion (already in order). The
+ * calculator passes its money rows; "Compare all" its terms.
+ */
+export function TermTable({
+  ordered,
+  rows,
+  testId = 'compare-table',
+}: {
+  readonly ordered: readonly CompareColumn[];
+  readonly rows: readonly CompareRow[];
+  readonly testId?: string;
+}) {
   // A section's title goes before its first row (levels follow the values, under no title).
   const opens = (i: number): boolean =>
     rows[i]?.section !== 'level' && (i === 0 || rows[i - 1]?.section !== rows[i]?.section);
   return (
     <div data-testid="compare-scroll" className="min-h-0 flex-1 overflow-auto">
       <table
-        data-testid="compare-table"
+        data-testid={testId}
         className="w-max min-w-full border-separate border-spacing-0 text-sm"
       >
         <thead>
@@ -112,7 +157,12 @@ export function CompareTable({ columns }: { readonly columns: readonly CompareCo
                       : 'font-normal text-tertiary',
                   )}
                 >
-                  {row.label}
+                  <span className="inline-flex items-center gap-1">
+                    {row.label}
+                    {LOGIC_INFO[row.key] === undefined ? null : (
+                      <InfoTip label={row.label} text={LOGIC_INFO[row.key]} />
+                    )}
+                  </span>
                 </th>
                 {row.cells.map((cell, i) => {
                   const draft = ordered[i]?.kind === 'draft';
@@ -127,10 +177,20 @@ export function CompareTable({ columns }: { readonly columns: readonly CompareCo
                     >
                       {cell === undefined ? (
                         <span className="text-tertiary">
-                          {draft ? COMPARE_NOT_SET : COMPARE_NOT_STATED}
+                          {/* A money row with nothing to say is not a missing term: a dash. */}
+                          {row.section === 'money' ? (
+                            <HistoricValue value={{ kind: 'none', reason: NOTHING_TO_SHOW }} />
+                          ) : draft ? (
+                            COMPARE_NOT_SET
+                          ) : (
+                            COMPARE_NOT_STATED
+                          )}
                         </span>
                       ) : (
-                        <span className="text-primary">{cell}</span>
+                        <span className="grid gap-0.5">
+                          <span className="text-primary">{cell}</span>
+                          <TrendNote trend={row.trend?.[i]} />
+                        </span>
                       )}
                     </td>
                   );
@@ -160,7 +220,14 @@ export function CompareDrawer({ columns }: { readonly columns: readonly CompareC
         {COMPARE}
       </Button>
       <Sheet open={open} onOpenChange={setOpen}>
-        <SheetContent className="w-[min(1440px,calc(100vw-80px))]">
+        <SheetContent
+          className="w-[min(1440px,calc(100vw-80px))]"
+          // Focus the drawer itself, not its first button: an info tip would open on its own.
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement | null)?.focus();
+          }}
+        >
           <SheetHeader>
             <SheetTitle>{COMPARE_TITLE}</SheetTitle>
             <SheetDescription>{COMPARE_SUB}</SheetDescription>

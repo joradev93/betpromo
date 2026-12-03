@@ -5,7 +5,7 @@
  * draft, then the operator's, then each competitor's. A cell with no value is a term that promotion
  * does not state; nothing is filled in (CLAUDE.md rule 2).
  */
-import { fieldLabel, valueText } from '@betpromo/alert/format';
+import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import { COMPONENT_FIELD_NAMES, LOGIC_QUESTION_NAMES } from '@betpromo/domain';
 import {
@@ -17,6 +17,8 @@ import { GAMES } from '@/components/promotion/promotion-layout.tsx';
 import { gamesOnLine } from '@/data/line-view.ts';
 
 /** One promotion in the table; only its components on the line count. */
+import type { Trend } from '@/components/promotion/money-text.ts';
+
 export interface CompareColumn {
   readonly id: string;
   readonly kind: 'draft' | 'you' | 'competitor';
@@ -28,12 +30,15 @@ export interface CompareColumn {
 
 export interface CompareRow {
   readonly key: string;
-  readonly section: 'why' | 'offer' | 'component' | 'level';
+  readonly section: 'why' | 'offer' | 'component' | 'level' | 'money';
+  // 'money': rows of the calculator's table (money-table.ts), drawn by the same table.
   readonly label: string;
   /** A level's heading row: its cells are each promotion's condition for that level. */
   readonly heading?: true;
   /** One per column; undefined where that promotion does not state the term. */
   readonly cells: readonly (string | undefined)[];
+  /** Money rows: how each value compares with the first column's (neutral arrows). */
+  readonly trend?: readonly (Trend | undefined)[];
 }
 
 const ORDER: Readonly<Record<CompareColumn['kind'], number>> = {
@@ -55,7 +60,7 @@ const partsOf = (c: CompareColumn): Component[] =>
   );
 
 /** The distinct texts of several parts, joined; undefined when none states it. */
-function joined(texts: readonly (string | undefined)[]): string | undefined {
+export function joined(texts: readonly (string | undefined)[]): string | undefined {
   const stated = [...new Set(texts.filter((t): t is string => t !== undefined))];
   return stated.length === 0 ? undefined : stated.join(' / ');
 }

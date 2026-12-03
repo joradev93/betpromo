@@ -214,6 +214,8 @@ export type Reason = { readonly level?: number } & (
       readonly kind: 'edited';
       readonly at: At;
       readonly field: string;
+      /** Set through Apply in the line's calculator (S10i); absent: typed in the chat. */
+      readonly via?: 'calculator';
       /** Absent when the edit removed the field. */
       readonly value?: unknown;
       readonly previous?: Reason;

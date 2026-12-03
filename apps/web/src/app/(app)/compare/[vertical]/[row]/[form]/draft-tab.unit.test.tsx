@@ -2,7 +2,8 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { DISCUSS_FIRST, GENERATE } from './copy.ts';
-import { NoDraft } from './draft-tab.tsx';
+import type { LineDraftScreen } from './actions.ts';
+import { DraftTab, NoDraft } from './draft-tab.tsx';
 
 const text = (html: string): string => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -35,5 +36,46 @@ describe('a failed Generate says why (final review)', () => {
       />,
     );
     expect(html).toMatch(/role="alert"[^>]*>This line already has a draft\.</);
+  });
+});
+
+describe('the draft tab (S10i step 3)', () => {
+  it('shows the money line on the draft card; trying values is in the calculator', () => {
+    const answer = (value: string) => ({ value, evidence: value });
+    const draft = {
+      id: 'd1',
+      origin: {
+        kind: 'chat',
+        vertical: 'casino',
+        row: 'signup_reward',
+        form: 'bonus',
+        covered_by: 1,
+      },
+      promotion: {
+        name: 'Draft',
+        raw_text: 'Draft',
+        currency: 'AMD',
+        verticals: ['casino'],
+        components: [
+          {
+            vertical: 'casino',
+            logic: {
+              attaches_to: answer('registration'),
+              earned_when: answer('any_result'),
+              effect: answer('reward'),
+              reward_form: answer('bonus'),
+            },
+            reward_amount: 5000,
+          },
+        ],
+      },
+      reasons: [],
+      report: undefined,
+    } as unknown as LineDraftScreen;
+    const html = renderToStaticMarkup(
+      <DraftTab draft={draft} highlight={undefined} jurisdictions={[]} />,
+    );
+    expect(html).toContain('data-testid="money-summary"');
+    expect(html).not.toContain('data-testid="what-if"');
   });
 });

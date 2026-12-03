@@ -232,14 +232,14 @@ describe('LineReason', () => {
   it('gives each answer of a component on the line with its evidence quote', () => {
     const shown = text(renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />));
     expect(shown).toContain('Why it is on this line');
-    expect(shown).toContain('Qualifying activity registration «Register now»');
-    expect(shown).toContain('Benefit reward «receive 70 free spins»');
-    expect(shown).toContain('Reward form free spins «free spins»');
+    expect(shown).toContain('Qualifying activity sign-up «Register now»');
+    expect(shown).toContain('Bonus type fixed reward «receive 70 free spins»');
+    expect(shown).toContain('Paid as free spins «free spins»');
   });
 
   it('shows no row for an unstated answer', () => {
     const html = renderToStaticMarkup(<LineReason promotion={two} onLine={[0]} />);
-    expect(text(html)).not.toContain('Earning condition');
+    expect(text(html)).not.toContain('Awarded when');
     expect(html).not.toContain('undefined');
   });
 

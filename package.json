@@ -48,6 +48,7 @@
     "verify:s10f": "tsx scripts/verify/cli.ts S10f",
     "verify:s10g": "tsx scripts/verify/cli.ts S10g",
     "verify:s10h": "tsx scripts/verify/cli.ts S10h",
+    "verify:s10i": "tsx scripts/verify/cli.ts S10i",
     "verify:s11": "tsx scripts/verify/cli.ts S11",
     "verify:s12": "tsx scripts/verify/cli.ts S12",
     "verify:s13": "tsx scripts/verify/cli.ts S13",

@@ -1,0 +1,16 @@
+{
+  "name": "@betpromo/economics",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What a promotion is worth: value per player, break-even wagering, totals (S10i).",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@betpromo/domain": "workspace:^"
+  }
+}

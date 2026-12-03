@@ -1,8 +1,9 @@
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import { LOGIC_QUESTION_NAMES, ROW_NAMES, rowOf } from '@betpromo/domain';
-// The pure entry: the package root also loads the email's token file, which Next cannot bundle.
-import { fieldLabel, valueText } from '@betpromo/alert/format';
+import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
+import { InfoTip } from '@/components/ui/info-tip.tsx';
 import { gamesOnLine } from '@/data/line-view.ts';
+import { LOGIC_INFO } from './logic-info.ts';
 import { sectionLabel } from './promotion-detail.tsx';
 import { GAMES, ROWS_CLASS, WHY_ON_LINE } from './promotion-layout.tsx';
 
@@ -54,7 +55,12 @@ function Answers({ component }: { readonly component: Component }) {
         if (answer === undefined) return [];
         return [
           <div key={q} className="contents">
-            <dt className="text-tertiary">{fieldLabel(`logic.${q}`)}</dt>
+            <dt className="flex items-center gap-1 text-tertiary">
+              {fieldLabel(`logic.${q}`)}
+              {LOGIC_INFO[`logic.${q}`] === undefined ? null : (
+                <InfoTip label={fieldLabel(`logic.${q}`)} text={LOGIC_INFO[`logic.${q}`]} />
+              )}
+            </dt>
             <dd className="text-primary">
               {valueText(`logic.${q}`, answer.value)}{' '}
               <span className="text-secondary">{`«${answer.evidence}»`}</span>
