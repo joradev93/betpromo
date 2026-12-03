@@ -7,7 +7,7 @@ import type { Figure } from '@betpromo/economics';
 import type { ParsedPromotion } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { MoneySummary, OpenCalculatorContext } from './money-summary.tsx';
+import { MoneyAssumptionsContext, MoneySummary, OpenCalculatorContext } from './money-summary.tsx';
 import {
   FIGURE_LABEL,
   differenceCell,
@@ -142,6 +142,31 @@ describe('MoneySummary: one line on the card', () => {
     expect(text(renderToStaticMarkup(<MoneySummary promotion={levels} />))).toContain(
       'Value per player (your cost): 4,900 – 5,950 AMD · if the player makes every deposit, each at its minimum deposit',
     );
+  });
+
+  it('uses the calculator assumptions and says which RTP it used (user test 8)', () => {
+    const typical = text(renderToStaticMarkup(<MoneySummary promotion={freeSpins} />));
+    expect(typical).toContain('4,856 – 5,561 AMD · RTP 94–97%');
+    const set = text(
+      renderToStaticMarkup(
+        <MoneyAssumptionsContext.Provider value={{ rtp: { low: 0.96, high: 0.96 } }}>
+          <MoneySummary promotion={freeSpins} />
+        </MoneyAssumptionsContext.Provider>,
+      ),
+    );
+    expect(set).toContain('5,322 AMD · RTP 96%');
+  });
+
+  it('says the deposit is wagered before the bonus', () => {
+    expect(assumptionText({ id: 'deposit_wagering', times: 5 })).toBe(
+      'The deposit is wagered 5x before the bonus: its expected loss is taken off',
+    );
+  });
+
+  it("calls a competitor's value their cost, not yours (user test 7)", () => {
+    const shown = text(renderToStaticMarkup(<MoneySummary promotion={freeSpins} whose="theirs" />));
+    expect(shown).toContain('Value per player (their cost): 4,856 – 5,561 AMD');
+    expect(shown).not.toContain('your cost');
   });
 
   it('keeps the reason a single value is only an upper bound', () => {

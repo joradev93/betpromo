@@ -164,6 +164,28 @@ describe('buildMessages', () => {
       text: `m${i}`,
     }));
 
+  it("confirms changes one way: the operator's full values apply at once, any value of the assistant asks first (user test 8)", () => {
+    const system = buildSystem(workspace)
+      .map((b) => b.text)
+      .join('\n');
+    expect(system).toContain('that message is the yes: apply it with');
+    expect(system).toContain('any value you chose');
+  });
+
+  it('gives the same money estimates the cards show, with their assumptions (user test 8)', () => {
+    const offers = sameLineOffers(first.origin, COMPETITORS, ['casino']);
+    const content = String(
+      must(buildMessages([], facts(offers), 'What does it cost?').at(-1)).content,
+    );
+    const money = content.slice(content.indexOf('<money>'), content.indexOf('</money>'));
+    expect(money).toContain(`"ref":"${must(offers[0]).ref}"`);
+    expect(money).toContain('"rtp":{"low":0.94,"high":0.97}');
+    const system = buildSystem(workspace)
+      .map((b) => b.text)
+      .join('\n');
+    expect(system).toContain('<money>');
+  });
+
   it('puts competitor raw_text only in the last user message, never in system', () => {
     const offers = sameLineOffers(first.origin, COMPETITORS, ['casino']);
     expect(offers.length).toBeGreaterThan(0);

@@ -19,7 +19,7 @@ import { LineBadge } from '@/components/ui/line-badge.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import type { ComparePromotions } from '@/data/compare-view.ts';
 import type { LineDraft } from '@/data/line-drafts.ts';
-import { lineHref } from '@/data/line-view.ts';
+import { lineHref, onlyAsOption } from '@/data/line-view.ts';
 import { cn } from '@/lib/cn.ts';
 import type { GenerateLineResult } from './actions.ts';
 import {
@@ -30,6 +30,7 @@ import {
   draftLabel,
   generateFailed,
   generateLabel,
+  ONE_OPTION,
 } from './copy.ts';
 
 export interface Party {
@@ -85,6 +86,7 @@ function CellView({
   behind,
   openLabel,
   href,
+  option = false,
 }: {
   readonly cell: Cell | undefined;
   readonly vertical: Vertical;
@@ -94,6 +96,8 @@ function CellView({
   readonly openLabel: string;
   /** The party's tab of the line page; absent where there is no line page (multi-product). */
   readonly href: string | undefined;
+  /** Every promotion behind it is on the line only as one option the player picks. */
+  readonly option?: boolean;
 }) {
   switch (cell) {
     // A green check and a red cross (owner request, 2026-12-01; they replace the filled and
@@ -112,6 +116,11 @@ function CellView({
             <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
           </Link>
           <PromotionNames behind={behind} href={href} />
+          {option ? (
+            <span data-option="" className="text-xs text-tertiary">
+              {ONE_OPTION}
+            </span>
+          ) : null}
         </span>
       ) : (
         <span
@@ -421,6 +430,17 @@ export function CoverageTable({
                           : `${c.label} offers ${line.label}`
                       }
                       href={hrefOf(line, c.id)}
+                      option={
+                        table.vertical !== 'multi' &&
+                        behindCell(line, c.id, promotions).length > 0 &&
+                        behindCell(line, c.id, promotions).every((p) =>
+                          onlyAsOption(p.promotion, {
+                            vertical: table.vertical as Exclude<Vertical, 'multi'>,
+                            row: line.row,
+                            form: line.form,
+                          }),
+                        )
+                      }
                     />
                   )}
                 </td>

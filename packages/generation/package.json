@@ -15,6 +15,7 @@
     "@betpromo/compare": "workspace:^",
     "@betpromo/compliance": "workspace:^",
     "@betpromo/domain": "workspace:^",
+    "@betpromo/economics": "workspace:^",
     "zod": "^4"
   }
 }

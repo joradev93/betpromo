@@ -74,6 +74,13 @@ describe('knobsOf', () => {
     expect(free.some((k) => k.field === 'wagering_requirement')).toBe(false);
   });
 
+  it('offers the deposit wagering before the bonus when the offer states it', () => {
+    const knobs = knobsOf(
+      offer(component(DEPOSIT, 'bonus', { match_percent: 100, deposit_wagering_requirement: 5 })),
+    );
+    expect(knobs.find((k) => k.field === 'deposit_wagering_requirement')?.value).toBe(5);
+  });
+
   it('keys a term stated in a level to that level', () => {
     const knobs = knobsOf(
       offer(

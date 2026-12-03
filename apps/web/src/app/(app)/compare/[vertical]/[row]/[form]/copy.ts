@@ -36,11 +36,26 @@ export const WHAT_IF_RESULT = 'What if (estimate)';
 export const WHAT_IF_PLAYERS = 'Players';
 export const WHAT_IF_RTP = 'RTP';
 export const CALCULATOR_CSV = 'Export CSV';
+/** "Compare all": a term the promotions do not all state the same way. */
+export const COMPARE_DIFFERS = 'differs';
+/** What the neutral arrows mean (user test 7: the arrows did not say what they mean for me). */
+export const arrowsLegend = (party: string): string =>
+  `Arrows compare each value with ${party}: ↑ the player gets more, and it costs that operator more; ↓ the player gets less, and it costs less.`;
+/** Later deposit levels in the calculator (user test 7): each its own deposit and share. */
+export const levelDepositLabel = (i: number): string => `Level ${String(i + 1)} average deposit`;
+export const levelReachLabel = (i: number): string =>
+  `Level ${String(i + 1)} players who make it %`;
+export const LEVEL_SAME_DEPOSIT = 'same as first';
+export const LEVEL_EVERYONE = 'everyone';
+export const LEVEL_DEPOSIT_INFO =
+  'What players deposit on average at this deposit level. Empty: the same as the average first deposit.';
+export const LEVEL_REACH_INFO =
+  'The share of players who also make this deposit, in %. Example: 40 = 4 in 10 players who took the first bonus make this deposit too. Empty: everyone.';
 /** Apply from the calculator (owner decision, 2026-12-03, amending decision 32). */
 export const APPLY = 'Apply to draft';
 export const APPLY_TITLE = 'Apply these values to your draft?';
 export const APPLY_DESCRIPTION =
-  'Your draft changes as if you asked in the chat. The change is saved in this line’s chat, the drafted terms are written again, and your compliance rules and generation limits are checked again. Competitor promotions do not change.';
+  'Your draft changes as if you asked in the chat. The change is saved in this line’s chat, the drafted terms are written again, and your compliance rules and your limits from Settings (like the highest bonus) are checked again. Competitor promotions do not change.';
 export const APPLY_CONFIRM = 'Apply';
 export const APPLY_CANCEL = 'Cancel';
 export const APPLY_DONE = 'Applied the values from the calculator to the draft.';

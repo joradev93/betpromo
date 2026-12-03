@@ -1,7 +1,14 @@
 /** The line page's address (S10h spec §2 goal 1): one key per comparison line, checked. */
 import { parsePromotion } from '@betpromo/domain';
 import { describe, expect, it } from 'vitest';
-import { componentsOnLine, gameWarning, gamesOnLine, lineHref, parseLineKey } from './line-view.ts';
+import {
+  componentsOnLine,
+  gameWarning,
+  gamesOnLine,
+  lineHref,
+  onlyAsOption,
+  parseLineKey,
+} from './line-view.ts';
 
 const ACTIVE = ['casino'] as const;
 
@@ -142,5 +149,37 @@ describe('games on a line (second user test, 2026-12-02)', () => {
         party('c', 'toto.example', tournament('B')),
       ]),
     ).toBeUndefined();
+  });
+});
+
+describe('onlyAsOption (user test 8: one welcome offer counted as several gaps)', () => {
+  const signup = (form: string, choice?: string) => ({
+    vertical: 'casino',
+    logic: {
+      attaches_to: { value: 'registration', evidence: 'Register' },
+      effect: { value: 'reward', evidence: 'get' },
+      reward_form: { value: form, evidence: form === 'free_spins' ? 'free spins' : 'free bets' },
+    },
+    ...(choice === undefined ? {} : { choice_group: choice }),
+  });
+  const key = { vertical: 'casino', row: 'signup_reward', form: 'free_spins' } as const;
+
+  it('is true when the parts on the line are options the player picks one of', () => {
+    const offer = parsePromotion({
+      name: 'Welcome',
+      raw_text: 'Register and get free spins or free bets',
+      components: [signup('free_spins', 'A'), signup('free_bet', 'A')],
+    });
+    expect(onlyAsOption(offer, key)).toBe(true);
+  });
+
+  it('is false for a part every player gets, and for a promotion not on the line', () => {
+    const plain = parsePromotion({
+      name: 'Welcome',
+      raw_text: 'Register and get free spins',
+      components: [signup('free_spins')],
+    });
+    expect(onlyAsOption(plain, key)).toBe(false);
+    expect(onlyAsOption(plain, { ...key, form: 'cash' })).toBe(false);
   });
 });

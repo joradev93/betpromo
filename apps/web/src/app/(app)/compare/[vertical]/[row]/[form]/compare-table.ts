@@ -103,10 +103,16 @@ export function compareRows(columns: readonly CompareColumn[]): CompareRow[] {
     }),
   });
 
+  // A term one promotion states on the offer and another on its part (minimum deposit) is one
+  // row, under the whole offer (user test 8: it showed twice, each marked as different).
+  const both = new Set<string>(
+    OFFER_FIELDS.filter((f) => (COMPONENT_FIELD_NAMES as readonly string[]).includes(f)),
+  );
   for (const field of OFFER_FIELDS) {
     const cells = columns.map((c) => {
       const value = (c.promotion as unknown as Fields)[field];
-      return value === undefined ? undefined : valueText(field, value, c.promotion.currency);
+      if (value !== undefined) return valueText(field, value, c.promotion.currency);
+      return both.has(field) ? componentCell(c, field) : undefined;
     });
     if (cells.some((v) => v !== undefined) || KEY_OFFER_TERMS.includes(field)) {
       rows.push({ key: `offer.${field}`, section: 'offer', label: fieldLabel(field), cells });
@@ -115,7 +121,7 @@ export function compareRows(columns: readonly CompareColumn[]): CompareRow[] {
 
   for (const field of COMPONENT_FIELD_NAMES) {
     // Games are shown with how the offer works; a value in levels shows under its level.
-    if (field === 'eligible_games') continue;
+    if (field === 'eligible_games' || both.has(field)) continue;
     const cells = columns.map((c) => componentCell(c, field));
     if (cells.some((v) => v !== undefined) || KEY_COMPONENT_TERMS.includes(field)) {
       rows.push({ key: field, section: 'component', label: fieldLabel(field), cells });

@@ -16,6 +16,7 @@ import {
 } from './promotion-layout.tsx';
 import { LOGIC_INFO } from './logic-info.ts';
 import { MoneySummary } from './money-summary.tsx';
+import type { Whose } from './money-text.ts';
 import { SourceText } from './source-text.tsx';
 
 export const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
@@ -104,7 +105,14 @@ export function SourceLink({ url }: { readonly url: string }) {
  * long) and the terms link. A key term the promotion does not state says so. The source page link
  * ("Open on <site>") sits in the header.
  */
-export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromotion }) {
+export function PromotionDetail({
+  promotion,
+  whose = 'yours',
+}: {
+  readonly promotion: ParsedPromotion;
+  /** A competitor's promotion: its money line is their cost. */
+  readonly whose?: Whose;
+}) {
   const offer = offerFieldsOf(promotion).map((f) => rowOfField(f, promotion.currency));
   return (
     <div className="grid gap-8">
@@ -138,7 +146,7 @@ export function PromotionDetail({ promotion }: { readonly promotion: ParsedPromo
           </div>
         ))}
       </section>
-      <MoneySummary promotion={promotion} />
+      <MoneySummary promotion={promotion} whose={whose} />
       <section className="grid gap-3">
         <h3 className={sectionLabel}>Source text</h3>
         <SourceText text={promotion.raw_text} />

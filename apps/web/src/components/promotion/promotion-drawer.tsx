@@ -116,7 +116,10 @@ export function PromotionDrawerView({
         </SheetDescription>
       </SheetHeader>
       <SheetBody>
-        <PromotionDetail promotion={item.promotion} />
+        <PromotionDetail
+          promotion={item.promotion}
+          whose={item.status === undefined ? 'yours' : 'theirs'}
+        />
       </SheetBody>
     </>
   );

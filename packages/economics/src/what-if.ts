@@ -14,6 +14,7 @@ export const KNOB_FIELDS = [
   'spin_value',
   'free_bet_amount',
   'wagering_requirement',
+  'deposit_wagering_requirement',
   'match_percent',
   'max_bonus',
   'min_deposit',

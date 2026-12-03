@@ -28,6 +28,7 @@ import {
   COMPARE_TERM,
   COMPARE_TITLE,
   COMPARE_VALUES,
+  COMPARE_DIFFERS,
 } from './copy.ts';
 
 const SECTION_TITLE: Readonly<Record<Exclude<CompareRow['section'], 'level'>, string>> = {
@@ -49,6 +50,15 @@ const CELL = 'border-b border-subtle';
 const NOTHING_TO_SHOW = 'nothing to show';
 
 const TREND_ICON = { up: ArrowUp, down: ArrowDown, same: Equal } as const;
+
+/**
+ * A term row where at least two promotions state different values (user test 7: mark what
+ * differs; user test 8: a value against "not stated" is not a difference worth the mark).
+ */
+const differs = (row: CompareRow): boolean =>
+  row.section !== 'money' &&
+  row.heading !== true &&
+  new Set(row.cells.filter((c) => c !== undefined)).size > 1;
 
 /**
  * How a money value compares with the first column's (owner decision, 2026-12-03): an arrow and
@@ -106,7 +116,7 @@ export function TermTable({
               scope="col"
               className={cn(
                 HEAD,
-                'left-0 z-30 min-w-48 py-2 pr-4 text-left font-medium text-tertiary',
+                'left-0 z-30 w-64 min-w-48 py-2 pr-4 text-left font-medium text-tertiary',
               )}
             >
               {COMPARE_TERM}
@@ -145,13 +155,19 @@ export function TermTable({
               );
             }
             out.push(
-              <tr key={row.key} data-row={row.key}>
+              <tr
+                key={row.key}
+                data-row={row.key}
+                {...(differs(row) ? { 'data-differs': '' } : {})}
+              >
                 <th
                   scope="row"
                   className={cn(
                     STICKY,
                     CELL,
-                    'py-2 pr-4 text-left align-top',
+                    // A long money label wraps instead of pushing the other columns off screen
+                    // (user test 8).
+                    'w-64 max-w-64 py-2 pr-4 text-left align-top',
                     row.heading
                       ? 'bg-canvas font-semibold text-primary'
                       : 'font-normal text-tertiary',
@@ -159,6 +175,11 @@ export function TermTable({
                 >
                   <span className="inline-flex items-center gap-1">
                     {row.label}
+                    {differs(row) ? (
+                      <span className="ml-1 text-xs font-medium text-accent-text">
+                        {COMPARE_DIFFERS}
+                      </span>
+                    ) : null}
                     {LOGIC_INFO[row.key] === undefined ? null : (
                       <InfoTip label={row.label} text={LOGIC_INFO[row.key]} />
                     )}

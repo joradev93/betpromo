@@ -160,27 +160,61 @@ function partOf(component: Component, at: number, context: EstimateContext): Par
       : { at, levels, total: { figure, assumption: { id: 'stated_prizes' } } };
   }
 
+  const deposits = row === 'deposit_offer';
+  // A deposit level is priced at its own average deposit when the caller gives one.
+  const levelContext = (i: number): EstimateContext => {
+    const own = deposits ? context.levels?.[i]?.deposit : undefined;
+    return own === undefined ? context : { ...context, deposit: own };
+  };
   const levels = entries.map((e, i) => ({
     level: i,
     condition: e.condition,
-    estimate: estimateComponent(merged(component, e.fields, without), context),
+    estimate: estimateComponent(merged(component, e.fields, without), levelContext(i)),
   }));
-  if (row !== 'deposit_offer' || levels.length < 2) return { at, levels };
+  if (!deposits || levels.length < 2) return { at, levels };
   // Each level at the average deposit when one is given, else at its full bonus, else at its
   // minimum deposit (owner, 2026-12-03: a draft with no maximum bonus still gets a total).
   const figures = levels.map((l) => figureOf(l.estimate, DEPOSIT_ORDER));
-  const summable = figures.every(
-    (f): f is Figure => f !== undefined && f.bound === undefined && f.unreliable !== true,
+  // A total is never hidden (user test 7): capped levels make it an upper bound, a level the simple
+  // model cannot price makes it "not modelled". Only a level with no figure, or one priced "from",
+  // leaves no total.
+  if (!figures.every((f): f is Figure => f !== undefined && f.bound !== 'from')) {
+    return { at, levels };
+  }
+  // Each level counts only for the share of players who make that deposit (else everyone).
+  const reach = figures.map((_, i) => context.levels?.[i]?.reach);
+  const shares = reach.some((r) => r !== undefined);
+  const basis = basisOf(figures);
+  const assumption: Assumption = shares
+    ? { id: 'every_deposit', at: basis, shares: true }
+    : { id: 'every_deposit', at: basis };
+  if (figures.some((f) => f.unreliable === true)) {
+    const figure: Figure = {
+      id: 'value_per_player',
+      unit: 'money',
+      range: { low: 0, high: 0 },
+      unreliable: true,
+    };
+    return { at, levels, total: { figure, assumption } };
+  }
+  const sum = sumOf(
+    figures.map((f, i) => {
+      const r = reach[i] ?? 1;
+      return { ...f, range: { low: f.range.low * r, high: f.range.high * r } };
+    }),
+    'value_per_player',
   );
-  if (!summable) return { at, levels };
-  return {
-    at,
-    levels,
-    total: {
-      figure: sumOf(figures as Figure[], 'value_per_player'),
-      assumption: { id: 'every_deposit', at: basisOf(figures as Figure[]) },
-    },
-  };
+  const bounded = figures.filter((f) => f.bound === 'up_to');
+  const notes = [...new Set(bounded.map((f) => f.note))];
+  const figure: Figure =
+    bounded.length === 0
+      ? sum
+      : {
+          ...sum,
+          bound: 'up_to',
+          ...(notes.length === 1 && notes[0] !== undefined ? { note: notes[0] } : {}),
+        };
+  return { at, levels, total: { figure, assumption } };
 }
 
 /** Days from the first to the last day of the offer, both counted; undefined without both dates. */

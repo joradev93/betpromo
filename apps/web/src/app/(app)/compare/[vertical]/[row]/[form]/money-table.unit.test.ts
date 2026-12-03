@@ -93,6 +93,17 @@ describe('the calculator table', () => {
     expect(rows.find((r) => r.key === 'money.break_even_wagering')?.trend).toBeUndefined();
   });
 
+  it('says why there is no total for the players, never an empty cell (user test 7)', () => {
+    const high: CompareColumn = {
+      ...priced,
+      promotion: offer([{ ...depositPart, wagering_requirement: 40 }]),
+    };
+    const { rows } = moneyTable([high], { players: 1000 });
+    expect(rows.find((r) => r.key === 'money.players')?.cells).toEqual([
+      'not modelled: wagering at or above break-even',
+    ]);
+  });
+
   it('says what could not be priced, also next to parts that could', () => {
     const mission: CompareColumn = {
       id: 'm',

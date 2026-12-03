@@ -66,6 +66,16 @@ export function componentsOnLine(promotion: ParsedPromotion, key: LineKey): numb
 }
 
 /**
+ * True when every part of the promotion on the line is one option of a choice the player makes
+ * (`choice_group`): the offer is on the line only as an option (user test 8: a welcome offer whose
+ * player picks one of three packages counted as three lines, two of them gaps).
+ */
+export function onlyAsOption(promotion: ParsedPromotion, key: LineKey): boolean {
+  const on = componentsOnLine(promotion, key);
+  return on.length > 0 && on.every((i) => promotion.components[i]?.choice_group !== undefined);
+}
+
+/**
  * The games the promotion's components on the line state (their eligible games and game name),
  * each once, in the order stated. Nothing is inferred: a component that names no game adds none
  * (second user test, 2026-12-02).

@@ -145,6 +145,38 @@ describe('a gap line whose competitor offer has levels', () => {
     });
   });
 
+  it('copies deposit tiers (deposits_covered) as levels, so the draft states its match and bonus (user test 8)', () => {
+    const tiers: CompetitorInput = {
+      ...TOTO,
+      promotions: [
+        {
+          id: 't2',
+          promotion: promo(
+            'Toto welcome tiers',
+            'multi',
+            DEPOSIT_BONUS,
+            {
+              min_deposit: 1000,
+              wagering_requirement: 5,
+              deposits_covered: [
+                { deposit_number: 1, match_percent: 100, max_bonus: 3000 },
+                { deposit_number: 2, match_percent: 120, max_bonus: 30000 },
+              ],
+            },
+            { currency: 'AMD' },
+          ),
+        },
+      ],
+    };
+    const g = generateLine(lineInput({ competitors: [tiers] }));
+    expect(levelsOf(g).map((l) => [l['condition'], l['match_percent'], l['max_bonus']])).toEqual([
+      ['Deposit 1', 100, 3000],
+      ['Deposit 2', 120, 30000],
+    ]);
+    // Their deposit numbers are structure, not a term the draft states.
+    expect(levelsOf(g).every((l) => !('deposit_number' in l))).toBe(true);
+  });
+
   it('does not use levels in another currency than the draft, and says nothing false', () => {
     const g = generateLine(
       lineInput({

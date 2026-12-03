@@ -496,20 +496,37 @@ function levelFieldsOf(levels: readonly Readonly<Record<string, unknown>>[]): st
 }
 
 /**
+ * A competitor component's levels as the draft copies them: its `levels`, else its deposit tiers
+ * (`deposits_covered`) as levels "Deposit 1", "Deposit 2"… (user test 8, 2026-12-03: a three-deposit
+ * welcome offer stated as tiers gave a draft with no match % and no maximum bonus). The tier's
+ * number is structure and is not copied.
+ */
+function statedLevels(component: Match['component']): readonly Readonly<Record<string, unknown>>[] {
+  const own = component.levels as readonly Readonly<Record<string, unknown>>[] | undefined;
+  if (own !== undefined && own.length > 0) return own;
+  const tiers = (component as unknown as Readonly<Record<string, unknown>>)['deposits_covered'] as
+    readonly Readonly<Record<string, unknown>>[] | undefined;
+  return (tiers ?? []).map(({ deposit_number: n, ...rest }) => ({
+    condition: `Deposit ${String(n)}`,
+    ...rest,
+  }));
+}
+
+/**
  * The competitor component whose levels the draft copies (owner decision 2026-12-02, "copy all
  * levels"): one that states its values as levels, in the draft's currency when a level holds
  * money. With several, the one with the most levels; ties go to the first.
  */
 function levelledSource(line: LineValues): Match | undefined {
   const usable = line.matches.filter((m) => {
-    const levels = m.component.levels as readonly Readonly<Record<string, unknown>>[] | undefined;
-    if (levels === undefined || levels.length === 0) return false;
+    const levels = statedLevels(m.component);
+    if (levels.length === 0) return false;
     const fields = levelFieldsOf(levels);
     if (fields.length === 0) return false;
     return !fields.some(isMoneyField) || inCurrency(line, m);
   });
   return [...usable].sort(
-    (a, b) => (b.component.levels?.length ?? 0) - (a.component.levels?.length ?? 0),
+    (a, b) => statedLevels(b.component).length - statedLevels(a.component).length,
   )[0];
 }
 
@@ -529,7 +546,7 @@ function copyLevels(
   readonly fields: string[];
   readonly reasons: Reason[];
 } {
-  const stated = m.component.levels as readonly Readonly<Record<string, unknown>>[];
+  const stated = statedLevels(m.component);
   const fields = levelFieldsOf(stated);
   const reasons: Reason[] = [];
   const from = `as ${m.competitor.label} · ${m.promotion.name} states it for this level`;

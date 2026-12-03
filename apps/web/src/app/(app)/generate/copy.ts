@@ -259,6 +259,11 @@ export const COPIED = 'Copied.';
 export const COPY_FAILED = 'Could not copy. Use Download instead.';
 export const DOWNLOAD = 'Download';
 export const DOWNLOAD_TEXT = 'The same JSON as a file.';
+/** The draft as a document (owner request after user test 8, 2026-12-03). */
+export const PDF = 'PDF';
+export const PDF_TEXT =
+  'The terms as a document to share. The print window opens: choose "Save as PDF".';
+export const PDF_ACTION = 'Save PDF';
 export const JIRA = 'Open Jira ticket';
 export const JIRA_TEXT = 'Create a ticket with the promotion attached.';
 export const WEBHOOK = 'Send webhook';

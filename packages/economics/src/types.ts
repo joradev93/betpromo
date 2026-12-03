@@ -12,6 +12,12 @@ export interface Range {
   readonly high: number;
 }
 
+/** What the caller knows about one deposit level. */
+export interface LevelContext {
+  readonly deposit?: number;
+  readonly reach?: number;
+}
+
 /** What the caller knows beyond the promotion. */
 export interface EstimateContext {
   /**
@@ -21,6 +27,11 @@ export interface EstimateContext {
   readonly rtp?: number | Range;
   /** The operator's average first deposit ("what if"): a deposit match is also priced at it. */
   readonly deposit?: number;
+  /**
+   * Per deposit level, by its order (user test 7): the average deposit at that level (else
+   * `deposit`) and the share of players who make it, 0..1 (else everyone).
+   */
+  readonly levels?: readonly (LevelContext | undefined)[];
   /** How many days the offer runs, from its dates; gives a cost per week to prize pools. */
   readonly offerDays?: number;
 }
@@ -42,7 +53,17 @@ export type Assumption =
    * average deposit, the full bonus or the minimum deposit ('mixed': full bonus where a maximum is
    * stated, the minimum deposit elsewhere; 'stated': each level's stated reward).
    */
-  | { readonly id: 'every_deposit'; readonly at: DepositBasis }
+  | {
+      readonly id: 'every_deposit';
+      readonly at: DepositBasis;
+      /** Each level counted only for the share of players who make it. */
+      readonly shares?: true;
+    }
+  /**
+   * The deposit is wagered `times` before the bonus is given: what the player loses on average
+   * doing so is taken off the bonus's value (field `deposit_wagering_requirement`).
+   */
+  | { readonly id: 'deposit_wagering'; readonly times: number }
   /** A total over the stated place prizes. */
   | { readonly id: 'stated_prizes' };
 

@@ -11,7 +11,13 @@ import type {
   FigureId,
   PartEstimate,
 } from '@betpromo/economics';
-import { choicesOf, estimatePromotion, perPlayerValue, totalFor } from '@betpromo/economics';
+import {
+  choicesOf,
+  estimatePromotion,
+  perPlayer,
+  perPlayerValue,
+  totalFor,
+} from '@betpromo/economics';
 import {
   ASSUMED,
   FIGURE_LABEL,
@@ -22,6 +28,7 @@ import {
   differenceLabel,
   figureText,
   notCalculableText,
+  NOT_MODELLED,
   OTHER_CURRENCY,
   trendOf,
 } from '@/components/promotion/money-text.ts';
@@ -166,7 +173,11 @@ export function moneyTable(columns: readonly CompareColumn[], options: MoneyOpti
       ),
       cells: columns.map((c, i) => {
         const total = totals[i];
-        return total === undefined ? undefined : figureText(total, c.promotion.currency);
+        if (total !== undefined) return figureText(total, c.promotion.currency);
+        // No total because the simple model cannot price a part: say so (user test 7).
+        return (parts[i] ?? []).some((p) => perPlayer(p)?.unreliable === true)
+          ? NOT_MODELLED
+          : undefined;
       }),
       ...(trend === undefined ? {} : { trend }),
     });

@@ -4,6 +4,7 @@ export { RTP_RANGES, bonusValue, breakEven, categoryOf } from './maths.ts';
 export { estimatePromotion } from './promotion.ts';
 export type { LevelEstimate, PartEstimate } from './promotion.ts';
 export type {
+  LevelContext,
   DepositBasis,
   Assumption,
   Estimate,

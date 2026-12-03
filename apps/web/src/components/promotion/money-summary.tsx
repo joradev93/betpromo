@@ -1,7 +1,7 @@
 'use client';
 
 import type { ParsedPromotion } from '@betpromo/domain';
-import type { Figure } from '@betpromo/economics';
+import type { Assumption, EstimateContext, Figure } from '@betpromo/economics';
 import { estimatePromotion, perPlayer, perPlayerValue } from '@betpromo/economics';
 import { createContext, useContext } from 'react';
 import { InfoTip } from '@/components/ui/info-tip.tsx';
@@ -12,8 +12,10 @@ import {
   NOT_MODELLED,
   assumptionText,
   figureText,
+  valuePerPlayerLabel,
   notCalculableText,
 } from './money-text.ts';
+import type { Whose } from './money-text.ts';
 
 /**
  * Opens the line's calculator; absent outside a line page (the /compare drawer), where the card
@@ -23,10 +25,37 @@ export const OpenCalculatorContext = createContext<(() => void) | undefined>(und
 
 export const OPEN_CALCULATOR = 'Open calculator';
 
+/**
+ * The assumptions the line's calculator holds (user test 8): the cards price with the same RTP,
+ * deposits and shares, so a card and the calculator never give two numbers for one offer.
+ */
+export const MoneyAssumptionsContext = createContext<EstimateContext>({});
+
+const pct = (r: number): string => String(Math.round(r * 1000) / 10);
+
+/** "RTP 94–97%" or "RTP 96%": the RTP a line's figures used, when any did. */
+function rtpText(parts: ReturnType<typeof estimatePromotion>): string | undefined {
+  const all: Assumption[] = parts.flatMap((p) =>
+    [...(p.estimate === undefined ? [] : [p.estimate]), ...p.levels.map((l) => l.estimate)].flatMap(
+      (e) => (e.kind === 'estimate' ? e.assumptions : []),
+    ),
+  );
+  const a = all.find((x) => x.id === 'rtp_range' || x.id === 'rtp_exact');
+  if (a?.id === 'rtp_exact') return `RTP ${pct(a.rtp)}%`;
+  if (a?.id === 'rtp_range') return `RTP ${pct(a.range.low)}–${pct(a.range.high)}%`;
+  return undefined;
+}
+
 const lowerFirst = (s: string): string => s.charAt(0).toLowerCase() + s.slice(1);
 
-function line(promotion: ParsedPromotion): string | undefined {
-  const parts = estimatePromotion(promotion);
+function line(
+  promotion: ParsedPromotion,
+  whose: Whose,
+  context: EstimateContext,
+): string | undefined {
+  const parts = estimatePromotion(promotion, context);
+  const rtp = rtpText(parts);
+  const withRtp = (text: string): string => (rtp === undefined ? text : `${text} · ${rtp}`);
   const currency = promotion.currency;
   const value = perPlayerValue(parts);
   // One part with a value: its own figure keeps why it is only an upper bound (a max win cap).
@@ -40,7 +69,7 @@ function line(promotion: ParsedPromotion): string | undefined {
       total?.assumption.id === 'every_deposit'
         ? ` · ${lowerFirst(assumptionText(total.assumption))}`
         : '';
-    return `${FIGURE_LABEL.value_per_player}: ${figureText(only, currency)}${basis}`;
+    return withRtp(`${valuePerPlayerLabel(whose)}: ${figureText(only, currency)}${basis}`);
   }
   if (value !== undefined) {
     const figure: Figure = {
@@ -49,7 +78,7 @@ function line(promotion: ParsedPromotion): string | undefined {
       range: value.range,
       ...(value.upTo ? { bound: 'up_to' as const } : {}),
     };
-    return `${FIGURE_LABEL.value_per_player}: ${figureText(figure, currency)}`;
+    return withRtp(`${valuePerPlayerLabel(whose)}: ${figureText(figure, currency)}`);
   }
   const estimates = parts.flatMap((p) => [
     ...(p.estimate === undefined ? [] : [p.estimate]),
@@ -64,10 +93,11 @@ function line(promotion: ParsedPromotion): string | undefined {
     }`;
   }
   if (figures.some((f) => f.unreliable === true)) {
-    return `${FIGURE_LABEL.value_per_player}: ${NOT_MODELLED}`;
+    return withRtp(`${valuePerPlayerLabel(whose)}: ${NOT_MODELLED}`);
   }
   const first = figures[0];
-  if (first !== undefined) return `${FIGURE_LABEL[first.id]}: ${figureText(first, currency)}`;
+  if (first !== undefined)
+    return withRtp(`${FIGURE_LABEL[first.id]}: ${figureText(first, currency)}`);
   const unpriced = estimates.find((e) => e.kind === 'not_calculable' && e.reason !== 'not_priced');
   return unpriced?.kind === 'not_calculable' ? notCalculableText(unpriced) : undefined;
 }
@@ -77,9 +107,17 @@ function line(promotion: ParsedPromotion): string | undefined {
  * offer is worth per player, or its prize pool, and a link to the calculator, where every promotion
  * on the line is priced side by side under the same assumptions.
  */
-export function MoneySummary({ promotion }: { readonly promotion: ParsedPromotion }) {
+export function MoneySummary({
+  promotion,
+  whose = 'yours',
+}: {
+  readonly promotion: ParsedPromotion;
+  /** A competitor's card: the value is their cost. */
+  readonly whose?: Whose;
+}) {
   const open = useContext(OpenCalculatorContext);
-  const text = line(promotion);
+  const context = useContext(MoneyAssumptionsContext);
+  const text = line(promotion, whose, context);
   if (text === undefined) return null;
   return (
     <div
@@ -89,8 +127,7 @@ export function MoneySummary({ promotion }: { readonly promotion: ParsedPromotio
       <p className="flex flex-wrap items-center gap-1 text-primary">
         <span className="text-tertiary">{MONEY_TITLE}</span>
         <InfoTip label={MONEY_TITLE} text={MONEY_INFO} />
-        <span className="text-tertiary">·</span>
-        {text}
+        <span className="ml-1">{text}</span>
       </p>
       {open === undefined ? null : (
         <button

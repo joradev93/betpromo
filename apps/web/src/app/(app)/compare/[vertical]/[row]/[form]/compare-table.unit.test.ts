@@ -117,6 +117,24 @@ describe('the comparison table', () => {
 });
 
 describe('Compare all is about terms', () => {
+  it('shows a term stated on the offer by one and on the part by another in one row (user test 8)', () => {
+    const onOffer = column(
+      'draft',
+      'Your draft',
+      tournament('Draft', { places_paid: 10 }, { min_deposit: 1000 }),
+    );
+    const onPart = column(
+      'competitor',
+      'toto',
+      tournament('Toto', { places_paid: 10, min_deposit: 1000 }),
+    );
+    const rows = compareRows([onOffer, onPart]);
+    const min = rows.filter((r) => r.label === 'Minimum deposit');
+    expect(min).toHaveLength(1);
+    expect(min[0]?.cells[0]).toBeDefined();
+    expect(min[0]?.cells[0]).toBe(min[0]?.cells[1]);
+  });
+
   it('has no money rows: they live in the calculator', () => {
     const rows = compareRows([draft, own, rival]);
     expect(rows.some((r) => r.section === ('money' as never))).toBe(false);

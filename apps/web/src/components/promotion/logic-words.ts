@@ -13,6 +13,8 @@ const LABEL: Readonly<Record<string, string>> = {
   'logic.earned_when': 'Awarded when',
   'logic.effect': 'Bonus type',
   'logic.reward_form': 'Paid as',
+  // User test 8: "Choice group A" was not explained.
+  choice_group: 'Player picks one',
 };
 
 const VALUE: Readonly<Record<string, Readonly<Record<string, string>>>> = {
@@ -67,6 +69,7 @@ export function fieldLabel(field: string): string {
 }
 
 export function valueText(field: string, value: unknown, currency?: string): string {
+  if (field === 'choice_group') return `of the parts marked ${String(value)}`;
   const word = VALUE[field]?.[String(value)];
   return word ?? sharedValue(field, value, currency);
 }

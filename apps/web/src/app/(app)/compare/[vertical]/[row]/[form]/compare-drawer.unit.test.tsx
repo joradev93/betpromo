@@ -58,13 +58,18 @@ describe('CompareTable', () => {
   });
 
   it('shows each term in a row, saying "Not set" for the draft and "not stated" for the others', () => {
-    expect(text).toContain('Places paid 100 not stated 500');
+    expect(text).toContain('Places paid differs 100 not stated 500');
     expect(text).toContain('Prize pool Not set 1,000 AMD not stated');
   });
 
   it('titles its sections like the promotion views', () => {
     expect(text.indexOf('Why it is on this line')).toBeLessThan(text.indexOf('Whole offer'));
     expect(text.indexOf('Whole offer')).toBeLessThan(text.indexOf('Values'));
+  });
+
+  it('marks the terms that differ between the promotions (user test 7)', () => {
+    expect(html).toMatch(/data-row="[^"]*places_paid"[^>]*data-differs=""/);
+    expect(html).not.toMatch(/data-row="offer\.currency"[^>]*data-differs/);
   });
 
   it('is about terms only: the money is in the calculator', () => {

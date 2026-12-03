@@ -6,7 +6,7 @@ import { fieldLabel } from '@betpromo/alert/format';
 import type { ParsedPromotion } from '@betpromo/domain';
 import { ROW_NAMES, rowOf } from '@betpromo/domain';
 import { estimatePromotion, perPlayer } from '@betpromo/economics';
-import type { Knob, Range } from '@betpromo/economics';
+import type { EstimateContext, Knob, LevelContext, Range } from '@betpromo/economics';
 import type { ReactNode } from 'react';
 import { INPUT_CLASS } from '@/app/(onboarding)/onboarding/fields.tsx';
 import { levelTitle } from '@/components/promotion/promotion-layout.tsx';
@@ -53,6 +53,8 @@ export function panelNeeds(promotion: ParsedPromotion): {
   readonly rtp: boolean;
   readonly players: boolean;
   readonly deposit: boolean;
+  /** The most deposit levels one deposit offer here has (each gets its own deposit and share). */
+  readonly levels: number;
 } {
   const parts = estimatePromotion(promotion);
   const estimates = parts.flatMap((p) => [
@@ -85,7 +87,13 @@ export function panelNeeds(promotion: ParsedPromotion): {
       })
     );
   });
-  return { rtp, players, deposit };
+  const counts = promotion.components.flatMap((c, at) => {
+    const part = parts[at];
+    return rowOf(c.logic) === 'deposit_offer' && part !== undefined ? [part.levels.length] : [];
+  });
+  // No deposit offer here: no deposit levels to set.
+  const levels = Math.max(0, ...counts);
+  return { rtp, players, deposit, levels };
 }
 
 /**
@@ -99,6 +107,40 @@ export function readRtp(lowText: string, highText: string): Range | 'invalid' {
     typeof n === 'number' && n >= 1 && n <= 99.9;
   if (!ok(low) || !ok(high) || low > high) return 'invalid';
   return { low: low / 100, high: high / 100 };
+}
+
+/** The calculator's assumption fields as typed, the part the promotion cards also use. */
+export interface AssumptionTexts {
+  readonly rtpLow: string;
+  readonly rtpHigh: string;
+  readonly deposit: string;
+  readonly levels: readonly { readonly deposit: string; readonly reach: string }[];
+}
+
+/**
+ * The assumptions the line's promotion cards price with (user test 8: the card and the
+ * calculator gave different numbers for the same offer). Only what was typed and is valid; the
+ * first deposit level takes the average first deposit.
+ */
+export function contextOf(typed: AssumptionTexts | undefined): EstimateContext {
+  if (typed === undefined) return {};
+  const rtp = readRtp(typed.rtpLow, typed.rtpHigh);
+  const deposit = parsed(typed.deposit);
+  const levels = typed.levels.map((l, i): LevelContext | undefined => {
+    if (i === 0) return undefined;
+    const d = parsed(l.deposit);
+    const r = share(l.reach);
+    const out = {
+      ...(typeof d === 'number' && d > 0 ? { deposit: d } : {}),
+      ...(typeof r === 'number' ? { reach: r / 100 } : {}),
+    };
+    return Object.keys(out).length === 0 ? undefined : out;
+  });
+  return {
+    ...(rtp === 'invalid' ? {} : { rtp }),
+    ...(typeof deposit === 'number' && deposit > 0 ? { deposit } : {}),
+    ...(levels.some((l) => l !== undefined) ? { levels } : {}),
+  };
 }
 
 /** A take-up share typed as a percent, 0–100. */

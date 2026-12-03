@@ -1,7 +1,7 @@
 'use client';
 
 import type { ParsedPromotion } from '@betpromo/domain';
-import { CopyIcon, DownloadIcon, SendIcon, TicketIcon } from 'lucide-react';
+import { CopyIcon, DownloadIcon, FileTextIcon, SendIcon, TicketIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useRef, useState } from 'react';
 import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
@@ -15,6 +15,7 @@ import {
 } from '@/components/ui/dialog.tsx';
 import type { DemandOption } from '@/data/demand-signals.ts';
 import { recordDemandAction } from '../actions.ts';
+import { printDraft } from './print-draft.ts';
 import {
   COPIED,
   COPY,
@@ -28,6 +29,9 @@ import {
   EXPORT_TITLE,
   JIRA,
   JIRA_TEXT,
+  PDF,
+  PDF_ACTION,
+  PDF_TEXT,
   WEBHOOK,
   WEBHOOK_TEXT,
 } from '../copy.ts';
@@ -190,6 +194,18 @@ export function ExportDialog({
               action={
                 <Button size="sm" variant="secondary" onClick={download}>
                   {DOWNLOAD}
+                </Button>
+              }
+            />
+          </div>
+          <div data-export-option="pdf" className="flex items-center px-4 py-3">
+            <Option
+              icon={<FileTextIcon className="size-4" aria-hidden="true" />}
+              title={PDF}
+              text={PDF_TEXT}
+              action={
+                <Button size="sm" variant="secondary" onClick={() => printDraft(promotion)}>
+                  {PDF_ACTION}
                 </Button>
               }
             />

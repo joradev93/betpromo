@@ -27,6 +27,8 @@ export function InfoTip({ label, text }: { readonly label: string; readonly text
           <TooltipPrimitive.Content
             side="top"
             sideOffset={6}
+            // Near a panel's edge the tip moves inside the window instead of being cut (user test 7).
+            collisionPadding={12}
             className="z-50 max-w-64 rounded-sm border border-default bg-surface px-2.5 py-1.5 text-xs text-secondary shadow-card"
           >
             {text}

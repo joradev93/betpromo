@@ -6,7 +6,13 @@ import { CARD_CLASS, PromotionHeader } from '@/components/promotion/promotion-la
 import type { LineParty, LinePromotion } from '@/data/line-view.ts';
 import { NO_COMPETITOR_PROMOTION, NO_OWN } from './copy.ts';
 
-function PromotionCard({ item }: { readonly item: LinePromotion }) {
+function PromotionCard({
+  item,
+  whose,
+}: {
+  readonly item: LinePromotion;
+  readonly whose: 'yours' | 'theirs';
+}) {
   return (
     <article data-line-promotion={item.id} className={CARD_CLASS}>
       <PromotionHeader
@@ -15,7 +21,7 @@ function PromotionCard({ item }: { readonly item: LinePromotion }) {
         action={item.sourceUrl === undefined ? null : <SourceLink url={item.sourceUrl} />}
       />
       <LineReason promotion={item.promotion} onLine={item.onLine} />
-      <PromotionDetail promotion={item.promotion} />
+      <PromotionDetail promotion={item.promotion} whose={whose} />
     </article>
   );
 }
@@ -36,7 +42,7 @@ export function PartyTab({
     return (
       <div className="grid gap-6">
         {party.promotions.map((p) => (
-          <PromotionCard key={p.id} item={p} />
+          <PromotionCard key={p.id} item={p} whose={party.id === 'you' ? 'yours' : 'theirs'} />
         ))}
       </div>
     );

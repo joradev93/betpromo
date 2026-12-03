@@ -1,8 +1,9 @@
 'use client';
 
+import type { Range } from '@betpromo/economics';
 import { RTP_RANGES, categoryOf, knobsOf, withChanges } from '@betpromo/economics';
 import { Calculator, Download } from 'lucide-react';
-import { useMemo, useState, useTransition } from 'react';
+import { Fragment, useEffect, useMemo, useState, useTransition } from 'react';
 import { CAPPED_NOTE, MODEL_LIMITS } from '@/components/promotion/money-text.ts';
 import { BOX_CLASS } from '@/components/promotion/promotion-layout.tsx';
 import { Button } from '@/components/ui/button.tsx';
@@ -51,9 +52,16 @@ import {
   WHAT_IF_BLOCKED,
   APPLY,
   APPLY_CANCEL,
+  arrowsLegend,
   APPLY_CONFIRM,
   APPLY_DESCRIPTION,
   APPLY_TITLE,
+  LEVEL_DEPOSIT_INFO,
+  LEVEL_EVERYONE,
+  LEVEL_REACH_INFO,
+  LEVEL_SAME_DEPOSIT,
+  levelDepositLabel,
+  levelReachLabel,
   CALCULATOR_CSV,
   CALCULATOR_CSV_EVERYONE,
   CALCULATOR_CSV_NOT_SET,
@@ -94,6 +102,24 @@ function typicalRtp(columns: readonly CompareColumn[]): { low: string; high: str
  * one table, under one set of assumptions, with your draft's terms to try on the left. Tried values
  * live only here; the draft changes only through the chat (decision 32).
  */
+/** One later deposit level's inputs, as typed. */
+interface LevelText {
+  readonly deposit: string;
+  readonly reach: string;
+}
+
+/** What the drawer keeps while the page is open, so closing it loses nothing. */
+export interface CalculatorMemory {
+  readonly draftKey: string;
+  readonly texts: Record<string, string>;
+  readonly rtpLow: string;
+  readonly rtpHigh: string;
+  readonly players: string;
+  readonly takeUp: string;
+  readonly deposit: string;
+  readonly levels: readonly LevelText[];
+}
+
 /** What Apply needs: the line, the stored draft, and what to do once it is applied. */
 export interface ApplyTarget {
   readonly lineKey: LineKey;
@@ -104,9 +130,14 @@ export interface ApplyTarget {
 export function CalculatorView({
   columns,
   apply,
+  memory,
+  onMemory,
 }: {
   readonly columns: readonly CompareColumn[];
   readonly apply?: ApplyTarget;
+  /** What was typed last time the drawer was open (user test 7: closing lost every input). */
+  readonly memory?: CalculatorMemory;
+  readonly onMemory?: (memory: CalculatorMemory) => void;
 }) {
   const ordered = useMemo(() => orderColumns(columns), [columns]);
   const draft = ordered.find((c) => c.kind === 'draft');
@@ -121,20 +152,58 @@ export function CalculatorView({
       rtp: each.some((n) => n.rtp),
       players: each.some((n) => n.players),
       deposit: each.some((n) => n.deposit),
+      levels: Math.max(...each.map((n) => n.levels)),
     };
   }, [ordered]);
 
-  const [texts, setTexts] = useState<Record<string, string>>(() => startText(knobs));
+  // The draft's terms the values were tried on: tried values come back only for the same terms.
+  const draftKey = JSON.stringify(draft?.promotion.components ?? null);
+  const saved = memory;
+  const [texts, setTexts] = useState<Record<string, string>>(() =>
+    saved !== undefined && saved.draftKey === draftKey ? saved.texts : startText(knobs),
+  );
   const typical = useMemo(() => typicalRtp(ordered), [ordered]);
-  const [rtpLow, setRtpLow] = useState(typical.low);
-  const [rtpHigh, setRtpHigh] = useState(typical.high);
-  const [players, setPlayers] = useState('');
-  const [takeUp, setTakeUp] = useState('');
-  const [deposit, setDeposit] = useState('');
+  const [rtpLow, setRtpLow] = useState(saved?.rtpLow ?? typical.low);
+  const [rtpHigh, setRtpHigh] = useState(saved?.rtpHigh ?? typical.high);
+  const [players, setPlayers] = useState(saved?.players ?? '');
+  const [takeUp, setTakeUp] = useState(saved?.takeUp ?? '');
+  const [deposit, setDeposit] = useState(saved?.deposit ?? '');
+  const [levelTexts, setLevelTexts] = useState<readonly LevelText[]>(saved?.levels ?? []);
+  useEffect(() => {
+    onMemory?.({ draftKey, texts, rtpLow, rtpHigh, players, takeUp, deposit, levels: levelTexts });
+  }, [onMemory, draftKey, texts, rtpLow, rtpHigh, players, takeUp, deposit, levelTexts]);
 
   const { changes, problems } = readInputs(knobs, texts);
-  const rtp = readRtp(rtpLow, rtpHigh);
-  const blocked = Object.keys(problems).length > 0 || (needs.rtp && rtp === 'invalid');
+  const rtpTyped = readRtp(rtpLow, rtpHigh);
+  // While an RTP end is being typed the table keeps the last range that worked (user test 7).
+  const [lastRtp, setLastRtp] = useState<Range | undefined>(() => {
+    const start = readRtp(saved?.rtpLow ?? typical.low, saved?.rtpHigh ?? typical.high);
+    return start === 'invalid' ? undefined : start;
+  });
+  const typeRtp = (low: string, high: string) => {
+    setRtpLow(low);
+    setRtpHigh(high);
+    const next = readRtp(low, high);
+    if (next !== 'invalid') setLastRtp(next);
+  };
+  const rtp = rtpTyped === 'invalid' ? lastRtp : rtpTyped;
+  const levelInputs = Array.from({ length: needs.levels }, (_, i) => {
+    const t = levelTexts[i];
+    return {
+      deposit: i === 0 || t === undefined ? undefined : parsed(t.deposit),
+      reach: i === 0 || t === undefined ? undefined : share(t.reach),
+    };
+  });
+  const levelsInvalid = levelInputs.some((l) => l.deposit === 'invalid' || l.reach === 'invalid');
+  const blocked = Object.keys(problems).length > 0 || levelsInvalid;
+  const levelContext = levelInputs.map((l) =>
+    typeof l.deposit === 'number' || typeof l.reach === 'number'
+      ? {
+          ...(typeof l.deposit === 'number' && l.deposit > 0 ? { deposit: l.deposit } : {}),
+          ...(typeof l.reach === 'number' ? { reach: l.reach / 100 } : {}),
+        }
+      : undefined,
+  );
   const tried = ordered.map((c) =>
     c.kind === 'draft' ? { ...c, promotion: withChanges(c.promotion, changes) } : c,
   );
@@ -143,8 +212,11 @@ export function CalculatorView({
   const taken = share(takeUp);
   const table = moneyTable(tried, {
     context: {
-      ...(rtp === 'invalid' ? {} : { rtp }),
+      ...(rtp === undefined ? {} : { rtp }),
       ...(needs.deposit && typeof average === 'number' && average > 0 ? { deposit: average } : {}),
+      ...(needs.deposit && levelContext.some((l) => l !== undefined)
+        ? { levels: levelContext }
+        : {}),
     },
     ...(needs.players && typeof count === 'number' && taken !== 'invalid'
       ? {
@@ -186,6 +258,22 @@ export function CalculatorView({
         ...(needs.deposit
           ? [[WHAT_IF_DEPOSIT, deposit.trim() === '' ? CALCULATOR_CSV_NOT_SET : deposit] as const]
           : []),
+        ...(needs.deposit
+          ? levelTexts.flatMap((t, i) =>
+              i === 0 || i >= needs.levels
+                ? []
+                : [
+                    [
+                      levelDepositLabel(i),
+                      t.deposit.trim() === '' ? LEVEL_SAME_DEPOSIT : t.deposit,
+                    ] as const,
+                    [
+                      levelReachLabel(i),
+                      t.reach.trim() === '' ? CALCULATOR_CSV_EVERYONE : `${t.reach}%`,
+                    ] as const,
+                  ],
+            )
+          : []),
         ...(needs.players
           ? [
               [WHAT_IF_PLAYERS, players.trim() === '' ? CALCULATOR_CSV_NOT_SET : players] as const,
@@ -215,8 +303,8 @@ export function CalculatorView({
   // Reset puts the draft's terms and the RTP back; the player count is the manager's own and stays.
   const reset = () => {
     setTexts(startText(knobs));
-    setRtpLow(typical.low);
-    setRtpHigh(typical.high);
+    typeRtp(typical.low, typical.high);
+    setLevelTexts([]);
   };
 
   return (
@@ -254,8 +342,8 @@ export function CalculatorView({
                     inputMode="decimal"
                     value={rtpLow}
                     aria-label={WHAT_IF_RTP_FROM}
-                    aria-invalid={rtp === 'invalid'}
-                    onChange={(e) => setRtpLow(e.target.value)}
+                    aria-invalid={rtpTyped === 'invalid'}
+                    onChange={(e) => typeRtp(e.target.value, rtpHigh)}
                     className={`${INPUT_CLASS} w-20`}
                   />
                   %<span>–</span>
@@ -268,13 +356,13 @@ export function CalculatorView({
                     inputMode="decimal"
                     value={rtpHigh}
                     aria-label={WHAT_IF_RTP_TO}
-                    aria-invalid={rtp === 'invalid'}
-                    onChange={(e) => setRtpHigh(e.target.value)}
+                    aria-invalid={rtpTyped === 'invalid'}
+                    onChange={(e) => typeRtp(rtpLow, e.target.value)}
                     className={`${INPUT_CLASS} w-20`}
                   />
                   %
                 </span>
-                {rtp === 'invalid' ? (
+                {rtpTyped === 'invalid' ? (
                   <p className="text-xs text-danger">{WHAT_IF_RTP_INVALID}</p>
                 ) : null}
               </div>
@@ -290,6 +378,42 @@ export function CalculatorView({
               onChange={setDeposit}
             />
           ) : null}
+          {needs.deposit && needs.levels > 1
+            ? Array.from({ length: needs.levels - 1 }, (_, n) => {
+                const i = n + 1;
+                const t = levelTexts[i] ?? { deposit: '', reach: '' };
+                const set = (part: Partial<LevelText>) =>
+                  setLevelTexts((all) => {
+                    const next = [...all];
+                    for (let j = 0; j <= i; j += 1) next[j] = next[j] ?? { deposit: '', reach: '' };
+                    next[i] = { ...t, ...part };
+                    return next;
+                  });
+                const input = levelInputs[i];
+                return (
+                  <Fragment key={i}>
+                    <Field
+                      id={`calculator-level-${String(i)}-deposit`}
+                      label={levelDepositLabel(i)}
+                      info={<InfoTip label={levelDepositLabel(i)} text={LEVEL_DEPOSIT_INFO} />}
+                      value={t.deposit}
+                      invalid={input?.deposit === 'invalid'}
+                      placeholder={LEVEL_SAME_DEPOSIT}
+                      onChange={(v) => set({ deposit: v })}
+                    />
+                    <Field
+                      id={`calculator-level-${String(i)}-reach`}
+                      label={levelReachLabel(i)}
+                      info={<InfoTip label={levelReachLabel(i)} text={LEVEL_REACH_INFO} />}
+                      value={t.reach}
+                      invalid={input?.reach === 'invalid'}
+                      placeholder={LEVEL_EVERYONE}
+                      onChange={(v) => set({ reach: v })}
+                    />
+                  </Fragment>
+                );
+              })
+            : null}
           {needs.players ? (
             <>
               <Field
@@ -306,7 +430,9 @@ export function CalculatorView({
                 label={WHAT_IF_TAKE_UP}
                 info={<InfoTip label={WHAT_IF_TAKE_UP} text={WHAT_IF_TAKE_UP_INFO} />}
                 disabled={typeof count !== 'number' || count === 0}
-                placeholder={WHAT_IF_TAKE_UP_WAIT}
+                {...(typeof count !== 'number' || count === 0
+                  ? { placeholder: WHAT_IF_TAKE_UP_WAIT }
+                  : {})}
                 value={takeUp}
                 invalid={taken === 'invalid'}
                 onChange={setTakeUp}
@@ -408,6 +534,11 @@ export function CalculatorView({
                   {CAPPED_NOTE}
                 </p>
               ) : null}
+              {table.rows.some((r) => r.trend !== undefined) && tried[0] !== undefined ? (
+                <p data-testid="calculator-arrows" className="text-xs text-tertiary">
+                  {arrowsLegend(tried[0].party)}
+                </p>
+              ) : null}
               {table.modelled ? <p className="text-xs text-tertiary">{MODEL_LIMITS}</p> : null}
             </>
           )}
@@ -455,11 +586,16 @@ export function CalculatorDrawer({
   open,
   onOpenChange,
   apply,
+  memory,
+  onMemory,
 }: {
   readonly columns: readonly CompareColumn[];
   readonly open: boolean;
   readonly onOpenChange: (open: boolean) => void;
   readonly apply?: ApplyTarget;
+  /** Held by the line page, so the cards price with the same assumptions (user test 8). */
+  readonly memory: CalculatorMemory | undefined;
+  readonly onMemory: (memory: CalculatorMemory) => void;
 }) {
   const draft = columns.find((c) => c.kind === 'draft');
   return (
@@ -492,6 +628,8 @@ export function CalculatorDrawer({
             <CalculatorView
               key={JSON.stringify(draft?.promotion.components ?? null)}
               columns={columns}
+              {...(memory === undefined ? {} : { memory })}
+              onMemory={onMemory}
               {...(apply === undefined ? {} : { apply })}
             />
           </SheetBody>

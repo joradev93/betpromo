@@ -5,7 +5,7 @@
 import type { ParsedPromotion } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { panelNeeds, readInputs, readRtp } from './calculator-inputs.tsx';
+import { contextOf, panelNeeds, readInputs, readRtp } from './calculator-inputs.tsx';
 import { CalculatorView } from './calculator-drawer.tsx';
 import type { CompareColumn } from './compare-table.ts';
 
@@ -74,7 +74,7 @@ describe('panelNeeds: only the inputs that change something', () => {
     }) as unknown as ParsedPromotion;
 
   it('free spins: RTP, players and take-up; no deposit', () => {
-    expect(panelNeeds(draft)).toEqual({ rtp: true, players: true, deposit: false });
+    expect(panelNeeds(draft)).toEqual({ rtp: true, players: true, deposit: false, levels: 0 });
   });
 
   it('a cash tournament: nothing to try but its own terms', () => {
@@ -82,9 +82,24 @@ describe('panelNeeds: only the inputs that change something', () => {
       rtp: false,
       players: false,
       deposit: false,
+      levels: 0,
     });
   });
 
+  it('counts the deposit levels, so each later level gets its own deposit and share', () => {
+    const levels = one(['deposit', 'any_result', 'deposit_match'], 'bonus', {
+      levels: [
+        { condition: '1st', match_percent: 100, min_deposit: 1000 },
+        { condition: '2nd', match_percent: 120, min_deposit: 5000 },
+        { condition: '3rd', match_percent: 150, min_deposit: 10000 },
+      ],
+    });
+    expect(panelNeeds(levels).levels).toBe(3);
+    expect(
+      panelNeeds(one(['deposit', 'any_result', 'deposit_match'], 'bonus', { match_percent: 100 }))
+        .levels,
+    ).toBe(0);
+  });
   it('a deposit match: the average deposit too', () => {
     expect(
       panelNeeds(
@@ -95,6 +110,28 @@ describe('panelNeeds: only the inputs that change something', () => {
         }),
       ).deposit,
     ).toBe(true);
+  });
+});
+
+describe('contextOf (user test 8: the cards use the calculator assumptions)', () => {
+  it('turns what was typed into the assumptions the cards price with', () => {
+    expect(
+      contextOf({
+        rtpLow: '95',
+        rtpHigh: '97',
+        deposit: '8000',
+        levels: [
+          { deposit: '', reach: '' },
+          { deposit: '15000', reach: '40' },
+        ],
+      }),
+    ).toEqual({
+      rtp: { low: 0.95, high: 0.97 },
+      deposit: 8000,
+      levels: [undefined, { deposit: 15000, reach: 0.4 }],
+    });
+    expect(contextOf(undefined)).toEqual({});
+    expect(contextOf({ rtpLow: '', rtpHigh: '97', deposit: '', levels: [] })).toEqual({});
   });
 });
 

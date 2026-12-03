@@ -43,6 +43,11 @@ const high = (e: Estimate, id: FigureId): number | undefined =>
 
 const EXACT = { rtp: 0.96 };
 
+function must<T>(v: T | undefined): T {
+  if (v === undefined) throw new Error('missing');
+  return v;
+}
+
 describe('estimatePromotion', () => {
   it('prices each deposit level and adds them up if the player makes every deposit', () => {
     const [part] = estimatePromotion(
@@ -108,6 +113,76 @@ describe('estimatePromotion', () => {
     expect(below).toMatchObject({ range: { low: 0, high: 0 }, note: 'below_min_deposit' });
     // Only the first deposit pays at 1,200: 1,200 × 0.8.
     expect(part?.total?.figure.range.high).toBeCloseTo(960);
+  });
+
+  it('adds up capped levels as an upper bound, and says a total is not modelled (user test 7)', () => {
+    const capped = promotion(deposit, {
+      levels: [
+        {
+          condition: '1st',
+          match_percent: 100,
+          min_deposit: 1000,
+          wagering_requirement: 5,
+          max_win: 500,
+        },
+        { condition: '2nd', match_percent: 100, min_deposit: 1000, wagering_requirement: 5 },
+      ],
+    });
+    const [up] = estimatePromotion(capped, EXACT);
+    expect(up?.total?.figure).toMatchObject({ bound: 'up_to', note: 'capped' });
+    expect(up?.total?.figure.range.high).toBeCloseTo(1300);
+
+    const high = promotion(deposit, {
+      levels: [
+        { condition: '1st', match_percent: 100, min_deposit: 1000, wagering_requirement: 40 },
+        { condition: '2nd', match_percent: 100, min_deposit: 1000, wagering_requirement: 5 },
+      ],
+    });
+    const [none] = estimatePromotion(high, EXACT);
+    expect(none?.total?.figure.unreliable).toBe(true);
+  });
+
+  it('prices each deposit level at its own deposit, for the share of players who make it', () => {
+    const offer = promotion(deposit, {
+      levels: [
+        { condition: '1st', match_percent: 100, min_deposit: 1000, wagering_requirement: 5 },
+        { condition: '2nd', match_percent: 100, min_deposit: 1000, wagering_requirement: 5 },
+      ],
+    });
+    const [part] = estimatePromotion(offer, {
+      ...EXACT,
+      deposit: 2000,
+      levels: [undefined, { deposit: 5000, reach: 0.4 }],
+    });
+    // 2,000 × 0.8 for everyone, then 5,000 × 0.8 for 40% of them.
+    expect(part?.total?.figure.range.high).toBeCloseTo(1600 + 1600);
+    expect(part?.total?.assumption).toEqual({
+      id: 'every_deposit',
+      at: 'avg_deposit',
+      shares: true,
+    });
+  });
+
+  it('takes off the deposit wagered before the bonus, and caps each level at its max win (parser 2026-12-03)', () => {
+    const toto = promotion(deposit, {
+      wagering_requirement: 5,
+      wagering_applies_to: 'bonus',
+      deposit_wagering_requirement: 5,
+      levels: [
+        { condition: '1st', match_percent: 100, min_deposit: 1000, max_win: 3000 },
+        { condition: '2nd', match_percent: 120, min_deposit: 5000, max_win: 500 },
+      ],
+    });
+    const [part] = estimatePromotion(toto, EXACT);
+    // 1,000 bonus × (1 − 5 × 4%) = 800, less the deposit's 5 × 1,000 × 4% = 200.
+    expect(high(must(part?.levels[0]).estimate, 'value_at_min_deposit')).toBeCloseTo(600);
+    // 6,000 × 0.8 − 5 × 5,000 × 4% = 3,800, cut to the 500 max win.
+    expect(high(must(part?.levels[1]).estimate, 'value_at_min_deposit')).toBeCloseTo(500);
+    const first = must(part?.levels[0]).estimate;
+    expect(first.kind === 'estimate' ? first.assumptions : []).toContainEqual({
+      id: 'deposit_wagering',
+      times: 5,
+    });
   });
 
   it('reads wagering stated only in the levels, level by level', () => {

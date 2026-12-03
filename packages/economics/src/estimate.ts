@@ -67,6 +67,8 @@ interface Setup {
   readonly rtp: Range;
   readonly c: number;
   readonly wagering: Wagering;
+  /** How many times the deposit is wagered before the bonus is given. */
+  readonly depositWagering?: number;
   readonly assumptions: readonly Assumption[];
 }
 
@@ -89,7 +91,18 @@ function setupOf(component: Component, context: EstimateContext): Setup | Estima
     assumptions.push({ id: 'wagering_basis_assumed' });
   }
   if (wagering.kind === 'not_stated') assumptions.push({ id: 'wagering_not_stated' });
-  return { rtp: range, c, wagering, assumptions };
+  const before = f['deposit_wagering_requirement'];
+  const depositWagering = typeof before === 'number' && before > 0 ? before : undefined;
+  if (depositWagering !== undefined) {
+    assumptions.push({ id: 'deposit_wagering', times: depositWagering });
+  }
+  return {
+    rtp: range,
+    c,
+    wagering,
+    assumptions,
+    ...(depositWagering === undefined ? {} : { depositWagering }),
+  };
 }
 
 const isSetup = (s: Setup | Estimate): s is Setup => !('kind' in s);
@@ -108,9 +121,14 @@ interface Reward {
  * win early still cash out), so it is never shown as a number (user test 6, 2026-12-03).
  */
 function payout(id: FigureId, s: Setup, reward: Reward, cap: number | undefined): Figure {
+  // The deposit wagered before the bonus: the player's expected loss on that turnover.
+  const depositLoss = (rtp: number): number =>
+    s.depositWagering === undefined || reward.deposit === undefined
+      ? 0
+      : (s.depositWagering * reward.deposit * (1 - rtp)) / s.c;
   const at = (rtp: number): number => {
     const winnings = reward.spinsFace * rtp;
-    if (s.wagering.kind !== 'wagered') return reward.amount + winnings;
+    if (s.wagering.kind !== 'wagered') return reward.amount + winnings - depositLoss(rtp);
     const { times, basis } = s.wagering;
     const amountBasis = basis === 'winnings' ? 'bonus' : basis;
     return (
@@ -126,7 +144,8 @@ function payout(id: FigureId, s: Setup, reward: Reward, cap: number | undefined)
         : 0) +
       (winnings > 0
         ? bonusValue({ amount: winnings, wagering: times, basis: 'bonus', rtp, c: s.c })
-        : 0)
+        : 0) -
+      depositLoss(rtp)
     );
   };
   const raw = over(s.rtp, at);
@@ -288,9 +307,10 @@ function depositOffer(f: Fields, s: Setup, spinsFace: number, context: EstimateC
     return notCalculable('missing_terms', ['match_percent', 'max_bonus']);
   }
   const amount = fixed ?? 0;
+  // The deposit's own wagering needs a deposit to price it: never priced as if it were none.
   if (
-    s.wagering.kind === 'wagered' &&
-    s.wagering.basis === 'deposit_and_bonus' &&
+    ((s.wagering.kind === 'wagered' && s.wagering.basis === 'deposit_and_bonus') ||
+      s.depositWagering !== undefined) &&
     minDeposit === undefined
   ) {
     return notCalculable('missing_terms', ['min_deposit']);

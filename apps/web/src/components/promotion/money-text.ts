@@ -28,11 +28,11 @@ export const ASSUMED = 'Assumed';
 
 export const FIGURE_LABEL: Readonly<Record<FigureId, string>> = {
   headline: 'Headline',
-  value_per_player: 'Value per player (your cost)',
+  value_per_player: 'Value per player',
   value_at_min_deposit: 'Value at the minimum deposit',
   value_at_avg_deposit: 'Value at your average deposit',
   value_at_max_bonus: 'Value at the full bonus',
-  break_even_wagering: 'Wagering at which a bonus is worth 0',
+  break_even_wagering: 'Wagering at which the simple model gives 0 (real cost stays above 0)',
   value_per_100: 'Value per 100 of the basis',
   total_cost: 'Total cost',
   per_paid_place: 'Average prize per paid place',
@@ -81,6 +81,11 @@ export function figureText(figure: Figure, currency: string | undefined): string
   if (figure.bound === 'from') return `from ${value}`;
   return value;
 }
+
+/** Whose cost a card's value is (user test 7: a competitor's card said "your cost"). */
+export type Whose = 'yours' | 'theirs';
+export const valuePerPlayerLabel = (whose: Whose): string =>
+  `${FIGURE_LABEL.value_per_player} (${whose === 'yours' ? 'your' : 'their'} cost)`;
 
 /** A level the average deposit does not reach: computed, not filler (CLAUDE.md rule 2). */
 export const BELOW_MIN_DEPOSIT = 'nothing: your average deposit is below the minimum deposit';
@@ -213,9 +218,13 @@ export function assumptionText(a: Assumption): string {
     case 'wagering_not_stated':
       return 'Wagering not stated: the upper bound is shown';
     case 'every_deposit':
-      return EVERY_DEPOSIT[a.at];
+      return a.shares === true
+        ? `${EVERY_DEPOSIT[a.at]}, each level for the share of players who make it`
+        : EVERY_DEPOSIT[a.at];
     case 'stated_prizes':
       return 'Sum of the stated prizes';
+    case 'deposit_wagering':
+      return `The deposit is wagered ${String(a.times)}x before the bonus: its expected loss is taken off`;
   }
 }
 

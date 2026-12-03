@@ -15,8 +15,13 @@ import { useChatStream } from '../../../../generate/[id]/use-chat-stream.ts';
 import type { LineDraftScreen } from './actions.ts';
 import { loadLineScreenAction } from './actions.ts';
 import { CHAT_HINT, CHAT_TITLE, TAB_DRAFT } from './copy.ts';
-import { OpenCalculatorContext } from '@/components/promotion/money-summary.tsx';
+import {
+  MoneyAssumptionsContext,
+  OpenCalculatorContext,
+} from '@/components/promotion/money-summary.tsx';
+import type { CalculatorMemory } from './calculator-drawer.tsx';
 import { CalculatorDrawer } from './calculator-drawer.tsx';
+import { contextOf } from './calculator-inputs.tsx';
 import { CompareDrawer } from './compare-drawer.tsx';
 import type { CompareColumn } from './compare-table.ts';
 import { DraftTab, NoDraft } from './draft-tab.tsx';
@@ -80,6 +85,9 @@ export function LineWorkspace({
   const pathname = usePathname();
   const [tab, setTab] = useState(initialTab);
   const [calculatorOpen, setCalculatorOpen] = useState(false);
+  // What the calculator holds; the cards price with the same assumptions (user test 8).
+  const [calculator, setCalculator] = useState<CalculatorMemory | undefined>(undefined);
+  const assumptions = useMemo(() => contextOf(calculator), [calculator]);
   const [pending, startTransition] = useTransition();
   const [generateError, setGenerateError] = useState<string | undefined>(undefined);
   const [state, setState] = useState<State>({
@@ -205,84 +213,88 @@ export function LineWorkspace({
       <OpenCalculatorContext.Provider
         value={columns.length === 0 ? undefined : () => setCalculatorOpen(true)}
       >
-        <div className="grid min-w-0 gap-4">
-          {header}
-          <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="tablist"
-              aria-label="Promotions on this line"
-              className="flex flex-wrap gap-2"
-            >
-              {tabs.map((t) => (
-                <button
-                  key={t.id}
-                  type="button"
-                  role="tab"
-                  id={`tab-${t.id}`}
-                  aria-selected={tab === t.id}
-                  aria-controls={`panel-${t.id}`}
-                  data-tab={t.id}
-                  onClick={() => open(t.id)}
-                  className={cn(
-                    'h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out',
-                    tab === t.id
-                      ? 'bg-surface text-primary shadow-card'
-                      : 'text-secondary hover:bg-surface hover:text-primary',
-                  )}
-                >
-                  {t.label}
-                </button>
-              ))}
-            </div>
-            {/* Every promotion on the line side by side, the draft as it is now (owner, 2026-12-03);
-              the calculator prices them under the same assumptions (after user test 6). */}
-            {columns.length === 0 ? null : (
-              <div className="ml-auto flex items-center gap-2">
-                <CalculatorDrawer
-                  columns={columns}
-                  open={calculatorOpen}
-                  onOpenChange={setCalculatorOpen}
-                  {...(state.draft === undefined
-                    ? {}
-                    : { apply: { lineKey, draftId: state.draft.id, onApplied: applied } })}
-                />
-                {columns.length < 2 ? null : <CompareDrawer columns={columns} />}
+        <MoneyAssumptionsContext.Provider value={assumptions}>
+          <div className="grid min-w-0 gap-4">
+            {header}
+            <div className="flex flex-wrap items-center gap-2">
+              <div
+                role="tablist"
+                aria-label="Promotions on this line"
+                className="flex flex-wrap gap-2"
+              >
+                {tabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    id={`tab-${t.id}`}
+                    aria-selected={tab === t.id}
+                    aria-controls={`panel-${t.id}`}
+                    data-tab={t.id}
+                    onClick={() => open(t.id)}
+                    className={cn(
+                      'h-9 rounded-md px-3 text-sm font-medium transition-colors duration-150 ease-out',
+                      tab === t.id
+                        ? 'bg-surface text-primary shadow-card'
+                        : 'text-secondary hover:bg-surface hover:text-primary',
+                    )}
+                  >
+                    {t.label}
+                  </button>
+                ))}
               </div>
-            )}
-          </div>
-          {parties.map((p) => (
-            <div
-              key={p.id}
-              role="tabpanel"
-              id={`panel-${p.id}`}
-              aria-labelledby={`tab-${p.id}`}
-              hidden={tab !== p.id}
-            >
-              {p.content}
+              {/* Every promotion on the line side by side, the draft as it is now (owner, 2026-12-03);
+              the calculator prices them under the same assumptions (after user test 6). */}
+              {columns.length === 0 ? null : (
+                <div className="ml-auto flex items-center gap-2">
+                  <CalculatorDrawer
+                    columns={columns}
+                    open={calculatorOpen}
+                    onOpenChange={setCalculatorOpen}
+                    memory={calculator}
+                    onMemory={setCalculator}
+                    {...(state.draft === undefined
+                      ? {}
+                      : { apply: { lineKey, draftId: state.draft.id, onApplied: applied } })}
+                  />
+                  {columns.length < 2 ? null : <CompareDrawer columns={columns} />}
+                </div>
+              )}
             </div>
-          ))}
-          <div
-            role="tabpanel"
-            id={`panel-${DRAFT_TAB}`}
-            aria-labelledby={`tab-${DRAFT_TAB}`}
-            hidden={tab !== DRAFT_TAB}
-          >
-            {state.draft === undefined ? (
-              <NoDraft
-                gap={gap}
-                onGenerate={generate}
-                pending={pending}
-                {...(generateError === undefined ? {} : { error: generateError })}
-              />
-            ) : (
-              <DraftTab
-                draft={state.draft}
-                highlight={state.highlight}
-                jurisdictions={jurisdictions}
-              />
-            )}
+            {parties.map((p) => (
+              <div
+                key={p.id}
+                role="tabpanel"
+                id={`panel-${p.id}`}
+                aria-labelledby={`tab-${p.id}`}
+                hidden={tab !== p.id}
+              >
+                {p.content}
+              </div>
+            ))}
+            <div
+              role="tabpanel"
+              id={`panel-${DRAFT_TAB}`}
+              aria-labelledby={`tab-${DRAFT_TAB}`}
+              hidden={tab !== DRAFT_TAB}
+            >
+              {state.draft === undefined ? (
+                <NoDraft
+                  gap={gap}
+                  onGenerate={generate}
+                  pending={pending}
+                  {...(generateError === undefined ? {} : { error: generateError })}
+                />
+              ) : (
+                <DraftTab
+                  draft={state.draft}
+                  highlight={state.highlight}
+                  jurisdictions={jurisdictions}
+                />
+              )}
+            </div>
           </div>
-        </div>
+        </MoneyAssumptionsContext.Provider>
       </OpenCalculatorContext.Provider>
       <div data-testid="chat-column" className="sticky top-6 h-[calc(100cqh-48px)]">
         <ChatPanel

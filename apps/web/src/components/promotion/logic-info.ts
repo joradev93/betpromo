@@ -10,6 +10,8 @@ export const LOGIC_INFO: Readonly<Record<string, string>> = {
     'When the reward is given: on qualifying (for simply doing it), as a random drop while playing, on a spin, box or pick, by leaderboard place, in a prize draw, for completed missions, or on reaching a loyalty level.',
   'logic.effect':
     'What kind of bonus it is: a deposit match (a percentage of the deposit), cashback (a percentage back over a period), or a fixed reward that does not depend on the deposit size.',
+  choice_group:
+    'The offer has options and the player takes only one of them: the parts marked with the same letter are those options. Their values are never added up.',
   'logic.reward_form':
     'How the reward is paid: cash, bonus money, free spins, free bets, tickets, a prize, points, or several forms.',
 };

@@ -4,6 +4,8 @@
  */
 
 export const DRAFT_COLUMN = 'Your draft';
+/** A promotion on a line only as one option the player picks (user test 8). */
+export const ONE_OPTION = 'one option: the player picks one';
 export const GENERATE = 'Generate';
 export const NO_DRAFT = 'no draft yet';
 export const OPEN_IN_GENERATOR = 'Open in generator';
