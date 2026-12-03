@@ -251,6 +251,15 @@ describe('buildInstructions', () => {
     expect(instructionsHash()).toBe(expected);
   });
 
+  it.each([
+    'the sentence that says which games are eligible',
+    'existing customers take part, also as the referrer of a friend',
+    'places_paid: the number of places the page says win',
+    'is_wager_free: true when the page says the reward has no wagering',
+  ])('gives the 2026-12-03 field note: %s', (phrase) => {
+    expect(text.replace(/\s+/g, ' ')).toContain(phrase);
+  });
+
   it('is byte-identical on every call, so the prompt cache and the hash stay stable', () => {
     expect(buildInstructions()).toBe(text);
     expect(instructionsHash()).toBe(instructionsHash());
@@ -283,6 +292,9 @@ describe('RULES', () => {
     'names the eligible games for the whole promotion',
     'written as a word',
     'never min_stake; a total to reach is qualifying_stake',
+    'counts prizes, not winners: no winners_count',
+    'the total of the levels is not written on the component',
+    "is the min_deposit of the referrer's reward component",
   ])('mentions %s', (phrase) => {
     expect(RULES.replace(/\s+/g, ' ')).toContain(phrase);
   });

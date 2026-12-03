@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.653Z",
+  "createdAt": "2026-12-03T07:44:00.592Z",
   "batch": false,
   "promotions": [
     {
@@ -36,7 +36,6 @@
           },
           "recurrence": "weekly",
           "prize_pool": 12000000,
-          "deposit_required": false,
           "scoring_mechanic": "Players earn points based on wins, calculated by the amount won divided by the amount wagered."
         }
       ],
@@ -50,22 +49,33 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\": [{\"name\": \"SPINOLEAGUE 2026\", \"raw_lines\": [{\"from\": 31, \"to\": 33}, {\"from\": 36, \"to\": 36}, {\"from\": 39, \"to\": 57}, {\"from\": 59, \"to\": 59}, {\"from\": 67, \"to\": 116}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-03-05\\\", \\\"ends_on\\\": \\\"2027-03-01\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"every spin takes you closer to victory\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"the higher the player’s position is on the tournament leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"grab your share of the incredible €12,000,000 prize pool\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"prize_pool\\\": 12000000, \\\"scoring_mechanic\\\": \\\"Players earn points based on wins, calculated by the amount won divided by the amount wagered.\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"deposit_required\\\": false}\"}]}]}"
+      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"SPINOLEAGUE 2026\",\n      \"raw_lines\": [\n        {\n          \"from\": 31,\n          \"to\": 33\n        },\n        {\n          \"from\": 36,\n          \"to\": 36\n        },\n        {\n          \"from\": 39,\n          \"to\": 57\n        },\n        {\n          \"from\": 59,\n          \"to\": 59\n        },\n        {\n          \"from\": 67,\n          \"to\": 116\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-03-05\\\", \\\"ends_on\\\": \\\"2027-03-01\\\"}\",\n      \"components\": [\n        {\n          \"vertical\": \"casino\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"every spin takes you closer to victory\"\n          },\n          \"earned_when\": {\n            \"value\": \"rank\",\n            \"evidence\": \"the higher the player’s position is on the tournament leaderboard\"\n          },\n          \"effect\": {\n            \"value\": \"reward\",\n            \"evidence\": \"grab your share of the incredible €12,000,000 prize pool\"\n          },\n          \"reward_form\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"fields\": \"{\\\"prize_pool\\\": 12000000, \\\"scoring_mechanic\\\": \\\"Players earn points based on wins, calculated by the amount won divided by the amount wagered.\\\", \\\"recurrence\\\": \\\"weekly\\\"}\"\n        }\n      ]\n    }\n  ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"SPINOLEAGUE 2026\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 36\n    },\n    {\n     \"from\": 39,\n     \"to\": 57\n    },\n    {\n     \"from\": 67,\n     \"to\": 116\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-03-05\\\", \\\"ends_on\\\": \\\"2027-03-01\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"every spin takes you closer to victory\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"the higher the player’s position is on the tournament leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"grab your share of the incredible €12,000,000 prize pool\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 12000000, \\\"scoring_mechanic\\\": \\\"Players earn points based on wins, calculated by the amount won divided by the amount wagered.\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"deposit_required\\\": false}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.777Z",
+  "createdAt": "2026-12-03T07:44:00.766Z",
   "batch": false,
   "promotions": [
     {
@@ -27,14 +27,31 @@
             },
             "earned_when": {
               "value": "level",
-              "evidence": "եթե ունես Լոյալության ծրագրի համապատասխան մակարդակ"
+              "evidence": "Լոյալության ծրագրի համապատասխան մակարդակ"
             },
             "effect": {
               "value": "share_back",
-              "evidence": "պարտված խաղադրույքներից ձևավորած Քեշբեքի"
+              "evidence": "շահած քեշբեքի 50%-ը"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "ելքագրել գումար"
             }
           },
-          "basis": "net_loss"
+          "levels": [
+            {
+              "condition": "ՕՐԱԿԱՆ",
+              "payout_frequency": "daily"
+            },
+            {
+              "condition": "ՇԱԲԱԹԱԿԱՆ",
+              "payout_frequency": "weekly"
+            },
+            {
+              "condition": "ԱՄՍԱԿԱՆ",
+              "payout_frequency": "monthly"
+            }
+          ]
         }
       ],
       "currency": "AMD",
@@ -45,22 +62,33 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»\",\n      \"raw_lines\": [\n        {\n          \"from\": 141,\n          \"to\": 141\n        },\n        {\n          \"from\": 143,\n          \"to\": 145\n        },\n        {\n          \"from\": 147,\n          \"to\": 177\n        },\n        {\n          \"from\": 179,\n          \"to\": 187\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2025-12-29\\\"}\",\n      \"components\": [\n        {\n          \"vertical\": \"casino\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"խաղացած և պարտված խաղադրույքներից\"\n          },\n          \"earned_when\": {\n            \"value\": \"level\",\n            \"evidence\": \"եթե ունես Լոյալության ծրագրի համապատասխան մակարդակ\"\n          },\n          \"effect\": {\n            \"value\": \"share_back\",\n            \"evidence\": \"պարտված խաղադրույքներից ձևավորած Քեշբեքի\"\n          },\n          \"reward_form\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"fields\": \"{\\\"basis\\\": \\\"net_loss\\\"}\"\n        }\n      ]\n    }\n  ]\n}"
+      "text": "{\"promotions\": [{\"name\": \"«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»\", \"raw_lines\": [{\"from\": 141, \"to\": 141}, {\"from\": 143, \"to\": 145}, {\"from\": 147, \"to\": 177}, {\"from\": 179, \"to\": 187}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2025-12-29\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"խաղացած և պարտված խաղադրույքներից\"}, \"earned_when\": {\"value\": \"level\", \"evidence\": \"Լոյալության ծրագրի համապատասխան մակարդակ\"}, \"effect\": {\"value\": \"share_back\", \"evidence\": \"շահած քեշբեքի 50%-ը\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"ելքագրել գումար\"}, \"fields\": \"{\\\"levels\\\": [{\\\"condition\\\": \\\"ՕՐԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"daily\\\"}, {\\\"condition\\\": \\\"ՇԱԲԱԹԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"weekly\\\"}, {\\\"condition\\\": \\\"ԱՄՍԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"monthly\\\"}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"«ՔԵՇԲԵՔ ՌԵԶԵՐՎ»\", \"raw_lines\": [{\"from\": 141, \"to\": 141}, {\"from\": 143, \"to\": 145}, {\"from\": 147, \"to\": 177}, {\"from\": 179, \"to\": 187}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2025-12-29\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"խաղացած և պարտված խաղադրույքներից\"}, \"earned_when\": {\"value\": \"level\", \"evidence\": \"Լոյալության ծրագրի համապատասխան մակարդակ\"}, \"effect\": {\"value\": \"share_back\", \"evidence\": \"շահած քեշբեքի 50%-ը\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"քեշբեքը ելքագրելու համար\"}, \"fields\": \"{\\\"levels\\\": [{\\\"condition\\\": \\\"ՕՐԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"daily\\\"}, {\\\"condition\\\": \\\"ՇԱԲԱԹԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"weekly\\\"}, {\\\"condition\\\": \\\"ԱՄՍԱԿԱՆ\\\", \\\"payout_frequency\\\": \\\"monthly\\\"}]}\"}]}]}"
     }
   ],
   "costUsd": 0

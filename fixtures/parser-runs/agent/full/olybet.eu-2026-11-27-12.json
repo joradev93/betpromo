@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.618Z",
+  "createdAt": "2026-12-03T07:44:00.539Z",
   "batch": false,
   "promotions": [
     {
@@ -31,7 +31,7 @@
             },
             "effect": {
               "value": "reward",
-              "evidence": "500 cash wager free prizes"
+              "evidence": "claim your share of a €20,000 daily prize pool"
             },
             "reward_form": {
               "value": "cash",
@@ -95,12 +95,9 @@
             },
             "reward_form": {
               "value": "mixed",
-              "evidence": "bet multipliers on the same bet and in the same game where the prize was won, and Free Chips"
+              "evidence": "prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips"
             }
           },
-          "eligible_games": [
-            "Gates of Olympus Roulette"
-          ],
           "recurrence": "weekly",
           "levels": [
             {
@@ -142,22 +139,41 @@
     }
   ],
   "report": {
-    "chunks": 1,
-    "repairs": 0,
+    "chunks": 2,
+    "repairs": 1,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"DROPS & WINS\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 40\n    },\n    {\n     \"from\": 43,\n     \"to\": 46\n    },\n    {\n     \"from\": 49,\n     \"to\": 49\n    },\n    {\n     \"from\": 51,\n     \"to\": 103\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"place real-money spins on any participating game\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"leaderboard\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"500 cash wager free prizes\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free prizes\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 20000, \\\"min_stake\\\": 0.15, \\\"recurrence\\\": \\\"daily\\\", \\\"is_wager_free\\\": true, \\\"scoring_mechanic\\\": \\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 2000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"11-30th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"31-80th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"81-360th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"361-1000th Rank\\\", \\\"reward_amount\\\": 5}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"place a real-money spin\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_in_play\",\n      \"evidence\": \"randomly triggered on any Qualifying Bet\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"random prize\"\n     },\n     \"reward_form\": {\n      \"value\": \"mixed\",\n      \"evidence\": \"bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"\n     },\n     \"fields\": \"{\\\"recurrence\\\": \\\"weekly\\\", \\\"eligible_games\\\": [\\\"Gates of Olympus Roulette\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"100,000x\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"2,000x\\\", \\\"winners_count\\\": 4}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 15}, {\\\"condition\\\": \\\"50x\\\", \\\"winners_count\\\": 140}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 500}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 88000}, {\\\"condition\\\": \\\"10 Free Spins\\\", \\\"winners_count\\\": 40000}]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\"promotions\": [{\"name\": \"DROPS & WINS\", \"raw_lines\": [{\"from\": 31, \"to\": 40}, {\"from\": 43, \"to\": 46}, {\"from\": 49, \"to\": 49}, {\"from\": 51, \"to\": 103}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place real-money spins on any participating game\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"claim your share of a €20,000 daily prize pool\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"cash wager free prizes\"}, \"fields\": \"{\\\"prize_pool\\\": 20000, \\\"recurrence\\\": \\\"daily\\\", \\\"scoring_mechanic\\\": \\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\", \\\"min_stake\\\": 0.15, \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 2000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"11-30th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"31-80th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"81-360th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"361-1000th Rank\\\", \\\"reward_amount\\\": 5}]}\"}, {\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place a real-money spin\"}, \"earned_when\": {\"value\": \"random_in_play\", \"evidence\": \"randomly triggered on any Qualifying Bet\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"random prize\"}, \"reward_form\": {\"value\": \"mixed\", \"evidence\": \"prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"}, \"fields\": \"{\\\"recurrence\\\": \\\"weekly\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"100,000x\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"2,000x\\\", \\\"winners_count\\\": 4}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 15}, {\\\"condition\\\": \\\"50x\\\", \\\"winners_count\\\": 140}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 500}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 88000}, {\\\"condition\\\": \\\"10 Free Spins\\\", \\\"winners_count\\\": 40000, \\\"spins_count\\\": 10}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"DROPS & WINS\", \"raw_lines\": [{\"from\": 31, \"to\": 40}, {\"from\": 43, \"to\": 46}, {\"from\": 49, \"to\": 49}, {\"from\": 51, \"to\": 103}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place real-money spins on any participating game\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"500 cash wager free prizes\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"cash wager free prizes\"}, \"fields\": \"{\\\"prize_pool\\\": 20000, \\\"scoring_mechanic\\\": \\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\", \\\"recurrence\\\": \\\"daily\\\", \\\"min_stake\\\": 0.15, \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 2000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"11-30th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"31-80th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"81-360th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"361-1000th Rank\\\", \\\"reward_amount\\\": 5}]}\"}, {\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place a real-money spin\"}, \"earned_when\": {\"value\": \"random_in_play\", \"evidence\": \"Wheel pieces are randomly triggered on any Qualifying Bet\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"random prize\"}, \"reward_form\": {\"value\": \"mixed\", \"evidence\": \"prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"}, \"fields\": \"{\\\"recurrence\\\": \\\"weekly\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"100,000x\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"2,000x\\\", \\\"winners_count\\\": 4}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 15}, {\\\"condition\\\": \\\"50x\\\", \\\"winners_count\\\": 140}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 500}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 88000}, {\\\"condition\\\": \\\"10 Free Spins\\\", \\\"winners_count\\\": 40000}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"DROPS & WINS\", \"raw_lines\": [{\"from\": 31, \"to\": 40}, {\"from\": 43, \"to\": 46}, {\"from\": 49, \"to\": 49}, {\"from\": 51, \"to\": 103}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place real-money spins on any participating game\"}, \"earned_when\": {\"value\": \"rank\", \"evidence\": \"leaderboard\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"claim your share of a €20,000 daily prize pool\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"cash wager free prizes\"}, \"fields\": \"{\\\"prize_pool\\\": 20000, \\\"recurrence\\\": \\\"daily\\\", \\\"scoring_mechanic\\\": \\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\", \\\"min_stake\\\": 0.15, \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 2000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"11-30th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"31-80th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"81-360th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"361-1000th Rank\\\", \\\"reward_amount\\\": 5}]}\"}, {\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"place a real-money spin\"}, \"earned_when\": {\"value\": \"random_in_play\", \"evidence\": \"randomly triggered on any Qualifying Bet\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"random prize\"}, \"reward_form\": {\"value\": \"mixed\", \"evidence\": \"prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"}, \"fields\": \"{\\\"recurrence\\\": \\\"weekly\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"100,000x\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"2,000x\\\", \\\"winners_count\\\": 4}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 15}, {\\\"condition\\\": \\\"50x\\\", \\\"winners_count\\\": 140}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 500}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 88000}, {\\\"condition\\\": \\\"10 Free Spins\\\", \\\"winners_count\\\": 40000}]}\"}]}]}"
     }
   ],
   "costUsd": 0

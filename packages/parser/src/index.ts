@@ -28,13 +28,14 @@ export { checkBuilt, gate, toDomainInput } from './gate.ts';
 export type { BuiltCheck, GateResult, GateResultOf, Rejected } from './gate.ts';
 export { halve, headingBlocks, mergePromotions, splitAtHeadings } from './chunk.ts';
 export {
+  CONSENSUS_FIELDS,
   ITEM_PASSES,
   MAX_OUTPUT_TOKENS,
   extractPromotions,
   listPromotions,
   userMessage,
 } from './extract.ts';
-export { consensus } from './consensus.ts';
+export { type ConsensusFields, consensus } from './consensus.ts';
 export { LIST_RULES, buildListInstructions, listGate, listOutputJsonSchema } from './list-mode.ts';
 export type { ExtractDeps, PageInput, ParseReport } from './extract.ts';
 export type { ModelClient, ModelReply, ModelRequest, Usage } from './model-client.ts';

@@ -1,0 +1,52 @@
+{
+  "fixtureId": "daznbet.fr-2026-11-14-2",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "54ced1f8ebc61525bc2ee5591820cef7385561527be1e9ededf1c3f04199af45",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.307Z",
+  "batch": true,
+  "promotions": [],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 1740,
+        "output_tokens": 82,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 1740,
+        "output_tokens": 93,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[]}"
+    }
+  ],
+  "costUsd": 0.011157
+}

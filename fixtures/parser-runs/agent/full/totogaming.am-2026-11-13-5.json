@@ -11,26 +11,37 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.712Z",
+  "createdAt": "2026-12-03T07:44:00.676Z",
   "batch": false,
   "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 1,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\": [{\"name\": \"5,000 Դրամ անվճար խաղադրույք սպորտում\", \"raw_lines\": [{\"from\": 43, \"to\": 43}, {\"from\": 45, \"to\": 45}, {\"from\": 47, \"to\": 57}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"ends_on\\\": \\\"2026-12-31\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"registration\", \"evidence\": \"նախապես գրանցվել\"}, \"earned_when\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"ստանում է անվճար խաղադրույք կատարելու հնարավորություն\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"անվճար խաղադրույք\"}, \"fields\": \"{\\\"reward_amount\\\": 5000, \\\"expiry_days\\\": 3, \\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.5, \\\"deposit_required\\\": false}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"Սպորտային բոնուս\", \"raw_lines\": [{\"from\": 41, \"to\": 41}, {\"from\": 43, \"to\": 43}, {\"from\": 45, \"to\": 45}, {\"from\": 47, \"to\": 57}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": false, \\\"ends_on\\\": \\\"2026-12-31\\\"}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"registration\", \"evidence\": \"նախապես գրանցվել sport.totogaming.am կայքում\"}, \"earned_when\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"Մասնակիցը ստանում է անվճար խաղադրույք կատարելու հնարավորություն /բոնուս/\"}, \"reward_form\": {\"value\": \"free_bet\", \"evidence\": \"անվճար խաղադրույք\"}, \"fields\": \"{\\\"reward_amount\\\": 5000, \\\"expiry_days\\\": 3, \\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.5, \\\"deposit_required\\\": false}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"5,000 Դրամ անվճար խաղադրույք սպորտում\",\n   \"raw_lines\": [\n    {\n     \"from\": 43,\n     \"to\": 43\n    },\n    {\n     \"from\": 45,\n     \"to\": 45\n    },\n    {\n     \"from\": 47,\n     \"to\": 57\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": false, \\\"ends_on\\\": \\\"2026-12-31\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"նախապես գրանցվել sport.totogaming.am կայքում\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"Նույնականացումից հետո Մասնակիցը ստանում է\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"անվճար խաղադրույք կատարելու հնարավորություն /բոնուս/ 1 անգամ` 5,000 ՀՀ դրամ\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_bet\",\n      \"evidence\": \"անվճար խաղադրույք\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 5000, \\\"expiry_days\\\": 3, \\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.5, \\\"deposit_required\\\": false}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

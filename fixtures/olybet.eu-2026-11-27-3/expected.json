@@ -22,26 +22,52 @@
               "evidence": "you will receive €50 casino bonus money"
             },
             "reward_form": {
-              "value": "mixed",
-              "evidence": "€50 Casino bonus money and 25 free spins"
+              "value": "bonus",
+              "evidence": "€50 casino bonus money"
             }
           },
           "max_referrals": 5,
           "referrer_reward": "Earn €50 Casino bonus money and 25 free spins in Book of Ra or Lord of The Ocean for every friend (up to 5) who joins OlyBet and makes a deposit.",
           "referee_reward": "a 100% up to €200 in Casino + 25 free spins in Book of Ra or Lord of The Ocean",
           "bonus_value": 50,
-          "spins_count": 25,
-          "spin_value": 0.2,
           "wagering_requirement": 30,
+          "wagering_applies_to": "bonus",
           "max_stake": 4,
           "expiry_days": 14,
           "eligible_games": [
-            "online slots",
+            "online slots"
+          ],
+          "min_deposit": 20
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "referral",
+              "evidence": "for every friend (up to 5) who joins OlyBet and makes a deposit"
+            },
+            "earned_when": {
+              "value": "any_result",
+              "evidence": "Once your friend has made the deposit, you will receive your bonus for the referral"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "25 free spins"
+            },
+            "reward_form": {
+              "value": "free_spins",
+              "evidence": "free spins"
+            }
+          },
+          "max_referrals": 5,
+          "spins_count": 25,
+          "spin_value": 0.2,
+          "expiry_days": 14,
+          "eligible_games": [
             "Book of Ra",
             "Lord of The Ocean"
           ],
-          "min_deposit": 20,
-          "wagering_applies_to": "bonus"
+          "min_deposit": 20
         },
         {
           "vertical": "casino",
@@ -97,8 +123,7 @@
       "new_customers_only": false,
       "country_restrictions": [
         "You can refer friends only from the same country your OlyBet account is registered in."
-      ],
-      "min_deposit": 20
+      ]
     }
   ]
 }

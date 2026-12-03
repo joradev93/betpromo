@@ -545,3 +545,59 @@ confirmed expected.json (olybet …-3 c2 has no min_deposit) changed nothing her
 | E61 | 1win …-3 | c0–c3, c5 (draw prizes) `entry_mechanic` | absent → "collect tickets daily on the Lucky Drive promotion page in the Free money section. Each ticket gives you one entry into the giveaway." | judge: the same for all five prizes; the $10 deposit is min_deposit, not part of it |
 | E62 | olybet …-12 | c1 (Weekly Wheel Drops) `eligible_games` | absent → ["slots", "Gates of Olympus Roulette"] | "Play exciting slots and compete for your share of a €350,000 weekly prize pool spread across 96,900 prizes."; "Free Chips for use in Gates of Olympus Roulette awarded at a predefined value of €0.10." (games of each reward form) |
 | E63 | olybet …-3 | c1 (referee deposit bonus) `min_deposit` | 20 → removed | judge: both €20 sentences are about the referrer bonus ("Once your friend has made successful 1st deposit (min €20) at OlyBet using your link you will be awarded with your Recommend a Friend bonus."); the referee section gives no minimum |
+
+## Corrections 2026-12-03 (independent judge verdicts after the S03b live run 1)
+
+The three invented fields left in every consensus variant of live run 1 (both passes stated them)
+were put to an independent judge (one strict question per page, page text only, neutral A/B
+candidates). Owner approved ("Да, примени"). Verdicts with quotes:
+`betPromo-s03-runs/review/2026-12-03/judge-2026-12-03.md`; applied by
+`betPromo-s03-runs/tools/fixes6-2026-12-03.mts`. The verdict that confirmed expected.json
+(promos.www.adjarabet …-13-2 c4 has no winners_count: "1X Zeekr 001" is a prize quantity, a
+winner count would be derived) changed nothing here. E58 (olybet …-3 c1 `eligible_games`) was
+closed the same day with no change: the judge proposed both "OlyBet casino slot games" and "online
+slots"; the owner kept expected.json as is.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E64 | olybet …-8 | c0 (Live Casino Cashback) period | settlement_period weekly → recurrence weekly | "up to €100 every week"; "The promotion must be activated separately for each period (Tuesday - Thursday) to qualify for cashback."; payment is "once the campaign ends", no settlement frequency of its own |
+| E65 | promos.www.adjarabet …-13-2 | c4 (Grand Bonus Draw) `draw_date` | absent → 2026-12-12 | "… will be participating in the Grand Bonus Draw, which will be held on December 12, at 20:00." |
+| E66 | olybet …-8 | c0 (Live Casino Cashback) `progress_visible` | absent → true | "You can track your cashback progress in real time via the in-game promo popup." (judge round 2, high confidence; applied by `fixes7-2026-12-03.mts`) |
+
+Round 2 (invented fields of the `fields: 'first'` variant): the judge read totogaming …-14-6 level
+reward as stating no `wagering_applies_to` ("5 անգամ խաղարկման պայմանով" gives a multiplier, not the
+amount it is counted on). The owner overruled it with a general principle (2026-12-03): a bonus
+stated with an N-times wagering condition ("1000 AMD bonus with a 5x wagering condition", "€50 bonus,
+30x wagering req") states wagering_applies_to bonus. This keeps E57 and the earlier bonus values
+(olybet …-3 c0, totogaming …-13-4 c0, …-14-6 c1, vbet …-14-7 c1, …-14-8 c0) and adds E67.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E67 | totogaming …-14-6 | c4 (level reward) `wagering_applies_to` | absent → bonus | "1000 դրամ բոնուս Կազինո բաժնում՝ 5 անգամ խաղարկման պայմանով" (1000 AMD bonus in the Casino section with a 5x wagering condition); owner principle above; applied by `fixes8-2026-12-03.mts` |
+
+## Corrections 2026-12-03, round 3 (fields both live runs missed, where expected.json was in doubt)
+
+Fields lost in both live runs where the parser was consistent were put to an independent judge (one
+strict question per page, page text only, neutral candidates). Owner approved ("Да, примени").
+Verdicts with quotes: `betPromo-s03-runs/review/2026-12-03/judge-2026-12-03.md` (round 3); applied by
+`fixes9-2026-12-03.mts`. Verdicts that confirmed expected.json changed nothing here: olybet …-2 c0
+`eligible_games` ["slot games"] ("Only slot games are eligible for bonus money playthrough."); olybet
+…-3 c0 (referrer reward) `min_deposit` 20 and promotion `new_customers_only` false.
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E68 | promos.www.adjarabet …-13-2 | c3 (weekly Bonus Draw), c4 (Grand Bonus Draw) `tasks` | the three ticket wager steps removed from each ("Wager 500,000 / 1,500,000 / 5,000,000 AMD"; "Wager 7,000,000 / 20,000,000 / 40,000,000 AMD") | "Mission — Ticket"; "Wager more for more draw tickets": rising thresholds of one wager total that give only tickets, a condition that stays in raw_text (rules.ts) |
+| E69 | olybet …-3 | promotion `min_deposit` | 20 → removed | "After creating an OlyBet account, your friend needs to deposit at least €20.": the friend's deposit that triggers the referrer's reward, not a deposit to join the whole promotion |
+
+### Corrections 2026-12-03, round 4 (E70)
+
+The components that did not pair in S03b live run 3 were checked against `docs/component-boundaries.md`
+and put to an independent judge (page text only, neutral candidates). Owner approved ("Yes, apply E70").
+Verdicts with quotes: `betPromo-s03-runs/review/2026-12-03/judge-2026-12-03.md` (round 4); analysis
+`extra-components.md`; applied by `fixes10-2026-12-03.py`. Verdicts that confirmed expected.json
+changed nothing here: 1win …-27-3 free spins reward `attaches_to` play; 1win …-27-2 crypto and
+other-currency match tables stay one component with `levels` (rules 1.3, 3.1).
+
+| # | Fixture | Path | Old → new | Page sentence or decision |
+|---|---|---|---|---|
+| E70 | olybet …-3 | c0 (referrer reward) | one component, `reward_form` mixed → two components: casino bonus (`bonus_value` 50, 30x on the bonus, `max_stake` 4, `expiry_days` 14, `eligible_games` ["online slots"], `referrer_reward`, `referee_reward`) and free spins (`spins_count` 25, `spin_value` 0.2, `expiry_days` 14, `eligible_games` ["Book of Ra", "Lord of The Ocean"]); both keep `min_deposit` 20 and `max_referrals` 5. The friend's match and spins move to c2 and c3 | "you will receive €50 casino bonus money, 30x wagering req, up to €4 bet + 25 free spinsin Book of Ra or Lord of The Ocean(€0.20 per spin)": two rewards with their own terms (rules 1.1, 2.2); the mixed bundle (rule 3.1) is for one option of a choice |

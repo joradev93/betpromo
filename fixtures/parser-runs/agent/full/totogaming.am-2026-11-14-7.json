@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.762Z",
+  "createdAt": "2026-12-03T07:44:00.749Z",
   "batch": false,
   "promotions": [
     {
@@ -23,7 +23,7 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "Մասնակցելու համար անհրաժեշտ է կատարել խաղադրույքներ տվյալ ակցիային մասնակցող խաղերում"
+              "evidence": "կատարել խաղադրույքներ տվյալ ակցիային մասնակցող խաղերում"
             },
             "earned_when": {
               "value": "rank",
@@ -56,62 +56,62 @@
           "scoring_mechanic": "Միավորները հաշվարկվում են ըստ կատարված խաղադրույքի գումարի։",
           "levels": [
             {
-              "condition": "11,412,500",
+              "condition": "1",
               "reward_amount": 11412500,
               "winners_count": 1
             },
             {
-              "condition": "6,225,000",
+              "condition": "2",
               "reward_amount": 6225000,
               "winners_count": 1
             },
             {
-              "condition": "4,150,000",
+              "condition": "3",
               "reward_amount": 4150000,
               "winners_count": 1
             },
             {
-              "condition": "3,112,500",
+              "condition": "4",
               "reward_amount": 3112500,
               "winners_count": 1
             },
             {
-              "condition": "2,075,000",
+              "condition": "5",
               "reward_amount": 2075000,
               "winners_count": 1
             },
             {
-              "condition": "1,245,000",
+              "condition": "6-10",
               "reward_amount": 1245000,
               "winners_count": 5
             },
             {
-              "condition": "830,000",
+              "condition": "11-20",
               "reward_amount": 830000,
               "winners_count": 10
             },
             {
-              "condition": "415,000",
+              "condition": "21-50",
               "reward_amount": 415000,
               "winners_count": 30
             },
             {
-              "condition": "207,500",
+              "condition": "51-100",
               "reward_amount": 207500,
               "winners_count": 50
             },
             {
-              "condition": "103,750",
+              "condition": "101-200",
               "reward_amount": 103750,
               "winners_count": 100
             },
             {
-              "condition": "41,500",
+              "condition": "201-300",
               "reward_amount": 41500,
               "winners_count": 100
             },
             {
-              "condition": "20,750",
+              "condition": "301-500",
               "reward_amount": 20750,
               "winners_count": 200
             }
@@ -127,22 +127,33 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Սլոթ Ռոյալ\",\n   \"raw_lines\": [\n    {\n     \"from\": 47,\n     \"to\": 47\n    },\n    {\n     \"from\": 101,\n     \"to\": 107\n    },\n    {\n     \"from\": 109,\n     \"to\": 136\n    },\n    {\n     \"from\": 138,\n     \"to\": 190\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-10-05\\\", \\\"ends_on\\\": \\\"2026-12-14\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"Մասնակցելու համար անհրաժեշտ է կատարել խաղադրույքներ տվյալ ակցիային մասնակցող խաղերում\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"առավելագույն միավորներ կուտակած 500 Խաղացողները\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"ստանալ համապատասխան շահումները\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"Շահում (ՀՀ դրամ)\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 415000000, \\\"places_paid\\\": 500, \\\"scoring_mechanic\\\": \\\"Միավորները հաշվարկվում են ըստ կատարված խաղադրույքի գումարի։\\\", \\\"min_stake\\\": 83, \\\"eligible_games\\\": [\\\"Olympian Legends\\\", \\\"Egyptian Legends\\\", \\\"Fruity Wilds: Jackpot 777\\\", \\\"Fruity Wilds: Jackpot 777 5 Lines\\\", \\\"Fruity Wilds: Jackpot 777 10 Lines\\\", \\\"Coin Rush\\\", \\\"Rise of Frogs: Book Legacy\\\", \\\"Guardians of Glory\\\", \\\"Hungry Wolf\\\", \\\"Fruity Lines\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"11,412,500\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 11412500}, {\\\"condition\\\": \\\"6,225,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 6225000}, {\\\"condition\\\": \\\"4,150,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 4150000}, {\\\"condition\\\": \\\"3,112,500\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 3112500}, {\\\"condition\\\": \\\"2,075,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 2075000}, {\\\"condition\\\": \\\"1,245,000\\\", \\\"winners_count\\\": 5, \\\"reward_amount\\\": 1245000}, {\\\"condition\\\": \\\"830,000\\\", \\\"winners_count\\\": 10, \\\"reward_amount\\\": 830000}, {\\\"condition\\\": \\\"415,000\\\", \\\"winners_count\\\": 30, \\\"reward_amount\\\": 415000}, {\\\"condition\\\": \\\"207,500\\\", \\\"winners_count\\\": 50, \\\"reward_amount\\\": 207500}, {\\\"condition\\\": \\\"103,750\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 103750}, {\\\"condition\\\": \\\"41,500\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 41500}, {\\\"condition\\\": \\\"20,750\\\", \\\"winners_count\\\": 200, \\\"reward_amount\\\": 20750}]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Սլոթ Ռոյալ\",\n   \"raw_lines\": [\n    {\n     \"from\": 47,\n     \"to\": 47\n    },\n    {\n     \"from\": 101,\n     \"to\": 190\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-10-05\\\", \\\"ends_on\\\": \\\"2026-12-14\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"կատարել խաղադրույքներ տվյալ ակցիային մասնակցող խաղերում\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"առավելագույն միավորներ կուտակած 500 Խաղացողները\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"ստանալ համապատասխան շահումները\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"Շահում (ՀՀ դրամ)\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 415000000, \\\"places_paid\\\": 500, \\\"scoring_mechanic\\\": \\\"Միավորները հաշվարկվում են ըստ կատարված խաղադրույքի գումարի։\\\", \\\"min_stake\\\": 83, \\\"eligible_games\\\": [\\\"Olympian Legends\\\", \\\"Egyptian Legends\\\", \\\"Fruity Wilds: Jackpot 777\\\", \\\"Fruity Wilds: Jackpot 777 5 Lines\\\", \\\"Fruity Wilds: Jackpot 777 10 Lines\\\", \\\"Coin Rush\\\", \\\"Rise of Frogs: Book Legacy\\\", \\\"Guardians of Glory\\\", \\\"Hungry Wolf\\\", \\\"Fruity Lines\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 11412500}, {\\\"condition\\\": \\\"2\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 6225000}, {\\\"condition\\\": \\\"3\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 4150000}, {\\\"condition\\\": \\\"4\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 3112500}, {\\\"condition\\\": \\\"5\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 2075000}, {\\\"condition\\\": \\\"6-10\\\", \\\"winners_count\\\": 5, \\\"reward_amount\\\": 1245000}, {\\\"condition\\\": \\\"11-20\\\", \\\"winners_count\\\": 10, \\\"reward_amount\\\": 830000}, {\\\"condition\\\": \\\"21-50\\\", \\\"winners_count\\\": 30, \\\"reward_amount\\\": 415000}, {\\\"condition\\\": \\\"51-100\\\", \\\"winners_count\\\": 50, \\\"reward_amount\\\": 207500}, {\\\"condition\\\": \\\"101-200\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 103750}, {\\\"condition\\\": \\\"201-300\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 41500}, {\\\"condition\\\": \\\"301-500\\\", \\\"winners_count\\\": 200, \\\"reward_amount\\\": 20750}]}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Սլոթ Ռոյալ\",\n   \"raw_lines\": [\n    {\n     \"from\": 47,\n     \"to\": 47\n    },\n    {\n     \"from\": 101,\n     \"to\": 190\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-10-05\\\", \\\"ends_on\\\": \\\"2026-12-14\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"կատարել խաղադրույքներ տվյալ ակցիային մասնակցող խաղերում\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"առավելագույն միավորներ կուտակած 500 Խաղացողները\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"ստանալ համապատասխան շահումները\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"Շահում (ՀՀ դրամ)\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 415000000, \\\"places_paid\\\": 500, \\\"scoring_mechanic\\\": \\\"Միավորները հաշվարկվում են ըստ կատարված խաղադրույքի գումարի։\\\", \\\"min_stake\\\": 83, \\\"eligible_games\\\": [\\\"Olympian Legends\\\", \\\"Egyptian Legends\\\", \\\"Fruity Wilds: Jackpot 777\\\", \\\"Fruity Wilds: Jackpot 777 5 Lines\\\", \\\"Fruity Wilds: Jackpot 777 10 Lines\\\", \\\"Coin Rush\\\", \\\"Rise of Frogs: Book Legacy\\\", \\\"Guardians of Glory\\\", \\\"Hungry Wolf\\\", \\\"Fruity Lines\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"11,412,500\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 11412500}, {\\\"condition\\\": \\\"6,225,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 6225000}, {\\\"condition\\\": \\\"4,150,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 4150000}, {\\\"condition\\\": \\\"3,112,500\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 3112500}, {\\\"condition\\\": \\\"2,075,000\\\", \\\"winners_count\\\": 1, \\\"reward_amount\\\": 2075000}, {\\\"condition\\\": \\\"1,245,000\\\", \\\"winners_count\\\": 5, \\\"reward_amount\\\": 1245000}, {\\\"condition\\\": \\\"830,000\\\", \\\"winners_count\\\": 10, \\\"reward_amount\\\": 830000}, {\\\"condition\\\": \\\"415,000\\\", \\\"winners_count\\\": 30, \\\"reward_amount\\\": 415000}, {\\\"condition\\\": \\\"207,500\\\", \\\"winners_count\\\": 50, \\\"reward_amount\\\": 207500}, {\\\"condition\\\": \\\"103,750\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 103750}, {\\\"condition\\\": \\\"41,500\\\", \\\"winners_count\\\": 100, \\\"reward_amount\\\": 41500}, {\\\"condition\\\": \\\"20,750\\\", \\\"winners_count\\\": 200, \\\"reward_amount\\\": 20750}]}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

@@ -237,7 +237,12 @@ describe('extractPromotions with two passes', () => {
   it('keeps only what both passes state and reports the rest', async () => {
     const withMax = { ...cashback, components: [{ ...cashback.components[0], max_amount: 100 }] };
     const client = byPass({ 1: [ok([withMax, spins])], 2: [ok([cashback])] });
-    const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
+    const { promotions, report } = await extractPromotions(page, {
+      client,
+      verticals,
+      passes: 2,
+      consensusFields: 'both',
+    });
     expect(promotions.map((p) => p.name)).toEqual(['Weekly Cashback']);
     expect(promotions[0]?.components[0]).toMatchObject({ cashback_percent: 10 });
     expect(promotions[0]?.components[0]).not.toHaveProperty('max_amount');
@@ -248,6 +253,14 @@ describe('extractPromotions with two passes', () => {
     expect(client.requests.map((r) => r.pass)).toEqual([undefined, 2]);
     expect(client.requests[0]?.user).toBe(client.requests[1]?.user);
     expect(report.chunks).toBe(2);
+  });
+
+  it('keeps every first-pass field of a paired component by default (fields "first")', async () => {
+    const withMax = { ...cashback, components: [{ ...cashback.components[0], max_amount: 100 }] };
+    const client = byPass({ 1: [ok([withMax, spins])], 2: [ok([cashback])] });
+    const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
+    expect(promotions[0]?.components[0]).toMatchObject({ cashback_percent: 10, max_amount: 100 });
+    expect(report.consensusDropped).toEqual(['Free Spins Friday']);
   });
 
   it('two-pass report carries the first pass out-of-scope count', async () => {
@@ -261,7 +274,7 @@ describe('extractPromotions with two passes', () => {
     expect(report.outOfScope).toBe(1);
   });
 
-  it('reports a promotion the passes read as different offers as unsure, and keeps none of it', async () => {
+  it('reports a promotion the passes read as different offers as unsure, and keeps the first reading', async () => {
     const asCashback = {
       ...spins,
       components: [
@@ -280,10 +293,11 @@ describe('extractPromotions with two passes', () => {
     };
     const client = byPass({ 1: [ok([asCashback])], 2: [ok([asSpins])] });
     const { promotions, report } = await extractPromotions(page, { client, verticals, passes: 2 });
-    expect(promotions).toEqual([]);
+    expect(promotions.map((p) => p.name)).toEqual(['Free Spins Friday']);
+    expect(promotions[0]?.components[0]?.logic.effect?.value).toBe('share_back');
     expect(report.failed).toBeUndefined();
     expect(report.unsure).toEqual(['Free Spins Friday']);
-    expect(report.consensusDropped).toEqual(['Free Spins Friday']);
+    expect(report.consensusDropped).toEqual([]);
   });
 
   it('fails the page when one pass fails: one pass alone is not a consensus', async () => {

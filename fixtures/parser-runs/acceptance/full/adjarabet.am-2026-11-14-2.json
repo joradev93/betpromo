@@ -1,0 +1,53 @@
+{
+  "fixtureId": "adjarabet.am-2026-11-14-2",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "a6900720190576c1654ef7ff0208c57bdd100a36a04122f55f78ceacf29be1a8",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.246Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "Zeekr 001, 500.000.000֏ & more"
+    },
+    {
+      "name": "Weekly share from 2.000.000 AMD"
+    },
+    {
+      "name": "Sportpot"
+    },
+    {
+      "name": "Turbo Start"
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 7117,
+        "output_tokens": 275,
+        "cache_read_input_tokens": 683,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"Zeekr 001, 500.000.000֏ & more\"},{\"name\":\"Weekly share from 2.000.000 AMD\"},{\"name\":\"Sportpot\"},{\"name\":\"Turbo Start\"}]}"
+    }
+  ],
+  "costUsd": 0.0170523
+}

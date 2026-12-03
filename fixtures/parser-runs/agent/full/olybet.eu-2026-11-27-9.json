@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.663Z",
+  "createdAt": "2026-12-03T07:44:00.605Z",
   "batch": false,
   "promotions": [
     {
@@ -23,7 +23,7 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "complete a Qualifying Spin on an Eligible Game"
+              "evidence": "complete a Qualifying Spin"
             },
             "earned_when": {
               "value": "rank",
@@ -43,7 +43,7 @@
           "min_stake": 0.1,
           "prize_pool": 10000,
           "places_paid": 700,
-          "scoring_mechanic": "Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.",
+          "scoring_mechanic": "The leaderboard is ranked in descending order based on each Player’s highest points total achieved from a single Qualifying Spin during the tournament period.",
           "levels": [
             {
               "condition": "1st Rank",
@@ -84,15 +84,15 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game"
+              "evidence": "complete a Qualifying Spin"
             },
             "earned_when": {
               "value": "random_in_play",
-              "evidence": "Prize Drops shall be awarded randomly to eligible and active Players"
+              "evidence": "Prize Drops shall be awarded randomly"
             },
             "effect": {
               "value": "reward",
-              "evidence": "Winning Players will receive an in-game pop-up notification confirming their prize"
+              "evidence": "receive a Prize Drop"
             },
             "reward_form": {
               "value": "cash",
@@ -145,22 +145,41 @@
     }
   ],
   "report": {
-    "chunks": 1,
-    "repairs": 0,
+    "chunks": 2,
+    "repairs": 1,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"REWARDS BURST!\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 38\n    },\n    {\n     \"from\": 40,\n     \"to\": 43\n    },\n    {\n     \"from\": 46,\n     \"to\": 49\n    },\n    {\n     \"from\": 52,\n     \"to\": 52\n    },\n    {\n     \"from\": 54,\n     \"to\": 101\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-08-21\\\", \\\"ends_on\\\": \\\"2027-08-20\\\", \\\"new_customers_only\\\": false}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin on an Eligible Game\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"based on their final leaderboard position\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes will be distributed to winning Players\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free prizes\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"places_paid\\\": 700, \\\"scoring_mechanic\\\": \\\"Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"min_stake\\\": 0.1, \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"11-20th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"21-45th Rank\\\", \\\"reward_amount\\\": 20}, {\\\"condition\\\": \\\"46-150th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"151-700th Rank\\\", \\\"reward_amount\\\": 5}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_in_play\",\n      \"evidence\": \"Prize Drops shall be awarded randomly to eligible and active Players\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Winning Players will receive an in-game pop-up notification confirming their prize\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free rewards\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 375000, \\\"min_stake\\\": 0.1, \\\"recurrence\\\": \\\"monthly\\\", \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"€25,000\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 5}, {\\\"condition\\\": \\\"5000x\\\", \\\"winners_count\\\": 20}, {\\\"condition\\\": \\\"100x\\\", \\\"winners_count\\\": 150}, {\\\"condition\\\": \\\"20x\\\", \\\"winners_count\\\": 2000}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 6926}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 42148}]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"REWARDS BURST!\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 43\n    },\n    {\n     \"from\": 45,\n     \"to\": 49\n    },\n    {\n     \"from\": 52,\n     \"to\": 52\n    },\n    {\n     \"from\": 54,\n     \"to\": 101\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-08-21\\\", \\\"ends_on\\\": \\\"2027-08-20\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"based on their final leaderboard position\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes will be distributed to winning Players\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free prizes\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"places_paid\\\": 700, \\\"scoring_mechanic\\\": \\\"The leaderboard is ranked in descending order based on each Player’s highest points total achieved from a single Qualifying Spin during the tournament period.\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"min_stake\\\": 0.1, \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"11-20th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"21-45th Rank\\\", \\\"reward_amount\\\": 20}, {\\\"condition\\\": \\\"46-150th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"151-700th Rank\\\", \\\"reward_amount\\\": 5}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_in_play\",\n      \"evidence\": \"Prize Drops shall be awarded randomly\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"receive a Prize Drop\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free rewards\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 375000, \\\"min_stake\\\": 0.1, \\\"recurrence\\\": \\\"monthly\\\", \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"€25,000\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 5}, {\\\"condition\\\": \\\"5000x\\\", \\\"winners_count\\\": 20}, {\\\"condition\\\": \\\"100x\\\", \\\"winners_count\\\": 150}, {\\\"condition\\\": \\\"20x\\\", \\\"winners_count\\\": 2000}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 6926}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 42148}]}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"REWARDS BURST!\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 43\n    },\n    {\n     \"from\": 46,\n     \"to\": 49\n    },\n    {\n     \"from\": 52,\n     \"to\": 52\n    },\n    {\n     \"from\": 54,\n     \"to\": 101\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-08-21\\\", \\\"ends_on\\\": \\\"2027-08-20\\\", \\\"new_customers_only\\\": false}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin on an Eligible Game during the tournament period\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"based on their final leaderboard position\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes will be distributed to winning Players\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free prizes\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"places_paid\\\": 700, \\\"recurrence\\\": \\\"weekly\\\", \\\"min_stake\\\": 0.1, \\\"is_wager_free\\\": true, \\\"scoring_mechanic\\\": \\\"Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"11-20th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"21-45th Rank\\\", \\\"reward_amount\\\": 20}, {\\\"condition\\\": \\\"46-150th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"151-700th Rank\\\", \\\"reward_amount\\\": 5}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"Play exciting slots\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_in_play\",\n      \"evidence\": \"Prize Drops shall be awarded randomly\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"compete for your share of a €375,000 monthly prize pool\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free rewards\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 375000, \\\"min_stake\\\": 0.1, \\\"recurrence\\\": \\\"monthly\\\", \\\"is_wager_free\\\": true, \\\"winners_count\\\": 51250, \\\"levels\\\": [{\\\"condition\\\": \\\"€25,000\\\", \\\"reward_amount\\\": 25000, \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 5}, {\\\"condition\\\": \\\"5000x\\\", \\\"winners_count\\\": 20}, {\\\"condition\\\": \\\"100x\\\", \\\"winners_count\\\": 150}, {\\\"condition\\\": \\\"20x\\\", \\\"winners_count\\\": 2000}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 6926}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 42148}]}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"REWARDS BURST!\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 43\n    },\n    {\n     \"from\": 46,\n     \"to\": 49\n    },\n    {\n     \"from\": 52,\n     \"to\": 52\n    },\n    {\n     \"from\": 54,\n     \"to\": 101\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-08-21\\\", \\\"ends_on\\\": \\\"2027-08-20\\\", \\\"new_customers_only\\\": false}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"complete a Qualifying Spin on an Eligible Game during the tournament period\"\n     },\n     \"earned_when\": {\n      \"value\": \"rank\",\n      \"evidence\": \"based on their final leaderboard position\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Prizes will be distributed to winning Players\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free prizes\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"places_paid\\\": 700, \\\"recurrence\\\": \\\"weekly\\\", \\\"min_stake\\\": 0.1, \\\"is_wager_free\\\": true, \\\"scoring_mechanic\\\": \\\"Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"1st Rank\\\", \\\"reward_amount\\\": 3000}, {\\\"condition\\\": \\\"2nd Rank\\\", \\\"reward_amount\\\": 1000}, {\\\"condition\\\": \\\"3rd Rank\\\", \\\"reward_amount\\\": 500}, {\\\"condition\\\": \\\"4-10th Rank\\\", \\\"reward_amount\\\": 100}, {\\\"condition\\\": \\\"11-20th Rank\\\", \\\"reward_amount\\\": 50}, {\\\"condition\\\": \\\"21-45th Rank\\\", \\\"reward_amount\\\": 20}, {\\\"condition\\\": \\\"46-150th Rank\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"151-700th Rank\\\", \\\"reward_amount\\\": 5}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"Play exciting slots\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_in_play\",\n      \"evidence\": \"Prize Drops shall be awarded randomly\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"compete for your share of a €375,000 monthly prize pool\"\n     },\n     \"reward_form\": {\n      \"value\": \"cash\",\n      \"evidence\": \"cash wager free rewards\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 375000, \\\"min_stake\\\": 0.1, \\\"recurrence\\\": \\\"monthly\\\", \\\"is_wager_free\\\": true, \\\"levels\\\": [{\\\"condition\\\": \\\"€25,000\\\", \\\"winners_count\\\": 1}, {\\\"condition\\\": \\\"1,000x\\\", \\\"winners_count\\\": 5}, {\\\"condition\\\": \\\"5000x\\\", \\\"winners_count\\\": 20}, {\\\"condition\\\": \\\"100x\\\", \\\"winners_count\\\": 150}, {\\\"condition\\\": \\\"20x\\\", \\\"winners_count\\\": 2000}, {\\\"condition\\\": \\\"10x\\\", \\\"winners_count\\\": 6926}, {\\\"condition\\\": \\\"5x\\\", \\\"winners_count\\\": 42148}]}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

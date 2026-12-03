@@ -1,0 +1,52 @@
+{
+  "fixtureId": "totogaming.am-2026-11-14-4",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "fb827fec52f7fab91cea385fd67189981217bb96f578bde20f2aae3e69d240f4",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.347Z",
+  "batch": true,
+  "promotions": [],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 2175,
+        "output_tokens": 145,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 2175,
+        "output_tokens": 123,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[]}"
+    }
+  ],
+  "costUsd": 0.013826999999999999
+}

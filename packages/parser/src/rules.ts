@@ -114,7 +114,9 @@ and terms. List the components in the order the page describes them.
 - A draw whose prizes each go to their own group of winners ("A — to 5 random participants",
   "B — to 25 random participants who ...") has one component per prize, each with its prize and
   winners_count. A prize pool stated as one list ("the winning pool consists of 1X A, 1X B") is
-  one component; prize holds the whole sentence.
+  one component; prize holds the whole sentence. The "1X" of such a list ("As for the Grand Draw –
+  1X Car") counts prizes, not winners: no winners_count unless a sentence states how many people
+  win.
 - Steps a player passes one after another (a running total of stakes or deposits) are levels
   only when each step states a fixed reward ("100€ staked → 10€"). Steps that only give tries,
   spins, kicks or tickets are a condition of the component they feed and stay in raw_text.
@@ -181,7 +183,8 @@ value, or not_stated when the promotion's text does not say.
   wagering a deposit bonus keeps attaches_to of the deposit offer it comes with.
 - min_deposit of a component is only a minimum the text states for that component or for the offer
   it is part of. A minimum stated for another party's reward (the deposit a friend must make for the
-  referrer to get a bonus) is not the min_deposit of the friend's own offer.
+  referrer to get a bonus) is not the min_deposit of the friend's own offer, and not of the
+  promotion; it is the min_deposit of the referrer's reward component.
 - reward_form is answered whenever the text names what the reward is paid in: one named form is
   that form; a reward that can come in several named forms (free spins, bonus money, points or a
   prize, by chance or by level) is mixed. A reward the winner may take either as the prize or as
@@ -198,6 +201,9 @@ value, or not_stated when the promotion's text does not say.
   condition (exact page text that identifies the level: the level's name when the page names it,
   such as "Bronze", otherwise its qualifying wording, such as "Deposit £50") and the same fields as
   every other level. A field set in a level is not also set on the component. At least two levels.
+  When the page gives a total over several steps and also the amount of each step ("200 free spins
+  on your first 3 deposits", then 50, 70 and 80 spins per deposit), the steps are the levels, and
+  the total of the levels is not written on the component: it stays in raw_text.
   No two levels of a component have the same condition. One prize table of a component (a prize
   and a quantity in each row) is its levels: condition is the prize as the table writes it,
   winners_count the quantity. A component whose prizes come in two or

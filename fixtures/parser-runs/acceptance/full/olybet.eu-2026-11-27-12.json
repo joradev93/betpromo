@@ -1,0 +1,176 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-12",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "b72c615d7e693a13c2b4c22cd996bbb7eaf360cfe25f9877b344d121ed6c3697",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.318Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "DROPS & WINS",
+      "raw_text": "DROPS & WINS\nWIN YOUR SHARE OF €25,000,000\nJoin the excitement of Pragmatic’s Drops & Wins, delivering more than €25,000,000 in prizes across over 5,000,000 rewards throughout the year.\nExperience the perfect mix of competition and surprise with Daily Tournaments and the engaging Weekly Wheel Drops. With a massive 100,000 weekly prizes, the action never stops.\nDAILY TOURNAMENTS\n04.03.2026 – 03.03.2027\nEnjoy top Pragmatic Play titles and claim your share of a €20,000 daily prize pool across 500 wager‑free prizes.\nWEEKLY WHEEL DROPS\n04.03.2026 – 03.03.2027\nPlay exciting slots and compete for your share of a €350,000 weekly prize pool spread across 96,900 prizes.\nTerms and conditions\nDrops & Wins Slots\nWhat is the promotional period?\nDrops & Wins will run weekly from 04.03.2026 to 04.03.2027. From Wednesday at 19:01 CEST/CET to the following Wednesday at 18:59 CEST/CET, where every week will include 7 Daily Tournaments and 1 Weekly Wheel Drops running in parallel.​\nDaily Tournaments\nWho can participate?\nTo participate, you must opt in once per week in any participating game through the promotional welcome pop-up. Once opted in, you are automatically entered into all Daily Tournaments for that week.\nIf you opt out, you will be excluded only from that week’s Daily Tournaments and may opt back in for subsequent weeks.\nDaily Tournaments promotional mechanics\nTo qualify for a prize, you must place real-money spins on any participating game with a minimum bet stake of €0.15** (each a “Qualifying Bet”) and collect at least one leaderboard point.\nIf you purchase an in-game bonus feature (Bonus / Free Spins) in any participating game (“Bonus Buy”), your prize will be awarded before you enter the Bonus / Free Spins feature mode and will be based on the ~maxBet value.\nOnly the first 5,000 Qualifying Bets placed on any participating game will count toward the leaderboard.\n** Exceptions may apply​\nHow is my score calculated?\nYour score is calculated as the total sum of all win multipliers achieved during a Daily Tournament. Points are awarded for every Qualifying Bet spin resulting in a multiplier greater than 1 (total win / total stake >1)\nWin multipliers with decimals above 0.5 are rounded up to the nearest whole number; decimals below or equal to 0.5 are rounded down to 0.\nTournament points reset to zero (0) at the start of every new Daily Tournament.\nNo tournament points are awarded for gameplay prior to opting in, and points will not be credited retroactively.\nWhat is the list of eligible games?\nEligible games can be found here but the games eligible for this Promotion may change from time to time (INSERT LINK)\nWhat is the total prize pool?\nExpected daily prize pool of €20,000 in total across 500 cash wager free prizes:\n1st Rank: €3,000\n2nd Rank: €2,000\n3rd Rank: €1,000 each\n4-10th Rank: €500 each\n11-30th Rank: €100 each\n31-80th Rank: €50 each\n81-360th Rank: €10 each\n361-1000th Rank: €5 each\nWeekly Wheel Drops\nWho can participate?\nTo take part in a Weekly Wheel Drop, you are required to join or opt-in every week in any of the participating games through the promotional welcome pop-up. Once opted in, you will qualify for the entire week.\nIf you choose to opt out, you will be excluded only from that week’s Weekly Wheel Drops and may opt in again for subsequent Weekly Wheel Drops.\nWeekly Wheel Drops promotional mechanics\nTo qualify for a random prize, you must place a real-money spin of any bet stake (subject to game-specific minimum bet requirements) (a “Qualifying Bet”) on a participating game and collect all three (3) wheel pieces\nWheel pieces are randomly triggered on any Qualifying Bet, with only one (1) piece awarded at a time. This is a progression collection mechanic, whereby once the first wheel piece is collected, you become eligible to collect the remaining pieces until all three (3) are obtained.\nWhat is the total prize pool?\nExpected weekly prize pool: €302,000 across more than 100,000 prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips for use in Gates of Olympus Roulette awarded at a predefined value of €0.10.\n100,000x - Quantity: 1\n2,000x - Quantity: 4\n1,000x - Quantity: 15\n50x - Quantity: 140\n10x - Quantity: 500\n5x - Quantity: 88,000\n10 Free Spins - Quantity: 40,000\nOther boring but important stuff:\nAll registered OlyBet clients can participate in this offer.\nAll registered OlyBet users are eligible for this promotion.\nThis Network Promotion is operated by Pragmatic Play.\nFull T&C can be found in each eligible game.\nThe offer may be used only once per person/household/IP address.\nOlyBet reserves the right to amend, suspend and/or cancel the campaign at any time.\nOlyBet general terms and conditions apply.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "you must place real-money spins on any participating game"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "collect at least one leaderboard point"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "500 cash wager free prizes"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "cash wager free prizes"
+            }
+          },
+          "is_wager_free": true,
+          "recurrence": "daily",
+          "min_stake": 0.15,
+          "prize_pool": 20000,
+          "scoring_mechanic": "Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.",
+          "levels": [
+            {
+              "condition": "1st Rank",
+              "reward_amount": 3000
+            },
+            {
+              "condition": "2nd Rank",
+              "reward_amount": 2000
+            },
+            {
+              "condition": "3rd Rank",
+              "reward_amount": 1000
+            },
+            {
+              "condition": "4-10th Rank",
+              "reward_amount": 500
+            },
+            {
+              "condition": "11-30th Rank",
+              "reward_amount": 100
+            },
+            {
+              "condition": "31-80th Rank",
+              "reward_amount": 50
+            },
+            {
+              "condition": "81-360th Rank",
+              "reward_amount": 10
+            },
+            {
+              "condition": "361-1000th Rank",
+              "reward_amount": 5
+            }
+          ]
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "you must place a real-money spin of any bet stake"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "Wheel pieces are randomly triggered on any Qualifying Bet"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "To qualify for a random prize"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips"
+            }
+          },
+          "recurrence": "weekly",
+          "levels": [
+            {
+              "condition": "100,000x",
+              "winners_count": 1
+            },
+            {
+              "condition": "2,000x",
+              "winners_count": 4
+            },
+            {
+              "condition": "1,000x",
+              "winners_count": 15
+            },
+            {
+              "condition": "50x",
+              "winners_count": 140
+            },
+            {
+              "condition": "10x",
+              "winners_count": 500
+            },
+            {
+              "condition": "5x",
+              "winners_count": 88000
+            },
+            {
+              "condition": "10 Free Spins",
+              "winners_count": 40000
+            }
+          ]
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": false,
+      "verticals": [
+        "casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 3248,
+        "output_tokens": 2142,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 3248,
+        "output_tokens": 2067,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"DROPS & WINS\",\"raw_lines\":[{\"from\":31,\"to\":40},{\"from\":43,\"to\":46},{\"from\":49,\"to\":49},{\"from\":51,\"to\":103}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"you must place real-money spins on any participating game\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"collect at least one leaderboard point\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"500 cash wager free prizes\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"cash wager free prizes\"},\"fields\":\"{\\\"prize_pool\\\":20000,\\\"scoring_mechanic\\\":\\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\",\\\"min_stake\\\":0.15,\\\"is_wager_free\\\":true,\\\"recurrence\\\":\\\"daily\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"1st Rank\\\",\\\"reward_amount\\\":3000},{\\\"condition\\\":\\\"2nd Rank\\\",\\\"reward_amount\\\":2000},{\\\"condition\\\":\\\"3rd Rank\\\",\\\"reward_amount\\\":1000},{\\\"condition\\\":\\\"4-10th Rank\\\",\\\"reward_amount\\\":500},{\\\"condition\\\":\\\"11-30th Rank\\\",\\\"reward_amount\\\":100},{\\\"condition\\\":\\\"31-80th Rank\\\",\\\"reward_amount\\\":50},{\\\"condition\\\":\\\"81-360th Rank\\\",\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"361-1000th Rank\\\",\\\"reward_amount\\\":5}]}\"},{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"you must place a real-money spin of any bet stake\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"Wheel pieces are randomly triggered on any Qualifying Bet\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"To qualify for a random prize\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"},\"fields\":\"{\\\"recurrence\\\":\\\"weekly\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"100,000x\\\",\\\"winners_count\\\":1},{\\\"condition\\\":\\\"2,000x\\\",\\\"winners_count\\\":4},{\\\"condition\\\":\\\"1,000x\\\",\\\"winners_count\\\":15},{\\\"condition\\\":\\\"50x\\\",\\\"winners_count\\\":140},{\\\"condition\\\":\\\"10x\\\",\\\"winners_count\\\":500},{\\\"condition\\\":\\\"5x\\\",\\\"winners_count\\\":88000},{\\\"condition\\\":\\\"10 Free Spins\\\",\\\"winners_count\\\":40000}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"DROPS & WINS\",\"raw_lines\":[{\"from\":31,\"to\":40},{\"from\":43,\"to\":46},{\"from\":49,\"to\":49},{\"from\":51,\"to\":103}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"you must place real-money spins on any participating game\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"1st Rank: €3,000\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"claim your share of a €20,000 daily prize pool\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"cash wager free prizes\"},\"fields\":\"{\\\"prize_pool\\\":20000,\\\"recurrence\\\":\\\"daily\\\",\\\"min_stake\\\":0.15,\\\"is_wager_free\\\":true,\\\"scoring_mechanic\\\":\\\"Your score is calculated as the total sum of all win multipliers achieved during a Daily Tournament.\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"1st Rank\\\",\\\"reward_amount\\\":3000},{\\\"condition\\\":\\\"2nd Rank\\\",\\\"reward_amount\\\":2000},{\\\"condition\\\":\\\"3rd Rank\\\",\\\"reward_amount\\\":1000},{\\\"condition\\\":\\\"4-10th Rank\\\",\\\"reward_amount\\\":500},{\\\"condition\\\":\\\"11-30th Rank\\\",\\\"reward_amount\\\":100},{\\\"condition\\\":\\\"31-80th Rank\\\",\\\"reward_amount\\\":50},{\\\"condition\\\":\\\"81-360th Rank\\\",\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"361-1000th Rank\\\",\\\"reward_amount\\\":5}]}\"},{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"you must place a real-money spin of any bet stake\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"Wheel pieces are randomly triggered on any Qualifying Bet\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"To qualify for a random prize\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"prizes awarded as bet multipliers on the same bet and in the same game where the prize was won, and Free Chips\"},\"fields\":\"{\\\"recurrence\\\":\\\"weekly\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"100,000x\\\",\\\"winners_count\\\":1},{\\\"condition\\\":\\\"2,000x\\\",\\\"winners_count\\\":4},{\\\"condition\\\":\\\"1,000x\\\",\\\"winners_count\\\":15},{\\\"condition\\\":\\\"50x\\\",\\\"winners_count\\\":140},{\\\"condition\\\":\\\"10x\\\",\\\"winners_count\\\":500},{\\\"condition\\\":\\\"5x\\\",\\\"winners_count\\\":88000},{\\\"condition\\\":\\\"10 Free Spins\\\",\\\"winners_count\\\":40000}]}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.057529
+}

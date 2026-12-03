@@ -11,23 +11,34 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.720Z",
+  "createdAt": "2026-12-03T07:44:00.684Z",
   "batch": false,
   "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": []}"
+    },
     {
       "stopReason": "end_turn",
       "text": "{\"promotions\": []}"

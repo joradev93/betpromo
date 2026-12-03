@@ -1,0 +1,181 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-9",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "2709ea65d481f5f227091a270a0abf11d27b01e37eb79da6c7a865fe03a32cad",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.336Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "REWARDS BURST!",
+      "raw_text": "REWARDS BURST!\n€5,000,000 prize pool\nBURST YOUR WAY TO REWARDS\nJoin the excitement of Games Global Rewards BURST! Offering a €5,000,000 prize pool, this year-long promotion runs from 21 August 2026 to 20 August 2027.\nExperience the perfect mix of competition and surprise with Weekly Tournaments and the engaging Monthly Prize Drops. With a massive 640,000 rewards, the action never stops.\nWeekly Tournaments\n21.08.2026 - 20.08.2027\nEnjoy top Games Global titles and claim your share of a €10,000 weekly prize pool across 700 wager‑free prizes.\nMonthly Prize Drops\n24.08.2026 - 08.08.2027\nPlay exciting slots and compete for your share of a €375,000 monthly prize pool spread across 51,250 prizes.\nTerms and conditions\nWhat is the promotional period?\nRewards BURST! will run from 21 August 2026 at 00:00 UTC until 20 August 2027 at 23:59:59 UTC. The promotion consists of Monthly Prize Drops, running from the 21st of each month until the 20th of the following month, and 50 Weekly Tournaments running between 24 August 2026 and 8 August 2027. Both promotion mechanics will run simultaneously during the periods in which they overlap.\nWhat is the list of eligible games?\nEligible games can be found here but the games eligible for this Promotion may change from time to time.\nPromotion Mechanics – Tournaments\nA Player needs to opt-in to the Promotion via the in-game pop-up or from the “Join Now” button found in the Tournaments category in the in-game 777 icon.\nAfter opting in, a Player must place a Qualifying Bet and complete a Qualifying Spin on an Eligible Game during the tournament period to be eligible to earn points. Bets placed using bonus funds or in-game promotional free spins shall be considered Qualifying Bets.\nMinimum Qualifying Bet: €0.10\nA Player will be awarded points for achieving the Win Criteria. Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier. For example, if a Player places a €10 bet and wins €2,500 with one Qualifying Spin, the calculation of points is €2,500 divided by €10 multiplied by 1,000, resulting in 250,000 points.\nThe higher the number of points achieved from a single Qualifying Spin meeting the Win Criteria, the higher the Player’s score.\nThe leaderboard is ranked in descending order based on each Player’s highest points total achieved from a single Qualifying Spin during the tournament period. If a Player subsequently achieves a higher score, the previous score shall be replaced.\nIf two or more Players achieve the same score, the Player who achieved the score first shall rank higher.\nPrizes will be distributed to winning Players in descending order based on their final leaderboard position at the conclusion of the tournament.\nParticipation in the Tournament mechanic does not automatically confer participation in the Prize Drops mechanic unless the Player independently satisfies the requirements of that mechanic.\nWhat is the total prize pool?\nExpected weekly prize pool of €10,000 in total across 700 cash wager free prizes:\n1st Rank: €3,000\n2nd Rank: €1,000\n3rd Rank: €500\n4-10th Rank: €100 each\n11-20th Rank: €50 each\n21-45th Rank: €20 each\n46-150th Rank: €10 each\n151-700th Rank: €5 each\nWeekly Wheel Drops\nA player must opt-in to the Promotion by selecting the “Join Now” button from the pop-up notification or via the Prize Drop category within the in-game 777 icon.\nAfter opting in, a Player must place a Qualifying Bet and complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game during the Promotion Period to be eligible to receive a Prize Drop. Bets placed using bonus funds or in-game promotional free spins shall be considered Qualifying Bets.\nMinimum Qualifying Bet: €0.10\nPrize Drops shall be awarded randomly to eligible and active Players located in the specified participating markets throughout the Promotion Period.\nPrize Drops shall only be awarded on Eligible Games.\nWinning Players will receive an in-game pop-up notification confirming their prize.\nParticipation in the Prize Drops mechanic does not automatically confer participation in the Tournament mechanic unless the Player independently satisfies the requirements of that mechanic.\nWhat is the total prize pool?\nExpected monthly prize pool of €375,000 across 51,250 prizes, awarded as cash wager free rewards and bet multipliers:\n€25,000 - Quantity: 1\n1,000x - Quantity: 5\n5000x - Quantity: 20\n100x - Quantity: 150\n20x - Quantity: 2,000\n10x - Quantity: 6,926\n5x - Quantity: 42,148\nOther boring but important stuff:\nAll registered OlyBet clients can participate in this offer.\nThis Network Promotion is operated by Games Global.\nFull T&C can be found in each eligible game.\nThe offer may be used only once per person/household/IP address.\nOlyBet reserves the right to amend, suspend and/or cancel the campaign at any time.\nOlyBet general terms and conditions apply.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "place a Qualifying Bet and complete a Qualifying Spin on an Eligible Game during the tournament period"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "The leaderboard is ranked in descending order based on each Player’s highest points total"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Prizes will be distributed to winning Players"
+            },
+            "reward_form": {
+              "value": "cash",
+              "evidence": "cash wager free prizes"
+            }
+          },
+          "is_wager_free": true,
+          "recurrence": "weekly",
+          "min_stake": 0.1,
+          "prize_pool": 10000,
+          "places_paid": 700,
+          "scoring_mechanic": "Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.",
+          "levels": [
+            {
+              "condition": "1st Rank",
+              "reward_amount": 3000
+            },
+            {
+              "condition": "2nd Rank",
+              "reward_amount": 1000
+            },
+            {
+              "condition": "3rd Rank",
+              "reward_amount": 500
+            },
+            {
+              "condition": "4-10th Rank",
+              "reward_amount": 100
+            },
+            {
+              "condition": "11-20th Rank",
+              "reward_amount": 50
+            },
+            {
+              "condition": "21-45th Rank",
+              "reward_amount": 20
+            },
+            {
+              "condition": "46-150th Rank",
+              "reward_amount": 10
+            },
+            {
+              "condition": "151-700th Rank",
+              "reward_amount": 5
+            }
+          ]
+        },
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "place a Qualifying Bet and complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game"
+            },
+            "earned_when": {
+              "value": "random_in_play",
+              "evidence": "Prize Drops shall be awarded randomly to eligible and active Players"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "Winning Players will receive an in-game pop-up notification confirming their prize"
+            },
+            "reward_form": {
+              "value": "mixed",
+              "evidence": "awarded as cash wager free rewards and bet multipliers"
+            }
+          },
+          "recurrence": "monthly",
+          "min_stake": 0.1,
+          "prize_pool": 375000,
+          "levels": [
+            {
+              "condition": "€25,000",
+              "winners_count": 1
+            },
+            {
+              "condition": "1,000x",
+              "winners_count": 5
+            },
+            {
+              "condition": "5000x",
+              "winners_count": 20
+            },
+            {
+              "condition": "100x",
+              "winners_count": 150
+            },
+            {
+              "condition": "20x",
+              "winners_count": 2000
+            },
+            {
+              "condition": "10x",
+              "winners_count": 6926
+            },
+            {
+              "condition": "5x",
+              "winners_count": 42148
+            }
+          ]
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": false,
+      "starts_on": "2026-08-21",
+      "ends_on": "2027-08-20",
+      "verticals": [
+        "casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 3223,
+        "output_tokens": 2270,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 3223,
+        "output_tokens": 2225,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"REWARDS BURST!\",\"raw_lines\":[{\"from\":31,\"to\":33},{\"from\":36,\"to\":43},{\"from\":46,\"to\":49},{\"from\":52,\"to\":52},{\"from\":54,\"to\":101}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-08-21\\\",\\\"ends_on\\\":\\\"2027-08-20\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place a Qualifying Bet and complete a Qualifying Spin on an Eligible Game during the tournament period\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"The leaderboard is ranked in descending order based on each Player’s highest points total\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"Prizes will be distributed to winning Players\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"cash wager free prizes\"},\"fields\":\"{\\\"prize_pool\\\":10000,\\\"recurrence\\\":\\\"weekly\\\",\\\"places_paid\\\":700,\\\"min_stake\\\":0.1,\\\"is_wager_free\\\":true,\\\"scoring_mechanic\\\":\\\"Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"1st Rank\\\",\\\"reward_amount\\\":3000},{\\\"condition\\\":\\\"2nd Rank\\\",\\\"reward_amount\\\":1000},{\\\"condition\\\":\\\"3rd Rank\\\",\\\"reward_amount\\\":500},{\\\"condition\\\":\\\"4-10th Rank\\\",\\\"reward_amount\\\":100},{\\\"condition\\\":\\\"11-20th Rank\\\",\\\"reward_amount\\\":50},{\\\"condition\\\":\\\"21-45th Rank\\\",\\\"reward_amount\\\":20},{\\\"condition\\\":\\\"46-150th Rank\\\",\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"151-700th Rank\\\",\\\"reward_amount\\\":5}]}\"},{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place a Qualifying Bet and complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"Prize Drops shall be awarded randomly to eligible and active Players\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"Winning Players will receive an in-game pop-up notification confirming their prize\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"awarded as cash wager free rewards and bet multipliers\"},\"fields\":\"{\\\"prize_pool\\\":375000,\\\"recurrence\\\":\\\"monthly\\\",\\\"min_stake\\\":0.1,\\\"levels\\\":[{\\\"condition\\\":\\\"€25,000\\\",\\\"winners_count\\\":1},{\\\"condition\\\":\\\"1,000x\\\",\\\"winners_count\\\":5},{\\\"condition\\\":\\\"5000x\\\",\\\"winners_count\\\":20},{\\\"condition\\\":\\\"100x\\\",\\\"winners_count\\\":150},{\\\"condition\\\":\\\"20x\\\",\\\"winners_count\\\":2000},{\\\"condition\\\":\\\"10x\\\",\\\"winners_count\\\":6926},{\\\"condition\\\":\\\"5x\\\",\\\"winners_count\\\":42148}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"REWARDS BURST!\",\"raw_lines\":[{\"from\":31,\"to\":33},{\"from\":36,\"to\":43},{\"from\":46,\"to\":49},{\"from\":52,\"to\":52},{\"from\":54,\"to\":101}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-08-21\\\",\\\"ends_on\\\":\\\"2027-08-20\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place a Qualifying Bet and complete a Qualifying Spin on an Eligible Game during the tournament period\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"The leaderboard is ranked in descending order\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"Prizes will be distributed to winning Players\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"cash wager free prizes\"},\"fields\":\"{\\\"prize_pool\\\":10000,\\\"places_paid\\\":700,\\\"scoring_mechanic\\\":\\\"Points shall be calculated as follows: winnings divided by the bet amount, multiplied by the designated points multiplier.\\\",\\\"recurrence\\\":\\\"weekly\\\",\\\"min_stake\\\":0.1,\\\"is_wager_free\\\":true,\\\"levels\\\":[{\\\"condition\\\":\\\"1st Rank\\\",\\\"reward_amount\\\":3000},{\\\"condition\\\":\\\"2nd Rank\\\",\\\"reward_amount\\\":1000},{\\\"condition\\\":\\\"3rd Rank\\\",\\\"reward_amount\\\":500},{\\\"condition\\\":\\\"4-10th Rank\\\",\\\"reward_amount\\\":100},{\\\"condition\\\":\\\"11-20th Rank\\\",\\\"reward_amount\\\":50},{\\\"condition\\\":\\\"21-45th Rank\\\",\\\"reward_amount\\\":20},{\\\"condition\\\":\\\"46-150th Rank\\\",\\\"reward_amount\\\":10},{\\\"condition\\\":\\\"151-700th Rank\\\",\\\"reward_amount\\\":5}]}\"},{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place a Qualifying Bet and complete a Qualifying Spin (as defined in the Appendix) on an Eligible Game\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"Prize Drops shall be awarded randomly\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"to be eligible to receive a Prize Drop\"},\"reward_form\":{\"value\":\"mixed\",\"evidence\":\"awarded as cash wager free rewards and bet multipliers\"},\"fields\":\"{\\\"prize_pool\\\":375000,\\\"min_stake\\\":0.1,\\\"recurrence\\\":\\\"monthly\\\",\\\"levels\\\":[{\\\"condition\\\":\\\"€25,000\\\",\\\"winners_count\\\":1},{\\\"condition\\\":\\\"1,000x\\\",\\\"winners_count\\\":5},{\\\"condition\\\":\\\"5000x\\\",\\\"winners_count\\\":20},{\\\"condition\\\":\\\"100x\\\",\\\"winners_count\\\":150},{\\\"condition\\\":\\\"20x\\\",\\\"winners_count\\\":2000},{\\\"condition\\\":\\\"10x\\\",\\\"winners_count\\\":6926},{\\\"condition\\\":\\\"5x\\\",\\\"winners_count\\\":42148}]}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.060289
+}

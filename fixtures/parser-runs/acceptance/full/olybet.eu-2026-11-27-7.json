@@ -1,0 +1,87 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-7",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "e976417f3d71c9e9e73ba574e0c8d0824f0cddead3da09ba776a997808760bd6",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.331Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "SPINOLEAGUE 2026",
+      "raw_text": "SPINOLEAGUE 2026\n€12,000,000 PRIZE POOL\n[image: calendar]\n05.03.2026 – 01.03.2027\n52 WEEKS OF THRILLS!\nJoin the Spinoleague 2026 tournament, where every spin takes you closer to victory! Dive into an electrifying competition featuring 52 thrilling weeks and enormous prize pools.\nAre you ready to showcase your skills and grab your share of the incredible €12,000,000 prize pool?\n05.03.2026 – 31.08.2026\nWeekly max prize pool:\n€220,000\n31.08.2026 – 14.12.2026\nWeekly max prize pool:\n€240,000\n14.12.2026 – 11.01.2027\nWeekly max prize pool:\n€250,000\n11.01.2027 – 01.03.2027\nWeekly max prize pool:\n€240,000\nPARTICIPATING GAMES\nTerms and conditions\nHow to participate in the promotion?\nAll registered OlyBet clients can participate in this offer.\nHow to Win:\nPlayers earn points based on wins, calculated by the amount won divided by the amount wagered.\nThe more points a player collects, the higher the player’s position is on the tournament leaderboard.\nWhat is maximum bet limit?\nSome or all of the Spinoleague rounds may have a limit set in the tournament tool on the amount of bets which will count towards a player’s score on the Leaderboard. Any bet placed above this limit will not count toward a player’s score on the Leaderboard.\nCan I use FreeSpins or other Bonuses?\nSpins played using FreeSpins awarded by the Casino do not qualify for points or Leaderboard placement.\nDuring Buy Feature / Buy Bonus gameplay:\n• all awarded spins are treated as one bet;\n• the wagered amount is the Buy Feature / Buy Bonus price; and\n• the amount won is the total win from that feature.\nDuring the Spinoleague, players may participate in promotional activities offered by Spinomenal or Casinos, which may award additional points in accordance with their specific terms.\nWhat is minimum bet limit?\nEach Spinoleague round shall have a minimum qualifying bet per spin displayed in the tournament tool.\nHow does the Leaderboard ranking work?\nPlayer will appear on the Leaderboard once the qualifying score shown in the tournament tool has been reached. If two or more players finish with the same number of points, the player who reached that score first shall be ranked higher. The Leaderboard will reset at the end of each round.\nHow is the Spinoleague structured?\nThe Spinoleague is divided into multiple rounds, with each round having its own max prize pool, as displayed in the tournament tool, and a defined number of winning positions sharing that prize pool.\nWhat is the duration of the promotion?\nThe campaign starts on the 5th of March and runs until 1st of March 2027 and consists of 52 rounds.\nRound 1 - from 05.03.26 (09:00 GMT) to 09.03.26 (08:59 GMT)\nRounds 2 - 52 - from 09.03.26 to 01.03.27. Every Monday (09:00 GMT) until the next Monday (08:59 GMT).\nWhat is the prize pool?\nEach rounds offers its own prize pool, with an aggregate maximum prize pool for the entire Spinoleague being €12,000,000.\nCan I increase my prize?\nAfter a tournament round has ended, players who are eligible to receive a prize based on the Leaderboard score shall receive an option to play the Prize Multiplier Wheel for a chance to increase their prize.\nPlayers who choose to use the Prize Multiplier Wheel shall spin it once to determine whether their prize:\n• is increased;\n• remains unchanged; or\n• is forfeited.\nThe outcome is randomly determined at the moment of the spin and is final, irreversible, and non-repeatable.\nIf the Prize Multiplier Wheel is not used or is unavailable, the player will receive the original round prize the player was eligible for.\nThe Prize Multiplier Wheel is available only if:\n• the player is eligible for a tournament prize;\n• the feature is accessed within the eligibility window shown to the player (during the 24 hours after the round has ended);\n• it is permitted by applicable law in the player’s jurisdiction; and\n• it has been enabled by the Casino.\nGeneral info:\nThe Spinoleague is available during real-money play only.\nNo additional deposits or costs are required to participate.\nPlayers must agree to the terms, rules, and conditions set by the operator hosting the Spinoleague.\nOther boring but important stuff:\nThis Network Promotion is operated by Spinomenal.\nThe offer may be used only once per person/household/IP address.\nSpinomenal and OlyBet both reserve the right to amend, suspend, and/or cancel the campaign any time.\nSpinomenal may stop the Spinoleague indefinitely and without paying prizes where it reasonably believes continuation would cause harm to Spinomenal, players, or the Casinos.\nOlyBet general Terms and Conditions apply.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "every spin takes you closer to victory"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "the higher the player’s position is on the tournament leaderboard"
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "grab your share of the incredible €12,000,000 prize pool"
+            }
+          },
+          "recurrence": "weekly",
+          "prize_pool": 12000000,
+          "deposit_required": false,
+          "scoring_mechanic": "Players earn points based on wins, calculated by the amount won divided by the amount wagered."
+        }
+      ],
+      "currency": "EUR",
+      "new_customers_only": false,
+      "starts_on": "2026-03-05",
+      "ends_on": "2027-03-01",
+      "verticals": [
+        "casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 3284,
+        "output_tokens": 1228,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 3284,
+        "output_tokens": 1193,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"SPINOLEAGUE 2026\",\"raw_lines\":[{\"from\":31,\"to\":36},{\"from\":39,\"to\":59},{\"from\":67,\"to\":116}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-03-05\\\",\\\"ends_on\\\":\\\"2027-03-01\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"every spin takes you closer to victory\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"the higher the player’s position is on the tournament leaderboard\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"grab your share of the incredible €12,000,000 prize pool\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":12000000,\\\"scoring_mechanic\\\":\\\"Players earn points based on wins, calculated by the amount won divided by the amount wagered.\\\",\\\"recurrence\\\":\\\"weekly\\\",\\\"deposit_required\\\":false}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"SPINOLEAGUE 2026\",\"raw_lines\":[{\"from\":31,\"to\":33},{\"from\":35,\"to\":36},{\"from\":39,\"to\":59},{\"from\":67,\"to\":116}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-03-05\\\",\\\"ends_on\\\":\\\"2027-03-01\\\",\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"every spin takes you closer to victory\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"the higher the player’s position is on the tournament leaderboard\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"grab your share of the incredible €12,000,000 prize pool\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":12000000,\\\"scoring_mechanic\\\":\\\"Players earn points based on wins, calculated by the amount won divided by the amount wagered.\\\",\\\"recurrence\\\":\\\"weekly\\\",\\\"deposit_required\\\":false}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.039792999999999995
+}

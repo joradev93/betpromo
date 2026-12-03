@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.542Z",
+  "createdAt": "2026-12-03T07:44:00.448Z",
   "batch": false,
   "promotions": [
     {
@@ -33,6 +33,7 @@
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,

@@ -11,15 +11,15 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.522Z",
+  "createdAt": "2026-12-03T07:44:00.428Z",
   "batch": false,
   "promotions": [
     {
       "name": "€10,000 from 3 Oaks Gaming",
-      "raw_text": "€10,000 from 3 Oaks Gaming\nPromotion will end on\n28/11/2026, 12:00 am\nTo join the promotion, place bets of €0.20 or more on selected 3 Oaks Gaming titles for a chance to win random money prizes.\nThe promotion runs from 11/19/2026 (21:00 UTC) to 11/27/2026 (20:00 UTC). Prizes are credited in the account currency. The full rules and prize distribution are available in the in-game menu.",
+      "raw_text": "€10,000 from 3 Oaks Gaming\n€10,000 from 3 Oaks Gaming\nPromotion will end on\n28/11/2026, 12:00 am\nTo join the promotion, place bets of €0.20 or more on selected 3 Oaks Gaming titles for a chance to win random money prizes.\nThe promotion runs from 11/19/2026 (21:00 UTC) to 11/27/2026 (20:00 UTC). Prizes are credited in the account currency. The full rules and prize distribution are available in the in-game menu.",
       "components": [
         {
-          "vertical": "casino",
+          "vertical": "multi",
           "logic": {
             "attaches_to": {
               "value": "play",
@@ -31,7 +31,7 @@
             },
             "effect": {
               "value": "reward",
-              "evidence": "random money prizes"
+              "evidence": "win random money prizes"
             },
             "reward_form": {
               "value": "cash",
@@ -47,29 +47,41 @@
       ],
       "currency": "EUR",
       "starts_on": "2026-11-19",
-      "ends_on": "2026-11-27",
       "verticals": [
-        "casino"
+        "multi"
       ]
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [
+      "€10,000 from 3 Oaks Gaming/ends_on"
+    ],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"€10,000 from 3 Oaks Gaming\",\n      \"raw_lines\": [\n        {\n          \"from\": 134,\n          \"to\": 134\n        },\n        {\n          \"from\": 136,\n          \"to\": 137\n        },\n        {\n          \"from\": 139,\n          \"to\": 140\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-11-19\\\", \\\"ends_on\\\": \\\"2026-11-27\\\"}\",\n      \"components\": [\n        {\n          \"vertical\": \"casino\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"place bets of €0.20 or more on selected 3 Oaks Gaming titles\"\n          },\n          \"earned_when\": {\n            \"value\": \"random_in_play\",\n            \"evidence\": \"for a chance to win random money prizes\"\n          },\n          \"effect\": {\n            \"value\": \"reward\",\n            \"evidence\": \"random money prizes\"\n          },\n          \"reward_form\": {\n            \"value\": \"cash\",\n            \"evidence\": \"money prizes\"\n          },\n          \"fields\": \"{\\\"prize_pool\\\": 10000, \\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"selected 3 Oaks Gaming titles\\\"]}\"\n        }\n      ]\n    }\n  ]\n}"
+      "text": "{\"promotions\":[{\"name\":\"€10,000 from 3 Oaks Gaming\",\"raw_lines\":[{\"from\":131,\"to\":131},{\"from\":134,\"to\":134},{\"from\":136,\"to\":137},{\"from\":139,\"to\":140}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-11-19\\\",\\\"ends_on\\\":\\\"2026-11-27\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place bets of €0.20 or more on selected 3 Oaks Gaming titles\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"for a chance to win random money prizes\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"win random money prizes\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"money prizes\"},\"fields\":\"{\\\"prize_pool\\\":10000,\\\"min_stake\\\":0.2,\\\"eligible_games\\\":[\\\"selected 3 Oaks Gaming titles\\\"]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"€10,000 from 3 Oaks Gaming\",\"raw_lines\":[{\"from\":131,\"to\":131},{\"from\":134,\"to\":134},{\"from\":136,\"to\":137},{\"from\":139,\"to\":140}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-11-19\\\"}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"place bets of €0.20 or more on selected 3 Oaks Gaming titles\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"for a chance to win random money prizes\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"money prizes\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"money prizes\"},\"fields\":\"{\\\"prize_pool\\\":10000,\\\"min_stake\\\":0.2,\\\"eligible_games\\\":[\\\"selected 3 Oaks Gaming titles\\\"]}\"}]}]}"
     }
   ],
   "costUsd": 0

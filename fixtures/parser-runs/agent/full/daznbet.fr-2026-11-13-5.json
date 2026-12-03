@@ -11,26 +11,37 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.581Z",
+  "createdAt": "2026-12-03T07:44:00.485Z",
   "batch": false,
   "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 1,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"GARANTIE PLUS : le pari qui paie ta sélection avant la fin du match ✅\",\n   \"raw_lines\": [\n    {\n     \"from\": 11,\n     \"to\": 16\n    },\n    {\n     \"from\": 18,\n     \"to\": 18\n    },\n    {\n     \"from\": 20,\n     \"to\": 20\n    },\n    {\n     \"from\": 22,\n     \"to\": 25\n    }\n   ],\n   \"promotion_fields\": \"{}\",\n   \"components\": [\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"sélectionne le pari Résultat du match (2 buts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 2 buts\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"ton pari est gagnant\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"ton équipe mène de 2 buts\\\", \\\"sport\\\": \\\"Foot\\\", \\\"markets\\\": [\\\"Résultat du match (2 buts d'avance)\\\"]}\"\n    },\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"choisis le pari Vainqueur du match (20 pts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 20 points\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"on paie ton pari\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"ton équipe mène de 20 points\\\", \\\"sport\\\": \\\"Basket\\\", \\\"markets\\\": [\\\"Vainqueur du match (20 pts d'avance)\\\"]}\"\n    },\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"place un pari Résultat du match (3 buts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 3 buts\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"c'est gagné\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"ton équipe mène de 3 buts\\\", \\\"sport\\\": \\\"Hockey-sur-glace\\\", \\\"markets\\\": [\\\"Résultat du match (3 buts d'avance)\\\"]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"GARANTIE PLUS\",\n   \"raw_lines\": [\n    {\n     \"from\": 11,\n     \"to\": 16\n    },\n    {\n     \"from\": 18,\n     \"to\": 18\n    },\n    {\n     \"from\": 20,\n     \"to\": 20\n    },\n    {\n     \"from\": 22,\n     \"to\": 25\n    }\n   ],\n   \"promotion_fields\": \"{}\",\n   \"components\": [\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"sélectionne le pari Résultat du match (2 buts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 2 buts\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"ton pari est gagnant\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"⚽ Foot : ton équipe mène de 2 buts ➡️ ton pari est gagnant !\\\", \\\"sport\\\": \\\"Foot\\\", \\\"markets\\\": [\\\"Résultat du match (2 buts d'avance)\\\"]}\"\n    },\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"choisis le pari Vainqueur du match (20 pts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 20 points\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"on paie ton pari\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"🏀 Basket : ton équipe mène de 20 points ➡️ on paie ton pari !\\\", \\\"sport\\\": \\\"Basket\\\", \\\"markets\\\": [\\\"Vainqueur du match (20 pts d'avance)\\\"]}\"\n    },\n    {\n     \"vertical\": \"sports\",\n     \"attaches_to\": {\n      \"value\": \"selection\",\n      \"evidence\": \"place un pari Résultat du match (3 buts d'avance)\"\n     },\n     \"earned_when\": {\n      \"value\": \"match_event\",\n      \"evidence\": \"ton équipe mène de 3 buts\"\n     },\n     \"effect\": {\n      \"value\": \"paid_as_winner\",\n      \"evidence\": \"c'est gagné\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"trigger_condition\\\": \\\"🏒 Hockey-sur-glace : ton équipe mène de 3 buts ➡️ c'est gagné !\\\", \\\"sport\\\": \\\"Hockey-sur-glace\\\", \\\"markets\\\": [\\\"Résultat du match (3 buts d'avance)\\\"]}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"GARANTIE PLUS\", \"raw_lines\": [{\"from\": 11, \"to\": 16}, {\"from\": 18, \"to\": 18}, {\"from\": 20, \"to\": 20}, {\"from\": 22, \"to\": 25}], \"promotion_fields\": \"{}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"selection\", \"evidence\": \"sélectionne le pari Résultat du match (2 buts d'avance)\"}, \"earned_when\": {\"value\": \"match_event\", \"evidence\": \"ton équipe mène de 2 buts\"}, \"effect\": {\"value\": \"paid_as_winner\", \"evidence\": \"ton pari est gagnant\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"trigger_condition\\\": \\\"⚽ Foot : ton équipe mène de 2 buts ➡️ ton pari est gagnant !\\\", \\\"sport\\\": \\\"Foot\\\", \\\"markets\\\": [\\\"Résultat du match (2 buts d'avance)\\\"]}\"}, {\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"selection\", \"evidence\": \"choisis le pari Vainqueur du match (20 pts d'avance)\"}, \"earned_when\": {\"value\": \"match_event\", \"evidence\": \"ton équipe mène de 20 points\"}, \"effect\": {\"value\": \"paid_as_winner\", \"evidence\": \"on paie ton pari\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"trigger_condition\\\": \\\"🏀 Basket : ton équipe mène de 20 points ➡️ on paie ton pari !\\\", \\\"sport\\\": \\\"Basket\\\", \\\"markets\\\": [\\\"Vainqueur du match (20 pts d'avance)\\\"]}\"}, {\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"selection\", \"evidence\": \"place un pari Résultat du match (3 buts d'avance)\"}, \"earned_when\": {\"value\": \"match_event\", \"evidence\": \"ton équipe mène de 3 buts\"}, \"effect\": {\"value\": \"paid_as_winner\", \"evidence\": \"c'est gagné\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"trigger_condition\\\": \\\"🏒 Hockey-sur-glace : ton équipe mène de 3 buts ➡️ c'est gagné !\\\", \\\"sport\\\": \\\"Hockey-sur-glace\\\", \\\"markets\\\": [\\\"Résultat du match (3 buts d'avance)\\\"]}\"}]}]}"
     }
   ],
   "costUsd": 0

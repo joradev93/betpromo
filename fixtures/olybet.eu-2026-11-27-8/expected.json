@@ -21,7 +21,6 @@
           "cashback_percent": 10,
           "max_amount": 100,
           "basis": "net_loss",
-          "settlement_period": "weekly",
           "eligible_games": [
             "All 7-seat Blackjack tables from the provider Pragmatic Play",
             "OlyBet ONE blackjack",
@@ -31,7 +30,9 @@
           ],
           "days_active": [
             "Tuesday to Thursday"
-          ]
+          ],
+          "recurrence": "weekly",
+          "progress_visible": true
         }
       ],
       "currency": "EUR",

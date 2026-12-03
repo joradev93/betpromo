@@ -29,7 +29,7 @@ Phase ids match `docs/04-build-plan.html`, with one deliberate difference: the f
 | `S01` | Domain model, capture tool, fixture corpus | both | S00 | `pnpm verify:s01` | `done` |
 | `S02` | Cascade probe | human | S01 | `pnpm verify:s02` | `done` |
 | `S03` | Parser and taxonomy | agent | S01, S02 | `pnpm verify:s03` | `done` |
-| `S03b` | Parser accuracy: live acceptance run | both | S03 | `pnpm verify:s03b` | `pending` |
+| `S03b` | Parser accuracy: live acceptance run | both | S03 | `pnpm verify:s03b` | `blocked` |
 | `S04` | Identity and diff engine | agent | S03 | `pnpm verify:s04` | `done` |
 | `S05` | Alert composition, headless | agent | S04 | `pnpm verify:s05` | `done` |
 | `S06` | Compliance engine | agent | S03 | `pnpm verify:s06` | `done` |

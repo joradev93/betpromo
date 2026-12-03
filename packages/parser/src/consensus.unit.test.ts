@@ -61,15 +61,60 @@ describe('consensus', () => {
     expect(dropped).toContain('Offer/components[1]');
   });
 
-  it('drops the whole promotion, without throwing, when no component pairs (the passes disagree on every row)', () => {
-    // Seen live (manual run 1): one pass read a deposit match, the other a cashback. Nothing both
-    // passes state is left, so the promotion is not kept; before, parsePromotion threw on [].
+  it('keeps the first pass of a promotion whose components never pair, and names it unsure', () => {
+    // Seen live (manual run 1): one pass read a deposit match, the other a cashback. Dropping the
+    // promotion lost two whole offers in the S03b live run 1 (2026-12-03); the owner chose to keep
+    // the first reading and report it as unsure instead.
     const a = promo('Captain', [{ vertical: 'casino', logic: deposit, match_percent: 100 }]);
     const b = promo('Captain', [{ vertical: 'casino', logic: cashback }]);
     const { promotions, dropped, unsure } = consensus([a], [b]);
-    expect(promotions).toEqual([]);
-    expect(dropped).toEqual(['Captain']);
+    expect(promotions).toEqual([a]);
+    expect(dropped).toEqual([]);
     expect(unsure).toEqual(['Captain']);
+  });
+
+  it('keeps every field of the first pass in paired components with fields "first"', () => {
+    const a = promo(
+      'Welcome',
+      [
+        { vertical: 'casino', logic: { ...deposit }, match_percent: 100, max_bonus: 200 },
+        { vertical: 'casino', logic: spins, spins_count: 50 },
+      ],
+      { min_deposit: 20, currency: 'EUR' },
+    );
+    const b = promo(
+      'Welcome',
+      [
+        {
+          vertical: 'casino',
+          logic: {
+            attaches_to: deposit.attaches_to,
+            effect: deposit.effect,
+            reward_form: deposit.reward_form,
+          },
+          match_percent: 100,
+        },
+      ],
+      { min_deposit: 10 },
+    );
+    const { promotions, dropped } = consensus([a], [b], { fields: 'first' });
+    const [p] = promotions;
+    expect(p?.currency).toBe('EUR');
+    expect(p?.min_deposit).toBe(20);
+    expect(p?.components).toHaveLength(1);
+    expect(p?.components[0]?.max_bonus).toBe(200);
+    // the component only the first pass has is still dropped
+    expect(dropped).toEqual(['Welcome/components[1]']);
+  });
+
+  it('keeps a logic answer only the first pass gives with fields "first"', () => {
+    const a = promo('Cash', [
+      { vertical: 'casino', logic: { ...cashback, earned_when: ans('any_result') } },
+    ]);
+    const b = promo('Cash', [{ vertical: 'casino', logic: cashback }]);
+    const { promotions, dropped } = consensus([a], [b], { fields: 'first' });
+    expect(promotions[0]?.components[0]?.logic.earned_when?.value).toBe('any_result');
+    expect(dropped).toEqual([]);
   });
 
   it('counts as unsure only promotions both passes saw; one only the first pass gave is dropped, not unsure', () => {

@@ -11,76 +11,41 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.516Z",
+  "createdAt": "2026-12-03T07:44:00.422Z",
   "batch": false,
-  "promotions": [
-    {
-      "name": "€7,000,000 in Holiday Prize Express",
-      "raw_text": "€7,000,000 in Holiday Prize Express\nPromotion will end on\n14/01/2027, 1:59 am\nJoin the Holiday Prize Express by Pragmatic Play with a total prize pool of €7,000,000. Collect Christmas symbols, unlock random prize chests, and join instant giveaways. Each participant can win a maximum of two prizes per week.\nPrize pools: Holiday Prize Express: Slots — €5,000,000 Holiday Prize Express: Live — €2,000,000 The promotion runs from 11/25/2026 (08:00 UTC) to 01/13/2027 (21:59 UTC). All bets and winnings are converted into the currency of the account. Participation rules and prize distribution are available in the in-game menu.",
-      "components": [
-        {
-          "vertical": "casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "All bets"
-            },
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "unlock random prize chests"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "win a maximum of two prizes per week"
-            }
-          },
-          "prize_pool": 5000000
-        },
-        {
-          "vertical": "live_casino",
-          "logic": {
-            "attaches_to": {
-              "value": "play",
-              "evidence": "All bets"
-            },
-            "earned_when": {
-              "value": "random_in_play",
-              "evidence": "unlock random prize chests"
-            },
-            "effect": {
-              "value": "reward",
-              "evidence": "win a maximum of two prizes per week"
-            }
-          },
-          "prize_pool": 2000000
-        }
-      ],
-      "currency": "EUR",
-      "starts_on": "2026-11-25",
-      "ends_on": "2027-01-13",
-      "verticals": [
-        "casino",
-        "live_casino"
-      ]
-    }
-  ],
+  "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
+    ],
+    "consensusDropped": [
+      "€7,000,000 in Holiday Prize Express"
+    ],
+    "unsure": [
+      "€7,000,000 in Holiday Prize Express"
     ]
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"€7,000,000 in Holiday Prize Express\",\"raw_lines\":[{\"from\":134,\"to\":134},{\"from\":136,\"to\":137},{\"from\":139,\"to\":140}],\"promotion_fields\":\"{\\\"currency\\\":\\\"EUR\\\",\\\"starts_on\\\":\\\"2026-11-25\\\",\\\"ends_on\\\":\\\"2027-01-13\\\"}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"All bets\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"unlock random prize chests\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"win a maximum of two prizes per week\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":5000000}\"},{\"vertical\":\"live_casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"All bets\"},\"earned_when\":{\"value\":\"random_in_play\",\"evidence\":\"unlock random prize chests\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"win a maximum of two prizes per week\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"prize_pool\\\":2000000}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"€7,000,000 in Holiday Prize Express\", \"raw_lines\": [{\"from\": 131, \"to\": 131}, {\"from\": 134, \"to\": 134}, {\"from\": 136, \"to\": 137}, {\"from\": 139, \"to\": 140}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-11-25\\\", \\\"ends_on\\\": \\\"2027-01-13\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"bets\"}, \"earned_when\": {\"value\": \"random_in_play\", \"evidence\": \"unlock random prize chests\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"win a maximum of two prizes per week\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"prize_pool\\\": 5000000}\"}, {\"vertical\": \"live_casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"bets\"}, \"earned_when\": {\"value\": \"random_in_play\", \"evidence\": \"unlock random prize chests\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"win a maximum of two prizes per week\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"prize_pool\\\": 2000000}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"€7,000,000 in Holiday Prize Express\",\n   \"raw_lines\": [\n    {\n     \"from\": 134,\n     \"to\": 134\n    },\n    {\n     \"from\": 136,\n     \"to\": 137\n    },\n    {\n     \"from\": 139,\n     \"to\": 140\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"starts_on\\\": \\\"2026-11-25\\\", \\\"ends_on\\\": \\\"2027-01-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"Collect Christmas symbols\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_pick\",\n      \"evidence\": \"unlock random prize chests\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"win a maximum of two prizes per week\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 5000000}\"\n    },\n    {\n     \"vertical\": \"live_casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"Collect Christmas symbols\"\n     },\n     \"earned_when\": {\n      \"value\": \"random_pick\",\n      \"evidence\": \"unlock random prize chests\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"win a maximum of two prizes per week\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"prize_pool\\\": 2000000}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.803Z",
+  "createdAt": "2026-12-03T07:44:00.796Z",
   "batch": false,
   "promotions": [
     {
@@ -23,7 +23,7 @@
           "logic": {
             "attaches_to": {
               "value": "registration",
-              "evidence": "Գրանցվիր vbet․am կայքում"
+              "evidence": "Գրանցվիր vbet․am կայքում՝ անցնելով նույնականացումը"
             },
             "effect": {
               "value": "reward",
@@ -31,7 +31,7 @@
             },
             "reward_form": {
               "value": "bonus",
-              "evidence": "շահիր բոնուս"
+              "evidence": "2,000֏ Բոնուս"
             }
           },
           "wagering_requirement": 3,
@@ -74,11 +74,12 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 1,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
@@ -87,17 +88,27 @@
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\n   \"raw_lines\": [\n    {\n     \"from\": 141,\n     \"to\": 141\n    },\n    {\n     \"from\": 143,\n     \"to\": 146\n    },\n    {\n     \"from\": 148,\n     \"to\": 153\n    },\n    {\n     \"from\": 155,\n     \"to\": 159\n    },\n    {\n     \"from\": 161,\n     \"to\": 172\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": true, \\\"starts_on\\\": \\\"2026-11-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"Գրանցվիր vbet․am կայքում\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 2,000֏\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"Բոնուս\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 2000, \\\"wagering_requirement\\\": 3, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"expiry_days\\\": 7, \\\"eligible_games\\\": [\\\"Քիսս Գեյմինգ/Kiss Gaming մատակարարի սլոթերի\\\"]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին միանվագ 2,000֏ դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 90 Ֆրիսփին\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"Ֆրիսփին\"\n     },\n     \"fields\": \"{\\\"spins_count\\\": 90, \\\"min_deposit\\\": 2000, \\\"spin_value\\\": 50, \\\"expiry_days\\\": 7, \\\"game_name\\\": \\\"Royal Crown\\\"}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\n   \"raw_lines\": [\n    {\n     \"from\": 141,\n     \"to\": 141\n    },\n    {\n     \"from\": 143,\n     \"to\": 146\n    },\n    {\n     \"from\": 148,\n     \"to\": 153\n    },\n    {\n     \"from\": 155,\n     \"to\": 159\n    },\n    {\n     \"from\": 161,\n     \"to\": 172\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": true, \\\"starts_on\\\": \\\"2026-11-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"Գրանցվիր vbet․am կայքում՝ անցնելով նույնականացումը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 2,000֏\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"2,000֏ Բոնուս\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 2000, \\\"wagering_requirement\\\": 3, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"expiry_days\\\": 7, \\\"eligible_games\\\": [\\\"Քիսս Գեյմինգ/Kiss Gaming մատակարարի սլոթերի\\\"]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին միանվագ 2,000֏ դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 90 Ֆրիսփին\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"Ֆրիսփին\"\n     },\n     \"fields\": \"{\\\"spins_count\\\": 90, \\\"min_deposit\\\": 2000, \\\"spin_value\\\": 50, \\\"expiry_days\\\": 7, \\\"game_name\\\": \\\"Royal Crown\\\"}\"\n    }\n   ]\n  }\n ]\n}"
     },
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\n   \"raw_lines\": [\n    {\n     \"from\": 141,\n     \"to\": 141\n    },\n    {\n     \"from\": 143,\n     \"to\": 146\n    },\n    {\n     \"from\": 148,\n     \"to\": 153\n    },\n    {\n     \"from\": 155,\n     \"to\": 159\n    },\n    {\n     \"from\": 161,\n     \"to\": 172\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": true, \\\"starts_on\\\": \\\"2026-11-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"Գրանցվիր vbet․am կայքում\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 2,000֏\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"շահիր բոնուս\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 2000, \\\"wagering_requirement\\\": 3, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"expiry_days\\\": 7, \\\"eligible_games\\\": [\\\"Քիսս Գեյմինգ/Kiss Gaming մատակարարի սլոթերի\\\"]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին միանվագ 2,000֏ դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 90 Ֆրիսփին\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"Ֆրիսփին\"\n     },\n     \"fields\": \"{\\\"spins_count\\\": 90, \\\"min_deposit\\\": 2000, \\\"spin_value\\\": 50, \\\"expiry_days\\\": 7, \\\"game_name\\\": \\\"Royal Crown\\\"}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\n   \"raw_lines\": [\n    {\n     \"from\": 141,\n     \"to\": 141\n    },\n    {\n     \"from\": 143,\n     \"to\": 146\n    },\n    {\n     \"from\": 148,\n     \"to\": 153\n    },\n    {\n     \"from\": 155,\n     \"to\": 159\n    },\n    {\n     \"from\": 161,\n     \"to\": 172\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": true, \\\"starts_on\\\": \\\"2026-11-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"Գրանցվիր vbet․am կայքում\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 2,000֏\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"Բոնուս\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 2000, \\\"wagering_requirement\\\": 3, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"expiry_days\\\": 7, \\\"eligible_games\\\": [\\\"Քիսս Գեյմինգ/Kiss Gaming մատակարարի սլոթերի\\\"]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին միանվագ 2,000֏ դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 90 Ֆրիսփին\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"Ֆրիսփին\"\n     },\n     \"fields\": \"{\\\"spins_count\\\": 90, \\\"spin_value\\\": 50, \\\"min_deposit\\\": 2000, \\\"expiry_days\\\": 7, \\\"game_name\\\": \\\"Royal Crown\\\"}\"\n    }\n   ]\n  }\n ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈւՍ ՆՈՐ ԳՐԱՆՑՎՈՂՆԵՐԻՆ\",\n   \"raw_lines\": [\n    {\n     \"from\": 141,\n     \"to\": 141\n    },\n    {\n     \"from\": 143,\n     \"to\": 146\n    },\n    {\n     \"from\": 148,\n     \"to\": 153\n    },\n    {\n     \"from\": 155,\n     \"to\": 159\n    },\n    {\n     \"from\": 161,\n     \"to\": 172\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"new_customers_only\\\": true, \\\"starts_on\\\": \\\"2026-11-13\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"registration\",\n      \"evidence\": \"Գրանցվիր vbet․am կայքում\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 2,000֏\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"շահել 2,000֏ Բոնուս\"\n     },\n     \"fields\": \"{\\\"reward_amount\\\": 2000, \\\"wagering_requirement\\\": 3, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"expiry_days\\\": 7, \\\"eligible_games\\\": [\\\"Քիսս Գեյմինգ/Kiss Gaming մատակարարի սլոթերի\\\"]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին միանվագ 2,000֏ դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"Շահիր 90 Ֆրիսփին\"\n     },\n     \"reward_form\": {\n      \"value\": \"free_spins\",\n      \"evidence\": \"Ֆրիսփին\"\n     },\n     \"fields\": \"{\\\"spins_count\\\": 90, \\\"spin_value\\\": 50, \\\"min_deposit\\\": 2000, \\\"expiry_days\\\": 7, \\\"game_name\\\": \\\"Royal Crown\\\"}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

@@ -1,11 +1,12 @@
 /**
- * The S03 spend log (owner decision D6: at most $10 of API credit for the phase). Every live run
- * appends its measured cost; a run refuses to start once the total has reached the budget.
+ * The S03 spend log (owner decision D6: at most $10 of API credit for the phase; raised to $20, then $30, by
+ * the owner on 2026-12-03 for the S03b acceptance run). Every live run appends its measured cost;
+ * a run refuses to start once the total has reached the budget.
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export const BUDGET_USD = 10;
+export const BUDGET_USD = 30;
 
 interface Entry {
   readonly at: string;

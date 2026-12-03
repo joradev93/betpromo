@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.658Z",
+  "createdAt": "2026-12-03T07:44:00.597Z",
   "batch": false,
   "promotions": [
     {
@@ -23,11 +23,11 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "Play eligible live casino games"
+              "evidence": "play from Tuesday to Thursday"
             },
             "effect": {
               "value": "share_back",
-              "evidence": "10% cashback on net losses"
+              "evidence": "earn cashback on your net losses"
             }
           },
           "eligible_games": [
@@ -39,7 +39,6 @@
           ],
           "cashback_percent": 10,
           "max_amount": 100,
-          "settlement_period": "weekly",
           "days_active": [
             "Tuesday to Thursday"
           ],
@@ -54,22 +53,35 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [
+      "Live Casino Cashback/components[0].settlement_period"
+    ],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"Live Casino Cashback\",\n      \"raw_lines\": [\n        {\n          \"from\": 31,\n          \"to\": 39\n        },\n        {\n          \"from\": 41,\n          \"to\": 42\n        },\n        {\n          \"from\": 44,\n          \"to\": 45\n        },\n        {\n          \"from\": 47,\n          \"to\": 48\n        },\n        {\n          \"from\": 50,\n          \"to\": 51\n        },\n        {\n          \"from\": 53,\n          \"to\": 59\n        },\n        {\n          \"from\": 61,\n          \"to\": 89\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\",\n      \"components\": [\n        {\n          \"vertical\": \"live_casino\",\n          \"attaches_to\": {\n            \"value\": \"play\",\n            \"evidence\": \"Play eligible live casino games\"\n          },\n          \"earned_when\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"effect\": {\n            \"value\": \"share_back\",\n            \"evidence\": \"10% cashback on net losses\"\n          },\n          \"reward_form\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"fields\": \"{\\\"cashback_percent\\\": 10, \\\"max_amount\\\": 100, \\\"basis\\\": \\\"net_loss\\\", \\\"settlement_period\\\": \\\"weekly\\\", \\\"days_active\\\": [\\\"Tuesday to Thursday\\\"], \\\"eligible_games\\\": [\\\"All 7-seat Blackjack tables from the provider Pragmatic Play\\\", \\\"OlyBet ONE blackjack\\\", \\\"ONE Blackjack 1\\\", \\\"all Roulette tables from the provider Pragmatic Play\\\", \\\"all Game Shows from the provider Pragmatic Play\\\"]}\"\n        }\n      ]\n    }\n  ]\n}"
+      "text": "{\"promotions\": [{\"name\": \"Live Casino Cashback\", \"raw_lines\": [{\"from\": 31, \"to\": 39}, {\"from\": 41, \"to\": 42}, {\"from\": 44, \"to\": 45}, {\"from\": 47, \"to\": 48}, {\"from\": 50, \"to\": 51}, {\"from\": 53, \"to\": 59}, {\"from\": 61, \"to\": 89}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"live_casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"play from Tuesday to Thursday\"}, \"earned_when\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"effect\": {\"value\": \"share_back\", \"evidence\": \"earn cashback on your net losses\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"cashback_percent\\\": 10, \\\"max_amount\\\": 100, \\\"basis\\\": \\\"net_loss\\\", \\\"settlement_period\\\": \\\"weekly\\\", \\\"days_active\\\": [\\\"Tuesday to Thursday\\\"], \\\"eligible_games\\\": [\\\"All 7-seat Blackjack tables from the provider Pragmatic Play\\\", \\\"OlyBet ONE blackjack\\\", \\\"ONE Blackjack 1\\\", \\\"all Roulette tables from the provider Pragmatic Play\\\", \\\"all Game Shows from the provider Pragmatic Play\\\"]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"Live Casino Cashback\", \"raw_lines\": [{\"from\": 31, \"to\": 39}, {\"from\": 41, \"to\": 42}, {\"from\": 44, \"to\": 45}, {\"from\": 47, \"to\": 48}, {\"from\": 50, \"to\": 51}, {\"from\": 53, \"to\": 59}, {\"from\": 61, \"to\": 89}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false}\", \"components\": [{\"vertical\": \"live_casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"Play eligible live casino games\"}, \"earned_when\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"effect\": {\"value\": \"share_back\", \"evidence\": \"10% cashback on net losses\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"cashback_percent\\\": 10, \\\"max_amount\\\": 100, \\\"basis\\\": \\\"net_loss\\\", \\\"recurrence\\\": \\\"weekly\\\", \\\"days_active\\\": [\\\"Tuesday to Thursday\\\"], \\\"eligible_games\\\": [\\\"All 7-seat Blackjack tables from the provider Pragmatic Play\\\", \\\"OlyBet ONE blackjack\\\", \\\"ONE Blackjack 1\\\", \\\"all Roulette tables from the provider Pragmatic Play\\\", \\\"all Game Shows from the provider Pragmatic Play\\\"]}\"}]}]}"
     }
   ],
   "costUsd": 0

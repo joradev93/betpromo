@@ -1,0 +1,81 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27-11",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "0da6b9c42e77f9b339f90861f738e05954ad343b0e21955b24c4308e315869ae",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.316Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "99 Royale",
+      "raw_text": "99 Royale\nEpic slot battle\nSpin. Fight. Dominate.\nBuild your attack power with every spin, challenge your rivals, and fight your way to the top. Defeat opponents and secure your place among the winners!\nHow to participate?\nJoin the queue\nPress PLAY and spin while you wait for your enemies to join.\n3, 2, 1 FIGHT!\nDrop in to the arena, the count down tells when you need to start spinning.\nSpin & Attack\nEach win on the slot also gives you power. Fire to attack or save it up.\nTarget\nChange target to choose who to attack.\nLevel up\nHit some big wins and destroy your opponents, every kill helps level up to a stronger position.\nWINNER WINNER\nChicken Dinner! The higher your position the bigger the prize.\nEnter the battle!\nBuild your power, target your rivals, and defeat them to climb the ranks. Every battle brings you closer to the top!\nParticipating games\nTerms and conditions\nWho can participate?\nAll registered OlyBet users can participate in this offer.\nWhat Combat Training is?\nCombat Training is a multiplayer promotional feature where players compete against each other in real time.\nHow to participate?\nPlayers must press the PLAY button to join the queue.\nWhile waiting for other players to join, participants can continue spinning the slot game.\nOnce the required players have joined, a countdown will indicate when the battle begins.\nPlayers must follow the on-screen instructions throughout the battle.\nBuilding Attack Power\nEach winning spin during the battle generates attack power.\nPlayers can use their accumulated attack power to attack opponents or save it for later.\nThe amount of attack power required for an attack may depend on the game mechanics.\nTarget Selection and Attacks\nPlayers can select or change their targets during the battle.\nAttacks are performed using the accumulated attack power.\nPlayers can attack their opponents to reduce their position in the battle and attempt to eliminate them.\nOnce an opponent is defeated, they are eliminated from the battle.\nLevel Progression\nDefeating opponents helps players progress to higher levels.\nEach successful elimination contributes to the player's progress and position in the competition.\nThe final ranking is determined by the battle results.\nOther boring but important stuff:\nYou can use only one promotion at a time. It is not allowed to participate in multiple offers simultaneously. Bets placed in the current promotion are not counted in any other loyalty/personal bonus calculations or daily offers.\nThe offer may be used only one time per person/household/IP address. Identification of abuse will result in account suspension.\nUpon violating the current terms and conditions, the bonus will be canceled automatically.\nOlyBet reserves the right to exclude customers from this promotion.\nOlyBet reserves the right to amend, suspend, and/or cancel the campaign at any time.\nOlyBet general terms and conditions apply.",
+      "components": [
+        {
+          "vertical": "casino",
+          "logic": {
+            "attaches_to": {
+              "value": "play",
+              "evidence": "participants can continue spinning the slot game"
+            },
+            "earned_when": {
+              "value": "rank",
+              "evidence": "The higher your position the bigger the prize."
+            },
+            "effect": {
+              "value": "reward",
+              "evidence": "the bigger the prize"
+            }
+          },
+          "scoring_mechanic": "The final ranking is determined by the battle results."
+        }
+      ],
+      "new_customers_only": false,
+      "verticals": [
+        "casino"
+      ]
+    }
+  ],
+  "report": {
+    "chunks": 2,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 2520,
+        "output_tokens": 814,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      },
+      {
+        "input_tokens": 2520,
+        "output_tokens": 776,
+        "cache_read_input_tokens": 12235,
+        "cache_creation_input_tokens": 0
+      }
+    ],
+    "consensusDropped": [],
+    "unsure": []
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"99 Royale\",\"raw_lines\":[{\"from\":31,\"to\":33},{\"from\":36,\"to\":39},{\"from\":42,\"to\":44},{\"from\":47,\"to\":49},{\"from\":52,\"to\":54},{\"from\":57,\"to\":59},{\"from\":62,\"to\":64},{\"from\":67,\"to\":72},{\"from\":75,\"to\":75},{\"from\":81,\"to\":81},{\"from\":83,\"to\":111}],\"promotion_fields\":\"{\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"participants can continue spinning the slot game\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"The higher your position the bigger the prize.\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"the bigger the prize\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"scoring_mechanic\\\":\\\"The final ranking is determined by the battle results.\\\"}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"99 Royale\",\"raw_lines\":[{\"from\":31,\"to\":33},{\"from\":36,\"to\":39},{\"from\":42,\"to\":44},{\"from\":47,\"to\":49},{\"from\":52,\"to\":54},{\"from\":57,\"to\":59},{\"from\":62,\"to\":64},{\"from\":67,\"to\":72},{\"from\":81,\"to\":81},{\"from\":83,\"to\":111}],\"promotion_fields\":\"{\\\"new_customers_only\\\":false}\",\"components\":[{\"vertical\":\"casino\",\"attaches_to\":{\"value\":\"play\",\"evidence\":\"Each winning spin during the battle generates attack power.\"},\"earned_when\":{\"value\":\"rank\",\"evidence\":\"The higher your position the bigger the prize.\"},\"effect\":{\"value\":\"reward\",\"evidence\":\"the bigger the prize\"},\"reward_form\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"fields\":\"{\\\"scoring_mechanic\\\":\\\"The final ranking is determined by the battle results.\\\"}\"}]}]}"
+    }
+  ],
+  "costUsd": 0.028427
+}

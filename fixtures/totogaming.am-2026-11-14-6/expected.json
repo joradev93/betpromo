@@ -330,7 +330,8 @@
             "Հերոս"
           ],
           "wagering_requirement": 5,
-          "tier_dependent": true
+          "tier_dependent": true,
+          "wagering_applies_to": "bonus"
         },
         {
           "vertical": "sports",

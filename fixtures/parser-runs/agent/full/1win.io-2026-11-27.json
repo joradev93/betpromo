@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.482Z",
+  "createdAt": "2026-12-03T07:44:00.381Z",
   "batch": false,
   "promotions": [
     {
@@ -51,6 +51,7 @@
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
@@ -61,7 +62,7 @@
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\": [\n  {\"name\": \"Welcome Bonus up to 600% and 500 FS\"},\n  {\"name\": \"Lucky Drive\"},\n  {\"name\": \"Free bets for betting on PGL Major 2026\"},\n  {\"name\": \"Multiple bet bonus\"},\n  {\"name\": \"1:0 Early Payout\"},\n  {\"name\": \"Up to 200K USDT in crypto tournaments\"},\n  {\"name\": \"€7,000,000 in Holiday Prize Express\"},\n  {\"name\": \"€10,000 from 3 Oaks Gaming\"},\n  {\"name\": \"Rakeback up to 50% in poker\"},\n  {\"name\": \"$20,000 GTD every month\"}\n]}"
+      "text": "{\"promotions\": [\n{\"name\": \"Welcome Bonus up to 600% and 500 FS\"},\n{\"name\": \"Lucky Drive\"},\n{\"name\": \"Free bets for betting on PGL Major 2026\"},\n{\"name\": \"Multiple bet bonus\"},\n{\"name\": \"1:0 Early Payout\"},\n{\"name\": \"Up to 200K USDT in crypto tournaments\"},\n{\"name\": \"€7,000,000 in Holiday Prize Express\"},\n{\"name\": \"€10,000 from 3 Oaks Gaming\"},\n{\"name\": \"Rakeback up to 50% in poker\"},\n{\"name\": \"$20,000 GTD every month\"}\n]}"
     }
   ],
   "costUsd": 0

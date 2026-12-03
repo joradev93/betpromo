@@ -11,26 +11,37 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.703Z",
+  "createdAt": "2026-12-03T07:44:00.662Z",
   "batch": false,
   "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 1,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
       "text": "{\"promotions\": [{\"name\": \"ՆՈՐՈՒՅԹ ՎԻՐՏՈՒԱԼ ՍՊՈՐՏՈՒՄ Ստացիր շահած գումարի մինչեվ 40% չափով Բոնուս\", \"raw_lines\": [{\"from\": 38, \"to\": 61}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\"}\", \"components\": [{\"vertical\": \"virtuals\", \"attaches_to\": {\"value\": \"accumulator\", \"evidence\": \"Էքսպրես Խաղադրույքներ\"}, \"earned_when\": {\"value\": \"bet_wins\", \"evidence\": \"Եթե քո կատարած խաղադրույքը հաղթում է\"}, \"effect\": {\"value\": \"extra_winnings\", \"evidence\": \"մեծացնել շահած գումարը մինչև 40%-ով\"}, \"reward_form\": {\"value\": \"bonus\", \"evidence\": \"Բոնուս է գումարվում\"}, \"fields\": \"{\\\"boost_ladder\\\": [{\\\"legs\\\": 2, \\\"boost_percent\\\": 0}, {\\\"legs\\\": 3, \\\"boost_percent\\\": 0}, {\\\"legs\\\": 4, \\\"boost_percent\\\": 10}, {\\\"legs\\\": 5, \\\"boost_percent\\\": 15}, {\\\"legs\\\": 6, \\\"boost_percent\\\": 20}, {\\\"legs\\\": 7, \\\"boost_percent\\\": 25}, {\\\"legs\\\": 8, \\\"boost_percent\\\": 30}, {\\\"legs\\\": 9, \\\"boost_percent\\\": 35}, {\\\"legs\\\": 10, \\\"boost_percent\\\": 40}], \\\"min_legs\\\": 4, \\\"min_odds_per_leg\\\": 1.3, \\\"eligible_games\\\": [\\\"Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում\\\"]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\": [{\"name\": \"ՆՈՐՈՒՅԹ ՎԻՐՏՈՒԱԼ ՍՊՈՐՏՈՒՄ Ստացիր շահած գումարի մինչեվ 40% չափով Բոնուս\", \"raw_lines\": [{\"from\": 38, \"to\": 39}, {\"from\": 41, \"to\": 55}, {\"from\": 57, \"to\": 58}, {\"from\": 60, \"to\": 61}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\"}\", \"components\": [{\"vertical\": \"virtuals\", \"attaches_to\": {\"value\": \"accumulator\", \"evidence\": \"Էքսպրես Խաղադրույքներ\"}, \"earned_when\": {\"value\": \"bet_wins\", \"evidence\": \"Եթե քո կատարած խաղադրույքը հաղթում է\"}, \"effect\": {\"value\": \"extra_winnings\", \"evidence\": \"մեծացնել շահած գումարը մինչև 40%-ով\"}, \"reward_form\": {\"value\": \"bonus\", \"evidence\": \"10% չափով Բոնուս է գումարվում\"}, \"fields\": \"{\\\"boost_ladder\\\": [{\\\"legs\\\": 2, \\\"boost_percent\\\": 0}, {\\\"legs\\\": 3, \\\"boost_percent\\\": 0}, {\\\"legs\\\": 4, \\\"boost_percent\\\": 10}, {\\\"legs\\\": 5, \\\"boost_percent\\\": 15}, {\\\"legs\\\": 6, \\\"boost_percent\\\": 20}, {\\\"legs\\\": 7, \\\"boost_percent\\\": 25}, {\\\"legs\\\": 8, \\\"boost_percent\\\": 30}, {\\\"legs\\\": 9, \\\"boost_percent\\\": 35}, {\\\"legs\\\": 10, \\\"boost_percent\\\": 40}], \\\"min_legs\\\": 4, \\\"min_odds_per_leg\\\": 1.3, \\\"eligible_games\\\": [\\\"Վիրտուալ Սպորտ բաժնի Digitain մատակարարի բոլոր խաղերում\\\"]}\"}]}]}"
     }
   ],
   "costUsd": 0

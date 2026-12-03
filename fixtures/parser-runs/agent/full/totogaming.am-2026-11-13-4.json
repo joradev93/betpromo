@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.709Z",
+  "createdAt": "2026-12-03T07:44:00.672Z",
   "batch": false,
   "promotions": [
     {
@@ -27,15 +27,15 @@
             },
             "effect": {
               "value": "deposit_match",
-              "evidence": "դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը"
+              "evidence": "Բոնուսի չափը հաշվարկվում է տվյալ փուլի դեպոզիտի գումարի հիման վրա"
             },
             "reward_form": {
               "value": "bonus",
-              "evidence": "150% բոնուս"
+              "evidence": "մինչև 150% բոնուս"
             }
           },
           "wagering_requirement": 5,
-          "wagering_applies_to": "bonus",
+          "wagering_applies_to": "deposit_and_bonus",
           "levels": [
             {
               "condition": "ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ",
@@ -67,22 +67,43 @@
     }
   ],
   "report": {
-    "chunks": 1,
-    "repairs": 0,
+    "chunks": 2,
+    "repairs": 1,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [
+      "ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ/components[0].logic.earned_when"
+    ],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ\",\n   \"raw_lines\": [\n    {\n     \"from\": 34,\n     \"to\": 35\n    },\n    {\n     \"from\": 37,\n     \"to\": 42\n    },\n    {\n     \"from\": 45,\n     \"to\": 50\n    },\n    {\n     \"from\": 53,\n     \"to\": 58\n    },\n    {\n     \"from\": 61,\n     \"to\": 61\n    },\n    {\n     \"from\": 63,\n     \"to\": 64\n    },\n    {\n     \"from\": 66,\n     \"to\": 67\n    },\n    {\n     \"from\": 69,\n     \"to\": 70\n    },\n    {\n     \"from\": 72,\n     \"to\": 73\n    },\n    {\n     \"from\": 76,\n     \"to\": 76\n    },\n    {\n     \"from\": 78,\n     \"to\": 114\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-13\\\", \\\"ends_on\\\": \\\"2026-12-31\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"multi\",\n     \"attaches_to\": {\n      \"value\": \"deposit\",\n      \"evidence\": \"Կատարիր քո առաջին դեպոզիտը\"\n     },\n     \"earned_when\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"effect\": {\n      \"value\": \"deposit_match\",\n      \"evidence\": \"դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը\"\n     },\n     \"reward_form\": {\n      \"value\": \"bonus\",\n      \"evidence\": \"150% բոնուս\"\n     },\n     \"fields\": \"{\\\"wagering_requirement\\\": 5, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 100, \\\"min_deposit\\\": 1000, \\\"max_win\\\": 3000}, {\\\"condition\\\": \\\"ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 120, \\\"min_deposit\\\": 5000, \\\"max_win\\\": 30000}, {\\\"condition\\\": \\\"ԵՐՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 150, \\\"min_deposit\\\": 10000, \\\"max_win\\\": 50000}]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\"promotions\": [{\"name\": \"ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ\", \"raw_lines\": [{\"from\": 34, \"to\": 35}, {\"from\": 37, \"to\": 42}, {\"from\": 45, \"to\": 50}, {\"from\": 53, \"to\": 58}, {\"from\": 61, \"to\": 61}, {\"from\": 63, \"to\": 64}, {\"from\": 66, \"to\": 67}, {\"from\": 69, \"to\": 70}, {\"from\": 72, \"to\": 73}, {\"from\": 76, \"to\": 76}, {\"from\": 78, \"to\": 114}], \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-13\\\", \\\"ends_on\\\": \\\"2026-12-31\\\"}\", \"components\": [{\"vertical\": \"multi\", \"attaches_to\": {\"value\": \"deposit\", \"evidence\": \"Կատարիր քո առաջին դեպոզիտը\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"Բոնուսը տրամադրվում է միայն համապատասխան դեպոզիտի գումարի խաղարկման պայմանն ամբողջությամբ կատարելուց հետո\"}, \"effect\": {\"value\": \"deposit_match\", \"evidence\": \"Բոնուսի չափը հաշվարկվում է տվյալ փուլի դեպոզիտի գումարի հիման վրա\"}, \"reward_form\": {\"value\": \"bonus\", \"evidence\": \"մինչև 150% բոնուս\"}, \"fields\": \"{\\\"wagering_requirement\\\": 5, \\\"wagering_applies_to\\\": \\\"deposit_and_bonus\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 100, \\\"min_deposit\\\": 1000, \\\"max_win\\\": 3000}, {\\\"condition\\\": \\\"ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 120, \\\"min_deposit\\\": 5000, \\\"max_win\\\": 30000}, {\\\"condition\\\": \\\"ԵՐՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 150, \\\"min_deposit\\\": 10000, \\\"max_win\\\": 50000}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n  \"promotions\": [\n    {\n      \"name\": \"ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ\",\n      \"raw_lines\": [\n        {\n          \"from\": 34,\n          \"to\": 35\n        },\n        {\n          \"from\": 37,\n          \"to\": 42\n        },\n        {\n          \"from\": 45,\n          \"to\": 50\n        },\n        {\n          \"from\": 53,\n          \"to\": 58\n        },\n        {\n          \"from\": 61,\n          \"to\": 61\n        },\n        {\n          \"from\": 63,\n          \"to\": 64\n        },\n        {\n          \"from\": 66,\n          \"to\": 67\n        },\n        {\n          \"from\": 69,\n          \"to\": 70\n        },\n        {\n          \"from\": 72,\n          \"to\": 73\n        },\n        {\n          \"from\": 76,\n          \"to\": 76\n        },\n        {\n          \"from\": 78,\n          \"to\": 114\n        }\n      ],\n      \"promotion_fields\": \"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-13\\\", \\\"ends_on\\\": \\\"2026-12-31\\\"}\",\n      \"components\": [\n        {\n          \"vertical\": \"multi\",\n          \"attaches_to\": {\n            \"value\": \"deposit\",\n            \"evidence\": \"Կատարիր քո առաջին դեպոզիտը\"\n          },\n          \"earned_when\": {\n            \"value\": \"not_stated\",\n            \"evidence\": \"\"\n          },\n          \"effect\": {\n            \"value\": \"deposit_match\",\n            \"evidence\": \"Ստացիր քո դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը\"\n          },\n          \"reward_form\": {\n            \"value\": \"bonus\",\n            \"evidence\": \"բոնուս\"\n          },\n          \"fields\": \"{\\\"wagering_requirement\\\": 5, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 100, \\\"min_deposit\\\": 1000, \\\"max_win\\\": 3000}, {\\\"condition\\\": \\\"ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 120, \\\"min_deposit\\\": 5000, \\\"max_win\\\": 30000}, {\\\"condition\\\": \\\"ԵՐՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 150, \\\"min_deposit\\\": 10000, \\\"max_win\\\": 50000}]}\"\n        }\n      ]\n    }\n  ]\n}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"ԲՈՆՈՒՍ ԴԵՊՈԶԻՏԻՑ\",\"raw_lines\":[{\"from\":34,\"to\":35},{\"from\":37,\"to\":42},{\"from\":45,\"to\":50},{\"from\":53,\"to\":58},{\"from\":61,\"to\":61},{\"from\":63,\"to\":64},{\"from\":66,\"to\":67},{\"from\":69,\"to\":70},{\"from\":72,\"to\":73},{\"from\":76,\"to\":76},{\"from\":78,\"to\":114}],\"promotion_fields\":\"{\\\"currency\\\": \\\"AMD\\\", \\\"starts_on\\\": \\\"2026-11-13\\\", \\\"ends_on\\\": \\\"2026-12-31\\\"}\",\"components\":[{\"vertical\":\"multi\",\"attaches_to\":{\"value\":\"deposit\",\"evidence\":\"Կատարիր քո առաջին դեպոզիտը\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"deposit_match\",\"evidence\":\"Ստացիր քո դեպոզիտի դիմաց նախատեսված 100%, 120% կամ 150% բոնուսը\"},\"reward_form\":{\"value\":\"bonus\",\"evidence\":\"կարող ես ստանալ մինչև 150% բոնուս\"},\"fields\":\"{\\\"wagering_requirement\\\": 5, \\\"wagering_applies_to\\\": \\\"bonus\\\", \\\"levels\\\": [{\\\"condition\\\": \\\"ԱՌԱՋԻՆ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 100, \\\"min_deposit\\\": 1000, \\\"max_win\\\": 3000}, {\\\"condition\\\": \\\"ԵՐԿՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 120, \\\"min_deposit\\\": 5000, \\\"max_win\\\": 30000}, {\\\"condition\\\": \\\"ԵՐՐՈՐԴ ԴԵՊՈԶԻՏ\\\", \\\"match_percent\\\": 150, \\\"min_deposit\\\": 10000, \\\"max_win\\\": 50000}]}\"}]}]}"
     }
   ],
   "costUsd": 0

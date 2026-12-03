@@ -50,4 +50,5 @@ Accuracy per logic question is reported, not gated.
 
 ## Stop if
 - `docs/component-boundaries.md` is still `DRAFT`
-- A threshold is missed three times. Record what the row confusion matrix and the per-question accuracy say — which rows and which questions go wrong is the useful output, not the failure itself
+- A threshold is missed three times. The count started again at the S03/S03b split (owner decision 2026-12-03); live
+  runs 1 and 2 of 2026-12-03 are strikes 1 and 2; live run 3 (2026-12-03) is strike 3 and the phase is blocked (see PROGRESS.md). Record what the row confusion matrix and the per-question accuracy say — which rows and which questions go wrong is the useful output, not the failure itself

@@ -11,7 +11,7 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.608Z",
+  "createdAt": "2026-12-03T07:44:00.519Z",
   "batch": false,
   "promotions": [
     {
@@ -27,11 +27,11 @@
             },
             "earned_when": {
               "value": "any_result",
-              "evidence": "You will receive a reward for each level you reach"
+              "evidence": "You will receive a reward for each level you reach during the mission."
             },
             "effect": {
               "value": "reward",
-              "evidence": "earn a reward"
+              "evidence": "a reward"
             }
           },
           "eligible_games": [
@@ -66,16 +66,13 @@
             },
             "earned_when": {
               "value": "any_result",
-              "evidence": "You will receive a reward for each level you reach"
+              "evidence": "You will receive a reward for each level you reach during the mission."
             },
             "effect": {
               "value": "reward",
-              "evidence": "earn a reward"
+              "evidence": "a reward"
             }
           },
-          "eligible_games": [
-            "Pragmatic Play games"
-          ],
           "min_stake": 0.2,
           "levels": [
             {
@@ -105,20 +102,17 @@
           "logic": {
             "attaches_to": {
               "value": "play",
-              "evidence": "enter the required number of Bonus Rounds in eligible Pragmatic Play games"
+              "evidence": "enter the required number of Bonus Rounds"
             },
             "earned_when": {
               "value": "any_result",
-              "evidence": "You will receive a reward for each level you reach"
+              "evidence": "You will receive a reward for each level you reach during the mission."
             },
             "effect": {
               "value": "reward",
-              "evidence": "earn a reward"
+              "evidence": "a reward"
             }
           },
-          "eligible_games": [
-            "Pragmatic Play games"
-          ],
           "min_stake": 0.2,
           "levels": [
             {
@@ -149,22 +143,33 @@
     }
   ],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 0,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Pragmatic Missions\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 147\n    },\n    {\n     \"from\": 150,\n     \"to\": 150\n    },\n    {\n     \"from\": 152,\n     \"to\": 189\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-09-28\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"play the required number of game rounds (spins)\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Missions\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 20}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"wager the required amount in eligible Pragmatic Play games\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Play games\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 5, \\\"qualifying_stake\\\": 500}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 10, \\\"qualifying_stake\\\": 1500}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 20, \\\"qualifying_stake\\\": 3000}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 30, \\\"qualifying_stake\\\": 6000}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"enter the required number of Bonus Rounds in eligible Pragmatic Play games\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Play games\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 15}]}\"\n    }\n   ]\n  }\n ]\n}"
+      "text": "{\"promotions\": [{\"name\": \"Pragmatic Missions\", \"raw_lines\": [{\"from\": 31, \"to\": 33}, {\"from\": 36, \"to\": 147}, {\"from\": 150, \"to\": 150}, {\"from\": 152, \"to\": 189}], \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-09-28\\\"}\", \"components\": [{\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"play the required number of game rounds (spins)\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"You will receive a reward for each level you reach during the mission.\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"a reward\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Missions\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 20}]}\"}, {\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"wager the required amount in eligible Pragmatic Play games\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"You will receive a reward for each level you reach during the mission.\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"a reward\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 5, \\\"qualifying_stake\\\": 500}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 10, \\\"qualifying_stake\\\": 1500}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 20, \\\"qualifying_stake\\\": 3000}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 30, \\\"qualifying_stake\\\": 6000}]}\"}, {\"vertical\": \"casino\", \"attaches_to\": {\"value\": \"play\", \"evidence\": \"enter the required number of Bonus Rounds\"}, \"earned_when\": {\"value\": \"any_result\", \"evidence\": \"You will receive a reward for each level you reach during the mission.\"}, \"effect\": {\"value\": \"reward\", \"evidence\": \"a reward\"}, \"reward_form\": {\"value\": \"not_stated\", \"evidence\": \"\"}, \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 15}]}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\n \"promotions\": [\n  {\n   \"name\": \"Pragmatic Missions\",\n   \"raw_lines\": [\n    {\n     \"from\": 31,\n     \"to\": 33\n    },\n    {\n     \"from\": 36,\n     \"to\": 147\n    },\n    {\n     \"from\": 150,\n     \"to\": 150\n    },\n    {\n     \"from\": 152,\n     \"to\": 189\n    }\n   ],\n   \"promotion_fields\": \"{\\\"currency\\\": \\\"EUR\\\", \\\"new_customers_only\\\": false, \\\"starts_on\\\": \\\"2026-09-28\\\"}\",\n   \"components\": [\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"play the required number of game rounds (spins)\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach during the mission.\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward for each level you reach\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Missions\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 20}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"wager the required amount in eligible Pragmatic Play games\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach during the mission.\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward for each level you reach\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Play games\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 5, \\\"qualifying_stake\\\": 500}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 10, \\\"qualifying_stake\\\": 1500}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 20, \\\"qualifying_stake\\\": 3000}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 30, \\\"qualifying_stake\\\": 6000}]}\"\n    },\n    {\n     \"vertical\": \"casino\",\n     \"attaches_to\": {\n      \"value\": \"play\",\n      \"evidence\": \"enter the required number of Bonus Rounds in eligible Pragmatic Play games\"\n     },\n     \"earned_when\": {\n      \"value\": \"any_result\",\n      \"evidence\": \"You will receive a reward for each level you reach during the mission.\"\n     },\n     \"effect\": {\n      \"value\": \"reward\",\n      \"evidence\": \"earn a reward for each level you reach\"\n     },\n     \"reward_form\": {\n      \"value\": \"not_stated\",\n      \"evidence\": \"\"\n     },\n     \"fields\": \"{\\\"min_stake\\\": 0.2, \\\"eligible_games\\\": [\\\"Pragmatic Play games\\\"], \\\"levels\\\": [{\\\"condition\\\": \\\"1\\\", \\\"reward_amount\\\": 3}, {\\\"condition\\\": \\\"2\\\", \\\"reward_amount\\\": 5}, {\\\"condition\\\": \\\"3\\\", \\\"reward_amount\\\": 10}, {\\\"condition\\\": \\\"4\\\", \\\"reward_amount\\\": 15}]}\"\n    }\n   ]\n  }\n ]\n}"
     }
   ],
   "costUsd": 0

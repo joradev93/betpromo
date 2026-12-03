@@ -940,3 +940,169 @@ Open items:
 - Code left unused by the removed screens (generate form, batch table, draft drawer, the old chat turn and route helpers) stays for the owner's clean-up pass.
 - The first live line chat turn is the owner's click with `ANTHROPIC_API_KEY` set; no test calls the API.
 - The full `pnpm verify` (every done phase) was not run this time.
+
+## S03b — live acceptance run 1 (two-pass consensus) — blocked — 2026-12-03
+Owner decisions (2026-12-03): the S03 API budget is raised from $10 to $20 (`scripts/eval/spend.ts`, D6); one live
+acceptance run on the current parser. Ground-truth question E58 is closed with `expected.json` unchanged (an
+independent judge proposed both "OlyBet casino slot games" and "online slots"; the owner kept it as is).
+Before the paid run, a fresh agent-proxy run C1 (116 subagent answers, two-pass consensus): field 88.3%, row 94.6%,
+invented 8; the first pass alone on the same answers: field 93.4%, row 98.2%, invented 19.
+Acceptance: `pnpm parse:corpus` (Opus 5.5, effort medium, Message Batches, 56 fixtures) cost $3.51; phase spend
+$14.23 of $20. `pnpm eval:gate` FAIL — miss 1 of 3:
+- field accuracy 82.4% (323/392) < 90%; row accuracy 89.3% (50/56) < 95%; invented fields 3 > 0.
+- evidence 100% (178/178), raw_text 100%, list pages 141/142 (missing "Popular bets in TOP Bets", 1win.io-2026-11-27).
+- Answers (reported): attaches_to 83.6%, earned_when 81.8%, effect 89.3%, reward_form 85.4%.
+- Row confusion: every wrong row is a missing component, none is a wrong row: random_drops 2 and no_matching_row 1
+  and unclassified 3 expected rows are `(missing)`.
+Why: consensus drops a whole promotion when the two passes read it as different offers (`unsure`). Two promotions
+were dropped that way — "€7,000,000 in Holiday Prize Express" (1win.io-2026-11-27-5, also dropped in C1) and
+"Pragmatic Missions" (olybet.eu-2026-11-27-10): 20 fields and 5 rows. Without these two drops the run would score
+field 87.5% and row 98.2%. Consensus also drops correct fields together with invented ones (1win.io-2026-11-27-3
+entry_mechanic, 1win.io-2026-11-27-2). Invented left: olybet.eu-2026-11-27-8 c0 recurrence;
+promos.www.adjarabet.am-2026-11-13-2 c4 winners_count, draw_date.
+Records: `fixtures/parser-runs/acceptance/full/` (worktree `s03b-consensus-run`), copy and C1 report in
+`betPromo-s03-runs/` (`rec-live-L1`, `review/2026-12-03/`).
+Next (owner): how consensus should treat an `unsure` promotion (keep the first pass instead of dropping it, or a
+third pass), then the next run. Strike count (owner to decide): S03 recorded "strike 2 of 3" on 2026-11-14,
+before the ground truth was rewritten and before the split. If those strikes carry over to S03b, this run is strike
+3, and `docs/phases/S03b-parser-accuracy.md` says stop and report; if the split reset the count, it is strike 1.
+Consensus changes after live run 1 (owner request, 2026-12-03, uncommitted): a promotion whose components never pair
+(`unsure`) is now kept as the first pass read it instead of dropped; a new option `fields: 'first'`
+(`CONSENSUS_FIELDS`, default stays `'both'`) keeps every field of the first pass and leaves to consensus only which
+promotions and components exist. Measured offline by replaying the recorded live replies (replay reproduces the
+recorded run exactly with the old code, 56/56; `betPromo-s03-runs/tools/replay.mts`), no API calls:
+| variant | field | row | invented |
+|---|---|---|---|
+| live run 1 as recorded | 82.4% | 89.3% | 3 |
+| unsure kept (`fields: 'both'`, now the default) | 87.6% | 98.2% | 3 |
+| unsure kept + `fields: 'first'` | 89.8% | 98.2% | 6 |
+| first pass alone (approximate: repair replies of 7 pages may be misassigned) | 90.8% | 100% | 6 |
+The 3 invented fields left in every variant are stated by both passes: olybet.eu-2026-11-27-8 c0 `recurrence`;
+promos.www.adjarabet.am-2026-11-13-2 c4 `winners_count`, `draw_date`. Products scans: `apps/worker/src/scan.ts` still
+fails a page with any `unsure` promotion as not_sure, so the kept first reading is not stored by a scan.
+Checks: `pnpm verify:s03` PASS; parser, documents and worker unit tests pass.
+Ground-truth corrections E64–E65 (owner approved, 2026-12-03; `fixtures/PROVENANCE.md`): judge verdicts on the 3
+common invented fields — olybet …-8 c0 settlement_period weekly → recurrence weekly; adjarabet …-13-2 c4 draw_date
+2026-12-12 added; c4 winners_count confirmed as a parser error. Re-scored offline (same replies):
+| variant | field | row | invented |
+|---|---|---|---|
+| live run 1 as recorded | 82.7% | 89.3% | 1 |
+| unsure kept (`fields: 'both'`, default) | 87.8% | 98.2% | 1 |
+| unsure kept + `fields: 'first'` | 90.1% | 98.2% | 4 |
+| first pass alone (approximate) | 91.1% | 100% | 4 |
+`pnpm verify:s03` PASS after the corrections.
+Ground-truth correction E66 (owner approved, 2026-12-03): olybet …-8 c0 progress_visible true. Judge round 2 also
+confirmed totogaming …-14-6 level reward has no wagering_applies_to (parser error). Re-scored offline:
+| variant | field | row | invented |
+|---|---|---|---|
+| live run 1 as recorded | 82.5% | 89.3% | 1 |
+| unsure kept (`fields: 'both'`, default) | 87.6% | 98.2% | 1 |
+| unsure kept + `fields: 'first'` | 90.2% | 98.2% | 3 |
+| first pass alone (approximate) | 91.1% | 100% | 3 |
+Invented left are all parser errors confirmed by judge or earlier decisions: 1win …-2 c1 spins_count (E50 levels),
+adjarabet …-13-2 c4 winners_count ("1X" is a prize quantity), totogaming …-14-6 level reward wagering_applies_to.
+`pnpm verify:s03` PASS.
+Parser rules for two confirmed parser errors (owner request, 2026-12-03, uncommitted; `rules.ts`, tests in
+`instructions.unit.test.ts`): (1) the "1X" of a prize-pool list counts prizes, not winners — no winners_count unless a
+sentence states how many people win; (2) when a page gives a total over several steps and the amount of each step,
+the steps are levels and the total is not written on the component. Examples are neutral, not taken from the corpus.
+Not measurable offline: the rules change the request, so the recorded replies no longer apply (recordings are stale
+until the next run). Not added: a rule that "bonus with Nx wagering" states no wagering_applies_to. Owner principle (2026-12-03): a bonus
+stated with an N-times wagering condition states wagering_applies_to bonus; E67 adds it to totogaming …-14-6 c4
+(`fixtures/PROVENANCE.md`). Re-scored offline (old replies, new expected): live as recorded 82.3% / 89.3% / 1;
+default consensus 87.4% / 98.2% / 1; `fields: 'first'` 90.2% / 98.2% / 2 (1win …-2 spins_count, adjarabet …-13-2
+winners_count — both covered by the new rules, not yet measured). `pnpm verify:s03` PASS.
+
+## S03b — live acceptance run 2 — blocked (strike 2 of 3) — 2026-12-03
+Owner decision: one more paid run after the consensus change, E64–E67 and the two new rules. `pnpm parse:corpus`
+(Opus 5.5, medium, Message Batches, two passes, `CONSENSUS_FIELDS` 'both') cost $3.39; phase spend $17.62 of $20.
+`pnpm eval:gate` FAIL: field 86.3% (342.65/397) < 90%; invented 8 > 0; row 96.4% (54/56) passes; evidence 100%
+(190/190); raw_text 100%; promotions matched 25/25; list 141/142. Answers: attaches_to 87.3%, earned_when 88.6%,
+effect 96.4%, reward_form 83.3%. Same replies replayed with `fields: 'first'` (offline, faithful 56/56): field 88.5%,
+row 96.4%, invented 9.
+- The two new rules worked: 1win …-2 c1 now has its 4 levels and no total spins_count; adjarabet …-13-2 has no
+  winners_count from "1X".
+- All 8 invented fields are one page, 1win.io-2026-11-27-5: both passes left out earned_when (random_in_play) on its
+  two components, so their row is unclassified instead of random_drops, the scorer cannot pair them, and every field
+  of both components counts as invented. Run 1 read this page right (run-to-run variance).
+- Field accuracy moves a lot between runs on the same pages (run 1 → run 2, default consensus): 1win …-3 22 → 31,
+  olybet …-10 14 → 11, olybet …-5 20 → 17, totogaming …-14-6 30 → 26 of 37, adjarabet …-13-3 11 → 9.7.
+Records: `fixtures/parser-runs/acceptance/full/` (worktree), copy `betPromo-s03-runs/rec-live-L2`.
+Next (owner): the strike count (see run 1); the budget (one more paid run would end near $21 of $20); where field
+accuracy is lost.
+Owner decision (2026-12-03, later): the S03 API budget is raised from $20 to $30 (`scripts/eval/spend.ts`).
+Owner decision (2026-12-03): the strike count starts again at the S03/S03b split — the two S03 misses of 2026-11-14
+were against other ground truth and another taxonomy. S03b live run 1 is strike 1, live run 2 is strike 2 of 3; one
+more failed `pnpm verify:s03b` stops the phase (AGENTS.md rule 11).
+Field-loss analysis and corrections E68–E69 (owner approved, 2026-12-03; `betPromo-s03-runs/review/2026-12-03/field-loss.md`,
+`fixtures/PROVENANCE.md` round 3): most lost credit is a field the parser does not write; 19 fields are missed in
+both live runs, 19–27 more only in one. Re-scored offline after E68–E69:
+| run, consensus | field | row | invented |
+|---|---|---|---|
+| live 1, 'both' | 88.1% | 98.2% | 1 |
+| live 1, 'first' | 90.9% | 98.2% | 2 |
+| live 2, 'both' (recorded) | 87.0% | 96.4% | 8 |
+| live 2, 'first' | 89.2% | 96.4% | 9 |
+Live 1 replies predate the two new rules. Confirmed parser errors left for rules: olybet …-2 eligible_games wording,
+olybet …-3 c0 min_deposit and new_customers_only, adjarabet …-13-2 places_paid / c0 min_deposit / recurrence,
+olybet …-9 is_wager_free, and the others in field-loss.md. `pnpm verify:s03` PASS.
+Parser rules for confirmed parser errors, round 2 (owner request, 2026-12-03, uncommitted; neutral examples, tests in
+`instructions.unit.test.ts`): eligible_games takes the games from the sentence that says which games are eligible;
+new_customers_only is false when existing customers take part, also as a referrer; places_paid is the number of places
+the page says win, also with extra lucky-number rows; is_wager_free is true when the page says the reward has no
+wagering; the friend's minimum deposit is the min_deposit of the referrer's reward component, not of the promotion.
+Not covered by a rule (too specific to one page): adjarabet …-13-2 c0 min_deposit / recurrence, olybet …-12 c1
+eligible_games / prize_pool, 1win …-2 c0 eligible_games, totogaming …-14-6 c1 tier_dependent, totogaming …-14-5 c3
+wagering_applies_to winnings, vbet …-14-3 levels. Not measurable offline (request changed). `pnpm verify:s03` PASS.
+Free proxy run C2 (to measure the round-2 rules without API cost) stopped at 54 of 100 replies on the plan's usage
+limit; the owner set it aside (`betPromo-s03-runs/discarded-full-C2`, never scored; the repo recordings are still C1).
+Owner decision (2026-12-03): live run 3 uses consensus fields 'first' (`CONSENSUS_FIELDS` in
+`packages/parser/src/extract.ts`; tests pin 'both' where they test it). Live run 3 is strike 3 of 3.
+
+## S03b — live acceptance run 3 — blocked (strike 3 of 3, phase stopped) — 2026-12-03
+
+`pnpm parse:corpus` (claude-opus-5-5, effort medium, Message Batches, consensus fields 'first', round-2 rules) then
+`pnpm eval:gate`. Cost $3.45; phase total $21.07 of $30. Log: `betPromo-s03-runs/review/2026-12-03/live-run-3.log`,
+`gate-3.log`. Records: `fixtures/parser-runs/acceptance/full/` (worktree), copy `betPromo-s03-runs/rec-live-L3`.
+
+| measure | result | threshold |
+|---|---|---|
+| field accuracy | 88.4% (350.1/396) | ≥ 90% — MISS |
+| row accuracy | 94.6% (53/56) | ≥ 95% — MISS |
+| invented fields | 41 | 0 — MISS |
+| evidence, raw_text | 100%, 100% | 100% |
+| list pages | 141/142 | — |
+
+Offline replay of the same replies (faithful 56/56) with consensus 'both': field 85.4%, row 94.6%, invented 34. The
+consensus choice is not the cause of the miss.
+
+What the gate says:
+- Invented fields come mostly from extra components: the parser splits an offer into one more component than the
+  ground truth (1win …-27-2 c1, 1win …-27-3 c4, olybet …-27-3 c1). Each extra component counts all its fields as
+  invented (about 8 each), so three extra components give 23 of the 41.
+- The new is_wager_free rule wrote `is_wager_free` where the ground truth leaves it out (totogaming …-14-5, four
+  components; olybet …-27-2). 5 of the 41 come from this rule, so the rule as written made invented worse.
+- 1win …-27-5: both passes again missed earned_when random_in_play; two components are unclassified and their
+  prize_pool counts as invented. Same miss as live run 2.
+- Answers: reward_form 81.3%, earned_when 86.4%, attaches_to 89.1%, effect 94.6%. Row confusion: random_drops →
+  unclassified 2, no_matching_row → bet_and_get 1, two extra rows.
+- Field accuracy varies by 2–3 points between runs of the same code on the same pages (live 1, 2, 3), close to the
+  distance from the threshold. One more run is not a reliable way to pass.
+
+What I believe is wrong: the gate counts any whole extra component as many invented fields, and the parser does not
+follow the ratified boundary rules (`docs/component-boundaries.md`) the same way on every run — the three extra
+components should be checked against those rules (parser error or ground-truth error) before any further run. With
+that, and with run-to-run variance near the threshold, invented = 0 is not reached by adding prompt rules one by one.
+
+Per AGENTS.md rule 11 the phase stops here and waits for the owner. Nothing is committed.
+Extra components of live run 3 checked (owner request, 2026-12-03; `betPromo-s03-runs/review/2026-12-03/extra-components.md`,
+judge round 4): 1win …-27-2 — parser error (two match components where rule 1.3 gives one with levels); 1win …-27-3 —
+not an extra component, the parser answered attaches_to any_bet where the judge confirms play; olybet …-27-3 —
+expected.json broke rule 1.1, corrected as E70 (owner approved; referrer reward split into bonus and free spins).
+The same three pages split differently in L1, L2, C1 and L3. Re-scored after E70 (consensus 'first'):
+| run | field | row | invented |
+|---|---|---|---|
+| live 1 (replay) | 89.0% | 96.5% | 4 |
+| live 2 (replay) | 87.3% | 94.7% | 11 |
+| live 3 (recorded) | 89.3% | 94.7% | 31 |
+No run passes; S03b stays blocked.

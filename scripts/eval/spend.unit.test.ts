@@ -19,6 +19,6 @@ describe('spend log', () => {
   });
 
   it('holds the owner budget for the phase (D6)', () => {
-    expect(BUDGET_USD).toBe(10);
+    expect(BUDGET_USD).toBe(30);
   });
 });

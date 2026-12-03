@@ -8,10 +8,13 @@
  * - Components match within a promotion by row, the pairs that agree most first (as the scorer pairs
  *   them), so list order does not decide.
  * - A field or logic answer is kept when both passes give it; the value and evidence come from the
- *   first pass. A promotion or component without a partner is dropped whole.
+ *   first pass. With `fields: 'first'` every field and answer of the first pass is kept, and only
+ *   which promotions and components exist is decided by both passes. A promotion or component
+ *   without a partner is dropped whole.
  * - A promotion both passes name but with no component pair (they read every part as a different
- *   kind of offer) is dropped whole too, and listed in `unsure`: the passes saw the promotion and
- *   disagree on what it is (manual run 1, 2026-12-01; before, an empty `components` threw).
+ *   kind of offer) is kept as the first pass read it and listed in `unsure`: the passes saw the
+ *   promotion and disagree on what it is (manual run 1, 2026-12-01). Until S03b live run 1
+ *   (2026-12-03) it was dropped, which lost two whole offers; the owner chose to keep it.
  * - raw_text, name and verticals come from the first pass.
  */
 import type { Component, LogicAnswers, ParsedPromotion } from '@betpromo/domain';
@@ -58,23 +61,38 @@ function pairComponents(a: readonly Component[], b: readonly Component[]): Map<n
   return partner;
 }
 
+/** Which fields a kept promotion or component takes: those both passes give, or all of the first. */
+export type ConsensusFields = 'both' | 'first';
+
 /** The fields of `a` that `b` also has; the names of the others are pushed to `dropped`. */
-function sharedFields(a: Loose, b: Loose, path: string, dropped: string[]): Loose {
+function sharedFields(
+  a: Loose,
+  b: Loose,
+  path: string,
+  dropped: string[],
+  fields: ConsensusFields,
+): Loose {
   const kept: Loose = {};
   for (const [k, v] of Object.entries(a)) {
-    if (STRUCTURE.has(k) || k in b) kept[k] = v;
+    if (fields === 'first' || STRUCTURE.has(k) || k in b) kept[k] = v;
     else dropped.push(`${path}${k}`);
   }
   return kept;
 }
 
-function sharedComponent(a: Component, b: Component, path: string, dropped: string[]): Loose {
-  const kept = sharedFields(a as unknown as Loose, b as unknown as Loose, path, dropped);
+function sharedComponent(
+  a: Component,
+  b: Component,
+  path: string,
+  dropped: string[],
+  fields: ConsensusFields,
+): Loose {
+  const kept = sharedFields(a as unknown as Loose, b as unknown as Loose, path, dropped, fields);
   const logic: Loose = {};
   for (const q of LOGIC_QUESTION_NAMES) {
     const answer = a.logic[q];
     if (answer === undefined) continue;
-    if (b.logic[q] !== undefined) logic[q] = answer;
+    if (fields === 'first' || b.logic[q] !== undefined) logic[q] = answer;
     else dropped.push(`${path}logic.${q}`);
   }
   kept['logic'] = logic as LogicAnswers;
@@ -106,16 +124,17 @@ function sharedPromotion(
   a: ParsedPromotion,
   b: ParsedPromotion,
   dropped: string[],
+  fields: ConsensusFields,
 ): ParsedPromotion | undefined {
   const prefix = `${a.name}/`;
-  const kept = sharedFields(a as unknown as Loose, b as unknown as Loose, prefix, dropped);
+  const kept = sharedFields(a as unknown as Loose, b as unknown as Loose, prefix, dropped, fields);
   const partner = pairComponents(a.components, b.components);
   const components: Loose[] = [];
   a.components.forEach((c, i) => {
     const j = partner.get(i);
     const other = j === undefined ? undefined : b.components[j];
     if (other === undefined) dropped.push(`${prefix}components[${i}]`);
-    else components.push(sharedComponent(c, other, `${prefix}components[${i}].`, dropped));
+    else components.push(sharedComponent(c, other, `${prefix}components[${i}].`, dropped, fields));
   });
   if (components.length === 0) return undefined;
   canonicalChoiceGroups(components);
@@ -128,13 +147,15 @@ function sharedPromotion(
 /**
  * What both passes state. `dropped` lists, in page order of the first pass, every promotion,
  * component, field and logic answer removed because only the first pass gave it. `unsure` names
- * the promotions both passes saw but read as different offers (no component pair); they are in
- * `dropped` too.
+ * the promotions both passes saw but read as different offers (no component pair); they are kept
+ * as the first pass read them.
  */
 export function consensus(
   first: readonly ParsedPromotion[],
   second: readonly ParsedPromotion[],
+  opts: { readonly fields?: ConsensusFields } = {},
 ): { promotions: ParsedPromotion[]; dropped: string[]; unsure: string[] } {
+  const fields = opts.fields ?? 'both';
   const dropped: string[] = [];
   const unsure: string[] = [];
   const unused = second.map((p) => ({ p, key: normaliseName(p.name) }));
@@ -147,12 +168,14 @@ export function consensus(
       dropped.push(a.name);
       continue;
     }
-    // The component-level entries of a promotion dropped whole are replaced by its name.
+    // A promotion with no component pair is kept as the first pass read it; the component-level
+    // entries its consensus attempt pushed are removed again.
     const mark = dropped.length;
-    const shared = sharedPromotion(a, match.p, dropped);
+    const shared = sharedPromotion(a, match.p, dropped, fields);
     if (shared === undefined) {
-      dropped.splice(mark, dropped.length - mark, a.name);
+      dropped.splice(mark);
       unsure.push(a.name);
+      promotions.push(a);
     } else promotions.push(shared);
   }
   return { promotions, dropped, unsure };

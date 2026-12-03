@@ -1,0 +1,122 @@
+{
+  "fixtureId": "olybet.eu-2026-11-27",
+  "set": "acceptance",
+  "runKind": "full",
+  "model": "claude-opus-5-5",
+  "effort": "medium",
+  "instructionsHash": "f711488f851c02d633d3fc7fb16f3399fd56347bab26c910c8387b2553c5ed8a",
+  "inputHash": "25efad0c78cb8283df04a8cd137b2f106e217dadc1bfd09da9639dbb05879f8e",
+  "verticals": [
+    "casino",
+    "live_casino",
+    "multi"
+  ],
+  "createdAt": "2026-12-03T12:15:59.253Z",
+  "batch": true,
+  "promotions": [
+    {
+      "name": "€200 IN BONUSES"
+    },
+    {
+      "name": "€20 FREEBET WITHOUT DEPOSIT"
+    },
+    {
+      "name": "REFER A FRIEND"
+    },
+    {
+      "name": "UP TO $1,400 BONUS"
+    },
+    {
+      "name": "Black Friday Special"
+    },
+    {
+      "name": "Holiday Prize Express"
+    },
+    {
+      "name": "Lucky Rush Leaderboards"
+    },
+    {
+      "name": "Spinoleague 2026"
+    },
+    {
+      "name": "Live Casino Cashback"
+    },
+    {
+      "name": "REWARDS BURST!"
+    },
+    {
+      "name": "Pragmatic Missions"
+    },
+    {
+      "name": "99 Royale"
+    },
+    {
+      "name": "DROPS & WINS"
+    },
+    {
+      "name": "BET BUILDER CHALLENGE"
+    },
+    {
+      "name": "Early Payout"
+    },
+    {
+      "name": "COMBO KING"
+    },
+    {
+      "name": "Multi bets: insured!"
+    },
+    {
+      "name": "OLYBOOST"
+    },
+    {
+      "name": "Mega GTD Marathon"
+    },
+    {
+      "name": "GGMillion$ FESTIVAL"
+    },
+    {
+      "name": "Black Friday Week"
+    },
+    {
+      "name": "microFestival"
+    },
+    {
+      "name": "Monthly Rewards"
+    },
+    {
+      "name": "Fish Buffet"
+    },
+    {
+      "name": "ONLINE QUALIFICATION"
+    },
+    {
+      "name": "BAD BEAT JACKPOT"
+    },
+    {
+      "name": "ALL-IN FORTUNE"
+    }
+  ],
+  "report": {
+    "chunks": 1,
+    "repairs": 0,
+    "dropped": [],
+    "salvaged": [],
+    "notWritten": [],
+    "outOfScope": 0,
+    "usage": [
+      {
+        "input_tokens": 2112,
+        "output_tokens": 752,
+        "cache_read_input_tokens": 683,
+        "cache_creation_input_tokens": 0
+      }
+    ]
+  },
+  "replies": [
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"€200 IN BONUSES\"},{\"name\":\"€20 FREEBET WITHOUT DEPOSIT\"},{\"name\":\"REFER A FRIEND\"},{\"name\":\"UP TO $1,400 BONUS\"},{\"name\":\"Black Friday Special\"},{\"name\":\"Holiday Prize Express\"},{\"name\":\"Lucky Rush Leaderboards\"},{\"name\":\"Spinoleague 2026\"},{\"name\":\"Live Casino Cashback\"},{\"name\":\"REWARDS BURST!\"},{\"name\":\"Pragmatic Missions\"},{\"name\":\"99 Royale\"},{\"name\":\"DROPS & WINS\"},{\"name\":\"BET BUILDER CHALLENGE\"},{\"name\":\"Early Payout\"},{\"name\":\"COMBO KING\"},{\"name\":\"Multi bets: insured!\"},{\"name\":\"OLYBOOST\"},{\"name\":\"Mega GTD Marathon\"},{\"name\":\"GGMillion$ FESTIVAL\"},{\"name\":\"Black Friday Week\"},{\"name\":\"microFestival\"},{\"name\":\"Monthly Rewards\"},{\"name\":\"Fish Buffet\"},{\"name\":\"ONLINE QUALIFICATION\"},{\"name\":\"BAD BEAT JACKPOT\"},{\"name\":\"ALL-IN FORTUNE\"}]}"
+    }
+  ],
+  "costUsd": 0.0118123
+}

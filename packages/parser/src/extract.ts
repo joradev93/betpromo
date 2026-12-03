@@ -9,7 +9,7 @@
  */
 import type { ListedPromotion, ParsedPromotion, Vertical } from '@betpromo/domain';
 import { halve, mergePromotions, splitAtHeadings } from './chunk.ts';
-import { consensus } from './consensus.ts';
+import { type ConsensusFields, consensus } from './consensus.ts';
 import type { GateResultOf } from './gate.ts';
 import { gate, salvage } from './gate.ts';
 import { numberLines } from './lines.ts';
@@ -52,7 +52,7 @@ export interface ParseReport {
   consensusDropped?: string[];
   /**
    * Two-pass consensus: the promotions both passes saw but read as different offers (consensus.ts
-   * `unsure`), dropped. Absent when the page was parsed once.
+   * `unsure`), kept as the first pass read them. Absent when the page was parsed once.
    */
   unsure?: string[];
   usage: Usage[];
@@ -65,6 +65,8 @@ export interface ExtractDeps {
   readonly maxChars?: number;
   /** Independent passes over the page (item mode); 2 keeps only what both state. Default 1. */
   readonly passes?: 1 | 2;
+  /** With two passes: which fields a kept component takes (consensus.ts). Default CONSENSUS_FIELDS. */
+  readonly consensusFields?: ConsensusFields;
 }
 
 /**
@@ -72,6 +74,14 @@ export interface ExtractDeps {
  * both state is kept (consensus.ts). One place, so the live parser and the eval cannot differ.
  */
 export const ITEM_PASSES = 2;
+
+/**
+ * With two passes, the fields a kept promotion or component takes: 'both' keeps a field only when
+ * both passes give it; 'first' keeps every field of the first pass and leaves to consensus only
+ * which promotions and components exist. 'first' chosen by the owner on 2026-12-03 for the third S03b
+ * live run (it scored about 2 points higher on field accuracy in offline replays of live runs 1 and 2).
+ */
+export const CONSENSUS_FIELDS: ConsensusFields = 'first';
 
 export const MAX_OUTPUT_TOKENS = 64_000;
 /**
@@ -287,7 +297,9 @@ export async function extractPromotions(
     .filter((f) => f !== undefined);
   if (failed.length > 0)
     return { promotions: [], report: { ...report, failed: failed.join('; ') } };
-  const agreed = consensus(first.promotions, second.promotions);
+  const agreed = consensus(first.promotions, second.promotions, {
+    fields: deps.consensusFields ?? CONSENSUS_FIELDS,
+  });
   return {
     promotions: agreed.promotions,
     report: { ...report, consensusDropped: agreed.dropped, unsure: agreed.unsure },

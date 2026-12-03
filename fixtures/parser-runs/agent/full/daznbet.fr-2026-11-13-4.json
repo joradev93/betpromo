@@ -11,26 +11,37 @@
     "live_casino",
     "multi"
   ],
-  "createdAt": "2026-11-27T14:34:11.577Z",
+  "createdAt": "2026-12-03T07:44:00.481Z",
   "batch": false,
   "promotions": [],
   "report": {
-    "chunks": 1,
+    "chunks": 2,
     "repairs": 0,
     "dropped": [],
     "salvaged": [],
     "notWritten": [],
+    "outOfScope": 1,
     "usage": [
       {
         "input_tokens": 0,
         "output_tokens": 0
+      },
+      {
+        "input_tokens": 0,
+        "output_tokens": 0
       }
-    ]
+    ],
+    "consensusDropped": [],
+    "unsure": []
   },
   "replies": [
     {
       "stopReason": "end_turn",
-      "text": "{\"promotions\":[{\"name\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\",\"raw_lines\":[{\"from\":11,\"to\":17}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Place un pari combiné avec au moins 3 sélections\"},\"earned_when\":{\"value\":\"not_stated\",\"evidence\":\"\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"tes gains sont boostés\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"en CASH\"},\"fields\":\"{\\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.25}\"}]}]}"
+      "text": "{\"promotions\": [{\"name\": \"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\", \"raw_lines\": [{\"from\": 11, \"to\": 17}], \"promotion_fields\": \"{}\", \"components\": [{\"vertical\": \"sports\", \"attaches_to\": {\"value\": \"accumulator\", \"evidence\": \"pari combiné avec au moins 3 sélections\"}, \"earned_when\": {\"value\": \"bet_wins\", \"evidence\": \"tes gains sont boostés\"}, \"effect\": {\"value\": \"extra_winnings\", \"evidence\": \"bonus de gains\"}, \"reward_form\": {\"value\": \"cash\", \"evidence\": \"en CASH\"}, \"fields\": \"{\\\"min_legs\\\": 3, \\\"min_odds_per_leg\\\": 1.25}\"}]}]}"
+    },
+    {
+      "stopReason": "end_turn",
+      "text": "{\"promotions\":[{\"name\":\"🚀 MULTIBOOST : BOOSTE TES PARIS COMBINÉS !\",\"raw_lines\":[{\"from\":11,\"to\":17}],\"promotion_fields\":\"{}\",\"components\":[{\"vertical\":\"sports\",\"attaches_to\":{\"value\":\"accumulator\",\"evidence\":\"Place un pari combiné avec au moins 3 sélections\"},\"earned_when\":{\"value\":\"bet_wins\",\"evidence\":\"tes gains sont boostés\"},\"effect\":{\"value\":\"extra_winnings\",\"evidence\":\"bonus de gains\"},\"reward_form\":{\"value\":\"cash\",\"evidence\":\"en CASH\"},\"fields\":\"{\\\"min_legs\\\":3,\\\"min_odds_per_leg\\\":1.25}\"}]}]}"
     }
   ],
   "costUsd": 0
