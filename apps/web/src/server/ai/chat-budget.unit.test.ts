@@ -74,7 +74,7 @@ describe('worstCaseUsd', () => {
   const call: ModelCall = {
     system: [{ text: 'You help an operator.', cache: true }],
     messages: [{ role: 'user', content: 'Lower the wagering.' }],
-    tools: [{ name: 't', description: 'd', input_schema: { type: 'object' } }],
+    tools: [{ name: 't', description: 'd', input_schema: { type: 'object' }, strict: true }],
   };
 
   it('prices the request bytes at the dearer input price plus every allowed output token', () => {

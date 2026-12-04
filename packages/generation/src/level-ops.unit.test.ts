@@ -54,6 +54,22 @@ describe('level operations', () => {
     expect(changed.raw_text).toContain('Deposit 3');
   });
 
+  // "Wagering 4x on the first deposit only" (2026-12-04): a value the part sets moves into the
+  // levels in one change, each level with its own.
+  it('gives one level its own value of a field the part sets', () => {
+    const three = applyPatch(flat, THREE);
+    const own = applyPatch(three, {
+      ops: [
+        { op: 'remove', at: 0, field: 'wagering_requirement' },
+        { op: 'set', at: 0, level: 0, field: 'wagering_requirement', value: 4 },
+        { op: 'set', at: 0, level: 1, field: 'wagering_requirement', value: 5 },
+        { op: 'set', at: 0, level: 2, field: 'wagering_requirement', value: 5 },
+      ],
+    });
+    expect(levelsOf(own).map((l) => l['wagering_requirement'])).toEqual([4, 5, 5]);
+    expect((own.components[0] as unknown as Fields)['wagering_requirement']).toBeUndefined();
+  });
+
   it('adds a level after the last one', () => {
     const three = applyPatch(flat, THREE);
     const four = applyPatch(three, {
@@ -148,7 +164,11 @@ describe('level operations: reasons, tool input, own words', () => {
             op: 'add_level',
             at: 0,
             condition: 'Deposit 4',
-            values: { match_percent: 200, max_bonus: 30000 },
+            // The tool sends a level's values as field and value pairs (strict tools, 2026-12-04).
+            values: [
+              { field: 'match_percent', value: 200 },
+              { field: 'max_bonus', value: 30000 },
+            ],
           },
         ],
       },

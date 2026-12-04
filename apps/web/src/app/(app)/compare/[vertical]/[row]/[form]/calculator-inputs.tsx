@@ -118,6 +118,26 @@ export interface AssumptionTexts {
 }
 
 /**
+ * Whether the assumptions differ from where the calculator starts: the line's typical RTP and
+ * nothing typed (owner request, 2026-12-04: a reset for the assumptions). A level field left
+ * empty counts as not typed.
+ */
+export function assumptionsChanged(
+  typed: AssumptionTexts & { readonly players: string; readonly takeUp: string },
+  typical: { readonly low: string; readonly high: string },
+): boolean {
+  const filled = (text: string) => text.trim() !== '';
+  return (
+    typed.rtpLow !== typical.low ||
+    typed.rtpHigh !== typical.high ||
+    filled(typed.deposit) ||
+    filled(typed.players) ||
+    filled(typed.takeUp) ||
+    typed.levels.some((l) => filled(l.deposit) || filled(l.reach))
+  );
+}
+
+/**
  * The assumptions the line's promotion cards price with (user test 8: the card and the
  * calculator gave different numbers for the same offer). Only what was typed and is valid; the
  * first deposit level takes the average first deposit.

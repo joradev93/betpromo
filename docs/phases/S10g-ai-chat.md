@@ -24,7 +24,7 @@ Screen: `/generate/[id]` (the chat panel on the right): the steps of the turn on
 ## Tasks
 - [x] `CHAT_MODEL` in `packages/domain/src/models.ts`; migration `0014_ai_chat.sql` (message steps, reasoning, drafts, notices, status, model; `ai_calls`); the web server copies `ANTHROPIC_API_KEY` from the root `.env`
 - [x] Stream event and model port types (`packages/generation/src/agent/events.ts`, `model.ts`); the scripted model (`fake-model.ts`)
-- [x] Strict tools `propose_change`, `check_change`, `draft_text` (`tools.ts`): `patchSchema` and `applyPatch` on every input
+- [x] Strict tools `propose_change`, `check_change`, `draft_text` (`tools.ts`): `patchSchema` and `applyPatch` on every input (2026-12-04: the change tools are sent without strict mode since the level operations made their grammar too large for the API; `parseToolInput` holds their input to the schema)
 - [x] Context builder (`context.ts`): stable system parts first, same-line competitor promotions only, active verticals only, the last 40 messages
 - [x] Honesty check (`honesty.ts`): unknown rule ids in reply, reasoning and drafts get a notice
 - [x] Agent loop (`loop.ts`): at most 6 model calls a turn; refusal, `max_tokens`, abort and failure paths; one merged patch

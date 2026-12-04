@@ -2,14 +2,20 @@
  * The tools the chat model may call. `propose_change` and `check_change` carry a patch (the one
  * write path, decision 32); `draft_text` carries text that is shown to the operator and never
  * becomes promotion content; `list_promotions` and `get_promotion` read the operator's other
- * promotions (spec §3a) and write nothing. The JSON schemas are strict-ready: no extra keys, every property
- * required. Validation of the patch itself stays in `patchSchema`, so field-kind checks live in
- * one place.
+ * promotions (spec §3a) and write nothing. The JSON schemas are strict-ready: no extra keys, every
+ * object closed. Validation of the patch itself stays in `patchSchema`, so field-kind checks live
+ * in one place.
+ *
+ * The three change tools (`propose_change`, `check_change`, `create_draft`) are sent without strict
+ * mode: with the level operations their compiled grammar was too large for the API, a 400 on every
+ * chat call (2026-12-04). Their input is held to the same shape by `parseToolInput`, and a refused
+ * input goes back to the model in plain words. The other tools stay strict.
  */
 import type { ComplianceReport } from '@betpromo/compliance';
 import type { ParsedPromotion } from '@betpromo/domain';
 import { z } from 'zod';
 import { checkGenerated, complianceLine, newlyBroken, whyRefused } from '../chat.ts';
+import { moneyOf } from './money.ts';
 import type { Patch, PatchOp } from '../patch.ts';
 import {
   PATCHABLE_COMPONENT_FIELDS,
@@ -40,6 +46,34 @@ const DRAFT_KINDS = ['headline', 'copy', 'terms'] as const satisfies readonly Dr
 const PATCHABLE_FIELDS: readonly string[] = [
   ...new Set([...PATCHABLE_COMPONENT_FIELDS, ...PATCHABLE_PROMOTION_FIELDS]),
 ];
+
+const VALUE_KINDS = [
+  { type: 'number' },
+  { type: 'string' },
+  { type: 'boolean' },
+  { type: 'null' },
+  // Eligible games: a list of game names (owner decision 2026-12-02).
+  { type: 'array', items: { type: 'string' } },
+] as const;
+
+/**
+ * A level's values as a list of field and value pairs, not as an object: strict tools refuse an
+ * object whose keys are not listed (a 400 on every call, 2026-12-04). `toPatch` makes the object.
+ * The patch schema checks each field and says in plain words which one a level cannot have.
+ */
+const levelValuesProperty = {
+  type: 'array',
+  minItems: 1,
+  items: {
+    type: 'object',
+    additionalProperties: false,
+    required: ['field', 'value'],
+    properties: {
+      field: { type: 'string', enum: PATCHABLE_FIELDS },
+      value: { anyOf: VALUE_KINDS },
+    },
+  },
+} as const;
 
 const patchProperty = {
   type: 'object',
@@ -76,9 +110,9 @@ const patchProperty = {
               'For add_level: the level\'s name, "Deposit N" or "Level N", or words the operator wrote.',
           },
           values: {
-            type: 'object',
+            ...levelValuesProperty,
             description:
-              "For add_level: the level's values, field to value (the fields a part may have).",
+              "For add_level: the level's values, one item per field (the fields a part may have).",
           },
           levels: {
             type: 'array',
@@ -89,19 +123,12 @@ const patchProperty = {
               required: ['condition', 'values'],
               properties: {
                 condition: { type: 'string' },
-                values: { type: 'object' },
+                values: levelValuesProperty,
               },
             },
           },
           value: {
-            anyOf: [
-              { type: 'number' },
-              { type: 'string' },
-              { type: 'boolean' },
-              { type: 'null' },
-              // Eligible games: a list of game names (owner decision 2026-12-02).
-              { type: 'array', items: { type: 'string' } },
-            ],
+            anyOf: VALUE_KINDS,
             description:
               'The new value. Ignored for remove. For eligible_games, a list of game names, one item per game.',
           },
@@ -115,6 +142,7 @@ const patchProperty = {
 export const CHAT_TOOLS: readonly ToolDefinition[] = [
   {
     name: TOOL_NAMES.propose,
+    strict: false,
     description:
       "Change the operator's promotion. The change is applied and the promotion is checked against the operator's rules. Use it when the operator asks for a change.",
     input_schema: {
@@ -129,6 +157,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.check,
+    strict: false,
     description:
       'Try a change and check it against the operator\'s rules without applying it. Use it to answer "what if" questions.',
     input_schema: {
@@ -140,6 +169,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.draft,
+    strict: true,
     description:
       'Show the operator a piece of draft text (headline, marketing copy or terms). A draft is shown only; it never changes the promotion.',
     input_schema: {
@@ -154,6 +184,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.ask,
+    strict: true,
     description:
       'Ask the operator to approve a change before you make it. The operator sees a confirmation card with your exact text and two buttons, Apply and Cancel. Use it every time you need a yes: never ask the operator to type yes. After it, end your reply and wait.',
     input_schema: {
@@ -171,6 +202,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.create,
+    strict: false,
     description:
       "Create the draft of this line from a base promotion with the discussed changes. Use it only after you discussed what to change, listed the changes and the operator said yes, and only while the line has no draft. Number components as the base promotion numbers them (0 is its first); the draft keeps only the base's components on this line, so a change to another component is refused. The draft is checked against the operator's rules.",
     input_schema: {
@@ -190,6 +222,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.list,
+    strict: true,
     description:
       "List the operator's other promotions: those read from the operator's own website or documents (own), and the other generated promotions (generated). Gives a short summary of each with a ref, without the source text. Use it only when the operator asks about their other promotions.",
     input_schema: {
@@ -201,6 +234,7 @@ export const CHAT_TOOLS: readonly ToolDefinition[] = [
   },
   {
     name: TOOL_NAMES.get,
+    strict: true,
     description: `Read one of the operator's other promotions in full, with its source text (raw_text), by a ref that ${TOOL_NAMES.list} gave.`,
     input_schema: {
       type: 'object',
@@ -226,10 +260,11 @@ export type ToolInput =
     };
 
 const at = z.union([z.literal('promotion'), z.int().min(0)]);
-const toolLevel = z.strictObject({
-  condition: z.string(),
-  values: z.record(z.string(), z.unknown()),
-});
+const toolValues = z.array(z.strictObject({ field: z.string(), value: z.unknown() }));
+const toolLevel = z.strictObject({ condition: z.string(), values: toolValues });
+/** The pairs as the patch's values object; a field sent twice keeps its last value. */
+const valuesOf = (pairs: z.infer<typeof toolValues>): Record<string, unknown> =>
+  Object.fromEntries(pairs.map((p) => [p.field, p.value]));
 const toolOp = z.strictObject({
   op: z.enum(['set', 'remove', 'set_levels', 'add_level', 'remove_level']),
   at,
@@ -237,7 +272,7 @@ const toolOp = z.strictObject({
   field: z.string().optional(),
   value: z.unknown().optional(),
   condition: z.string().optional(),
-  values: z.record(z.string(), z.unknown()).optional(),
+  values: toolValues.optional(),
   levels: z.array(toolLevel).optional(),
 });
 const toolPatch = z.strictObject({ ops: z.array(toolOp).min(1) });
@@ -268,14 +303,18 @@ function toPatch(ops: z.infer<typeof toolPatch>['ops']): Patch {
     ops: ops.map((o): PatchOp => {
       const level = o.level === undefined ? {} : { level: o.level };
       if (o.op === 'set_levels') {
-        return { op: 'set_levels', at: o.at, levels: o.levels ?? [] } as unknown as PatchOp;
+        const levels = (o.levels ?? []).map((l) => ({
+          condition: l.condition,
+          values: valuesOf(l.values),
+        }));
+        return { op: 'set_levels', at: o.at, levels } as unknown as PatchOp;
       }
       if (o.op === 'add_level') {
         return {
           op: 'add_level',
           at: o.at,
           condition: o.condition ?? '',
-          values: o.values ?? {},
+          values: valuesOf(o.values ?? []),
         } as unknown as PatchOp;
       }
       if (o.op === 'remove_level') {
@@ -417,5 +456,10 @@ export function outcomeText(
     ...(broken === undefined ? [] : [broken]),
     complianceLine(trial.report),
     ...(notAssessed.length === 0 ? [] : [`Not assessed: ${notAssessed.join(', ')}.`]),
+    // The figures the cards would show after the change: the chat quotes them for a what-if
+    // question instead of working out its own (user test, 2026-12-04).
+    `Money after the change (same model and RTP range as <money>): ${JSON.stringify(
+      moneyOf('change', trial.promotion),
+    )}`,
   ].join(' ');
 }

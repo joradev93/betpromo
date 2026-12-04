@@ -80,7 +80,7 @@ function chatParams(call: ModelCall): Params {
       name: t.name,
       description: t.description,
       input_schema: t.input_schema as Anthropic.Beta.Messages.BetaTool.InputSchema,
-      strict: true,
+      strict: t.strict,
       eager_input_streaming: false,
     })),
     messages: call.messages.map((m, i) => (i === marked ? withCacheBreakpoint(m) : toParam(m))),

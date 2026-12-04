@@ -17,6 +17,8 @@ export interface ToolDefinition {
   readonly name: string;
   readonly description: string;
   readonly input_schema: Record<string, unknown>;
+  /** Sent as a strict tool: the API holds the input to the schema. */
+  readonly strict: boolean;
 }
 
 /** One request to the model. */

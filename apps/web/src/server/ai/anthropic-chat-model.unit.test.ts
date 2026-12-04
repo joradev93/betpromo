@@ -230,7 +230,7 @@ describe('anthropicChatModel', () => {
     });
     expect(CHAT_MAX_TOKENS).toBe(16000);
     expect(seen.body?.['tools']).toEqual(
-      CHAT_TOOLS.map((t) => ({ ...t, strict: true, eager_input_streaming: false })),
+      CHAT_TOOLS.map((t) => ({ ...t, eager_input_streaming: false })),
     );
   });
 

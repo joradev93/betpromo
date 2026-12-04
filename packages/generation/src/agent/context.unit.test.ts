@@ -184,6 +184,11 @@ describe('buildMessages', () => {
       .map((b) => b.text)
       .join('\n');
     expect(system).toContain('<money>');
+    // A what-if question is answered from a check, never by changing the draft (2026-12-04).
+    expect(system).toContain(`try it with ${TOOL_NAMES.check} and quote the money figures`);
+    expect(system).toContain('A question is not a request to change');
+    // One level can get its own value of a field the part sets (2026-12-04).
+    expect(system).toContain('remove the field from the part and set it in every level');
   });
 
   it('puts competitor raw_text only in the last user message, never in system', () => {

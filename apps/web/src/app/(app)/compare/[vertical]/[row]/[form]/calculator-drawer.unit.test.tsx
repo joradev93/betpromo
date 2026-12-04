@@ -5,7 +5,13 @@
 import type { ParsedPromotion } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { contextOf, panelNeeds, readInputs, readRtp } from './calculator-inputs.tsx';
+import {
+  assumptionsChanged,
+  contextOf,
+  panelNeeds,
+  readInputs,
+  readRtp,
+} from './calculator-inputs.tsx';
 import { CalculatorView } from './calculator-drawer.tsx';
 import type { CompareColumn } from './compare-table.ts';
 
@@ -135,6 +141,28 @@ describe('contextOf (user test 8: the cards use the calculator assumptions)', ()
   });
 });
 
+describe('assumptionsChanged (owner request, 2026-12-04: reset the assumptions)', () => {
+  const start = { rtpLow: '94', rtpHigh: '97', deposit: '', players: '', takeUp: '', levels: [] };
+  const typical = { low: '94', high: '97' };
+
+  it('is false for the start values, and for level fields left empty', () => {
+    expect(assumptionsChanged(start, typical)).toBe(false);
+    expect(assumptionsChanged({ ...start, levels: [{ deposit: '', reach: ' ' }] }, typical)).toBe(
+      false,
+    );
+  });
+
+  it('is true once any assumption was typed', () => {
+    expect(assumptionsChanged({ ...start, rtpHigh: '96' }, typical)).toBe(true);
+    expect(assumptionsChanged({ ...start, deposit: '5000' }, typical)).toBe(true);
+    expect(assumptionsChanged({ ...start, players: '100' }, typical)).toBe(true);
+    expect(assumptionsChanged({ ...start, takeUp: '40' }, typical)).toBe(true);
+    expect(assumptionsChanged({ ...start, levels: [{ deposit: '', reach: '30' }] }, typical)).toBe(
+      true,
+    );
+  });
+});
+
 describe('readRtp', () => {
   it('reads an RTP range typed in percent, or one value when both ends are equal', () => {
     expect(readRtp('94', '97')).toEqual({ low: 0.94, high: 0.97 });
@@ -162,6 +190,10 @@ describe('CalculatorView', () => {
 
   it('has one set of assumptions for every offer and the draft terms to try', () => {
     expect(html).toContain('data-testid="calculator"');
+    // A reset for the assumptions, off while nothing was typed (owner request, 2026-12-04).
+    expect(html).toMatch(
+      /data-testid="calculator-assumptions-reset"[^>]*disabled|disabled[^>]*data-testid="calculator-assumptions-reset"/,
+    );
     expect(html).toContain('Same assumptions for every offer');
     expect(html).toContain('data-testid="calculator-players"');
     expect(html).toContain('data-testid="calculator-take-up"');

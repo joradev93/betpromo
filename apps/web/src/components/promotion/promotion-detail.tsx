@@ -2,7 +2,6 @@ import type { Component, ParsedPromotion } from '@betpromo/domain';
 import { ROW_NAMES, rowOf } from '@betpromo/domain';
 import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
 import { ExternalLinkIcon } from 'lucide-react';
-import { InfoTip } from '@/components/ui/info-tip.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
 import { webUrl } from '@/data/promotion-source.ts';
 import type { OrderedField } from './field-order.ts';
@@ -14,10 +13,10 @@ import {
   componentsTitle,
   levelTitle,
 } from './promotion-layout.tsx';
-import { LOGIC_INFO } from './logic-info.ts';
 import { MoneySummary } from './money-summary.tsx';
 import type { Whose } from './money-text.ts';
 import { SourceText } from './source-text.tsx';
+import { LogicInfoTip } from './logic-info-tip.tsx';
 
 export const sectionLabel = 'text-xs font-medium uppercase tracking-wider text-tertiary';
 const linkClass =
@@ -59,9 +58,7 @@ function FieldList({ rows }: { readonly rows: readonly Row[] }) {
         >
           <dt className="flex items-center gap-1 text-tertiary">
             {row.label}
-            {LOGIC_INFO[row.field] === undefined ? null : (
-              <InfoTip label={row.label} text={LOGIC_INFO[row.field]} />
-            )}
+            <LogicInfoTip field={row.field} label={row.label} />
           </dt>
           <dd className={row.value === undefined ? 'text-tertiary' : 'text-primary'}>
             {row.value ?? NOT_STATED}

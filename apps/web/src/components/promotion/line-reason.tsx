@@ -1,11 +1,10 @@
 import type { Component, ParsedPromotion } from '@betpromo/domain';
 import { LOGIC_QUESTION_NAMES, ROW_NAMES, rowOf } from '@betpromo/domain';
 import { fieldLabel, valueText } from '@/components/promotion/logic-words.ts';
-import { InfoTip } from '@/components/ui/info-tip.tsx';
 import { gamesOnLine } from '@/data/line-view.ts';
-import { LOGIC_INFO } from './logic-info.ts';
 import { sectionLabel } from './promotion-detail.tsx';
 import { GAMES, ROWS_CLASS, WHY_ON_LINE } from './promotion-layout.tsx';
+import { LogicInfoTip } from './logic-info-tip.tsx';
 
 /** The games a component names, as it states them; "not stated" when it names none. */
 function Games({ promotion, at }: { readonly promotion: ParsedPromotion; readonly at: number }) {
@@ -57,9 +56,7 @@ function Answers({ component }: { readonly component: Component }) {
           <div key={q} className="contents">
             <dt className="flex items-center gap-1 text-tertiary">
               {fieldLabel(`logic.${q}`)}
-              {LOGIC_INFO[`logic.${q}`] === undefined ? null : (
-                <InfoTip label={fieldLabel(`logic.${q}`)} text={LOGIC_INFO[`logic.${q}`]} />
-              )}
+              <LogicInfoTip field={`logic.${q}`} label={fieldLabel(`logic.${q}`)} />
             </dt>
             <dd className="text-primary">
               {valueText(`logic.${q}`, answer.value)}{' '}

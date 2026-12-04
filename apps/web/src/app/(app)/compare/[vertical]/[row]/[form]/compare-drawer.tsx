@@ -3,12 +3,10 @@
 import { ArrowDown, ArrowUp, Equal } from 'lucide-react';
 import { useState } from 'react';
 import { MONEY_TITLE } from '@/components/promotion/money-text.ts';
-import { LOGIC_INFO } from '@/components/promotion/logic-info.ts';
 import type { Trend } from '@/components/promotion/money-text.ts';
 import { WHOLE_OFFER, WHY_ON_LINE } from '@/components/promotion/promotion-layout.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
-import { InfoTip } from '@/components/ui/info-tip.tsx';
 import {
   Sheet,
   SheetBody,
@@ -30,6 +28,7 @@ import {
   COMPARE_VALUES,
   COMPARE_DIFFERS,
 } from './copy.ts';
+import { LogicInfoTip } from '@/components/promotion/logic-info-tip.tsx';
 
 const SECTION_TITLE: Readonly<Record<Exclude<CompareRow['section'], 'level'>, string>> = {
   why: WHY_ON_LINE,
@@ -180,9 +179,7 @@ export function TermTable({
                         {COMPARE_DIFFERS}
                       </span>
                     ) : null}
-                    {LOGIC_INFO[row.key] === undefined ? null : (
-                      <InfoTip label={row.label} text={LOGIC_INFO[row.key]} />
-                    )}
+                    <LogicInfoTip field={row.key} label={row.label} />
                   </span>
                 </th>
                 {row.cells.map((cell, i) => {

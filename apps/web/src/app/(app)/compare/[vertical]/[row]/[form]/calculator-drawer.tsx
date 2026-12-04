@@ -2,7 +2,7 @@
 
 import type { Range } from '@betpromo/economics';
 import { RTP_RANGES, categoryOf, knobsOf, withChanges } from '@betpromo/economics';
-import { Calculator, Download } from 'lucide-react';
+import { Calculator, Download, RotateCcw } from 'lucide-react';
 import { Fragment, useEffect, useMemo, useState, useTransition } from 'react';
 import { CAPPED_NOTE, MODEL_LIMITS } from '@/components/promotion/money-text.ts';
 import { BOX_CLASS } from '@/components/promotion/promotion-layout.tsx';
@@ -19,6 +19,7 @@ import {
 import { INPUT_CLASS } from '@/app/(onboarding)/onboarding/fields.tsx';
 import {
   Field,
+  assumptionsChanged,
   LABEL,
   knobGroups,
   knobLabel,
@@ -300,10 +301,15 @@ export function CalculatorView({
     downloadCsv(csv, `calculator-${new Date().toISOString().slice(0, 10)}.csv`);
   };
 
-  // Reset puts the draft's terms and the RTP back; the player count is the manager's own and stays.
-  const reset = () => {
-    setTexts(startText(knobs));
+  // Each section has its own reset (owner request, 2026-12-04): this one puts the draft's terms
+  // back, the other one the assumptions.
+  const reset = () => setTexts(startText(knobs));
+  const typedAssumptions = { rtpLow, rtpHigh, deposit, players, takeUp, levels: levelTexts };
+  const resetAssumptions = () => {
     typeRtp(typical.low, typical.high);
+    setDeposit('');
+    setPlayers('');
+    setTakeUp('');
     setLevelTexts([]);
   };
 
@@ -312,17 +318,30 @@ export function CalculatorView({
       <section aria-label={CALCULATOR_SAME} className={BOX_CLASS}>
         <div className="flex items-center justify-between gap-3">
           <h3 className={sectionLabel}>{CALCULATOR_SAME}</h3>
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            data-testid="calculator-csv"
-            disabled={blocked}
-            onClick={exportCsv}
-          >
-            <Download aria-hidden="true" />
-            {CALCULATOR_CSV}
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              data-testid="calculator-assumptions-reset"
+              disabled={!assumptionsChanged(typedAssumptions, typical)}
+              onClick={resetAssumptions}
+            >
+              <RotateCcw aria-hidden="true" />
+              {WHAT_IF_RESET}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant="secondary"
+              data-testid="calculator-csv"
+              disabled={blocked}
+              onClick={exportCsv}
+            >
+              <Download aria-hidden="true" />
+              {CALCULATOR_CSV}
+            </Button>
+          </div>
         </div>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-4 gap-y-2">
           {needs.rtp ? (

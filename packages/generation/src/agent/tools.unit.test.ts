@@ -8,6 +8,7 @@ import { generate } from '../generate.ts';
 import { touched } from '../patch.ts';
 import { input } from '../test-support.ts';
 import type { GeneratedPromotion } from '../types.ts';
+import { moneyOf } from './money.ts';
 import { CHAT_TOOLS, TOOL_NAMES, outcomeText, parseToolInput, tryPatch } from './tools.ts';
 
 const ACME_INT_001 = {
@@ -88,6 +89,105 @@ describe('CHAT_TOOLS schema keywords', () => {
     const bad: string[] = [];
     for (const tool of CHAT_TOOLS) walk(tool.input_schema, tool.name, bad);
     expect(bad).toEqual([]);
+  });
+
+  // The three change tools carry the patch with its level operations; as strict tools their
+  // grammar was too large for the API (a 400 on every call, 2026-12-04). Their input is checked by
+  // `parseToolInput` instead; the other tools stay strict.
+  it('sends the change tools without strict mode and the rest strict', () => {
+    const loose: readonly string[] = [TOOL_NAMES.propose, TOOL_NAMES.check, TOOL_NAMES.create];
+    for (const tool of CHAT_TOOLS) expect(tool.strict).toBe(!loose.includes(tool.name));
+  });
+
+  // A free-form object (`{ type: 'object' }` alone) is refused by the API in strict mode with a 400,
+  // and every chat call fails before the model runs (2026-12-04, the level ops' `values`).
+  it('closes every object with additionalProperties false', () => {
+    const open: string[] = [];
+    const objects = (node: unknown, path: string): void => {
+      if (Array.isArray(node)) {
+        node.forEach((n, i) => objects(n, `${path}[${String(i)}]`));
+        return;
+      }
+      if (typeof node !== 'object' || node === null) return;
+      const schema = node as Record<string, unknown>;
+      if (schema['type'] === 'object' && schema['additionalProperties'] !== false) open.push(path);
+      for (const [key, value] of Object.entries(schema)) {
+        if (key === 'enum' || key === 'required') continue;
+        objects(value, `${path}.${key}`);
+      }
+    };
+    for (const tool of CHAT_TOOLS) objects(tool.input_schema, tool.name);
+    expect(open).toEqual([]);
+  });
+});
+
+describe('parseToolInput: level values as field and value pairs', () => {
+  it('turns add_level pairs into the level values', () => {
+    const read = parseToolInput(TOOL_NAMES.propose, {
+      patch: {
+        ops: [
+          {
+            op: 'add_level',
+            at: 0,
+            condition: 'Deposit 4',
+            values: [
+              { field: 'match_percent', value: 200 },
+              { field: 'max_bonus', value: 50000 },
+            ],
+          },
+        ],
+      },
+      summary: 'Add a fourth deposit',
+    });
+    expect(read).toMatchObject({
+      ok: true,
+      value: {
+        patch: {
+          ops: [
+            {
+              op: 'add_level',
+              at: 0,
+              condition: 'Deposit 4',
+              values: { match_percent: 200, max_bonus: 50000 },
+            },
+          ],
+        },
+      },
+    });
+  });
+
+  it('turns set_levels pairs into each level values', () => {
+    const read = parseToolInput(TOOL_NAMES.check, {
+      patch: {
+        ops: [
+          {
+            op: 'set_levels',
+            at: 0,
+            levels: [
+              { condition: 'Deposit 1', values: [{ field: 'match_percent', value: 100 }] },
+              { condition: 'Deposit 2', values: [{ field: 'match_percent', value: 50 }] },
+            ],
+          },
+        ],
+      },
+    });
+    expect(read).toMatchObject({
+      ok: true,
+      value: {
+        patch: {
+          ops: [
+            {
+              op: 'set_levels',
+              at: 0,
+              levels: [
+                { condition: 'Deposit 1', values: { match_percent: 100 } },
+                { condition: 'Deposit 2', values: { match_percent: 50 } },
+              ],
+            },
+          ],
+        },
+      },
+    });
   });
 });
 
@@ -191,6 +291,21 @@ describe('tryPatch and outcomeText', () => {
     expect(text).toMatch(/This change would break your rule ACME-INT-001/);
     expect(text).not.toMatch(/kept/i);
     expect(text).not.toMatch(/pass/i);
+  });
+
+  // User test, 2026-12-04: "what would one player cost at 4x?" got no answer, because the check
+  // result had no money figures and the chat may not work out its own.
+  it("a check result gives the money figures after the change, from the cards' model", async () => {
+    const at = async (times: number) => {
+      const trial = await tryPatch(bonus.promotion, bonus.reasons, wager(times), compliance);
+      if (!trial.ok) throw new Error('expected a trial');
+      return { trial, text: outcomeText(bonus.promotion, trial, compliance, false) };
+    };
+    const four = await at(4);
+    expect(four.text).toContain('Money after the change');
+    expect(four.text).toContain(JSON.stringify(moneyOf('change', four.trial.promotion)));
+    expect(four.text).toContain('"id":"value_');
+    expect(four.text).not.toEqual((await at(10)).text);
   });
 
   it('an applied breach says it is kept as asked, and never "pass"', async () => {

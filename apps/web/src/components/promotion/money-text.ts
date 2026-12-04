@@ -113,7 +113,7 @@ export interface Trend {
 export function trendOf(
   base: Figure | undefined,
   other: Figure | undefined,
-  currency: { readonly base?: string; readonly other?: string },
+  currency: { readonly base?: string | undefined; readonly other?: string | undefined },
   party: string,
 ): Trend | undefined {
   if (base === undefined || other === undefined) return undefined;

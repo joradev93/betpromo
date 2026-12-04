@@ -28,8 +28,11 @@ function estimate(e: Estimate): Record<string, unknown> {
     : { not_calculable: e.reason, ...(e.missing === undefined ? {} : { missing: e.missing }) };
 }
 
-/** One promotion's estimates, part by part (1 is the first part), level by level. */
-function offer(ref: string, promotion: ParsedPromotion): Record<string, unknown> {
+/**
+ * One promotion's estimates, part by part (1 is the first part), level by level. Also the money
+ * part of a change tool's result, so a what-if question gets the cards' figures (2026-12-04).
+ */
+export function moneyOf(ref: string, promotion: ParsedPromotion): Record<string, unknown> {
   return {
     ref,
     currency: promotion.currency,
@@ -64,6 +67,6 @@ export function moneySection(
 ): Record<string, unknown> {
   return {
     rtp: RTP_RANGES[categoryOf(vertical)],
-    offers: offers.map((o) => offer(o.ref ?? o.competitor ?? o.promotion.name, o.promotion)),
+    offers: offers.map((o) => moneyOf(o.ref ?? o.competitor ?? o.promotion.name, o.promotion)),
   };
 }
