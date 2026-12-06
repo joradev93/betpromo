@@ -930,6 +930,7 @@ Minor items deferred (from review, not fixed):
 - Task 10 (screen): Stop does nothing while the screen reloads after a turn; after a very early Stop the unsent message shows as sent until the next reload; a live reply bubble can stay after a stop followed by a failure before anything was stored (it clears on the next read).
 
 ## S10h — Line page — 2026-12-02
+Status: done (owner, 2026-12-06). `pnpm verify:s10h` was not re-run after the follow-ups committed in 32defb1, b3a7b27 and later (owner's choice).
 Acceptance: `pnpm verify:s10h` PASS on 2026-12-02 (typecheck, lint, format, unit 2726 in its scope, integration 242, e2e 43 in `e2e/s10h` and `e2e/s10c`). Row left `todo` until the owner's review. Nothing committed (owner rule).
 Owner decisions (2026-12-02, `docs/superpowers/specs/2026-12-02-line-page-design.md`; supersedes decision 31 for the screens, decision 32 holds):
 - One page per comparison line, `/compare/[vertical]/[row]/[form]`: tabs for your promotions, each competitor and the line's draft; the chat fixed on the right; each promotion shows why it is on the line (its logic answers with the evidence quotes). The /compare drawers are gone.
@@ -1106,3 +1107,18 @@ The same three pages split differently in L1, L2, C1 and L3. Re-scored after E70
 | live 2 (replay) | 87.3% | 94.7% | 11 |
 | live 3 (recorded) | 89.3% | 94.7% | 31 |
 No run passes; S03b stays blocked.
+
+## S10i — Money layer — 2026-12-03
+Status: done (owner, 2026-12-06). Committed and pushed in a48959e, 3193a58 and b6a1b88.
+Acceptance: `pnpm verify:s10i` PASS on 2026-12-03 (e2e 21) before the calculator drawer. `e2e/s10i` was rewritten for the
+drawer and has not run since; the owner marked the phase done without re-running it. Unit, typecheck, lint and format
+passed at each commit (unit 4352 at 3193a58).
+Built (spec `docs/superpowers/specs/2026-12-03-money-layer-design.md`, plans `docs/superpowers/plans/2026-12-03-money-layer.md`
+and `...-money-layer-what-if.md`, decisions.md "Money layer"): package `@betpromo/economics` (formulas, one component,
+whole promotion with levels, tiers, choice groups and totals); one money line on every promotion card; the "Calculator"
+drawer on the line page (shared assumptions, per-level draft fields, one table for all promotions on the line, difference
+against the draft, break-even, Apply to draft, Export CSV, PDF through the print window, Reset); the chat gets a `<money>`
+section and answers what-if cost questions with a check only.
+Open items:
+- Step 4 (stored RTP of named games, chat tool) is not built; owner's call.
+- The full `pnpm verify` (every done phase) was not run after S10h or S10i.
