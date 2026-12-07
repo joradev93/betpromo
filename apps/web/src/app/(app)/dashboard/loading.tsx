@@ -1,8 +1,15 @@
 import { Skeleton } from '@/components/ui/skeleton.tsx';
+import { cn } from '@/lib/cn.ts';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
+
+/** The KPI cards, as the strip shows them: no Flags while the compliance review is off. */
+const KPIS = COMPLIANCE_REVIEW
+  ? ['promos', 'tracked', 'gaps', 'flags', 'changes']
+  : ['promos', 'tracked', 'gaps', 'changes'];
 
 /**
  * Page load shows skeletons in the shape of the dashboard, never a spinner (design brief §7):
- * the header, five KPI cards, the competitor table and, below it, the activity panel.
+ * the header, the KPI cards, the competitor table and, below it, the activity panel.
  */
 export default function DashboardLoading() {
   return (
@@ -14,8 +21,8 @@ export default function DashboardLoading() {
         </div>
         <Skeleton className="h-4 w-24" />
       </div>
-      <div className="grid grid-cols-5 gap-3">
-        {['promos', 'tracked', 'gaps', 'flags', 'changes'].map((k) => (
+      <div className={cn('grid gap-3', KPIS.length === 5 ? 'grid-cols-5' : 'grid-cols-4')}>
+        {KPIS.map((k) => (
           <div key={k} className="grid gap-3 rounded-md bg-surface shadow-card p-4">
             <Skeleton className="h-3 w-20" />
             <Skeleton className="h-7 w-12" />

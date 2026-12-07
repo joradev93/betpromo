@@ -81,9 +81,11 @@ export type ListFailure = 'blocked' | 'geo_refused' | 'timeout' | 'layout_change
  * Events of one scan. `index` counts item pages from 1 in reading order, `total` is the number
  * planned. `item_parsed.kept` is the promotions the parser returned for the page; `outOfScope` the
  * promotions it left out as other products (ParseReport), absent when no report was given.
+ * `list_read.inProducts` counts the list's cards of a vertical the operator runs, `unmarked` the
+ * cards the site files under no single vertical (`multi`): their own page decides.
  */
 export type ScanEvent =
-  | { kind: 'list_read'; listId: string; count: number }
+  | { kind: 'list_read'; listId: string; count: number; inProducts: number; unmarked: number }
   | { kind: 'list_failed'; listId: string; failure: ListFailure }
   | { kind: 'item_started'; index: number; total: number; name?: string }
   | { kind: 'item_unchanged'; index: number }
@@ -245,7 +247,14 @@ export async function scanCompetitor(
         text_hash: endpointTextHash(listed),
         observations: listed,
       });
-      await emit({ kind: 'list_read', listId: list.id, count: read.result.count });
+      const items = read.result.items;
+      await emit({
+        kind: 'list_read',
+        listId: list.id,
+        count: read.result.count,
+        inProducts: items.filter((i) => i.vertical !== 'multi' && active.has(i.vertical)).length,
+        unmarked: items.filter((i) => i.vertical === 'multi').length,
+      });
     } else {
       record(id, { ok: false, error: read.errors.join('; ') });
       reasons.push(`list ${list.id} incomplete: ${read.errors.join('; ')}`);

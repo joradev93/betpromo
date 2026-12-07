@@ -20,5 +20,5 @@ export const STALE_AFTER_HOURS = 36;
 /** The window of the "Changes 7d" KPI and the activity panel. */
 export const CHANGES_WINDOW_DAYS = 7;
 
-/** The most lines the dashboard's activity panel shows. */
+/** The most promotions the dashboard's activity panel shows. */
 export const ACTIVITY_LIMIT = 20;

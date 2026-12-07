@@ -2,13 +2,14 @@ import { Bell, Search } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { logOutAction } from '@/app/(auth)/actions.ts';
+import { Badge } from '@/components/ui/badge.tsx';
 import { shortcutLabel } from './shortcut.ts';
 
 const noSubscription = (): (() => void) => () => undefined;
 
 /**
  * Top bar (design brief §6, light theme 2026-11-30): 64px on the page colour, no border; project
- * name left as the wordmark (clickable), then on the right the ⌘K search box (~260px), the bell
+ * name left as the wordmark (clickable) with a "Beta" badge (owner, 2026-12-07), then on the right the ⌘K search box (~260px), the bell
  * with unread alerts as an accent dot (not a red badge), and the avatar.
  */
 export function TopBar({
@@ -47,12 +48,17 @@ export function TopBar({
   );
   return (
     <header className="flex h-16 shrink-0 items-center gap-6 bg-canvas px-6">
-      <Link
-        href="/dashboard"
-        className="truncate rounded-sm text-sm font-bold tracking-wide text-primary uppercase transition-colors duration-150 ease-out hover:text-secondary"
-      >
-        {projectName}
-      </Link>
+      <div className="flex min-w-0 items-center gap-2">
+        <Link
+          href="/dashboard"
+          className="truncate rounded-sm text-sm font-bold tracking-wide text-primary uppercase transition-colors duration-150 ease-out hover:text-secondary"
+        >
+          {projectName}
+        </Link>
+        <Badge variant="accent" className="shrink-0">
+          <span data-beta-badge="">Beta</span>
+        </Badge>
+      </div>
       <button
         type="button"
         onClick={onOpenPalette}

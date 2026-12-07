@@ -345,7 +345,7 @@ describe('scan progress events (S10f §6.4)', () => {
       },
     });
     expect(events).toEqual([
-      { kind: 'list_read', listId: 'casino', count: 2 },
+      { kind: 'list_read', listId: 'casino', count: 2, inProducts: 2, unmarked: 0 },
       { kind: 'item_started', index: 1, total: 2, name: 'Casino Cashback' },
       { kind: 'item_parsed', index: 1, kept: 1, outOfScope: 1 },
       { kind: 'item_started', index: 2, total: 2, name: 'Slots Rebate' },
@@ -379,7 +379,7 @@ describe('scan progress events (S10f §6.4)', () => {
     expect(second.scan.complete).toBe(true);
     expect(s.parsed).toEqual([]);
     expect(events).toEqual([
-      { kind: 'list_read', listId: 'casino', count: 2 },
+      { kind: 'list_read', listId: 'casino', count: 2, inProducts: 2, unmarked: 0 },
       { kind: 'item_started', index: 1, total: 2, name: 'Casino Cashback' },
       { kind: 'item_unchanged', index: 1 },
       { kind: 'item_started', index: 2, total: 2, name: 'Slots Rebate' },
@@ -395,7 +395,7 @@ describe('scan progress events (S10f §6.4)', () => {
       deps: { onProgress: (e) => void events.push(e) },
     });
     expect(events.filter((e) => e.kind.startsWith('list_'))).toEqual([
-      { kind: 'list_read', listId: 'sports', count: 1 },
+      { kind: 'list_read', listId: 'sports', count: 1, inProducts: 1, unmarked: 0 },
       { kind: 'list_failed', listId: 'casino', failure: 'other' },
     ]);
   });
@@ -415,11 +415,11 @@ describe('scan progress events (S10f §6.4)', () => {
     });
     expect(out.scan.complete).toBe(false);
     const failed = events.filter((e) => e.kind === 'item_failed');
-    // toEqual ignores the undefined `detail`, checked on its own below.
+    // Each names the page that was not read; `detail` is checked on its own below.
     expect(failed.map((e) => ({ ...e, detail: undefined }))).toEqual([
-      { kind: 'item_failed', index: 1, failure: 'unreadable' },
-      { kind: 'item_failed', index: 2, failure: 'redirected' },
-      { kind: 'item_failed', index: 3, failure: 'parse_failed' },
+      { kind: 'item_failed', index: 1, failure: 'unreadable', url: `${s.origin}/promo/cash` },
+      { kind: 'item_failed', index: 2, failure: 'redirected', url: `${s.origin}/promo/slots` },
+      { kind: 'item_failed', index: 3, failure: 'parse_failed', url: `${s.origin}/promo/bonus` },
     ]);
     // Each carries its reason for the worker's diagnosis, page URL first.
     expect(failed.map((e) => e.detail)).toEqual([
@@ -467,6 +467,7 @@ describe('scan progress events (S10f §6.4)', () => {
       kind: 'item_failed',
       index: 1,
       failure: 'not_sure',
+      url: `${s.origin}/promo/cash`,
       detail: expect.stringMatching(
         /\/promo\/cash: the two readings disagreed on Casino Cashback$/,
       ),

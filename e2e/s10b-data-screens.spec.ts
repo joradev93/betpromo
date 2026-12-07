@@ -1,6 +1,7 @@
 /// <reference lib="dom" />
 import { type Page, expect, test } from '@playwright/test';
 import { bundledRuleset } from '../apps/web/src/data/ruleset.ts';
+import { COMPLIANCE_REVIEW } from '../apps/web/src/lib/features.ts';
 import {
   SEED,
   acquireSeedLock,
@@ -142,8 +143,13 @@ test.describe('empty: a workspace, no competitors, no own promotions', () => {
     await expect(changes).toContainText('first scan');
     await expect(page.getByText('No competitors yet.')).toBeVisible();
     await expect(page.getByText('Activity appears after the next scan.')).toBeVisible();
-    // No own promotions: Flags is an empty state, not a zero that reads as passed.
-    await expect(page.locator('[data-kpi="flags"] dd')).toHaveText('No promotions to check');
+    // No own promotions: Flags is an empty state, not a zero that reads as passed. With the
+    // compliance review switched off (lib/features.ts) there is no Flags card at all.
+    if (COMPLIANCE_REVIEW) {
+      await expect(page.locator('[data-kpi="flags"] dd')).toHaveText('No promotions to check');
+    } else {
+      await expect(page.locator('[data-kpi="flags"]')).toHaveCount(0);
+    }
     // No alerts exist yet (S12): the bell claims nothing unread.
     await expect(page.getByRole('button', { name: 'Alerts', exact: true })).toBeVisible();
     await expect(page.locator('[data-unread-dot]')).toHaveCount(0);
@@ -193,11 +199,13 @@ test.describe('first-run: one complete scan per competitor, no history', () => {
     await expect(changes).toContainText('first scan');
     expect(await changes.innerText()).not.toMatch(/\d/);
     // No flags, and the zero says what was not assessed (CLAUDE.md rule 7).
-    const flags = page.locator('[data-kpi="flags"] dd');
-    await expect(flags.getByText('0', { exact: true })).toBeVisible();
-    await expect(flags.locator('[data-honesty="not-assessed"]')).toHaveText(
-      `${String(SEED.ownPromotions)} not assessed`,
-    );
+    if (COMPLIANCE_REVIEW) {
+      const flags = page.locator('[data-kpi="flags"] dd');
+      await expect(flags.getByText('0', { exact: true })).toBeVisible();
+      await expect(flags.locator('[data-honesty="not-assessed"]')).toHaveText(
+        `${String(SEED.ownPromotions)} not assessed`,
+      );
+    }
     await expect(page.getByText('Activity appears after the next scan.')).toBeVisible();
     await expect(page.locator('tbody tr')).toHaveCount(3);
     await expectVerticalLabels(page, 'some');
@@ -243,7 +251,8 @@ test.describe('loading: page load shows skeletons, never a spinner', () => {
       await expect(
         page.getByRole('heading', { level: 1, name: HEADING[screen], exact: true }),
       ).toBeVisible();
-      if (screen === 'dashboard') await expect(page.locator('[data-kpi]')).toHaveCount(5);
+      if (screen === 'dashboard')
+        await expect(page.locator('[data-kpi]')).toHaveCount(COMPLIANCE_REVIEW ? 5 : 4);
     });
   }
 });
@@ -256,10 +265,12 @@ test.describe('default: two complete scans, changes, a provisional match, a gap 
   test('dashboard', async ({ page }) => {
     await page.goto(SCREENS.dashboard);
     await expect(page.locator('[data-kpi="changes"] dd')).toHaveText(String(SEED.changed));
-    const flags = page.locator('[data-kpi="flags"] dd');
-    await expect(flags.getByText('1', { exact: true })).toBeVisible();
-    await expect(flags.locator('[data-honesty="not-assessed"]')).toContainText('not assessed');
-    await expect(page.locator('[data-activity-item]')).toHaveCount(SEED.activity);
+    if (COMPLIANCE_REVIEW) {
+      const flags = page.locator('[data-kpi="flags"] dd');
+      await expect(flags.getByText('1', { exact: true })).toBeVisible();
+      await expect(flags.locator('[data-honesty="not-assessed"]')).toContainText('not assessed');
+    }
+    await expect(page.locator('[data-activity-group]')).toHaveCount(SEED.activity);
     await expect(page.locator('[data-honesty="provisional"]')).toContainText('Provisional');
     await expectVerticalLabels(page, 'some');
   });

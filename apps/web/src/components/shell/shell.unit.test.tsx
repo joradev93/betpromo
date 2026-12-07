@@ -111,6 +111,13 @@ describe('TopBar', () => {
     expect(/<button[^>]*aria-label="Account"[^>]*>/.exec(html)?.[0]).toMatch(/hover:/);
   });
 
+  it('marks the product as beta right after the project name, outside its link', () => {
+    const badge = /<span[^>]*data-beta-badge[^>]*>Beta<\/span>/.exec(html)?.[0];
+    expect(badge).toBeDefined();
+    expect(text(html)).toMatch(/Northbet Beta/);
+    expect(/<a[^>]*>Northbet<\/a>/.exec(html)).not.toBeNull();
+  });
+
   it('has no unread dot when nothing is unread', () => {
     const quiet = renderToStaticMarkup(
       <TopBar projectName="Northbet" avatarInitials="JK" unread={false} onOpenPalette={noop} />,

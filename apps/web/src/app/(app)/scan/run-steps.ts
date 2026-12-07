@@ -187,9 +187,14 @@ function stepLine(
       return itemStep(step, active);
     case 'list_read': {
       const n = count(step.data['count']);
+      const inProducts = count(step.data['inProducts']);
+      const unmarked = count(step.data['unmarked']);
+      // Steps stored before the split was recorded say the total only.
+      const split =
+        inProducts === undefined || unmarked === undefined ? undefined : { inProducts, unmarked };
       return n === undefined
         ? { state: 'failed', text: listFailed('other') }
-        : { state: step.state, text: listRead(n) };
+        : { state: step.state, text: listRead(n, split) };
     }
     case 'list_failed':
       return { state: 'failed', text: listFailed(String(step.data['failure'])) };

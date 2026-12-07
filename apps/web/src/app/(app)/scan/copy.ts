@@ -333,8 +333,20 @@ export const complianceChecked = (n: number): string =>
 export const COMPARISON_UPDATED = 'Comparison updated — open Comparison and gaps';
 
 // Reading events (ScanEvent kinds, apps/worker/src/scan.ts)
-export const listRead = (n: number): string =>
-  `List read — ${plural(n, 'promotion', 'promotions')}`;
+/**
+ * A list read. With `split` (scans from 2026-12-07 on), how many of its cards are in the operator's
+ * products and how many the site marks with no single product, when that is not all of them.
+ */
+export function listRead(
+  n: number,
+  split?: { readonly inProducts: number; readonly unmarked: number },
+): string {
+  const head = `List read — ${plural(n, 'promotion', 'promotions')}`;
+  if (split === undefined || (split.inProducts === n && split.unmarked === 0)) return head;
+  const unmarked =
+    split.unmarked === 0 ? '' : `, ${String(split.unmarked)} not marked with a product`;
+  return `${head}, ${String(split.inProducts)} in your products${unmarked}`;
+}
 export function listFailed(code: string): string {
   switch (code) {
     case 'blocked':

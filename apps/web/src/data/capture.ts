@@ -7,7 +7,7 @@
 import type { Product, Vertical } from '@betpromo/domain';
 import { covers } from '@betpromo/manifest';
 import type { ClientBase } from 'pg';
-import { countTracked } from './competitors.ts';
+import { countTracked, promotionScope } from './competitors.ts';
 import { loadWorkspace } from './workspace.ts';
 
 export interface CaptureCompetitor {
@@ -80,7 +80,8 @@ export async function learnedDomains(
  * Enabled competitors ordered by domain, at most the workspace's competitor limit (as the data
  * screens read them), and the own sources in the order they were added. Without a workspace
  * there is nothing to show. A competitor's promotion count is exact: S10b's `countTracked` (its
- * active records in the operator's verticals), shown only once a `scan_runs` row exists.
+ * active records in the operator's verticals, less list-only cards of another product, as the
+ * dashboard counts them), shown only once a `scan_runs` row exists.
  */
 export async function loadCapture(client: ClientBase): Promise<Capture> {
   const workspace = await loadWorkspace(client);
@@ -106,7 +107,12 @@ export async function loadCapture(client: ClientBase): Promise<Capture> {
     const scan = row.scanned
       ? {
           scan: {
-            promotions: await countTracked(client, [row.competitor_id], workspace.verticals),
+            promotions: await countTracked(
+              client,
+              [row.competitor_id],
+              workspace.verticals,
+              (await promotionScope(client, [row.competitor_id], workspace.verticals)).outside,
+            ),
           },
         }
       : {};

@@ -153,6 +153,37 @@ export function listOnlyReasons(
   return out;
 }
 
+/** What of the competitors' records the operator's products cover (CLAUDE.md rule 8). */
+export interface PromotionScope {
+  /**
+   * Records outside the active verticals: a parsed one with no part in them, or a list-only one
+   * filed under another product (`other_product`). The dashboard leaves their changes out.
+   */
+  readonly outside: ReadonlySet<string>;
+  /** Why each list-only record has no detail (`listOnlyReasons`), by record id. */
+  readonly listOnly: Readonly<Record<string, ListOnlyReason>>;
+}
+
+/** `PromotionScope` over the given competitors; record ids are unique across competitors. */
+export async function promotionScope(
+  client: ClientBase,
+  competitorIds: readonly string[],
+  verticals: readonly Vertical[],
+): Promise<PromotionScope> {
+  const outside = new Set<string>();
+  const listOnly: Record<string, ListOnlyReason> = {};
+  for (const id of competitorIds) {
+    const state = await loadState(client, id);
+    const reasons = listOnlyReasons(state, verticals);
+    Object.assign(listOnly, reasons);
+    for (const record of state.promotions) {
+      if (!inVerticals(record, verticals) || reasons[record.id] === 'other_product')
+        outside.add(record.id);
+    }
+  }
+  return { outside, listOnly };
+}
+
 /** The page each record of the state was read from (`sourceUrlOf`), by record id; known ones only. */
 export function sourceUrls(
   state: CompetitorState,
@@ -207,20 +238,23 @@ export async function findCompetitorByDomain(
 
 /**
  * Records with `status = 'active'` across the given competitors, in the given verticals as
- * `inVerticals` reads them (list-only records stay): the Tracked KPI.
+ * `inVerticals` reads them (list-only records stay): the Tracked KPI. Records in `outside`
+ * (`promotionScope`: list-only cards of another product) are left out.
  */
 export async function countTracked(
   client: ClientBase,
   competitorIds: readonly string[],
   verticals: readonly Vertical[],
+  outside: ReadonlySet<string> = new Set(),
 ): Promise<number> {
   const { rows } = await client.query<{ tracked: number }>(
     `SELECT count(*)::int AS tracked FROM competitor_promotions p
       WHERE p.status = 'active' AND p.competitor_id = ANY($1::text[])
+        AND NOT (p.id = ANY($3::text[]))
         AND (p.promotion IS NULL
              OR EXISTS (SELECT 1 FROM jsonb_array_elements(p.promotion -> 'components') c
                          WHERE c ->> 'vertical' = 'multi' OR c ->> 'vertical' = ANY($2::text[])))`,
-    [competitorIds, verticals],
+    [competitorIds, verticals, [...outside]],
   );
   const tracked = rows[0]?.tracked;
   if (tracked === undefined) throw new Error('count returned no row');

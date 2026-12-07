@@ -165,6 +165,31 @@ describe('loadCapture', () => {
     expect((await loadCapture(client)).competitors[0]?.scan).toEqual({ promotions: 1 });
   });
 
+  it('does not count a list-only card the list files under another product', async () => {
+    await workspace();
+    await competitor('c-1', 'leovegas.com', 'https://www.leovegas.com/promotions');
+    await scanRun('c-1', '2026-12-01T03:00:00Z', { by_vertical: { casino: 1 }, unknown: 0 });
+    await record('c-1', ['casino']);
+    // A sports card seen only on the list: not in the operator's products (CLAUDE.md rule 8).
+    const url = 'https://www.leovegas.com/promotions/sport-boost';
+    await client.query(
+      `INSERT INTO competitor_promotions (id, competitor_id, status, first_seen, last_seen, name,
+         position, anchors, known_fingerprints, known_names, rejected_matches, promotion)
+       VALUES ('p-sport', 'c-1', 'active', $1, $1, 'Sport boost', 1, $2, '[]', '[]', '[]', NULL)`,
+      [now, JSON.stringify([{ kind: 'page_url', value: url }])],
+    );
+    await client.query(
+      `INSERT INTO competitor_pages (competitor_id, url, position, text_hash, observations)
+       VALUES ('c-1', 'https://www.leovegas.com/promotions', 0, 'h', $1)`,
+      [
+        JSON.stringify([
+          { kind: 'listed', listed: { name: 'Sport boost', url, vertical: 'sports' } },
+        ]),
+      ],
+    );
+    expect((await loadCapture(client)).competitors[0]?.scan).toEqual({ promotions: 1 });
+  });
+
   it('records without a scan run show no scan; a run with no records shows 0', async () => {
     await workspace();
     await competitor('c-1', 'a.com', 'https://a.com/p');

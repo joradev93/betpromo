@@ -247,6 +247,22 @@ describe('runBlocks (spec §6.4, §8)', () => {
     ]);
   });
 
+  it("says how many of a list's cards are in your products when the step records it", () => {
+    const steps = [
+      step('competitor:c-2', 'read', 'list_read', 'done', {
+        listId: 'all',
+        count: 25,
+        inProducts: 8,
+        unmarked: 4,
+      }),
+    ];
+    const blocks = runBlocks(feed({ run: run(), steps }), sources, competitors);
+    expect(blockOf(blocks, 'competitor:c-2').steps).toContainEqual({
+      state: 'done',
+      text: 'List read — 25 promotions, 8 in your products, 4 not marked with a product',
+    });
+  });
+
   it('list and document events in words', () => {
     const steps = [
       step('own-website', 'read', 'list_read', 'done', { listId: 'casino', count: 12 }),
@@ -780,6 +796,14 @@ describe('S10f copy (spec §6, §8)', () => {
     expect(copy.endReason('stopped_by_you', limits)).toBe('Stopped by you');
     expect(copy.endReason('worker_stopped', limits)).toBe('The scan stopped unexpectedly');
     expect(copy.listRead(12)).toBe('List read — 12 promotions');
+    expect(copy.listRead(25, { inProducts: 8, unmarked: 4 })).toBe(
+      'List read — 25 promotions, 8 in your products, 4 not marked with a product',
+    );
+    expect(copy.listRead(25, { inProducts: 8, unmarked: 0 })).toBe(
+      'List read — 25 promotions, 8 in your products',
+    );
+    // Every card in the operator's products: the total says it all.
+    expect(copy.listRead(4, { inProducts: 4, unmarked: 0 })).toBe('List read — 4 promotions');
     expect(copy.readingItem(4, 12, 'Weekly cashback')).toBe(
       'Reading promotion 4 of 12: "Weekly cashback"',
     );
@@ -873,6 +897,7 @@ describe('S10f copy (spec §6, §8)', () => {
     out.push(
       copy.listRead(1),
       copy.listRead(12),
+      copy.listRead(25, { inProducts: 8, unmarked: 4 }),
       copy.itemSummary(28, 19, 9),
       copy.itemSummary(4, 0, 0),
       copy.unchangedPart(4),

@@ -4,6 +4,7 @@ import type { PromotionRecord } from '@betpromo/domain';
 import { ROW_NAMES, rowOf } from '@betpromo/domain';
 import { ChevronRightIcon } from 'lucide-react';
 import { useState } from 'react';
+import { LIST_ONLY_TEXT } from '@/components/promotion/list-only-text.ts';
 import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
 import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { StatusDot } from '@/components/ui/status-dot.tsx';
@@ -13,12 +14,6 @@ import type { ListOnlyReason } from '@/data/competitors.ts';
 const th =
   'h-10 bg-surface px-4 text-left align-middle text-xs font-medium uppercase tracking-wider text-tertiary';
 const td = 'px-4 py-3 align-middle';
-/** What a row without a parsed promotion says instead of its comparison rows. */
-const LIST_ONLY_TEXT: Record<ListOnlyReason, string> = {
-  other_product: 'Not in your products',
-  nothing_found: 'No promotion found on its page',
-  not_read: 'Own page not read yet',
-};
 
 function statusOf(record: PromotionRecord) {
   return record.status === 'pending_removal'

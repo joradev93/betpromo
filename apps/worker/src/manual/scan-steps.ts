@@ -55,7 +55,12 @@ export function siteSteps(sink: StepSink): SiteSteps {
     async onProgress(e) {
       switch (e.kind) {
         case 'list_read':
-          await sink.add('list_read', 'done', { listId: e.listId, count: e.count });
+          await sink.add('list_read', 'done', {
+            listId: e.listId,
+            count: e.count,
+            inProducts: e.inProducts,
+            unmarked: e.unmarked,
+          });
           return;
         case 'list_failed':
           await sink.add('list_failed', 'failed', { listId: e.listId, failure: e.failure });

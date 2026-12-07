@@ -193,7 +193,7 @@ export const SEED = {
   breachRule: BREACH_RULE_ID,
   /** Changes 7d in `default`: the provisional rename at leovegas and the new one at spinfield. */
   changed: 2,
-  /** Activity lines in `default`: the same two, one diff item each. */
+  /** Activity rows in `default`: the same two promotions, one row each. */
   activity: 2,
 } as const;
 

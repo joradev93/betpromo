@@ -6,6 +6,7 @@ import { freshDatabase } from '../../../worker/src/test/db.ts';
 import { loadActivity, changedPromotions } from './changes.ts';
 import {
   countTracked,
+  promotionScope,
   findCompetitorByDomain,
   loadCompetitorRecords,
   loadCompetitors,
@@ -295,6 +296,11 @@ describe('records', () => {
     expect(await countTracked(client, ['c-leo', 'c-bet'], workspace.verticals)).toBe(3);
     expect(await countTracked(client, [], workspace.verticals)).toBe(0);
   });
+
+  it('leaves the records in `outside` (not in your products) out of tracked', async () => {
+    const outside = new Set(['p-list']);
+    expect(await countTracked(client, ['c-leo', 'c-bet'], workspace.verticals, outside)).toBe(2);
+  });
 });
 
 describe('loadComparison', () => {
@@ -359,6 +365,21 @@ describe('changes', () => {
     const betOnly = await loadActivity(client, ['c-bet'], NOW);
     expect(betOnly.map((a) => a.promotionId)).toEqual(['p-bet']);
     expect(await loadActivity(client, [], NOW)).toEqual([]);
+  });
+});
+
+describe('promotionScope', () => {
+  it('marks the records outside the active verticals and says why list-only ones have no detail', async () => {
+    const scope = await promotionScope(client, ['c-leo', 'c-bet'], workspace.verticals);
+    expect([...scope.outside]).toEqual(['p-sports']);
+    expect(scope.listOnly).toEqual({ 'p-list': 'not_read' });
+    expect((await promotionScope(client, [], workspace.verticals)).outside.size).toBe(0);
+  });
+
+  it('leaves the out-of-scope promotions out of the activity and of Changes 7d', async () => {
+    const outside = new Set(['p-active']);
+    expect(await loadActivity(client, ['c-leo'], NOW, outside)).toEqual([]);
+    expect(await changedPromotions(client, 'c-leo', NOW, outside)).toBe(0);
   });
 });
 

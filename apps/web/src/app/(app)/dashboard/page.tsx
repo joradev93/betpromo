@@ -5,7 +5,7 @@ import type { ClientBase } from 'pg';
 import { CompetitorTable } from '@/components/data/competitor-table.tsx';
 import { NoWorkspace } from '@/components/data/no-workspace.tsx';
 import { changedPromotions, loadActivity } from '@/data/changes.ts';
-import { countTracked, loadCompetitors } from '@/data/competitors.ts';
+import { countTracked, loadCompetitors, promotionScope } from '@/data/competitors.ts';
 import { countUnlearnedCompetitors } from '@/data/capture.ts';
 import { loadCompliance } from '@/data/compliance.ts';
 import { loadComparison } from '@/data/coverage.ts';
@@ -17,6 +17,7 @@ import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
 import { FINISH_SETUP, unlearnedLine } from '../scan/copy.ts';
+import { groupActivity } from './activity-groups.ts';
 import { ActivityPanel } from './activity-panel.tsx';
 import { KpiStrip } from './kpi-strip.tsx';
 import { dashboardSubtitle, limitUsage } from './subtitle.ts';
@@ -36,18 +37,30 @@ async function loadDashboard(client: ClientBase, workspace: Workspace, now: Date
     workspace,
     rulesetVersion(await currentRuleset(client)),
   );
+  // Changes of promotions outside the operator's products stay off the dashboard (rule 8).
+  const scope = await promotionScope(client, ids, workspace.verticals);
   const perCompetitor = [];
+  const trackedBy = [];
   for (const c of competitors) {
     perCompetitor.push({
       hasHistory: hasHistory(c.completeScans),
-      changed: await changedPromotions(client, c.id, now),
+      changed: await changedPromotions(client, c.id, now, scope.outside),
+    });
+    // A competitor never scanned has no count: a dash, never a zero (CLAUDE.md rule 6).
+    trackedBy.push({
+      domain: c.domain,
+      count:
+        c.status === 'not_scanned'
+          ? undefined
+          : await countTracked(client, [c.id], workspace.verticals, scope.outside),
     });
   }
   return {
     competitors,
     kpis: {
       ownPromotions: own.length,
-      tracked: await countTracked(client, ids, workspace.verticals),
+      tracked: await countTracked(client, ids, workspace.verticals, scope.outside),
+      trackedBy,
       // No own promotions: nothing to have a gap against (spec stage 09), an empty state.
       gaps:
         comparison.status === 'nothing_to_compare'
@@ -66,7 +79,10 @@ async function loadDashboard(client: ClientBase, workspace: Workspace, now: Date
       workspace.verticals,
     ),
     // Only the competitors with history: the panel follows the history rule.
-    activity: withHistory.length === 0 ? [] : await loadActivity(client, withHistory, now),
+    activity: groupActivity(
+      withHistory.length === 0 ? [] : await loadActivity(client, withHistory, now, scope.outside),
+      { verticals: workspace.verticals, now, listOnly: scope.listOnly },
+    ),
   };
 }
 
@@ -127,7 +143,7 @@ export default async function DashboardPage({
         verticals={data.workspace.verticals}
         now={now}
       />
-      <ActivityPanel hasHistory={data.hasHistory} items={data.activity} />
+      <ActivityPanel hasHistory={data.hasHistory} groups={data.activity} />
     </div>
   );
 }

@@ -1,8 +1,9 @@
 import { ROW_NAMES } from '@betpromo/domain';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import type { ActivityItem } from '@/data/changes.ts';
-import { ActivityPanel, changeText } from './activity-panel.tsx';
+import type { ActivityGroup } from './activity-groups.ts';
+import { changeText } from './activity-groups.ts';
+import { ActivityPanel } from './activity-panel.tsx';
 
 const text = (html: string): string =>
   html
@@ -10,11 +11,14 @@ const text = (html: string): string =>
     .replace(/\s+/g, ' ')
     .trim();
 
-const item = (over: Partial<ActivityItem> & Pick<ActivityItem, 'id' | 'diff'>): ActivityItem => ({
+const group = (
+  over: Partial<ActivityGroup> & Pick<ActivityGroup, 'key' | 'kind'>,
+): ActivityGroup => ({
   domain: 'leovegas.com',
-  promotionId: over.diff.promotion_id,
   name: 'Weekend reload',
-  recordedAt: '2026-11-29T02:00:00.000Z',
+  when: '2 days ago',
+  changes: [],
+  openHref: '/competitors/leovegas.com',
   ...over,
 });
 
@@ -68,85 +72,136 @@ describe('changeText', () => {
 
 describe('ActivityPanel', () => {
   it('waits for a second scan when no competitor has history (spec stage 09)', () => {
-    const html = renderToStaticMarkup(<ActivityPanel hasHistory={false} items={[]} />);
+    const html = renderToStaticMarkup(<ActivityPanel hasHistory={false} groups={[]} />);
     expect(text(html)).toContain('Activity appears after the next scan.');
-    expect(text(html)).not.toMatch(/\d/);
+    expect(html).not.toContain('data-filter=');
   });
 
   it('says the window was quiet when there is history and no change', () => {
-    const html = renderToStaticMarkup(<ActivityPanel hasHistory items={[]} />);
+    const html = renderToStaticMarkup(<ActivityPanel hasHistory groups={[]} />);
     expect(text(html)).toContain('No changes in the last 7 days.');
   });
 
-  it('shows one line per change: domain, promotion name and the change in words', () => {
+  it('explains what the panel is in its header', () => {
+    const t = text(renderToStaticMarkup(<ActivityPanel hasHistory groups={[]} />));
+    expect(t).toContain('Competitor changes · last 7 days');
+    expect(t).toContain('What your competitors added, ended or changed since the previous scan.');
+  });
+
+  it('shows one row per promotion: kind, domain, time, name and its changes', () => {
     const html = renderToStaticMarkup(
       <ActivityPanel
         hasHistory
-        items={[
-          item({
-            id: 1,
-            diff: { kind: 'changed', promotion_id: 'p-1', field: 'min_deposit', from: 10, to: 20 },
+        groups={[
+          group({
+            key: 'p-1',
+            kind: 'changed',
+            changes: [{ id: 1, text: 'Minimum deposit: 10 → 20', provisional: false }],
           }),
-          item({
-            id: 2,
+          group({
+            key: 'p-2',
+            kind: 'new',
             domain: 'casumo.com',
             name: 'Daily spins',
-            diff: { kind: 'new', promotion_id: 'p-2', name: 'Daily spins' },
+            summary: 'Casino · Free spins',
+            counterHref: '/compare/casino/free_spins/free_spins?tab=draft',
           }),
         ]}
       />,
     );
-    expect(html.match(/data-activity-item=/g)).toHaveLength(2);
+    expect(html.match(/data-activity-group=/g)).toHaveLength(2);
     const t = text(html);
-    expect(t).toContain('leovegas.com');
+    expect(t).toContain('Changed');
+    expect(t).toContain('leovegas.com · 2 days ago');
     expect(t).toContain('Weekend reload');
     expect(t).toContain('Minimum deposit: 10 → 20');
-    expect(t).toContain('casumo.com');
-    expect(t).toContain('Daily spins');
-    expect(t).toContain('New promotion');
+    expect(t).toContain('New');
+    expect(t).toContain('Casino · Free spins');
+    expect(html).toContain('href="/competitors/leovegas.com"');
+    expect(html).toContain('href="/compare/casino/free_spins/free_spins?tab=draft"');
     expect(html).not.toContain('data-honesty="provisional"');
   });
 
-  it('renders a provisional change through ProvisionalMatch with confirm and reject', () => {
+  it('counts each kind in the filter', () => {
     const html = renderToStaticMarkup(
       <ActivityPanel
         hasHistory
-        items={[
-          item({
-            id: 3,
-            diff: {
-              kind: 'changed',
-              promotion_id: 'p-1',
-              field: 'name',
-              from: 'Weekend reload',
-              to: 'Weekend reload bonus',
-            },
-            provisional: { signature: 'sig', score: 0.45 },
-          }),
+        groups={[
+          group({ key: 'a', kind: 'new' }),
+          group({ key: 'b', kind: 'new' }),
+          group({ key: 'c', kind: 'changed' }),
         ]}
       />,
+    );
+    const t = text(html);
+    expect(t).toContain('All 3');
+    expect(t).toContain('New 2');
+    expect(t).toContain('Changed 1');
+    expect(t).toContain('Ended 0');
+    expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*data-filter="all"/);
+  });
+
+  it('shows two changes and hides the rest behind "+N more"', () => {
+    const changes = [1, 2, 3, 4].map((id) => ({
+      id,
+      text: `Change ${String(id)}`,
+      provisional: false,
+    }));
+    const html = renderToStaticMarkup(
+      <ActivityPanel hasHistory groups={[group({ key: 'p', kind: 'changed', changes })]} />,
+    );
+    expect(html.match(/data-activity-item=/g)).toHaveLength(2);
+    expect(text(html)).toContain('+2 more changes');
+  });
+
+  it('says why a new promotion has no detail', () => {
+    const html = renderToStaticMarkup(
+      <ActivityPanel
+        hasHistory
+        groups={[group({ key: 'p', kind: 'new', noDetail: 'No promotion found on its page' })]}
+      />,
+    );
+    expect(text(html)).toContain('No promotion found on its page');
+  });
+
+  it('says an ended promotion is no longer on the page and offers no counter-offer', () => {
+    const html = renderToStaticMarkup(
+      <ActivityPanel hasHistory groups={[group({ key: 'p', kind: 'ended' })]} />,
+    );
+    expect(text(html)).toContain('Ended');
+    expect(text(html)).toContain('No longer on the page');
+    expect(text(html)).not.toContain('Counter-offer');
+  });
+
+  it('renders a provisional change through ProvisionalMatch, never hidden behind "+N more"', () => {
+    const changes = [
+      { id: 1, text: 'A', provisional: false },
+      { id: 2, text: 'B', provisional: false },
+      { id: 3, text: 'Name: Weekend reload → Weekend reload bonus', provisional: true },
+    ];
+    const html = renderToStaticMarkup(
+      <ActivityPanel hasHistory groups={[group({ key: 'p', kind: 'changed', changes })]} />,
     );
     expect(html).toContain('data-honesty="provisional"');
     expect(text(html)).toContain('Name: Weekend reload → Weekend reload bonus');
     expect(text(html)).toMatch(/Confirm.*Reject/);
   });
 
-  it('shows a decided provisional change with its decision and no buttons', () => {
+  it('shows a decided provisional change with its decision and no confirm or reject', () => {
     const html = renderToStaticMarkup(
       <ActivityPanel
         hasHistory
-        items={[
-          item({
-            id: 4,
-            diff: { kind: 'changed', promotion_id: 'p-1', field: 'name', from: 'A', to: 'B' },
-            provisional: { signature: 'sig', score: 0.45 },
-            decision: 'rejected',
+        groups={[
+          group({
+            key: 'p',
+            kind: 'changed',
+            changes: [{ id: 4, text: 'Name: A → B', provisional: true, decision: 'rejected' }],
           }),
         ]}
       />,
     );
     expect(html).toContain('data-honesty="provisional"');
     expect(text(html)).toContain('Rejected');
-    expect(html).not.toContain('<button');
+    expect(text(html)).not.toMatch(/Confirm|Reject\b(?!ed)/);
   });
 });

@@ -21,6 +21,10 @@ function slotValue(html: string, slot: string): string {
 const base: KpiValues & { complianceReview: boolean } = {
   ownPromotions: 10,
   tracked: 35,
+  trackedBy: [
+    { domain: 'leo.example', count: 20 },
+    { domain: 'bet.example', count: 15 },
+  ],
   gaps: 4,
   ownUnplaced: 0,
   flags: 2,
@@ -37,14 +41,17 @@ describe('KpiStrip', () => {
     expect(order).toEqual(['promos', 'tracked', 'gaps', 'flags', 'changes']);
     expect(text(html)).toMatch(/Your promos.*Tracked.*Your gaps.*Flags.*Changes 7d/);
     expect(slotValue(html, 'promos')).toBe('10');
-    expect(slotValue(html, 'tracked')).toBe('35');
+    expect(slotValue(html, 'tracked')).toBe('35 leo.example 20 bet.example 15');
     expect(slotValue(html, 'gaps')).toBe('4');
     expect(slotValue(html, 'flags')).toBe('2');
   });
 
-  it('says Flags is coming soon, with no number, while the compliance review is switched off', () => {
+  it('has no Flags card while the compliance review is switched off: four KPIs', () => {
     const html = renderToStaticMarkup(<KpiStrip {...base} complianceReview={false} />);
-    expect(slotValue(html, 'flags')).toBe('Coming soon');
+    const order = [...html.matchAll(/data-kpi="([a-z]+)"/g)].map((m) => m[1]);
+    expect(order).toEqual(['promos', 'tracked', 'gaps', 'changes']);
+    expect(html).toContain('grid-cols-4');
+    expect(text(html)).not.toContain('Flags');
     expect(slotValue(html, 'promos')).toBe('10');
   });
 
@@ -55,7 +62,8 @@ describe('KpiStrip', () => {
         /<span[^>]*class="[^"]*size-11[^"]*rounded-icon[^"]*bg-accent\b[^"]*"[^>]*>/g,
       ),
     ];
-    expect(tiles).toHaveLength(5);
+    // Your gaps has a red tile while there is a gap: base has 4.
+    expect(tiles).toHaveLength(4);
     for (const t of tiles) expect(t[0]).toContain('aria-hidden="true"');
   });
 
@@ -141,5 +149,42 @@ describe('KpiStrip', () => {
     const flags = slotValue(html, 'flags');
     expect(flags).toBe('No promotions to check');
     expect(flags).not.toMatch(/\d/);
+  });
+
+  it('lists each competitor under Tracked with its promotion count', () => {
+    const html = renderToStaticMarkup(<KpiStrip {...base} />);
+    const slot = html.slice(html.indexOf('data-kpi="tracked"'), html.indexOf('data-kpi="gaps"'));
+    expect(slot).toContain('data-tracked-competitor="leo.example"');
+    expect(slot).toContain('data-tracked-competitor="bet.example"');
+  });
+
+  it('shows a dash, never a zero, for a competitor that was not scanned yet', () => {
+    const html = renderToStaticMarkup(
+      <KpiStrip
+        {...base}
+        tracked={20}
+        trackedBy={[{ domain: 'leo.example', count: 20 }, { domain: 'new.example' }]}
+      />,
+    );
+    expect(slotValue(html, 'tracked')).toBe('20 leo.example 20 new.example — not scanned');
+  });
+
+  it('marks Your gaps as an alert while there is at least one gap', () => {
+    const html = renderToStaticMarkup(<KpiStrip {...base} gaps={3} />);
+    const card = /<div[^>]*data-kpi="gaps"[^>]*>/.exec(html)?.[0] ?? '';
+    expect(card).toContain('data-tone="alert"');
+    expect(card).toContain('bg-danger-subtle');
+    const slot = html.slice(html.indexOf('data-kpi="gaps"'), html.indexOf('data-kpi="flags"'));
+    expect(slot).toContain('bg-danger');
+    expect(slot).not.toMatch(/rounded-icon[^"]*bg-accent\b/);
+  });
+
+  it('keeps Your gaps neutral with no gaps or no own promotions', () => {
+    for (const gaps of [0, undefined]) {
+      const html = renderToStaticMarkup(<KpiStrip {...base} gaps={gaps} />);
+      const card = /<div[^>]*data-kpi="gaps"[^>]*>/.exec(html)?.[0] ?? '';
+      expect(card).not.toContain('data-tone="alert"');
+      expect(card).not.toContain('bg-danger-subtle');
+    }
   });
 });
