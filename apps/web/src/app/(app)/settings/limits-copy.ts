@@ -5,7 +5,7 @@
 
 export const LIMITS_TITLE = 'Generation limits';
 export const LIMITS_SUB =
-  'Business limits for the promotions the app drafts for you. They change drafts only: they are not compliance rules and never flag anything. If a limit and one of your rules disagree, the rule wins.';
+  'Business limits for the promotions the app drafts for you. Every draft stays inside them. If a limit and one of your rules disagree, the rule wins.';
 export const BLANK_HINT = 'Leave a box blank for no limit.';
 
 export const MIN_WAGERING_LABEL = 'Lowest wagering';

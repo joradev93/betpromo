@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button.tsx';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
 import type { OnboardingDraft } from '@/onboarding/draft.ts';
 import {
   CREATE_CTA,
@@ -79,6 +80,7 @@ export function StepReview({
   uploading = false,
   error,
   onCreate,
+  showLicences = COMPLIANCE_REVIEW,
 }: {
   readonly draft: OnboardingDraft;
   readonly limit: number;
@@ -88,6 +90,8 @@ export function StepReview({
   readonly uploading?: boolean;
   readonly error?: string | undefined;
   readonly onCreate: () => void;
+  /** Licences are asked only for the compliance review (lib/features.ts). */
+  readonly showLicences?: boolean;
 }) {
   return (
     <div className="grid gap-6">
@@ -99,13 +103,15 @@ export function StepReview({
         <Row label={ROW_REGION} step={1} locked={pending}>
           {draft.region}
         </Row>
-        <Row label={ROW_LICENCES} step={1} locked={pending}>
-          {draft.licences.length === 0 ? (
-            <span className="text-tertiary">{NO_LICENCES}</span>
-          ) : (
-            draft.licences.join(', ')
-          )}
-        </Row>
+        {showLicences ? (
+          <Row label={ROW_LICENCES} step={1} locked={pending}>
+            {draft.licences.length === 0 ? (
+              <span className="text-tertiary">{NO_LICENCES}</span>
+            ) : (
+              draft.licences.join(', ')
+            )}
+          </Row>
+        ) : null}
         <Row label={ROW_PRODUCTS} step={1} locked={pending}>
           {draft.products.map((p) => PRODUCT_LABEL[p]).join(', ')}
         </Row>

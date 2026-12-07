@@ -17,8 +17,15 @@ describe('navigation', () => {
       'Scan',
       'Compare',
       'Compliance',
+      'Schedule',
       'Settings',
     ]);
+  });
+
+  it('marks Schedule as a coming-soon page that is still a link', () => {
+    const schedule = NAV_ITEMS.find((i) => i.href === '/schedule');
+    expect(schedule?.comingSoon).toBe(true);
+    expect(schedule?.soon).toBeUndefined();
   });
 });
 

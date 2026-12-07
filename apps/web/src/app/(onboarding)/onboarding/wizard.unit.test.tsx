@@ -77,13 +77,26 @@ function memoryStorage(): Storage & { data: Map<string, string> } {
 }
 
 describe('step 1 — profile', () => {
-  const html = renderToStaticMarkup(<StepProfile draft={emptyDraft(NOW)} update={noop} />);
+  const html = renderToStaticMarkup(
+    <StepProfile draft={emptyDraft(NOW)} update={noop} askLicences />,
+  );
 
   it('uses the design brief heading and sub-line', () => {
     expect(text(html)).toContain('Set up your workspace');
     expect(text(html)).toContain(
-      'A few details help us tailor compliance checks and promotion suggestions to your market.',
+      'A few details help us tailor promotion suggestions to your market.',
     );
+  });
+
+  it('asks no licence while the compliance review is switched off', () => {
+    const off = renderToStaticMarkup(
+      <StepProfile draft={emptyDraft(NOW)} update={noop} askLicences={false} />,
+    );
+    expect(text(off)).not.toContain(copy.LICENCES_LABEL);
+    expect(off).not.toContain('>UKGC</button>');
+    expect(text(off)).not.toContain(copy.ADD_LICENCE);
+    expect(text(off)).toContain(copy.COMPANY_LABEL);
+    expect(text(off)).toContain(copy.PRODUCTS_LABEL);
   });
 
   it('enables casino and live casino, and shows the other three disabled with soon', () => {
@@ -133,7 +146,7 @@ describe('step 1 — profile', () => {
       draft: { licences: ['MGA'] },
     });
     const html = renderToStaticMarkup(
-      <StepProfile draft={{ ...emptyDraft(NOW), licences: ['UKGC'] }} update={noop} />,
+      <StepProfile draft={{ ...emptyDraft(NOW), licences: ['UKGC'] }} update={noop} askLicences />,
     );
     expect(html).toMatch(/<button[^>]*aria-pressed="true"[^>]*>UKGC<\/button>/);
     expect(html.match(/>UKGC<\/button>/g)).toHaveLength(1);
@@ -323,6 +336,7 @@ describe('step 5 — review', () => {
         extension="missing"
         pending={false}
         onCreate={noop}
+        showLicences
         {...props}
       />,
     );
@@ -345,6 +359,15 @@ describe('step 5 — review', () => {
       expect(t).toContain(value);
     for (const step of [1, 2, 3, 4])
       expect(render()).toContain(`href="/onboarding?step=${String(step)}&amp;review=1"`);
+  });
+
+  it('has no licences row while the compliance review is switched off', () => {
+    const t = text(render({ showLicences: false }));
+    expect(t).not.toContain(copy.ROW_LICENCES);
+    expect(t).not.toContain('UKGC, Gibraltar');
+    expect(
+      render({ showLicences: false, pending: true }).match(/aria-disabled="true"[^>]*>Edit</g),
+    ).toHaveLength(6);
   });
 
   it('shows the extension row as not installed or connected', () => {

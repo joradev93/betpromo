@@ -4,6 +4,7 @@ import { HistoricValue } from '@/components/honesty/historic-value.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { STATUS_BORDER_CLASS } from '@/design/semantics.ts';
 import { cn } from '@/lib/cn.ts';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
 import type { CaptureCompetitor, CaptureSource } from '@/data/capture.ts';
 import type { RunFeed, StartPreview } from '@/data/manual-scan.ts';
 import { SourceBlock } from './capture-view.tsx';
@@ -70,6 +71,8 @@ export interface ScanViewProps {
   readonly stopping: boolean;
   /** The page's clock (ms), for "Running for"; absent until the page is mounted. */
   readonly now?: number;
+  /** The compliance review is on (lib/features.ts); off, its check and link are not shown. */
+  readonly complianceReview?: boolean;
 }
 
 const SECTIONS: readonly { readonly id: RunBlock['section']; readonly heading: string }[] = [
@@ -217,12 +220,16 @@ export function ScanView({
   onStop,
   stopping,
   now,
+  complianceReview = COMPLIANCE_REVIEW,
 }: ScanViewProps) {
   const run = feed.run;
   const active = isActive(run);
   const refusal =
     preview.refusal === undefined ? undefined : refusalText(preview.refusal, preview.limits);
-  const blocks = runBlocks(feed, sources, competitors);
+  // The compliance check is not reported while the review is switched off.
+  const blocks = runBlocks(feed, sources, competitors).filter(
+    (b) => complianceReview || b.key !== 'compliance',
+  );
   const header = runHeader(feed, preview.limits.monthUsd);
   const ended = run !== undefined && !active && run.status !== 'done';
   const notice = ended ? stopNotice(run.endReason, run.limits, run.spentUsd) : undefined;
@@ -347,9 +354,11 @@ export function ScanView({
               <Link href="/compare" className="rounded-sm text-accent-text hover:underline">
                 {LINK_COMPARE}
               </Link>
-              <Link href="/compliance" className="rounded-sm text-accent-text hover:underline">
-                {LINK_COMPLIANCE}
-              </Link>
+              {complianceReview ? (
+                <Link href="/compliance" className="rounded-sm text-accent-text hover:underline">
+                  {LINK_COMPLIANCE}
+                </Link>
+              ) : null}
             </nav>
           )}
         </section>

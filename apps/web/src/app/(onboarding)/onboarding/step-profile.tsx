@@ -4,6 +4,7 @@ import { MVP_PRODUCTS, PRODUCTS, type Product } from '@betpromo/domain';
 import { useState } from 'react';
 import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
 import type { OnboardingDraft } from '@/onboarding/draft.ts';
 import { productsLine } from '@/onboarding/products-line.ts';
 import { cn } from '@/lib/cn.ts';
@@ -27,16 +28,19 @@ import { type Update, addLicence, toggleLicence, toggleProduct } from './steps.t
 
 const selectable = (p: Product): boolean => (MVP_PRODUCTS as readonly Product[]).includes(p);
 
-/** Step 1: company, region, licences and products (spec §5.2). */
+/** Step 1: company, region, licences (only with the compliance review) and products (spec §5.2). */
 export function StepProfile({
   draft,
   update,
   showErrors = false,
+  askLicences = COMPLIANCE_REVIEW,
 }: {
   readonly draft: OnboardingDraft;
   readonly update: Update;
   /** The operator pressed Continue: name what is missing. */
   readonly showErrors?: boolean;
+  /** Licences are asked only for the compliance review (lib/features.ts). */
+  readonly askLicences?: boolean;
 }) {
   const [adding, setAdding] = useState(false);
   const [other, setOther] = useState('');
@@ -100,61 +104,63 @@ export function StepProfile({
           }}
         />
       </Field>
-      <div className="grid gap-1.5">
-        <p className="text-xs font-medium text-secondary">{LICENCES_LABEL}</p>
-        <div className="flex flex-wrap items-center gap-2">
-          {[...KNOWN_LICENCES, ...custom].map((licence) => (
-            <Toggle
-              key={licence}
-              pressed={draft.licences.includes(licence)}
-              onToggle={() => update((d) => toggleLicence(d, licence))}
-            >
-              {licence}
-            </Toggle>
-          ))}
-          {adding ? null : (
-            <Button type="button" variant="ghost" size="sm" onClick={() => setAdding(true)}>
-              {ADD_LICENCE}
-            </Button>
-          )}
-        </div>
-        {adding ? (
-          <div className="grid max-w-sm gap-1.5">
-            <label htmlFor="profile-other-licence" className="text-xs font-medium text-secondary">
-              {OTHER_LICENCE_LABEL}
-            </label>
-            <div className="flex gap-2">
-              <TextInput
-                id="profile-other-licence"
-                maxLength={60}
-                value={other}
-                invalid={otherError !== undefined}
-                // Focus goes to the field the operator just asked for.
-                autoFocus
-                onChange={(e) => {
-                  setOther(e.target.value);
-                  setOtherError(undefined);
-                }}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    addOther();
-                  }
-                }}
-                className="flex-1"
-              />
-              <Button type="button" variant="secondary" onClick={addOther}>
-                {ADD}
+      {askLicences ? (
+        <div className="grid gap-1.5">
+          <p className="text-xs font-medium text-secondary">{LICENCES_LABEL}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            {[...KNOWN_LICENCES, ...custom].map((licence) => (
+              <Toggle
+                key={licence}
+                pressed={draft.licences.includes(licence)}
+                onToggle={() => update((d) => toggleLicence(d, licence))}
+              >
+                {licence}
+              </Toggle>
+            ))}
+            {adding ? null : (
+              <Button type="button" variant="ghost" size="sm" onClick={() => setAdding(true)}>
+                {ADD_LICENCE}
               </Button>
-            </div>
-            {otherError === undefined ? null : (
-              <p id="profile-other-licence-error" role="alert" className="text-xs text-danger">
-                {otherError}
-              </p>
             )}
           </div>
-        ) : null}
-      </div>
+          {adding ? (
+            <div className="grid max-w-sm gap-1.5">
+              <label htmlFor="profile-other-licence" className="text-xs font-medium text-secondary">
+                {OTHER_LICENCE_LABEL}
+              </label>
+              <div className="flex gap-2">
+                <TextInput
+                  id="profile-other-licence"
+                  maxLength={60}
+                  value={other}
+                  invalid={otherError !== undefined}
+                  // Focus goes to the field the operator just asked for.
+                  autoFocus
+                  onChange={(e) => {
+                    setOther(e.target.value);
+                    setOtherError(undefined);
+                  }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault();
+                      addOther();
+                    }
+                  }}
+                  className="flex-1"
+                />
+                <Button type="button" variant="secondary" onClick={addOther}>
+                  {ADD}
+                </Button>
+              </div>
+              {otherError === undefined ? null : (
+                <p id="profile-other-licence-error" role="alert" className="text-xs text-danger">
+                  {otherError}
+                </p>
+              )}
+            </div>
+          ) : null}
+        </div>
+      ) : null}
       <fieldset className="grid gap-2">
         <legend className="mb-1.5 text-xs font-medium text-secondary">{PRODUCTS_LABEL}</legend>
         <div className="flex flex-wrap gap-x-6 gap-y-2">

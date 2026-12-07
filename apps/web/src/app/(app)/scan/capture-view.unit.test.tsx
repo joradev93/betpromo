@@ -72,7 +72,13 @@ const feed = (over: Partial<RunFeed> = {}): RunFeed => ({
   ...over,
 });
 
-const view = (f: RunFeed, p: StartPreview = preview, stopping = false, now?: number): string =>
+const view = (
+  f: RunFeed,
+  p: StartPreview = preview,
+  stopping = false,
+  now?: number,
+  complianceReview = true,
+): string =>
   renderToStaticMarkup(
     <ScanView
       feed={f}
@@ -82,6 +88,7 @@ const view = (f: RunFeed, p: StartPreview = preview, stopping = false, now?: num
       onRun={noop}
       onStop={noop}
       stopping={stopping}
+      complianceReview={complianceReview}
       {...(now === undefined ? {} : { now })}
     />,
   );
@@ -170,6 +177,15 @@ describe('ScanView (spec §8)', () => {
     expect(html).toContain('href="/compliance"');
     expect(text(html)).not.toContain(copy.LEARNING_NEEDS_PAGE);
     clean(html);
+  });
+
+  it('shows no compliance check and no Compliance link while the review is switched off', () => {
+    const ended = feed({ run: run({ status: 'stopped', endReason: 'run_limit' }), recent: [] });
+    expect(view(ended)).toContain(`data-label="${copy.COMPLIANCE_LABEL}"`);
+    const html = view(ended, preview, false, undefined, false);
+    expect(html).not.toContain('href="/compliance"');
+    expect(html).not.toContain(`data-label="${copy.COMPLIANCE_LABEL}"`);
+    expect(html).toContain(`data-label="${copy.COMPARISON_LABEL}"`);
   });
 
   it('earlier runs list the others, not the one shown', () => {

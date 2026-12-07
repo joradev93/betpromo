@@ -26,8 +26,7 @@ export const ADD = 'Add';
 
 // Step 1 — profile
 export const PROFILE_TITLE = 'Set up your workspace';
-export const PROFILE_SUB =
-  'A few details help us tailor compliance checks and promotion suggestions to your market.';
+export const PROFILE_SUB = 'A few details help us tailor promotion suggestions to your market.';
 export const COMPANY_LABEL = 'Company name';
 export const COMPANY_REQUIRED = 'Enter your company name.';
 export const REGION_LABEL = 'Primary region';

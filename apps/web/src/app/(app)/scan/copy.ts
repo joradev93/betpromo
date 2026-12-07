@@ -6,6 +6,7 @@
  * here, and an unknown code gets a generic line, never the code itself.
  */
 import type { ScanLimits } from '../../../../../worker/src/manual/limits.ts';
+import { COMPLIANCE_REVIEW } from '../../../lib/features.ts';
 import type { StepState } from './steps.ts';
 
 export {
@@ -127,7 +128,9 @@ export const INTRO_TITLE = 'What a scan does';
 export const INTRO_LINES = [
   'Learns each new site in your browser, with the extension, one site at a time.',
   "Reads your own promotions and your competitors' promotions.",
-  'Checks your own promotions for compliance and updates the comparison.',
+  ...(COMPLIANCE_REVIEW
+    ? ['Checks your own promotions for compliance and updates the comparison.']
+    : ['Updates the comparison.']),
 ] as const;
 export const limitsLine = (limits: ScanLimits): string =>
   `Limits: ${limitMoney(limits.runUsd)} per scan, ${limitMoney(limits.monthUsd)} per month, ${String(limits.modelCalls)} AI calls per scan.`;

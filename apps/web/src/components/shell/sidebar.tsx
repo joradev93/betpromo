@@ -1,6 +1,7 @@
 import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import Link from 'next/link';
 import { SoonBadge } from '@/components/honesty/soon-badge.tsx';
+import { Badge } from '@/components/ui/badge.tsx';
 import { cn } from '@/lib/cn.ts';
 import { NAV_DIVIDER_BEFORE, NAV_ITEMS, type NavItem } from './nav.ts';
 
@@ -91,7 +92,8 @@ export function Sidebar({
           <Icon className="size-3.5" />
         </span>
         {collapsed ? null : <span>{nav.label}</span>}
-        {tip(nav.label)}
+        {collapsed || nav.comingSoon !== true ? null : <Badge className="ml-auto">soon</Badge>}
+        {tip(nav.comingSoon === true ? `${nav.label} — coming soon` : nav.label)}
       </Link>
     );
   };

@@ -4,6 +4,7 @@ import type { HistoricNumber } from '@/components/honesty/historic-value.tsx';
 import { HistoricValue } from '@/components/honesty/historic-value.tsx';
 import { NotAssessedNote } from '@/components/honesty/not-assessed-row.tsx';
 import { CHANGES_WINDOW_DAYS } from '@/data/config.ts';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
 
 export interface KpiValues {
   /** The operator's own promotions. */
@@ -77,7 +78,11 @@ export function KpiStrip({
   notAssessed,
   hasJurisdictions,
   changes,
-}: KpiValues) {
+  complianceReview = COMPLIANCE_REVIEW,
+}: KpiValues & {
+  /** The compliance review is on (lib/features.ts); off, Flags says it is coming soon. */
+  readonly complianceReview?: boolean;
+}) {
   const historic: HistoricNumber =
     changes.value === undefined
       ? { kind: 'none', reason: 'first scan' }
@@ -109,8 +114,11 @@ export function KpiStrip({
         )}
       </Kpi>
       <Kpi id="flags" label="Flags" icon={ShieldAlert}>
-        {/* Nothing to check: an empty state, never a zero that reads as passed. */}
-        {ownPromotions === 0 ? (
+        {/* The review is switched off (lib/features.ts): no number, so nothing reads as passed. */}
+        {!complianceReview ? (
+          <span className="block text-sm font-normal text-tertiary">Coming soon</span>
+        ) : /* Nothing to check: an empty state, never a zero that reads as passed. */
+        ownPromotions === 0 ? (
           <span className="block text-sm font-normal text-tertiary">No promotions to check</span>
         ) : (
           <span className="flex flex-col items-start gap-1">

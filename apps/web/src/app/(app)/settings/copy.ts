@@ -5,7 +5,7 @@ export { PRODUCT_LABEL };
 
 export const SETTINGS_TITLE = 'Settings';
 export const SETTINGS_SUB =
-  'What your site offers, the competitors you monitor and your own compliance rules.';
+  'What your site offers, the competitors you monitor, and the rules and limits every generated promotion follows.';
 
 // Products (spec stage 02, decision 24)
 export const PRODUCTS_TITLE = 'Products';
@@ -55,7 +55,7 @@ export const REMOVE_WHILE_SCANNING = 'A scan is running. Remove the competitor a
 // The operator's own compliance rules
 export const RULES_TITLE = 'Your compliance rules';
 export const RULES_SUB =
-  "Your own rules, from a policy document or simply how you work. They are checked against your own promotions only, never a competitor's.";
+  'Your own rules, from a policy document or simply how you work. Every promotion the app drafts for you follows them.';
 /** A product taken out of the mix after a rule was scoped to it: still on the rule, by name. */
 export const noLongerOffered = (label: string): string => `${label} (no longer in your products)`;
 export const UNREADABLE_RULE = 'This rule could not be read, so it is not checked.';
@@ -64,12 +64,12 @@ export const DELETE_UNREADABLE_DESCRIPTION =
   'It is not checked now. Deleting it removes it for good.';
 export const RULES_EMPTY_TITLE = 'You have no rules of your own yet.';
 export const RULES_EMPTY_TEXT =
-  'A rule says what your promotions must or must not do, for example "We never exceed 35x wagering". When you save it, your own promotions are checked against it at once, never a competitor\'s. Every flag it raises names the rule, and links to your policy document when you give one.';
+  'A rule says what your promotions must or must not do, for example "We never exceed 35x wagering". When you save it, every promotion the app drafts for you follows it.';
 export const ADD_RULE = 'Add rule';
 export const ADD_RULE_TITLE = 'Add a compliance rule';
 export const EDIT_RULE_TITLE = 'Change this rule';
 export const RULE_FORM_SUB =
-  'The rule is checked against your own promotions as soon as you save it.';
+  'Promotions the app drafts for you follow the rule as soon as you save it.';
 export const EDIT = 'Edit';
 export const DELETE = 'Delete';
 export const RULE_COLUMNS = ['Rule', 'Kind', 'Products', 'Severity', 'Policy document'] as const;
@@ -105,8 +105,7 @@ export const POLICY_HINT =
 export const NO_POLICY_DOCUMENT = 'No policy document';
 export const SAVE_RULE = 'Save rule';
 export const deleteRuleTitle = (id: string): string => `Delete rule ${id}?`;
-export const DELETE_RULE_DESCRIPTION =
-  'Your promotions are checked again without it. Flags it raised go away.';
+export const DELETE_RULE_DESCRIPTION = 'Promotions the app drafts for you no longer follow it.';
 export const DELETE_RULE_CONFIRM = 'Delete rule';
 export const RULE_ID = 'Rule';
 export const RULE_KIND = 'Kind';

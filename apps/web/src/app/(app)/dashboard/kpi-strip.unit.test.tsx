@@ -18,7 +18,7 @@ function slotValue(html: string, slot: string): string {
   return text(value[1]);
 }
 
-const base: KpiValues = {
+const base: KpiValues & { complianceReview: boolean } = {
   ownPromotions: 10,
   tracked: 35,
   gaps: 4,
@@ -27,6 +27,7 @@ const base: KpiValues = {
   notAssessed: 0,
   hasJurisdictions: true,
   changes: { value: 7, withHistory: 3, total: 3 },
+  complianceReview: true,
 };
 
 describe('KpiStrip', () => {
@@ -39,6 +40,12 @@ describe('KpiStrip', () => {
     expect(slotValue(html, 'tracked')).toBe('35');
     expect(slotValue(html, 'gaps')).toBe('4');
     expect(slotValue(html, 'flags')).toBe('2');
+  });
+
+  it('says Flags is coming soon, with no number, while the compliance review is switched off', () => {
+    const html = renderToStaticMarkup(<KpiStrip {...base} complianceReview={false} />);
+    expect(slotValue(html, 'flags')).toBe('Coming soon');
+    expect(slotValue(html, 'promos')).toBe('10');
   });
 
   it('gives every KPI a 44px teal icon tile (light theme), decorative only', () => {

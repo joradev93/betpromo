@@ -2,6 +2,7 @@ import { rulesetVersion } from '@betpromo/compliance';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { NoWorkspace } from '@/components/data/no-workspace.tsx';
+import { ComingSoonPage } from '@/components/honesty/coming-soon-page.tsx';
 import { Button } from '@/components/ui/button.tsx';
 import { activeRuleCount } from '@/data/compliance-store.ts';
 import type { OwnCompliance } from '@/data/compliance.ts';
@@ -10,7 +11,9 @@ import { loadWorkspaceRuleset } from '@/data/ruleset.ts';
 import { loadWorkspace } from '@/data/workspace.ts';
 import { dbPool } from '@/lib/db.ts';
 import { awaitDelay } from '@/lib/delay.ts';
+import { COMPLIANCE_REVIEW } from '@/lib/features.ts';
 import { ComplianceList } from './compliance-list.tsx';
+import { COMPLIANCE_POINTS, COMPLIANCE_SUB, COMPLIANCE_SUMMARY, COMPLIANCE_TITLE } from './copy.ts';
 import { UnreadableRules } from './unreadable-rules.tsx';
 
 export const metadata: Metadata = { title: 'Compliance — BetPromoAI' };
@@ -22,6 +25,16 @@ export default async function CompliancePage({
   readonly searchParams: Promise<{ readonly delay?: string }>;
 }) {
   await awaitDelay(searchParams);
+  // Switched off for the demo build: the page says what the review will do.
+  if (!COMPLIANCE_REVIEW)
+    return (
+      <ComingSoonPage
+        title={COMPLIANCE_TITLE}
+        sub={COMPLIANCE_SUB}
+        summary={COMPLIANCE_SUMMARY}
+        points={COMPLIANCE_POINTS}
+      />
+    );
   const client = await dbPool().connect();
   let data:
     | {
@@ -52,10 +65,8 @@ export default async function CompliancePage({
   return (
     <div className="grid gap-6">
       <header className="grid gap-1">
-        <h1 className="text-xl font-bold tracking-tight">Compliance review</h1>
-        <p className="text-small text-tertiary">
-          Your own promotions, checked against cited rules for your licence jurisdictions.
-        </p>
+        <h1 className="text-xl font-bold tracking-tight">{COMPLIANCE_TITLE}</h1>
+        <p className="text-small text-tertiary">{COMPLIANCE_SUB}</p>
       </header>
       {data === undefined ? (
         <NoWorkspace />
