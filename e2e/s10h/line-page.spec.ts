@@ -86,8 +86,8 @@ test('/compare orders lines gap, only you, matched, each with its badge and tint
       const you = parties.find((td) => td.getAttribute('data-party') === 'you');
       return {
         line: tr.getAttribute('data-line'),
-        tint: tr.className.includes('bg-danger-subtle')
-          ? 'red'
+        tint: tr.className.includes('bg-warning-subtle')
+          ? 'yellow'
           : tr.className.includes('bg-success-subtle')
             ? 'green'
             : 'none',
@@ -97,19 +97,20 @@ test('/compare orders lines gap, only you, matched, each with its badge and tint
       };
     }),
   );
-  // Owner decisions, 2026-12-02 and 2026-12-03: a gap is red with "gap"; a line only you cover is
-  // green with "only you"; a line you and a competitor both cover has no tint and says "matched".
+  // Owner decisions, 2026-12-02, 2026-12-03 and 2026-12-08: a gap is yellow with "gap"; a line
+  // only you cover is green with "only you"; a line you and a competitor both cover has no tint and
+  // says "matched".
   const statusOf = (r: (typeof seen)[number]) =>
     r.badge === 'gap' ? 'gap' : r.you && !r.competitor ? 'only you' : r.you ? 'matched' : null;
   for (const r of seen) {
     const status = statusOf(r);
     expect(r.badge, `row ${String(r.line)}`).toBe(status);
-    const tint = status === 'gap' ? 'red' : status === 'only you' ? 'green' : 'none';
+    const tint = status === 'gap' ? 'yellow' : status === 'only you' ? 'green' : 'none';
     expect(r.tint, `row ${String(r.line)}`).toBe(tint);
   }
-  // In that order: gap, then only you, then matched (then any line with no badge).
+  // In that order: gap, then matched, then only you (then any line with no badge).
   const rank = (b: string | null) =>
-    b === 'gap' ? 0 : b === 'only you' ? 1 : b === 'matched' ? 2 : 3;
+    b === 'gap' ? 0 : b === 'matched' ? 1 : b === 'only you' ? 2 : 3;
   const ranks = seen.map((r) => rank(r.badge));
   expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
   expect(seen.some((r) => r.badge === 'gap')).toBe(true);

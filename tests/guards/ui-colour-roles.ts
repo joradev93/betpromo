@@ -17,6 +17,7 @@ const ROLE_OF: Readonly<Record<string, Role>> = {
   // /compare row fills (S10h): surfaces in a status tint, never a text or border colour.
   'danger-subtle': 'surface',
   'success-subtle': 'surface',
+  'warning-subtle': 'surface',
   subtle: 'border',
   default: 'border',
   strong: 'border',

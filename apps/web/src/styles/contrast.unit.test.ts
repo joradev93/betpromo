@@ -54,12 +54,13 @@ describe('text contrast (WCAG AA)', () => {
   });
 
   // /compare row fills (S10h): every text colour a row holds stays readable on them.
-  it.each(TEXT.flatMap((t) => ['--danger-subtle', '--success-subtle'].map((s) => [t, s])))(
-    '%s on the %s row fill is 4.5:1 or more',
-    (t, s) => {
-      expect(contrastRatio(token(t), token(s))).toBeGreaterThanOrEqual(4.5);
-    },
-  );
+  it.each(
+    TEXT.flatMap((t) =>
+      ['--danger-subtle', '--success-subtle', '--warning-subtle'].map((s) => [t, s]),
+    ),
+  )('%s on the %s row fill is 4.5:1 or more', (t, s) => {
+    expect(contrastRatio(token(t), token(s))).toBeGreaterThanOrEqual(4.5);
+  });
 
   it('white text on the primary button fill is 4.5:1 or more', () => {
     expect(contrastRatio(token('--on-accent'), token('--accent-strong'))).toBeGreaterThanOrEqual(

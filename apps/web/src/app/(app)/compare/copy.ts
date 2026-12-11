@@ -6,6 +6,16 @@
 export const DRAFT_COLUMN = 'Your draft';
 /** A promotion on a line only as one option the player picks (user test 8). */
 export const ONE_OPTION = 'one option: the player picks one';
+/** The short tag in a cell; ONE_OPTION is its full text, on hover (owner request, 2026-12-08). */
+export const OPTION_TAG = 'option';
+/**
+ * A cell's badge (owner request, 2026-12-08): how many promotions a party has on the line, or none.
+ * A covered cell whose promotions are not known says "offered": no count is claimed.
+ */
+export const NO_OFFER = 'no offer';
+export const OFFERED = 'offered';
+export const offerCount = (count: number): string =>
+  `${String(count)} ${count === 1 ? 'offer' : 'offers'}`;
 export const GENERATE = 'Generate';
 export const NO_DRAFT = 'no draft yet';
 export const OPEN_IN_GENERATOR = 'Open in generator';
@@ -25,3 +35,6 @@ export const NOT_A_GAP =
 export const generateFailed = (line: string, message: string): string => `${line}: ${message}`;
 
 export const ALREADY_DRAFTED = 'This line already has a draft. Open it to change it.';
+
+/** The last column's header, for screen readers only: each row's gap / matched / only you badge. */
+export const STATUS_COLUMN = 'Status';

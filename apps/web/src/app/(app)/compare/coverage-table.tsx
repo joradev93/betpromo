@@ -5,7 +5,6 @@ import type { Cell, Line, CoverageTable as Table } from '@betpromo/compare';
 import { summaryLine } from '@betpromo/compare';
 import type { Vertical } from '@betpromo/domain';
 import type { TargetLine } from '@betpromo/generation';
-import { Check, X } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useState, useTransition } from 'react';
 import { AbsentVertical } from '@/components/honesty/absent-vertical.tsx';
@@ -14,6 +13,7 @@ import Link from 'next/link';
 import type { DrawerPromotion } from '@/components/promotion/promotion-drawer.tsx';
 import { PromotionDrawer } from '@/components/promotion/promotion-drawer.tsx';
 import { Button } from '@/components/ui/button.tsx';
+import { StatusDot } from '@/components/ui/status-dot.tsx';
 import type { LineStatus } from '@/components/ui/line-badge.tsx';
 import { LineBadge } from '@/components/ui/line-badge.tsx';
 import { VerticalBadge } from '@/components/ui/vertical-badge.tsx';
@@ -30,7 +30,12 @@ import {
   draftLabel,
   generateFailed,
   generateLabel,
+  NO_OFFER,
+  OFFERED,
   ONE_OPTION,
+  OPTION_TAG,
+  offerCount,
+  STATUS_COLUMN,
 } from './copy.ts';
 
 export interface Party {
@@ -38,12 +43,31 @@ export interface Party {
   readonly label: string;
 }
 
-/** At most this many promotion names under a check; the rest open from "+N more". */
-export const NAMES_SHOWN = 3;
+/** One promotion name shows in a cell; the rest open from "+N" (owner request, 2026-12-08). */
+export const NAMES_SHOWN = 1;
 
 /**
- * The names of the promotions behind a check, under it (owner request, 2026-12-01): each opens the
- * party's tab of the line page (S10h). Past `NAMES_SHOWN`, "+N more" opens the same tab.
+ * A cell's mark (owner requests, 2026-12-08; it replaces the green check and red cross): a badge
+ * with a status dot and words, green "2 offers" (how many promotions are behind the cell) or red
+ * "no offer". The words carry the meaning; the dot only repeats them (design brief §10).
+ */
+const DOT_BADGE =
+  'inline-flex shrink-0 items-center gap-1 rounded-sm border border-default bg-surface px-1.5 py-0.5 text-xs font-medium whitespace-nowrap text-secondary';
+
+/** `count` is the number of promotions behind a covered cell; undefined when they are not known. */
+function DotBadge({ covered, count }: { readonly covered: boolean; readonly count?: number }) {
+  return (
+    <>
+      <StatusDot status={covered ? 'success' : 'danger'} />
+      {covered ? (count === undefined ? OFFERED : offerCount(count)) : NO_OFFER}
+    </>
+  );
+}
+
+/**
+ * The promotions behind a covered cell, after its badge on the same line (owner request,
+ * 2026-12-08, option B): the first name, cut with an ellipsis (the full name on hover), then "+N"
+ * for the rest. Each opens the party's tab of the line page (S10h).
  */
 function PromotionNames({
   behind,
@@ -55,14 +79,14 @@ function PromotionNames({
   const shown = behind.slice(0, NAMES_SHOWN);
   const more = behind.length - shown.length;
   return (
-    <span className="grid justify-items-start gap-0.5">
+    <>
       {shown.map((item) => (
         <Link
           key={item.id}
           href={href}
           data-promotion-name={item.id}
           title={item.name}
-          className="max-w-44 truncate text-left text-xs text-accent-text hover:underline"
+          className="max-w-40 truncate text-small text-accent-text hover:underline"
         >
           {item.name}
         </Link>
@@ -71,12 +95,17 @@ function PromotionNames({
         <Link
           href={href}
           data-promotion-more=""
-          className="text-left text-xs text-tertiary hover:text-accent-text hover:underline"
+          aria-label={`${String(more)} more ${more === 1 ? 'promotion' : 'promotions'}`}
+          title={behind
+            .slice(NAMES_SHOWN)
+            .map((p) => p.name)
+            .join(', ')}
+          className="text-xs text-tertiary hover:text-accent-text hover:underline"
         >
-          {`+${String(more)} more`}
+          {`+${String(more)}`}
         </Link>
       ) : null}
-    </span>
+    </>
   );
 }
 
@@ -90,9 +119,9 @@ function CellView({
 }: {
   readonly cell: Cell | undefined;
   readonly vertical: Vertical;
-  /** The promotions behind a covered cell; a check with some opens them. */
+  /** The promotions behind a covered cell; an "offers" badge with some opens them. */
   readonly behind: readonly DrawerPromotion[];
-  /** Who offers what, for the check's name: "spinfield.example offers Deposit offer · bonus". */
+  /** Who offers what, for the badge's name: "spinfield.example offers Deposit offer · bonus". */
   readonly openLabel: string;
   /** The party's tab of the line page; absent where there is no line page (multi-product). */
   readonly href: string | undefined;
@@ -100,47 +129,41 @@ function CellView({
   readonly option?: boolean;
 }) {
   switch (cell) {
-    // A green check and a red cross (owner request, 2026-12-01; they replace the filled and
-    // empty circles). The label carries the meaning; colour only repeats it.
     case 'covered':
       return behind.length > 0 && href !== undefined ? (
-        <span className="grid justify-items-start gap-1">
+        // One line: the badge first, then the names and the option tag (owner, 2026-12-08). The
+        // name's track may shrink to nothing, so a narrow table cuts the name, never the badge.
+        <span className="grid grid-flow-col grid-cols-[auto_minmax(0,max-content)] auto-cols-max items-center justify-start gap-2">
           <Link
             href={href}
             aria-label={`${openLabel} — show ${
               behind.length === 1 ? 'promotion' : `${String(behind.length)} promotions`
             }`}
             data-cell="covered"
-            className="-m-1 inline-flex rounded-sm p-1 text-success transition-colors duration-150 ease-out hover:bg-elevated"
+            className={cn(DOT_BADGE, 'transition-colors duration-150 ease-out hover:bg-elevated')}
           >
-            <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+            <DotBadge covered count={behind.length} />
           </Link>
           <PromotionNames behind={behind} href={href} />
           {option ? (
-            <span data-option="" className="text-xs text-tertiary">
-              {ONE_OPTION}
+            <span
+              data-option=""
+              title={ONE_OPTION}
+              className="rounded-sm border border-default px-1 text-xs text-tertiary"
+            >
+              {OPTION_TAG}
             </span>
           ) : null}
         </span>
       ) : (
-        <span
-          role="img"
-          aria-label="offers"
-          data-cell="covered"
-          className="inline-flex text-success"
-        >
-          <Check className="size-4" strokeWidth={2.5} aria-hidden="true" />
+        <span role="img" aria-label="offers" data-cell="covered" className={DOT_BADGE}>
+          <DotBadge covered />
         </span>
       );
     case 'not_covered':
       return (
-        <span
-          role="img"
-          aria-label="does not offer"
-          data-cell="not_covered"
-          className="inline-flex text-danger"
-        >
-          <X className="size-4" strokeWidth={2.5} aria-hidden="true" />
+        <span role="img" aria-label="does not offer" data-cell="not_covered" className={DOT_BADGE}>
+          <DotBadge covered={false} />
         </span>
       );
     case 'absent':
@@ -210,22 +233,25 @@ function DraftView({
 }) {
   if (draft === undefined) {
     return (
-      <span data-draft="none">
+      <span data-draft="none" className="whitespace-nowrap">
         <HistoricValue value={{ kind: 'none', reason: NO_DRAFT }} />
       </span>
     );
   }
   return (
-    <Link
-      href={href}
-      data-draft={draft.id}
-      data-draft-line={lineKey}
-      aria-label={draftLabel(draft.promotion.name, line)}
-      title={draft.promotion.name}
-      className="max-w-48 truncate text-left font-medium text-accent-text hover:underline"
-    >
-      {draft.promotion.name}
-    </Link>
+    // The name's track may shrink to nothing, so a narrow table cuts the name, not the table.
+    <span className="grid grid-cols-[minmax(0,max-content)]">
+      <Link
+        href={href}
+        data-draft={draft.id}
+        data-draft-line={lineKey}
+        aria-label={draftLabel(draft.promotion.name, line)}
+        title={draft.promotion.name}
+        className="max-w-40 truncate text-left font-medium text-accent-text hover:underline"
+      >
+        {draft.promotion.name}
+      </Link>
+    </span>
   );
 }
 
@@ -243,9 +269,12 @@ export function lineStatus(line: Line, gap: boolean): LineStatus | undefined {
   return shared ? 'matched' : 'only_you';
 }
 
-/** A row's tint: a gap light red, a line only you cover light green, a matched line none. */
+/**
+ * A row's tint: a gap light yellow (owner request, 2026-12-08; it was light red), a line only you
+ * cover light green, a matched line none.
+ */
 const TINT: Readonly<Record<LineStatus, string | undefined>> = {
-  gap: 'bg-danger-subtle',
+  gap: 'bg-warning-subtle',
   only_you: 'bg-success-subtle',
   matched: undefined,
 };
@@ -262,11 +291,11 @@ function unplacedText(id: string, label: string, count: number): string {
     : `${String(count)} ${count === 1 ? 'promotion' : 'promotions'} of ${label} could not be placed in a line`;
 }
 
-const RANK: Readonly<Record<LineStatus, number>> = { gap: 0, only_you: 1, matched: 2 };
+const RANK: Readonly<Record<LineStatus, number>> = { gap: 0, matched: 1, only_you: 2 };
 
 /**
- * Gap lines first, then lines only you cover, then matched lines, then any other (owner request,
- * 2026-12-03); the comparison's order inside each group.
+ * Gap lines first, then matched lines, then lines only you cover, then any other (owner requests,
+ * 2026-12-03 and 2026-12-08: yellow, untinted, green); the comparison's order inside each group.
  */
 export function orderLines(lines: readonly Line[], gaps: readonly string[]): Line[] {
   const gap = new Set(gaps);
@@ -278,9 +307,10 @@ export function orderLines(lines: readonly Line[], gaps: readonly string[]): Lin
 }
 
 /**
- * One vertical's coverage grid: lines down (gap lines first, tinted light red; then lines only
- * you cover, light green; then matched lines, untinted; each with its badge), You, each competitor, then your draft across (S10h). The line's name, a check, the names
- * under it and the line's draft all open the line page, on the matching tab. A gap row with no
+ * One vertical's coverage grid: lines down (gap lines first, tinted light yellow; then matched
+ * lines, untinted; then lines only you cover, light green; each with its badge), You, each
+ * competitor, then your draft across (S10h). The line's name, an "offers" badge, the names beside it
+ * and the line's draft all open the line page, on the matching tab. A gap row with no
  * draft yet offers Generate: one draft for that line, which then opens on its line page. Once a
  * line has a draft, Generate is gone, so nothing is drafted twice (owner request, 2026-12-01).
  */
@@ -365,29 +395,36 @@ export function CoverageTable({
     return count !== undefined && count > 0 ? [{ label: c.label, id: c.id, count, names }] : [];
   });
   return (
-    <section className="grid gap-3 rounded-md bg-surface shadow-card p-5">
-      <h2 className="text-lg font-bold tracking-tight">{`${verticalLabel(table.vertical)} lines`}</h2>
-      {notice}
-      <table className="w-full text-left text-small">
-        <thead className="text-tertiary">
-          <tr>
-            <th scope="col" className="py-2 pr-4 font-medium">
+    // The look of the landing page's comparison table (owner request, 2026-12-08): the table runs
+    // edge to edge in its card, a ruled header, roomy rows, and the line's status at the row's end.
+    <section className="grid gap-4 overflow-hidden rounded-md bg-surface pb-5 shadow-card">
+      <div className="grid gap-3 px-6 pt-5">
+        <h2 className="text-lg font-bold tracking-tight">{`${verticalLabel(table.vertical)} lines`}</h2>
+        {notice}
+      </div>
+      <table className="w-full text-left text-sm">
+        <thead>
+          <tr className="border-b border-default text-small text-tertiary">
+            <th scope="col" className="py-3 pr-3 pl-6 font-medium">
               Line
             </th>
-            <th scope="col" className="px-3 py-2 font-medium">
+            <th scope="col" className="px-3 py-3 font-medium">
               Vertical
             </th>
             {columns.map((c) => (
-              <th key={c.id} scope="col" className="px-3 py-2 font-medium">
+              <th key={c.id} scope="col" className="px-3 py-3 font-medium">
                 {c.label}
               </th>
             ))}
-            {/* The draft column comes last, after every competitor (owner request, 2026-12-01). */}
+            {/* The draft column comes after every competitor (owner request, 2026-12-01). */}
             {drafting ? (
-              <th scope="col" className="px-3 py-2 font-medium">
+              <th scope="col" className="px-3 py-3 font-medium">
                 {DRAFT_COLUMN}
               </th>
             ) : null}
+            <th scope="col" className="py-3 pr-6 pl-3">
+              <span className="sr-only">{STATUS_COLUMN}</span>
+            </th>
           </tr>
         </thead>
         <tbody>
@@ -395,28 +432,28 @@ export function CoverageTable({
             <tr
               key={line.key}
               data-line={line.key}
-              className={cn('border-t border-subtle', tintOf(line, gaps.has(line.key)))}
+              className={cn(
+                'border-b border-subtle last:border-0',
+                tintOf(line, gaps.has(line.key)),
+              )}
             >
-              <th scope="row" className="py-2 pr-4 pl-2 font-normal">
-                {hrefOf(line) === undefined ? (
-                  line.label
-                ) : (
-                  <Link href={hrefOf(line) ?? ''} className="text-primary hover:underline">
-                    {line.label}
-                  </Link>
-                )}
-                {lineStatus(line, gaps.has(line.key)) === undefined ? null : (
-                  <LineBadge
-                    status={lineStatus(line, gaps.has(line.key)) as LineStatus}
-                    className="ml-2"
-                  />
-                )}
+              <th scope="row" className="py-4 pr-3 pl-6 font-medium text-primary">
+                {/* Capped, so a wide table gives its room to the promotion names. */}
+                <span className="block max-w-44">
+                  {hrefOf(line) === undefined ? (
+                    line.label
+                  ) : (
+                    <Link href={hrefOf(line) ?? ''} className="hover:underline">
+                      {line.label}
+                    </Link>
+                  )}
+                </span>
               </th>
-              <td data-column="vertical" className="px-3 py-2">
+              <td data-column="vertical" className="px-3 py-4">
                 <VerticalBadge vertical={table.vertical} />
               </td>
               {columns.map((c) => (
-                <td key={c.id} data-party={c.id} className="px-3 py-2">
+                <td key={c.id} data-party={c.id} className="px-3 py-4">
                   {c.id === 'you' && !youAdded ? (
                     <span className="text-xs text-tertiary">not added yet</span>
                   ) : (
@@ -446,7 +483,7 @@ export function CoverageTable({
                 </td>
               ))}
               {drafting ? (
-                <td data-column="draft" className="px-3 py-2">
+                <td data-column="draft" className="px-3 py-4">
                   <span className="flex items-center gap-3">
                     <DraftView
                       draft={draftOf(line)}
@@ -472,14 +509,19 @@ export function CoverageTable({
                   </span>
                 </td>
               ) : null}
+              <td data-column="status" className="py-4 pr-6 pl-3 text-right">
+                {lineStatus(line, gaps.has(line.key)) === undefined ? null : (
+                  <LineBadge status={lineStatus(line, gaps.has(line.key)) as LineStatus} />
+                )}
+              </td>
             </tr>
           ))}
         </tbody>
       </table>
       {/* Nothing was compared without your promotions: no "No gaps." (the page says why). */}
-      {youAdded ? <p className="text-small text-secondary">{summaryLine(table)}</p> : null}
+      {youAdded ? <p className="px-6 text-small text-secondary">{summaryLine(table)}</p> : null}
       {unplaced.map((c) => (
-        <p key={c.id} className="text-small text-tertiary">
+        <p key={c.id} className="px-6 text-small text-tertiary">
           {unplacedText(c.id, c.label, c.count)}
           {c.names.length === 0 ? null : ': '}
           {c.names.map((n, i) => (
@@ -511,7 +553,7 @@ export function CoverageTable({
         title={shown?.name ?? ''}
       />
       {failed === undefined ? null : (
-        <p role="alert" className="text-small text-danger">
+        <p role="alert" className="px-6 text-small text-danger">
           {failed}
         </p>
       )}

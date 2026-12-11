@@ -111,7 +111,7 @@ test.afterAll(async () => {
   await releaseSeedLock();
 });
 
-test('"Your draft" is the last column; with no draft every line shows an em-dash', async ({
+test('"Your draft" follows every competitor; with no draft every line shows an em-dash', async ({
   page,
 }) => {
   await openCompare(page);
@@ -119,7 +119,8 @@ test('"Your draft" is the last column; with no draft every line shows an em-dash
     h.trim(),
   );
   expect(headers.slice(0, 3)).toEqual(['Line', 'Vertical', 'You']);
-  expect(headers.at(-1)).toBe('Your draft');
+  // After every competitor; only the status column (screen-reader header) follows it.
+  expect(headers.slice(-2)).toEqual(['Your draft', 'Status']);
   const rows = await bodyRows(page).count();
   expect(rows).toBeGreaterThan(0);
   await expect(casinoTable(page).locator('[data-draft="none"]')).toHaveCount(rows);

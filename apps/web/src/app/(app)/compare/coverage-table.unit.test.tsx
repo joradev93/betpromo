@@ -101,13 +101,17 @@ describe('CoverageTable', () => {
     for (const c of betaCells) expect(c).not.toContain('data-cell=');
   });
 
-  it('draws covered as a green check and not covered as a red cross, labelled', () => {
-    expect(html).toMatch(/aria-label="offers" data-cell="covered" class="[^"]*text-success/);
+  it('draws covered as a green "offered" dot badge and not covered as a red "no offer" one', () => {
+    // Owner requests, 2026-12-08: dot badges replace the check and the cross. With no known
+    // promotion behind a covered cell, no count is claimed.
     expect(html).toMatch(
-      /aria-label="does not offer" data-cell="not_covered" class="[^"]*text-danger/,
+      /aria-label="offers" data-cell="covered"[^>]*>.*?data-status="success".*?<\/span>offered<\/span>/,
     );
-    expect(html).toContain('lucide-check');
-    expect(html).toContain('lucide-x');
+    expect(html).toMatch(
+      /aria-label="does not offer" data-cell="not_covered"[^>]*>.*?data-status="danger".*?<\/span>no offer<\/span>/,
+    );
+    expect(html).not.toContain('lucide-check');
+    expect(html).not.toContain('lucide-x');
     expect(html).not.toMatch(/[●○]/);
   });
 
@@ -207,23 +211,26 @@ describe('CoverageTable marks that open promotions', () => {
       /<a[^>]*aria-label="alpha.example offers Deposit match, cash — show 2 promotions"[^>]*data-cell="covered"/,
     );
     expect(cell(1, 'you')).toMatch(/<a[^>]*aria-label="You offer Free spins — show promotion"/);
-    // Still a green check.
-    expect(cell(0, 'a')).toContain('text-success');
-    expect(cell(0, 'a')).toContain('lucide-check');
+    // A green badge that counts the promotions behind the cell.
+    expect(cell(0, 'a')).toMatch(
+      /data-cell="covered"[^>]*>.*?data-status="success".*?<\/span>2 offers<\/a>/,
+    );
+    expect(cell(1, 'you')).toMatch(/data-cell="covered"[^>]*>.*?<\/span>1 offer<\/a>/);
   });
 
-  it('names the promotions under a check, each a link to the line page', () => {
+  it('names the first promotion right of the badge, then "+N" for the rest', () => {
     expect(cell(0, 'a')).toMatch(/<a[^>]*data-promotion-name="a-1"[^>]*>Match<\/a>/);
-    expect(cell(0, 'a')).toMatch(/<a[^>]*data-promotion-name="a-2"[^>]*>Reload<\/a>/);
+    expect(cell(0, 'a')).not.toContain('data-promotion-name="a-2"');
+    expect(cell(0, 'a')).toMatch(/<a[^>]*data-promotion-more=""[^>]*>\+1<\/a>/);
     expect(cell(1, 'you')).toMatch(/data-promotion-name="own-1"[^>]*>Spins<\/a>/);
-    // Under the check, not instead of it.
+    expect(cell(1, 'you')).not.toContain('data-promotion-more');
+    // Badge first, then the name, on one line (owner request, 2026-12-08, option B).
     expect(cell(0, 'a').indexOf('data-cell="covered"')).toBeLessThan(
       cell(0, 'a').indexOf('data-promotion-name'),
     );
-    expect(cell(0, 'a')).not.toContain('data-promotion-more');
   });
 
-  it(`shows at most ${String(NAMES_SHOWN)} names, then "+N more" for the whole list`, () => {
+  it(`shows at most ${String(NAMES_SHOWN)} name, then "+N" for the whole list`, () => {
     const ids = ['a-1', 'a-2', 'a-3', 'a-4', 'a-5'];
     const many = {
       ...named,
@@ -241,7 +248,7 @@ describe('CoverageTable marks that open promotions', () => {
     const first = (h.match(/<tr[^>]*>.*?<\/tr>/g) ?? [])[1] ?? '';
     const alpha = first.match(/data-party="a"[^>]*>.*?<\/td>/)?.[0] ?? '';
     expect(alpha.match(/data-promotion-name="/g)).toHaveLength(NAMES_SHOWN);
-    expect(alpha).toMatch(/<a[^>]*data-promotion-more=""[^>]*>\+2 more<\/a>/);
+    expect(alpha).toMatch(/<a[^>]*data-promotion-more=""[^>]*>\+4<\/a>/);
   });
 
   it('keeps a covered cell plain when no promotion behind it is known', () => {
@@ -298,7 +305,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
   const draftCell = (h: string, line: number): string =>
     rowsOf(h)[line]?.match(/data-column="draft"[^>]*>.*?<\/td>/)?.[0] ?? '';
 
-  it('puts the "Your draft" column last, after every competitor', () => {
+  it('puts the "Your draft" column after every competitor, then the status column', () => {
     const headers = (html.match(/<th scope="col"[^>]*>.*?<\/th>/g) ?? []).map((h) =>
       text(h).trim(),
     );
@@ -309,6 +316,7 @@ describe('CoverageTable "Your draft" and Generate (backlog items 8 and 9)', () =
       'alpha.example',
       'beta.example',
       'Your draft',
+      'Status',
     ]);
   });
 
@@ -419,8 +427,8 @@ describe('the table leads to the line page (S10h)', () => {
     expect(orderLines(lines, ['b', 'd']).map((l) => l.key)).toEqual(['b', 'd', 'a', 'c']);
   });
 
-  it('orders lines gap, then only you, then matched, keeping the order inside each group', () => {
-    // Owner request, 2026-12-03.
+  it('orders lines gap, then matched, then only you, keeping the order inside each group', () => {
+    // Owner requests, 2026-12-03 and 2026-12-08.
     const line = (key: string, you: string, a: string) =>
       ({
         ...table.lines[0],
@@ -434,7 +442,7 @@ describe('the table leads to the line page (S10h)', () => {
       line('m2', 'covered', 'covered'),
       line('o2', 'covered', 'not_covered'),
     ];
-    expect(orderLines(lines, ['g1']).map((l) => l.key)).toEqual(['g1', 'o1', 'o2', 'm1', 'm2']);
+    expect(orderLines(lines, ['g1']).map((l) => l.key)).toEqual(['g1', 'm1', 'm2', 'o1', 'o2']);
   });
 
   it('marks each row with its badge: gap, only you or matched (owner, 2026-12-03)', () => {
@@ -449,17 +457,27 @@ describe('the table leads to the line page (S10h)', () => {
     } as unknown as Table;
     const h = renderToStaticMarkup(<CoverageTable table={shared} competitors={parties} />);
     const badgeOf = (key: string) =>
-      (h.match(new RegExp(`<tr[^>]*data-line="${key}"[^>]*>.*?</th>`)) ?? [''])[0].match(
+      (h.match(new RegExp(`<tr[^>]*data-line="${key}"[^>]*>.*?</tr>`)) ?? [''])[0].match(
         /data-line-badge="(\w+)"[^>]*>([^<]+)</,
       );
     expect(badgeOf('g')?.slice(1)).toEqual(['gap', 'gap']);
     expect(badgeOf('o')?.slice(1)).toEqual(['only_you', 'only you']);
     expect(badgeOf('s')?.slice(1)).toEqual(['matched', 'matched']);
-    expect([...h.matchAll(/data-line="(\w+)"/g)].map((m) => m[1])).toEqual(['g', 'o', 's']);
+    expect([...h.matchAll(/data-line="(\w+)"/g)].map((m) => m[1])).toEqual(['g', 's', 'o']);
   });
 
-  it('tints a gap row light red and a line only you cover light green', () => {
-    expect(rows[0]).toMatch(/<tr[^>]*bg-danger-subtle/);
+  it("puts each line's status badge in the row's last cell, not beside its name", () => {
+    // Owner request, 2026-12-08: the landing page's table look.
+    for (const row of rows.filter((r) => r.includes('data-line-badge'))) {
+      expect(row).toMatch(
+        /<td data-column="status"[^>]*><span data-line-badge="\w+"[^>]*>[^<]+<\/span><\/td><\/tr>$/,
+      );
+      expect(row.match(/<th scope="row".*?<\/th>/)?.[0]).not.toContain('data-line-badge');
+    }
+  });
+
+  it('tints a gap row light yellow and a line only you cover light green', () => {
+    expect(rows[0]).toMatch(/<tr[^>]*bg-warning-subtle/);
     expect(rows[1]).toMatch(/<tr[^>]*bg-success-subtle/);
     expect(rows[2]).toMatch(/<tr[^>]*bg-success-subtle/);
   });
@@ -475,7 +493,7 @@ describe('the table leads to the line page (S10h)', () => {
     const h = renderToStaticMarkup(<CoverageTable table={shared} competitors={parties} />);
     const row = (h.match(/<tr[^>]*data-line="s"[^>]*>/) ?? [''])[0];
     expect(row).not.toContain('bg-success-subtle');
-    expect(row).not.toContain('bg-danger-subtle');
+    expect(row).not.toContain('bg-warning-subtle');
   });
 
   it('names the promotions that could not be placed in a line (second user test)', () => {

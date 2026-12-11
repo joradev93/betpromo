@@ -48,6 +48,7 @@
   --color-info: var(--info);
   --color-danger-subtle: var(--danger-subtle);
   --color-success-subtle: var(--success-subtle);
+  --color-warning-subtle: var(--warning-subtle);
 
   --color-vertical-sports: var(--vertical-sports);
   --color-vertical-casino: var(--vertical-casino);
