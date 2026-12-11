@@ -15,6 +15,9 @@ export function routeFor(input: {
   // gone or expired) must not loop between the pages and the proxy; the pages redirect a
   // logged-in user themselves.
   if (isAuthPage) return 'allow';
+  // The landing page is public and static (spec stage 00): everyone sees it, with or without a
+  // session, and its screenshots (apps/web/public/landing/) with it.
+  if (path === '/' || path.startsWith('/landing/')) return 'allow';
   if (!hasSession) {
     if (under('/api/extension')) return 'allow';
     // An API call gets a 401, not a redirect: a fetch would re-send its body to /sign-in.

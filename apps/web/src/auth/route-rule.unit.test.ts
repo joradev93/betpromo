@@ -6,11 +6,15 @@ const fresh = { hasSession: true, hasWorkspace: false };
 const done = { hasSession: true, hasWorkspace: true };
 
 describe('routeFor: no session', () => {
-  it.each(['/sign-in', '/sign-up', '/api/extension/manifest', '/api/extension/x/y'])(
-    'allows %s',
-    (path) => expect(routeFor({ path, ...anon })).toBe('allow'),
-  );
-  it.each(['/', '/dashboard', '/onboarding', '/scan', '/extension', '/primitives'])(
+  it.each([
+    '/',
+    '/landing/compare.png',
+    '/sign-in',
+    '/sign-up',
+    '/api/extension/manifest',
+    '/api/extension/x/y',
+  ])('allows %s', (path) => expect(routeFor({ path, ...anon })).toBe('allow'));
+  it.each(['/dashboard', '/onboarding', '/scan', '/extension', '/primitives'])(
     'sends %s to /sign-in',
     (path) => expect(routeFor({ path, ...anon })).toEqual({ redirect: '/sign-in' }),
   );
@@ -21,11 +25,15 @@ describe('routeFor: no session', () => {
 });
 
 describe('routeFor: session, no workspace', () => {
-  it.each(['/onboarding', '/extension', '/primitives', '/api/anything', '/api/extension/manifest'])(
-    'allows %s',
-    (path) => expect(routeFor({ path, ...fresh })).toBe('allow'),
-  );
-  it.each(['/', '/dashboard', '/scan', '/scan/sources', '/promotions'])(
+  it.each([
+    '/',
+    '/onboarding',
+    '/extension',
+    '/primitives',
+    '/api/anything',
+    '/api/extension/manifest',
+  ])('allows %s', (path) => expect(routeFor({ path, ...fresh })).toBe('allow'));
+  it.each(['/dashboard', '/scan', '/scan/sources', '/promotions'])(
     'sends %s to /onboarding',
     (path) => expect(routeFor({ path, ...fresh })).toEqual({ redirect: '/onboarding' }),
   );
