@@ -1,7 +1,0 @@
-{
-  "source": "endpoint",
-  "url": "https://totogaming.am/NewsPromo/GetData",
-  "method": "POST",
-  "body": "CategoryId=0&Page=1&TakeCount=12&Type=1",
-  "captured_at": "2026-11-14T12:57:50.000Z"
-}
